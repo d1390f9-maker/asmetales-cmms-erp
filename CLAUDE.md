@@ -43,6 +43,23 @@ Dashboard, Activos, Órdenes de Trabajo, Planes PM, Clientes, Inventario, Cotiza
 ### ERP (5)
 Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas electrónicas DIAN, resoluciones), Cartera (cuentas por cobrar, edad de cartera, recaudos), Compras (órdenes de compra, recepción), Tesorería (cuentas bancarias, movimientos, conciliación)
 
-### Total: 67 endpoints REST (35 CMMS + 32 ERP)
+### Total: 73 endpoints REST (35 CMMS + 38 ERP)
 - Todos los módulos ERP tienen DTOs con class-validator
 - Endpoints CRUD completos: GET, POST, PUT, DELETE
+
+## Funcionalidad ERP avanzada
+### Facturación Electrónica DIAN
+- CUFE: cálculo SHA-384 según especificación DIAN
+- XML UBL 2.1: generación completa con namespaces DIAN
+- Endpoints: POST /cufe, GET /xml, POST /enviar-dian
+- Ambiente: pruebas (ProfileExecutionID=2)
+
+### Contabilidad
+- Auto-contabilización: asientos automáticos al crear facturas y recaudos
+- Balance de prueba: saldos por cuenta con verificación de cuadre
+- Libro mayor: movimientos detallados por cuenta con saldo acumulado
+- Balance general: activos, pasivos, patrimonio + ecuación patrimonial
+
+### PWA
+- Manifest para instalar como app de escritorio
+- Iconos SVG + PNG (192x192, 512x512)
