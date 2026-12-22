@@ -40,10 +40,10 @@ cd backend && npm run seed
 ### CMMS (7)
 Dashboard, Activos, Órdenes de Trabajo, Planes PM, Clientes, Inventario, Cotizaciones
 
-### ERP (9)
-Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas electrónicas DIAN, resoluciones), Cartera (cuentas por cobrar, edad de cartera, recaudos), Compras (órdenes de compra, recepción), Tesorería (cuentas bancarias, movimientos, conciliación), Kardex (movimientos por producto, costo promedio ponderado, valorización), Nómina (empleados, liquidación quincenal, salud 4%, pensión 4%, auxilio transporte), Activos Fijos (registro NIIF, depreciación línea recta, historial, resumen por categoría), Producción/BOM (listas de materiales, costeo, órdenes de producción con estados)
+### ERP (12)
+Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas electrónicas DIAN, resoluciones), Cartera (cuentas por cobrar, edad de cartera, recaudos), Compras (órdenes de compra, recepción), Tesorería (cuentas bancarias, movimientos, conciliación), Kardex (movimientos por producto, costo promedio ponderado, valorización), Nómina (empleados, liquidación quincenal, salud 4%, pensión 4%, auxilio transporte), Activos Fijos (registro NIIF, depreciación línea recta, historial, resumen por categoría), Producción/BOM (listas de materiales, costeo, órdenes de producción con estados), POS (punto de venta, consecutivo POS-XXXXX, resumen diario, anulación), Órdenes de Servicio (consecutivo por cliente OS-XXX-XXXX, control horas técnicos, repuestos, estados), Proyectos (gestión con tareas, avance automático, presupuesto vs costo real)
 
-### Total: 108 endpoints REST (35 CMMS + 73 ERP)
+### Total: 130+ endpoints REST (35 CMMS + 95+ ERP)
 - Todos los módulos ERP tienen DTOs con class-validator
 - Endpoints CRUD completos: GET, POST, PUT, DELETE
 
@@ -103,6 +103,35 @@ Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas e
 - Estados: pendiente → en_proceso → completada | cancelada
 - Endpoints: CRUD BOM, GET /bom/:id/costo, CRUD órdenes, POST /ordenes/:id/estado
 - Frontend: creación BOM con materiales inline, listado órdenes con cambio de estado
+
+### POS (Punto de Venta)
+- Entidades: VentaPOS, DetallePOS
+- Consecutivo automático POS-XXXXX
+- Endpoints: GET /, GET /resumen-diario, GET /:id, POST /, POST /:id/anular
+- Cálculo automático: subtotal, IVA 19%, total, cambio
+- Resumen diario: total ventas, monto, desglose por forma de pago
+- Frontend: mostrador de venta con items inline, resumen diario, historial
+
+### Órdenes de Servicio
+- Entidades: OrdenServicio, HoraServicio, RepuestoServicio
+- Consecutivo por cliente: OS-CLI-XXXX
+- Tipos: mantenimiento, reparación, inspección, instalación
+- Control de horas: técnico, fecha, horas, tipo (normal/extra), valor hora
+- Repuestos: descripción, cantidad, costo unitario, subtotal
+- Recálculo automático de costos (mano de obra + repuestos)
+- Estados: programada → en_ejecución → completada → facturada | cancelada
+- Prioridades: baja, normal, alta, urgente
+- Histórico por equipo y por cliente
+- Endpoints: CRUD, POST /estado, POST /horas, POST /repuestos, GET /equipo/:id/historial, GET /cliente/:id/historial
+- Frontend: listado, detalle con control de horas y repuestos, cambio de estado
+
+### Proyectos
+- Entidades: Proyecto, TareaProyecto
+- Gestión de tareas con avance individual y recálculo automático del proyecto
+- Presupuesto vs costo real con variación
+- Estados: planificación → en_curso → completado | pausado | cancelado
+- Endpoints: CRUD, PUT /avance, POST /tareas, PUT /tareas/:id, DELETE /tareas/:id, GET /resumen
+- Frontend: listado con barra de avance, detalle con tareas, resumen ejecutivo
 
 ### PWA
 - Manifest para instalar como app de escritorio

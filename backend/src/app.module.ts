@@ -24,6 +24,9 @@ import { TesoreriaModule } from './modules/tesoreria/tesoreria.module';
 import { NominaModule } from './modules/nomina/nomina.module';
 import { ActivosFijosModule } from './modules/activos-fijos/activos-fijos.module';
 import { ProduccionModule } from './modules/produccion/produccion.module';
+import { POSModule } from './modules/pos/pos.module';
+import { OrdenesServicioModule } from './modules/ordenes-servicio/ordenes-servicio.module';
+import { ProyectosModule } from './modules/proyectos/proyectos.module';
 
 @Module({
   imports: [
@@ -54,6 +57,9 @@ import { ProduccionModule } from './modules/produccion/produccion.module';
     NominaModule,
     ActivosFijosModule,
     ProduccionModule,
+    POSModule,
+    OrdenesServicioModule,
+    ProyectosModule,
   ],
 })
 export class AppModule {}

@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Wrench, ClipboardList, CalendarClock,
   Users, Package, FileText, Menu, X, Cog,
   BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale, CheckSquare,
-  Archive, UserCheck, Building2, Factory,
+  Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -32,6 +32,9 @@ const erpNav = [
   { href: '/nomina', label: 'Nómina', icon: UserCheck },
   { href: '/activos-fijos', label: 'Activos Fijos', icon: Building2 },
   { href: '/produccion', label: 'Producción/BOM', icon: Factory },
+  { href: '/pos', label: 'Punto de Venta', icon: ShoppingBag },
+  { href: '/ordenes-servicio', label: 'Órdenes de Servicio', icon: ClipboardCheck },
+  { href: '/proyectos', label: 'Proyectos', icon: FolderKanban },
 ];
 
 function NavSection({ title, items, pathname, onNavigate }: {
