@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Put, Param, Body, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { ComprasService } from './compras.service';
-import { OrdenCompra, DetalleOrdenCompra } from './compras.entity';
+import { CreateOrdenCompraDto, CreateDetalleOrdenCompraDto } from './dto/create-compra.dto';
 
 @ApiTags('Compras')
 @ApiBearerAuth()
@@ -22,13 +22,18 @@ export class ComprasController {
   }
 
   @Post('ordenes')
-  create(@Body() data: Partial<OrdenCompra>, @Req() req: any) {
+  create(@Body() data: CreateOrdenCompraDto, @Req() req: any) {
     return this.service.create(req.user.empresa_id, data);
   }
 
   @Put('ordenes/:id')
-  update(@Param('id') id: string, @Body() data: Partial<OrdenCompra>, @Req() req: any) {
+  update(@Param('id') id: string, @Body() data: Partial<CreateOrdenCompraDto>, @Req() req: any) {
     return this.service.update(id, req.user.empresa_id, data);
+  }
+
+  @Delete('ordenes/:id')
+  deleteOrden(@Param('id') id: string, @Req() req: any) {
+    return this.service.delete(id, req.user.empresa_id);
   }
 
   @Get('ordenes/:id/detalles')
@@ -37,7 +42,7 @@ export class ComprasController {
   }
 
   @Post('detalles')
-  createDetalle(@Body() data: Partial<DetalleOrdenCompra>, @Req() req: any) {
+  createDetalle(@Body() data: CreateDetalleOrdenCompraDto, @Req() req: any) {
     return this.service.createDetalle(req.user.empresa_id, data);
   }
 }

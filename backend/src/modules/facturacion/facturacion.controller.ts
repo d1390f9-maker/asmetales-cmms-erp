@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Put, Param, Body, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { FacturacionService } from './facturacion.service';
-import { Factura, DetalleFactura, ResolucionDian } from './facturacion.entity';
+import { CreateFacturaDto, CreateDetalleFacturaDto, CreateResolucionDianDto } from './dto/create-factura.dto';
 
 @ApiTags('Facturación')
 @ApiBearerAuth()
@@ -22,13 +22,18 @@ export class FacturacionController {
   }
 
   @Post('facturas')
-  create(@Body() data: Partial<Factura>, @Req() req: any) {
+  create(@Body() data: CreateFacturaDto, @Req() req: any) {
     return this.service.createFactura(req.user.empresa_id, data);
   }
 
   @Put('facturas/:id')
-  update(@Param('id') id: string, @Body() data: Partial<Factura>, @Req() req: any) {
+  update(@Param('id') id: string, @Body() data: Partial<CreateFacturaDto>, @Req() req: any) {
     return this.service.updateFactura(id, req.user.empresa_id, data);
+  }
+
+  @Delete('facturas/:id')
+  deleteFactura(@Param('id') id: string, @Req() req: any) {
+    return this.service.deleteFactura(id, req.user.empresa_id);
   }
 
   @Get('facturas/:id/detalles')
@@ -37,7 +42,7 @@ export class FacturacionController {
   }
 
   @Post('detalles')
-  createDetalle(@Body() data: Partial<DetalleFactura>, @Req() req: any) {
+  createDetalle(@Body() data: CreateDetalleFacturaDto, @Req() req: any) {
     return this.service.createDetalle(req.user.empresa_id, data);
   }
 
@@ -47,7 +52,7 @@ export class FacturacionController {
   }
 
   @Post('resoluciones')
-  createResolucion(@Body() data: Partial<ResolucionDian>, @Req() req: any) {
+  createResolucion(@Body() data: CreateResolucionDianDto, @Req() req: any) {
     return this.service.createResolucion(req.user.empresa_id, data);
   }
 

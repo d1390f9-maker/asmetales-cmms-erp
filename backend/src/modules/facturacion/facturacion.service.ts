@@ -22,12 +22,12 @@ export class FacturacionService {
     return this.facturasRepo.findOne({ where: { id, empresa_id: empresaId } });
   }
 
-  async createFactura(empresaId: string, data: Partial<Factura>) {
+  async createFactura(empresaId: string, data: Record<string, any>) {
     const factura = this.facturasRepo.create({ ...data, empresa_id: empresaId });
     return this.facturasRepo.save(factura);
   }
 
-  async updateFactura(id: string, empresaId: string, data: Partial<Factura>) {
+  async updateFactura(id: string, empresaId: string, data: Record<string, any>) {
     await this.facturasRepo.update({ id, empresa_id: empresaId }, data);
     return this.findFacturaById(id, empresaId);
   }
@@ -38,7 +38,7 @@ export class FacturacionService {
     });
   }
 
-  async createDetalle(empresaId: string, data: Partial<DetalleFactura>) {
+  async createDetalle(empresaId: string, data: Record<string, any>) {
     const detalle = this.detallesRepo.create({ ...data, empresa_id: empresaId });
     return this.detallesRepo.save(detalle);
   }
@@ -50,9 +50,13 @@ export class FacturacionService {
     });
   }
 
-  async createResolucion(empresaId: string, data: Partial<ResolucionDian>) {
+  async createResolucion(empresaId: string, data: Record<string, any>) {
     const res = this.resolucionesRepo.create({ ...data, empresa_id: empresaId });
     return this.resolucionesRepo.save(res);
+  }
+
+  async deleteFactura(id: string, empresaId: string) {
+    return this.facturasRepo.delete({ id, empresa_id: empresaId });
   }
 
   async getResumenFacturacion(empresaId: string) {

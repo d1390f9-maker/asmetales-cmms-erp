@@ -43,4 +43,6 @@ Dashboard, Activos, Órdenes de Trabajo, Planes PM, Clientes, Inventario, Cotiza
 ### ERP (5)
 Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas electrónicas DIAN, resoluciones), Cartera (cuentas por cobrar, edad de cartera, recaudos), Compras (órdenes de compra, recepción), Tesorería (cuentas bancarias, movimientos, conciliación)
 
-### Total: 60 endpoints REST (35 CMMS + 25 ERP)
+### Total: 67 endpoints REST (35 CMMS + 32 ERP)
+- Todos los módulos ERP tienen DTOs con class-validator
+- Endpoints CRUD completos: GET, POST, PUT, DELETE

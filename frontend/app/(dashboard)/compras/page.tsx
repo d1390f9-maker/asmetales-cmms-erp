@@ -37,9 +37,13 @@ export default function ComprasPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [form, setForm] = useState({
-    fecha: new Date().toISOString().slice(0, 10), subtotal: 0, iva_pct: 19,
+    fecha: '', subtotal: 0, iva_pct: 19,
     fecha_entrega_esperada: '', forma_pago: 'crédito', dias_credito: 30, estado: 'borrador',
   });
+
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  useEffect(() => { setForm(f => ({ ...f, fecha: today() })); }, []);
 
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
@@ -79,7 +83,7 @@ export default function ComprasPage() {
         throw new Error(err?.message || `Error ${res.status}`);
       }
       setShowModal(false);
-      setForm({ fecha: new Date().toISOString().slice(0, 10), subtotal: 0, iva_pct: 19, fecha_entrega_esperada: '', forma_pago: 'crédito', dias_credito: 30, estado: 'borrador' });
+      setForm({ fecha: today(), subtotal: 0, iva_pct: 19, fecha_entrega_esperada: '', forma_pago: 'crédito', dias_credito: 30, estado: 'borrador' });
       loadData();
     } catch (err: any) {
       setError(err.message);

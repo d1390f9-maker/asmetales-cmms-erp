@@ -47,10 +47,14 @@ export default function FacturacionPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [form, setForm] = useState({
-    tipo: 'venta', fecha: new Date().toISOString().slice(0, 10), dias_credito: 30,
+    tipo: 'venta', fecha: '', dias_credito: 30,
     cliente_id: '', descripcion: '', subtotal: 0, iva_pct: 19, retefuente_pct: 4,
     reteiva_pct: 15, reteica_pct: 0, forma_pago: 'crédito',
   });
+
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  useEffect(() => { setForm(f => ({ ...f, fecha: today() })); }, []);
 
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
@@ -75,9 +79,12 @@ export default function FacturacionPage() {
   const reteica = form.subtotal * (form.reteica_pct / 100);
   const total = form.subtotal + iva;
 
-  const fv = new Date(form.fecha);
-  fv.setDate(fv.getDate() + form.dias_credito);
-  const fechaVencimiento = fv.toISOString().slice(0, 10);
+  let fechaVencimiento = '';
+  if (form.fecha) {
+    const fv = new Date(form.fecha);
+    fv.setDate(fv.getDate() + form.dias_credito);
+    fechaVencimiento = fv.toISOString().slice(0, 10);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

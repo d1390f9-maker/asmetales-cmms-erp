@@ -21,12 +21,12 @@ export class TesoreriaService {
     return this.cuentasRepo.findOne({ where: { id, empresa_id: empresaId } });
   }
 
-  async createCuenta(empresaId: string, data: Partial<CuentaBancaria>) {
+  async createCuenta(empresaId: string, data: Record<string, any>) {
     const cuenta = this.cuentasRepo.create({ ...data, empresa_id: empresaId });
     return this.cuentasRepo.save(cuenta);
   }
 
-  async updateCuenta(id: string, empresaId: string, data: Partial<CuentaBancaria>) {
+  async updateCuenta(id: string, empresaId: string, data: Record<string, any>) {
     await this.cuentasRepo.update({ id, empresa_id: empresaId }, data);
     return this.findCuentaById(id, empresaId);
   }
@@ -38,9 +38,13 @@ export class TesoreriaService {
     });
   }
 
-  async createMovimiento(empresaId: string, data: Partial<MovimientoBancario>) {
+  async createMovimiento(empresaId: string, data: Record<string, any>) {
     const mov = this.movimientosRepo.create({ ...data, empresa_id: empresaId });
     return this.movimientosRepo.save(mov);
+  }
+
+  async deleteCuenta(id: string, empresaId: string) {
+    return this.cuentasRepo.delete({ id, empresa_id: empresaId });
   }
 
   async getResumenTesoreria(empresaId: string) {

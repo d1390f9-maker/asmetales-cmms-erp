@@ -35,9 +35,13 @@ export default function CarteraPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [form, setForm] = useState({
-    fecha: new Date().toISOString().slice(0, 10), factura_id: '', cliente_id: '',
+    fecha: '', factura_id: '', cliente_id: '',
     valor: 0, medio_pago: 'transferencia', referencia_pago: '',
   });
+
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  useEffect(() => { setForm(f => ({ ...f, fecha: today() })); }, []);
 
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
@@ -76,7 +80,7 @@ export default function CarteraPage() {
         throw new Error(err?.message || `Error ${res.status}`);
       }
       setShowModal(false);
-      setForm({ fecha: new Date().toISOString().slice(0, 10), factura_id: '', cliente_id: '', valor: 0, medio_pago: 'transferencia', referencia_pago: '' });
+      setForm({ fecha: today(), factura_id: '', cliente_id: '', valor: 0, medio_pago: 'transferencia', referencia_pago: '' });
       loadData();
     } catch (err: any) {
       setError(err.message);

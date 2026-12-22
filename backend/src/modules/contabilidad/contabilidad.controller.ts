@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Put, Param, Body, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { ContabilidadService } from './contabilidad.service';
-import { CuentaContable, AsientoContable, MovimientoContable } from './contabilidad.entity';
+import { CreateCuentaContableDto, CreateAsientoDto, CreateMovimientoDto } from './dto/create-cuenta.dto';
 
 @ApiTags('Contabilidad')
 @ApiBearerAuth()
@@ -22,13 +22,18 @@ export class ContabilidadController {
   }
 
   @Post('cuentas')
-  createCuenta(@Body() data: Partial<CuentaContable>, @Req() req: any) {
+  createCuenta(@Body() data: CreateCuentaContableDto, @Req() req: any) {
     return this.service.createCuenta(req.user.empresa_id, data);
   }
 
   @Put('cuentas/:id')
-  updateCuenta(@Param('id') id: string, @Body() data: Partial<CuentaContable>, @Req() req: any) {
+  updateCuenta(@Param('id') id: string, @Body() data: Partial<CreateCuentaContableDto>, @Req() req: any) {
     return this.service.updateCuenta(id, req.user.empresa_id, data);
+  }
+
+  @Delete('cuentas/:id')
+  deleteCuenta(@Param('id') id: string, @Req() req: any) {
+    return this.service.deleteCuenta(id, req.user.empresa_id);
   }
 
   @Get('asientos')
@@ -42,8 +47,13 @@ export class ContabilidadController {
   }
 
   @Post('asientos')
-  createAsiento(@Body() data: Partial<AsientoContable>, @Req() req: any) {
+  createAsiento(@Body() data: CreateAsientoDto, @Req() req: any) {
     return this.service.createAsiento(req.user.empresa_id, data);
+  }
+
+  @Delete('asientos/:id')
+  deleteAsiento(@Param('id') id: string, @Req() req: any) {
+    return this.service.deleteAsiento(id, req.user.empresa_id);
   }
 
   @Get('asientos/:id/movimientos')
@@ -52,7 +62,7 @@ export class ContabilidadController {
   }
 
   @Post('movimientos')
-  createMovimiento(@Body() data: Partial<MovimientoContable>, @Req() req: any) {
+  createMovimiento(@Body() data: CreateMovimientoDto, @Req() req: any) {
     return this.service.createMovimiento(req.user.empresa_id, data);
   }
 

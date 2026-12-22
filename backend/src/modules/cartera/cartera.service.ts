@@ -17,7 +17,7 @@ export class CarteraService {
     });
   }
 
-  async createRecaudo(empresaId: string, data: Partial<Recaudo>) {
+  async createRecaudo(empresaId: string, data: Record<string, any>) {
     const recaudo = this.recaudosRepo.create({ ...data, empresa_id: empresaId });
     return this.recaudosRepo.save(recaudo);
   }
@@ -29,9 +29,17 @@ export class CarteraService {
     });
   }
 
-  async createNotaCredito(empresaId: string, data: Partial<NotaCredito>) {
+  async createNotaCredito(empresaId: string, data: Record<string, any>) {
     const nota = this.notasRepo.create({ ...data, empresa_id: empresaId });
     return this.notasRepo.save(nota);
+  }
+
+  async deleteRecaudo(id: string, empresaId: string) {
+    return this.recaudosRepo.delete({ id, empresa_id: empresaId });
+  }
+
+  async deleteNotaCredito(id: string, empresaId: string) {
+    return this.notasRepo.delete({ id, empresa_id: empresaId });
   }
 
   async getEdadCartera(empresaId: string) {

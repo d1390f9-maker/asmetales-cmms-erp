@@ -22,12 +22,12 @@ export class ContabilidadService {
     return this.cuentasRepo.findOne({ where: { id, empresa_id: empresaId } });
   }
 
-  async createCuenta(empresaId: string, data: Partial<CuentaContable>) {
+  async createCuenta(empresaId: string, data: Record<string, any>) {
     const cuenta = this.cuentasRepo.create({ ...data, empresa_id: empresaId });
     return this.cuentasRepo.save(cuenta);
   }
 
-  async updateCuenta(id: string, empresaId: string, data: Partial<CuentaContable>) {
+  async updateCuenta(id: string, empresaId: string, data: Record<string, any>) {
     await this.cuentasRepo.update({ id, empresa_id: empresaId }, data);
     return this.findCuentaById(id, empresaId);
   }
@@ -43,7 +43,7 @@ export class ContabilidadService {
     return this.asientosRepo.findOne({ where: { id, empresa_id: empresaId } });
   }
 
-  async createAsiento(empresaId: string, data: Partial<AsientoContable>) {
+  async createAsiento(empresaId: string, data: Record<string, any>) {
     const asiento = this.asientosRepo.create({ ...data, empresa_id: empresaId });
     return this.asientosRepo.save(asiento);
   }
@@ -55,9 +55,17 @@ export class ContabilidadService {
     });
   }
 
-  async createMovimiento(empresaId: string, data: Partial<MovimientoContable>) {
+  async createMovimiento(empresaId: string, data: Record<string, any>) {
     const mov = this.movimientosRepo.create({ ...data, empresa_id: empresaId });
     return this.movimientosRepo.save(mov);
+  }
+
+  async deleteCuenta(id: string, empresaId: string) {
+    return this.cuentasRepo.delete({ id, empresa_id: empresaId });
+  }
+
+  async deleteAsiento(id: string, empresaId: string) {
+    return this.asientosRepo.delete({ id, empresa_id: empresaId });
   }
 
   async getBalanceGeneral(empresaId: string) {

@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Body, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CarteraService } from './cartera.service';
-import { Recaudo, NotaCredito } from './cartera.entity';
+import { CreateRecaudoDto, CreateNotaCreditoDto } from './dto/create-cartera.dto';
 
 @ApiTags('Cartera')
 @ApiBearerAuth()
@@ -17,8 +17,13 @@ export class CarteraController {
   }
 
   @Post('recaudos')
-  createRecaudo(@Body() data: Partial<Recaudo>, @Req() req: any) {
+  createRecaudo(@Body() data: CreateRecaudoDto, @Req() req: any) {
     return this.service.createRecaudo(req.user.empresa_id, data);
+  }
+
+  @Delete('recaudos/:id')
+  deleteRecaudo(@Param('id') id: string, @Req() req: any) {
+    return this.service.deleteRecaudo(id, req.user.empresa_id);
   }
 
   @Get('notas-credito')
@@ -27,8 +32,13 @@ export class CarteraController {
   }
 
   @Post('notas-credito')
-  createNota(@Body() data: Partial<NotaCredito>, @Req() req: any) {
+  createNota(@Body() data: CreateNotaCreditoDto, @Req() req: any) {
     return this.service.createNotaCredito(req.user.empresa_id, data);
+  }
+
+  @Delete('notas-credito/:id')
+  deleteNota(@Param('id') id: string, @Req() req: any) {
+    return this.service.deleteNotaCredito(id, req.user.empresa_id);
   }
 
   @Get('edad')
