@@ -25,7 +25,7 @@ cd backend && npm run seed
 - Frontend: http://localhost:4200
 
 ## Login demo
-- Email: admin@asmetales.com
+- Email: admin@asm360.com.co
 - Password: admin123
 
 ## Convenciones

@@ -65,7 +65,7 @@ cd frontend
 npm install
 npm run dev -- -p 4200   # http://localhost:4200
 
-# Login demo: admin@asmetales.com / admin123
+# Login demo: admin@asm360.com.co / admin123
 ```
 
 ---
@@ -93,7 +93,7 @@ cd backend && npm install && npm run seed
 # Frontend: http://localhost:4200
 # Backend API: http://localhost:4100/api
 # Swagger: http://localhost:4100/api/docs
-# Login: admin@asmetales.com / admin123
+# Login: admin@asm360.com.co / admin123
 
 # Detener
 docker compose down

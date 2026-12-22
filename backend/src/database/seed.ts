@@ -54,7 +54,7 @@ async function seed() {
       direccion: 'Cra 68D #24B-86 Bod 123, Bogotá',
       ciudad: 'Bogotá',
       departamento: 'Cundinamarca',
-      email: 'info@asmetales.com',
+      email: 'info@asm360.com.co',
     });
     console.log('Empresa created:', empresa.id);
   }
@@ -84,11 +84,11 @@ async function seed() {
 
   // ── Usuarios ─────────────────────────────────────────────────
   const hash = await bcrypt.hash('admin123', 10);
-  let admin = await usuarioRepo.findOne({ where: { email: 'admin@asmetales.com' } });
+  let admin = await usuarioRepo.findOne({ where: { email: 'admin@asm360.com.co' } });
   if (!admin) {
     admin = await usuarioRepo.save({
       empresa_id: eid, rol_id: rolAdmin.id,
-      nombre: 'Diego Gonzalez', email: 'admin@asmetales.com',
+      nombre: 'Diego Gonzalez', email: 'admin@asm360.com.co',
       password_hash: hash, cargo: 'Director General',
       es_super_admin: true,
     });
@@ -122,20 +122,20 @@ async function seed() {
   }
 
   const hashTec = await bcrypt.hash('tecnico123', 10);
-  let tec1 = await usuarioRepo.findOne({ where: { email: 'carlos.martinez@asmetales.com' } });
+  let tec1 = await usuarioRepo.findOne({ where: { email: 'carlos.martinez@asm360.com.co' } });
   if (!tec1) {
     tec1 = await usuarioRepo.save({
       empresa_id: eid, rol_id: rolTecnico.id,
-      nombre: 'Carlos Martínez', email: 'carlos.martinez@asmetales.com',
+      nombre: 'Carlos Martínez', email: 'carlos.martinez@asm360.com.co',
       password_hash: hashTec, cargo: 'Técnico Senior',
     });
   }
 
-  let tec2 = await usuarioRepo.findOne({ where: { email: 'andres.lopez@asmetales.com' } });
+  let tec2 = await usuarioRepo.findOne({ where: { email: 'andres.lopez@asm360.com.co' } });
   if (!tec2) {
     tec2 = await usuarioRepo.save({
       empresa_id: eid, rol_id: rolTecnico.id,
-      nombre: 'Andrés López', email: 'andres.lopez@asmetales.com',
+      nombre: 'Andrés López', email: 'andres.lopez@asm360.com.co',
       password_hash: hashTec, cargo: 'Técnico de Campo',
     });
   }

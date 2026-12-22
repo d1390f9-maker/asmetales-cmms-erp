@@ -58,7 +58,7 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@asmetales.com"
+              placeholder="admin@asm360.com.co"
               required
             />
             <Input
@@ -77,7 +77,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-4 text-center text-xs text-slate-500">
-          Demo: admin@asmetales.com / admin123
+          Demo: admin@asm360.com.co / admin123
         </p>
       </div>
     </div>
