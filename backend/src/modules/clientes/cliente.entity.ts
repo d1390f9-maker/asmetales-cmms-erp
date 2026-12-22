@@ -33,6 +33,18 @@ export class Cliente {
   @Column({ length: 100, nullable: true })
   pais: string;
 
+  @Column({ length: 20, default: 'NIT' })
+  tipo_documento: string;
+
+  @Column({ length: 50, nullable: true })
+  regimen_tributario: string;
+
+  @Column({ length: 200, nullable: true })
+  responsabilidades_dian: string;
+
+  @Column({ length: 200, nullable: true })
+  actividad_economica: string;
+
   @Column({ type: 'text', nullable: true })
   observaciones: string;
 

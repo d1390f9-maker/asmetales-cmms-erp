@@ -1,67 +1,437 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
-import DataTable from '@/components/ui/data-table';
-import Badge from '@/components/ui/badge';
+import { FileText, Plus, X, Eye, Send, Pencil, Trash2, Search, ChevronDown, Package } from 'lucide-react';
 
 interface Cotizacion {
   id: string;
   consecutivo: string;
-  cliente_nombre: string;
+  cliente_id: string;
+  cliente?: { id: string; nombre: string; nit: string };
   fecha: string;
   vigencia: string;
   estado: string;
+  subtotal: number;
+  iva: number;
   total: number;
-  vendedor: string;
-  [key: string]: unknown;
+  condiciones: string | null;
+  observaciones: string | null;
+  vendedor: string | null;
 }
 
-const demoData: Cotizacion[] = [
-  { id: '1', consecutivo: 'COT-2026-089', cliente_nombre: 'Veolia Colombia S.A.S.', fecha: '2026-12-18', vigencia: '2027-01-18', estado: 'enviada', total: 45800000, vendedor: 'Diego González' },
-  { id: '2', consecutivo: 'COT-2026-090', cliente_nombre: 'Urbaser Panamá S.A.', fecha: '2026-12-20', vigencia: '2027-01-20', estado: 'borrador', total: 128500000, vendedor: 'Diego González' },
-  { id: '3', consecutivo: 'COT-2026-088', cliente_nombre: 'Proactiva Medio Ambiente', fecha: '2026-12-15', vigencia: '2027-01-15', estado: 'aprobada', total: 67200000, vendedor: 'Diego González' },
-  { id: '4', consecutivo: 'COT-2026-085', cliente_nombre: 'Veolia Colombia S.A.S.', fecha: '2026-12-01', vigencia: '2027-01-01', estado: 'rechazada', total: 23400000, vendedor: 'Diego González' },
-];
+interface DetalleLine {
+  id?: string;
+  descripcion: string;
+  cantidad: number;
+  precio_unitario: number;
+  iva_pct: number;
+  producto_id?: string;
+}
+
+interface Cliente { id: string; nombre: string; nit: string }
+interface Producto { id: string; nombre: string; precio_venta: number }
+
+const estadoColor: Record<string, string> = {
+  borrador: 'bg-slate-100 text-slate-700',
+  enviada: 'bg-blue-100 text-blue-700',
+  aprobada: 'bg-green-100 text-green-700',
+  rechazada: 'bg-red-100 text-red-700',
+  vencida: 'bg-orange-100 text-orange-700',
+};
+
+function formatCOP(n: number) {
+  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+}
 
 export default function CotizacionesPage() {
   const [cotizaciones, setCotizaciones] = useState<Cotizacion[]>([]);
+  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [showModal, setShowModal] = useState(false);
+  const [showDetalle, setShowDetalle] = useState<string | null>(null);
+  const [detalleLineas, setDetalleLineas] = useState<DetalleLine[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
-  useEffect(() => {
-    api
-      .get('/cotizaciones')
-      .then((r) => setCotizaciones(r.data))
-      .catch(() => setCotizaciones(demoData))
-      .finally(() => setLoading(false));
+  const [form, setForm] = useState({
+    cliente_id: '', fecha: '', vigencia: '', condiciones: '', observaciones: '', vendedor: '',
+  });
+  const [lineas, setLineas] = useState<DetalleLine[]>([
+    { descripcion: '', cantidad: 1, precio_unitario: 0, iva_pct: 19 },
+  ]);
+
+  const load = useCallback(async () => {
+    try {
+      const [cRes, clRes, pRes] = await Promise.all([
+        api.get('/cotizaciones'),
+        api.get('/clientes'),
+        api.get('/productos').catch(() => ({ data: [] })),
+      ]);
+      setCotizaciones(cRes.data);
+      setClientes(clRes.data);
+      setProductos(pRes.data);
+    } catch { /* ignore */ }
+    setLoading(false);
   }, []);
 
-  const columns = [
-    { key: 'consecutivo', header: 'Consecutivo' },
-    { key: 'cliente_nombre', header: 'Cliente' },
-    { key: 'fecha', header: 'Fecha' },
-    { key: 'vigencia', header: 'Vigencia' },
-    { key: 'estado', header: 'Estado', render: (r: Cotizacion) => <Badge>{r.estado}</Badge> },
-    {
-      key: 'total',
-      header: 'Total',
-      render: (r: Cotizacion) => `$ ${r.total.toLocaleString()}`,
-    },
-    { key: 'vendedor', header: 'Vendedor' },
-  ];
+  useEffect(() => { load(); }, [load]);
+
+  const today = () => new Date().toISOString().slice(0, 10);
+  const addDays = (d: string, n: number) => {
+    const dt = new Date(d); dt.setDate(dt.getDate() + n);
+    return dt.toISOString().slice(0, 10);
+  };
+
+  const openCreate = () => {
+    const f = today();
+    setForm({ cliente_id: '', fecha: f, vigencia: addDays(f, 30), condiciones: 'Precios en COP, incluyen IVA. Vigencia 30 días calendario.', observaciones: '', vendedor: '' });
+    setLineas([{ descripcion: '', cantidad: 1, precio_unitario: 0, iva_pct: 19 }]);
+    setError('');
+    setShowModal(true);
+  };
+
+  const addLinea = () => setLineas([...lineas, { descripcion: '', cantidad: 1, precio_unitario: 0, iva_pct: 19 }]);
+  const removeLinea = (i: number) => setLineas(lineas.filter((_, idx) => idx !== i));
+  const updateLinea = (i: number, field: keyof DetalleLine, value: any) => {
+    const next = [...lineas];
+    (next[i] as any)[field] = value;
+    setLineas(next);
+  };
+
+  const selectProducto = (i: number, prodId: string) => {
+    const p = productos.find(x => x.id === prodId);
+    if (p) {
+      const next = [...lineas];
+      next[i] = { ...next[i], producto_id: p.id, descripcion: p.nombre, precio_unitario: Number(p.precio_venta) };
+      setLineas(next);
+    }
+  };
+
+  const subtotalLineas = lineas.reduce((s, l) => s + l.cantidad * l.precio_unitario, 0);
+  const ivaLineas = lineas.reduce((s, l) => s + l.cantidad * l.precio_unitario * (l.iva_pct / 100), 0);
+  const totalLineas = subtotalLineas + ivaLineas;
+
+  const handleSubmit = async () => {
+    if (!form.cliente_id || lineas.every(l => !l.descripcion)) return;
+    setSaving(true); setError('');
+    try {
+      await api.post('/cotizaciones', {
+        ...form,
+        detalle: lineas.filter(l => l.descripcion).map(l => ({
+          descripcion: l.descripcion,
+          cantidad: l.cantidad,
+          precio_unitario: l.precio_unitario,
+          iva_pct: l.iva_pct,
+          producto_id: l.producto_id || undefined,
+        })),
+      });
+      setShowModal(false);
+      await load();
+    } catch (err: any) { setError(err?.response?.data?.message || 'Error al crear'); }
+    setSaving(false);
+  };
+
+  const cambiarEstado = async (id: string, estado: string) => {
+    try {
+      await api.put(`/cotizaciones/${id}`, { estado });
+      await load();
+    } catch (err: any) { alert(err?.response?.data?.message || 'Error'); }
+  };
+
+  const verDetalle = async (id: string) => {
+    try {
+      const res = await api.get(`/cotizaciones/${id}/detalle`);
+      setDetalleLineas(res.data);
+      setShowDetalle(id);
+    } catch { /* ignore */ }
+  };
+
+  const filtered = cotizaciones.filter(c => {
+    const q = search.toLowerCase();
+    return !q || c.consecutivo?.toLowerCase().includes(q) ||
+      c.cliente?.nombre?.toLowerCase().includes(q) ||
+      c.vendedor?.toLowerCase().includes(q);
+  });
+
+  const totalCotizado = cotizaciones.reduce((s, c) => s + Number(c.total), 0);
+  const aprobadas = cotizaciones.filter(c => c.estado === 'aprobada');
+  const totalAprobado = aprobadas.reduce((s, c) => s + Number(c.total), 0);
 
   if (loading) {
     return <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>;
   }
 
   return (
-    <div>
-      <h1 className="mb-6 text-2xl font-bold text-slate-900">Cotizaciones</h1>
-      <DataTable
-        columns={columns}
-        data={cotizaciones}
-        searchKeys={['consecutivo', 'cliente_nombre', 'vendedor']}
-      />
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Cotizaciones</h1>
+          <p className="text-sm text-slate-500">Gestión de propuestas comerciales y cotizaciones</p>
+        </div>
+        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+          <Plus size={16} /> Nueva Cotización
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+        {[
+          { label: 'Total Cotizaciones', value: cotizaciones.length.toString(), color: 'text-blue-600' },
+          { label: 'Valor Cotizado', value: formatCOP(totalCotizado), color: 'text-slate-700' },
+          { label: 'Aprobadas', value: aprobadas.length.toString(), color: 'text-green-600' },
+          { label: 'Valor Aprobado', value: formatCOP(totalAprobado), color: 'text-green-600' },
+        ].map(s => (
+          <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">{s.label}</p>
+            <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-xl border bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b px-6 py-4">
+          <h2 className="font-semibold text-slate-900">Listado de Cotizaciones</h2>
+          <div className="relative">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar..." className="rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-64" />
+          </div>
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="p-8 text-center">
+            <FileText size={48} className="mx-auto text-slate-300" />
+            <p className="mt-2 text-slate-500">No hay cotizaciones</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                <tr>
+                  <th className="px-6 py-3">No.</th>
+                  <th className="px-6 py-3">Cliente</th>
+                  <th className="px-6 py-3">Fecha</th>
+                  <th className="px-6 py-3">Vigencia</th>
+                  <th className="px-6 py-3 text-right">Subtotal</th>
+                  <th className="px-6 py-3 text-right">IVA</th>
+                  <th className="px-6 py-3 text-right">Total</th>
+                  <th className="px-6 py-3">Estado</th>
+                  <th className="px-6 py-3">Vendedor</th>
+                  <th className="px-6 py-3">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {filtered.map(c => (
+                  <tr key={c.id} className="hover:bg-slate-50">
+                    <td className="px-6 py-3 font-mono text-xs font-medium">{c.consecutivo}</td>
+                    <td className="px-6 py-3">{c.cliente?.nombre || '-'}</td>
+                    <td className="px-6 py-3">{new Date(c.fecha).toLocaleDateString('es-CO')}</td>
+                    <td className="px-6 py-3">{c.vigencia ? new Date(c.vigencia).toLocaleDateString('es-CO') : '-'}</td>
+                    <td className="px-6 py-3 text-right font-mono">{formatCOP(Number(c.subtotal))}</td>
+                    <td className="px-6 py-3 text-right font-mono">{formatCOP(Number(c.iva))}</td>
+                    <td className="px-6 py-3 text-right font-mono font-medium">{formatCOP(Number(c.total))}</td>
+                    <td className="px-6 py-3">
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${estadoColor[c.estado] || 'bg-slate-100'}`}>{c.estado}</span>
+                    </td>
+                    <td className="px-6 py-3 text-xs text-slate-500">{c.vendedor || '-'}</td>
+                    <td className="px-6 py-3">
+                      <div className="flex items-center gap-1">
+                        <button onClick={() => verDetalle(c.id)} className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-blue-600" title="Ver detalle">
+                          <Eye size={14} />
+                        </button>
+                        {c.estado === 'borrador' && (
+                          <button onClick={() => cambiarEstado(c.id, 'enviada')} className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-blue-600" title="Enviar">
+                            <Send size={14} />
+                          </button>
+                        )}
+                        {c.estado === 'enviada' && (
+                          <>
+                            <button onClick={() => cambiarEstado(c.id, 'aprobada')} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-green-700 bg-green-50 hover:bg-green-100">Aprobar</button>
+                            <button onClick={() => cambiarEstado(c.id, 'rechazada')} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-red-700 bg-red-50 hover:bg-red-100">Rechazar</button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Modal crear cotización */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="w-full max-w-4xl rounded-xl bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b px-6 py-4">
+              <h2 className="text-lg font-bold text-slate-900">Nueva Cotización</h2>
+              <button onClick={() => setShowModal(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"><X size={20} /></button>
+            </div>
+            <div className="max-h-[70vh] overflow-y-auto p-6">
+              {error && <p className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{error}</p>}
+
+              <div className="mb-5 grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Cliente *</label>
+                  <select value={form.cliente_id} onChange={e => setForm({...form, cliente_id: e.target.value})}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <option value="">Seleccionar...</option>
+                    {clientes.map(cl => <option key={cl.id} value={cl.id}>{cl.nombre} — {cl.nit}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Vendedor</label>
+                  <input value={form.vendedor} onChange={e => setForm({...form, vendedor: e.target.value})}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="Nombre del vendedor" />
+                </div>
+              </div>
+              <div className="mb-5 grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Fecha</label>
+                  <input type="date" value={form.fecha} onChange={e => setForm({...form, fecha: e.target.value})}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Vigencia</label>
+                  <input type="date" value={form.vigencia} onChange={e => setForm({...form, vigencia: e.target.value})}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-sm font-semibold text-slate-700">Ítems de la Cotización</label>
+                  <button type="button" onClick={addLinea} className="flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                    <Plus size={12} /> Agregar ítem
+                  </button>
+                </div>
+                <div className="rounded-lg border border-slate-200 overflow-hidden">
+                  <table className="w-full text-xs">
+                    <thead className="bg-slate-50 text-[10px] uppercase text-slate-500">
+                      <tr>
+                        <th className="px-3 py-2 text-left w-16">Producto</th>
+                        <th className="px-3 py-2 text-left">Descripción</th>
+                        <th className="px-3 py-2 text-center w-20">Cant.</th>
+                        <th className="px-3 py-2 text-right w-28">Precio Unit.</th>
+                        <th className="px-3 py-2 text-center w-16">IVA %</th>
+                        <th className="px-3 py-2 text-right w-28">Subtotal</th>
+                        <th className="px-3 py-2 w-10"></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {lineas.map((l, i) => (
+                        <tr key={i}>
+                          <td className="px-2 py-1.5">
+                            {productos.length > 0 ? (
+                              <select onChange={e => selectProducto(i, e.target.value)}
+                                className="w-full rounded border px-1 py-1 text-xs outline-none">
+                                <option value="">--</option>
+                                {productos.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                              </select>
+                            ) : <span className="text-slate-400">-</span>}
+                          </td>
+                          <td className="px-2 py-1.5">
+                            <input value={l.descripcion} onChange={e => updateLinea(i, 'descripcion', e.target.value)}
+                              className="w-full rounded border px-2 py-1 text-xs outline-none focus:border-blue-400" placeholder="Descripción del ítem" />
+                          </td>
+                          <td className="px-2 py-1.5">
+                            <input type="number" min={1} value={l.cantidad} onChange={e => updateLinea(i, 'cantidad', Number(e.target.value))}
+                              className="w-full rounded border px-2 py-1 text-xs text-center outline-none focus:border-blue-400" />
+                          </td>
+                          <td className="px-2 py-1.5">
+                            <input type="number" min={0} value={l.precio_unitario || ''} onChange={e => updateLinea(i, 'precio_unitario', Number(e.target.value))}
+                              className="w-full rounded border px-2 py-1 text-xs text-right outline-none focus:border-blue-400" placeholder="0" />
+                          </td>
+                          <td className="px-2 py-1.5">
+                            <input type="number" min={0} max={19} value={l.iva_pct} onChange={e => updateLinea(i, 'iva_pct', Number(e.target.value))}
+                              className="w-full rounded border px-2 py-1 text-xs text-center outline-none focus:border-blue-400" />
+                          </td>
+                          <td className="px-2 py-1.5 text-right font-mono">{formatCOP(l.cantidad * l.precio_unitario)}</td>
+                          <td className="px-2 py-1.5">
+                            {lineas.length > 1 && (
+                              <button onClick={() => removeLinea(i)} className="rounded p-0.5 text-slate-400 hover:text-red-500"><Trash2 size={12} /></button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="mt-3 flex justify-end">
+                  <div className="w-64 rounded-lg bg-slate-50 p-3 text-sm">
+                    <div className="flex justify-between"><span className="text-slate-500">Subtotal</span><span className="font-mono">{formatCOP(subtotalLineas)}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-500">IVA</span><span className="font-mono">+ {formatCOP(ivaLineas)}</span></div>
+                    <div className="mt-1 flex justify-between border-t pt-1 font-bold"><span>Total</span><span className="font-mono">{formatCOP(totalLineas)}</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Condiciones comerciales</label>
+                <textarea value={form.condiciones} onChange={e => setForm({...form, condiciones: e.target.value})} rows={2}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Observaciones</label>
+                <textarea value={form.observaciones} onChange={e => setForm({...form, observaciones: e.target.value})} rows={2}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 border-t px-6 py-4">
+              <button onClick={() => setShowModal(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+              <button onClick={handleSubmit} disabled={saving || !form.cliente_id}
+                className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors">
+                {saving ? 'Guardando...' : 'Crear Cotización'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal detalle */}
+      {showDetalle && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-2xl rounded-xl bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b px-6 py-4">
+              <h2 className="text-lg font-bold text-slate-900">Detalle de Cotización</h2>
+              <button onClick={() => setShowDetalle(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"><X size={20} /></button>
+            </div>
+            <div className="p-6">
+              {detalleLineas.length === 0 ? (
+                <p className="text-center text-sm text-slate-500">No hay líneas de detalle</p>
+              ) : (
+                <table className="w-full text-sm">
+                  <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
+                    <tr>
+                      <th className="px-4 py-2 text-left">Descripción</th>
+                      <th className="px-4 py-2 text-center">Cant.</th>
+                      <th className="px-4 py-2 text-right">Precio Unit.</th>
+                      <th className="px-4 py-2 text-center">IVA %</th>
+                      <th className="px-4 py-2 text-right">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {detalleLineas.map((l, i) => (
+                      <tr key={i}>
+                        <td className="px-4 py-2">{l.descripcion}</td>
+                        <td className="px-4 py-2 text-center">{l.cantidad}</td>
+                        <td className="px-4 py-2 text-right font-mono">{formatCOP(Number(l.precio_unitario))}</td>
+                        <td className="px-4 py-2 text-center">{l.iva_pct}%</td>
+                        <td className="px-4 py-2 text-right font-mono font-medium">{formatCOP(Number(l.cantidad) * Number(l.precio_unitario))}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+            <div className="flex justify-end border-t px-6 py-4">
+              <button onClick={() => setShowDetalle(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cerrar</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

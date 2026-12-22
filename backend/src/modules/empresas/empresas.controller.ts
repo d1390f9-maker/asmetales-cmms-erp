@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Put, Param, Body, UseGuards, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Put, Param, Body, Req, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { EmpresasService } from './empresas.service';
-import { CreateEmpresaDto, UpdateEmpresaDto } from './dto/create-empresa.dto';
+import { CreateEmpresaDto, UpdateEmpresaDto, UpdateConfigDianDto } from './dto/create-empresa.dto';
 
 @ApiTags('Empresas')
 @ApiBearerAuth()
@@ -15,6 +15,18 @@ export class EmpresasController {
   @ApiOperation({ summary: 'Listar empresas' })
   findAll() {
     return this.service.findAll();
+  }
+
+  @Get('mi-empresa')
+  @ApiOperation({ summary: 'Obtener empresa del usuario autenticado' })
+  getMiEmpresa(@Req() req: any) {
+    return this.service.findOne(req.user.empresa_id);
+  }
+
+  @Put('configuracion-dian')
+  @ApiOperation({ summary: 'Actualizar configuración DIAN de la empresa del usuario' })
+  updateConfigDian(@Req() req: any, @Body() dto: UpdateConfigDianDto) {
+    return this.service.update(req.user.empresa_id, dto as any);
   }
 
   @Get(':id')

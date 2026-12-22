@@ -1,83 +1,363 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
-import DataTable from '@/components/ui/data-table';
+import { Package, Plus, X, Search, ArrowUpCircle, ArrowDownCircle, AlertTriangle } from 'lucide-react';
 
-interface Producto {
-  codigo: string;
-  nombre: string;
-  categoria: string;
-  unidad_medida: string;
-  precio_unitario: string | number;
-}
-
+interface Producto { id: string; codigo: string; nombre: string; categoria: string; unidad_medida: string; precio_venta: number }
 interface Item {
   id: string;
+  producto_id: string;
   bodega: string;
-  cantidad: string | number;
-  stock_minimo: string | number;
-  stock_maximo: string | number;
+  cantidad: number;
+  stock_minimo: number;
+  stock_maximo: number;
+  ubicacion: string | null;
   producto?: Producto;
-  [key: string]: unknown;
 }
+interface Valorizacion { producto_id: string; nombre: string; codigo: string; cantidad: number; costo_promedio: number; valor_total: number }
 
-const demoData: Item[] = [
-  { id: '1', bodega: 'Principal', cantidad: 24, stock_minimo: 10, stock_maximo: 50, producto: { codigo: 'REP-001', nombre: 'Aceite hidráulico ISO 46', categoria: 'Lubricantes', unidad_medida: 'gal', precio_unitario: 85000 } },
-  { id: '2', bodega: 'Principal', cantidad: 3, stock_minimo: 5, stock_maximo: 20, producto: { codigo: 'REP-002', nombre: 'Filtro hidráulico Backhus', categoria: 'Filtros', unidad_medida: 'und', precio_unitario: 320000 } },
-  { id: '3', bodega: 'Principal', cantidad: 1, stock_minimo: 2, stock_maximo: 10, producto: { codigo: 'REP-003', nombre: 'Cadena de orugas 600mm', categoria: 'Tren de rodaje', unidad_medida: 'und', precio_unitario: 4500000 } },
-];
+function formatCOP(n: number) {
+  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+}
 
 export default function InventarioPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [showMovimiento, setShowMovimiento] = useState(false);
+  const [showCreate, setShowCreate] = useState(false);
+  const [productos, setProductos] = useState<Producto[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [valorizacion, setValorizacion] = useState<{ items: Valorizacion[]; total: number } | null>(null);
+  const [tab, setTab] = useState<'stock' | 'valorizacion'>('stock');
 
-  useEffect(() => {
-    api
-      .get('/inventario')
-      .then((r) => setItems(r.data))
-      .catch(() => setItems(demoData))
-      .finally(() => setLoading(false));
+  const [movForm, setMovForm] = useState({ producto_id: '', tipo: 'entrada', cantidad: 0, costo_unitario: 0, referencia: '', observaciones: '' });
+  const [createForm, setCreateForm] = useState({ producto_id: '', bodega: 'Principal', stock_minimo: 0, stock_maximo: 0, ubicacion: '' });
+
+  const load = useCallback(async () => {
+    try {
+      const [iRes, pRes] = await Promise.all([api.get('/inventario'), api.get('/productos').catch(() => ({ data: [] }))]);
+      setItems(iRes.data);
+      setProductos(pRes.data);
+    } catch { /* ignore */ }
+    setLoading(false);
   }, []);
 
-  const columns = [
-    { key: 'codigo', header: 'Codigo', render: (r: Item) => r.producto?.codigo || '-' },
-    { key: 'nombre', header: 'Producto', render: (r: Item) => r.producto?.nombre || '-' },
-    { key: 'categoria', header: 'Categoria', render: (r: Item) => r.producto?.categoria || '-' },
-    { key: 'bodega', header: 'Bodega' },
-    {
-      key: 'cantidad',
-      header: 'Stock',
-      render: (r: Item) => {
-        const cant = Number(r.cantidad);
-        const min = Number(r.stock_minimo);
-        return (
-          <span className={cant <= min ? 'font-bold text-red-600' : 'text-slate-900'}>
-            {cant} {r.producto?.unidad_medida || ''}
-          </span>
-        );
-      },
-    },
-    { key: 'stock_minimo', header: 'Minimo', render: (r: Item) => Number(r.stock_minimo) },
-    {
-      key: 'precio_unitario',
-      header: 'Precio unit.',
-      render: (r: Item) => `$ ${Number(r.producto?.precio_unitario || 0).toLocaleString()}`,
-    },
-  ];
+  useEffect(() => { load(); }, [load]);
+
+  const loadValorizacion = async () => {
+    try {
+      const res = await api.get('/inventario/valorizacion/resumen');
+      setValorizacion(res.data);
+    } catch { /* ignore */ }
+  };
+
+  useEffect(() => { if (tab === 'valorizacion' && !valorizacion) loadValorizacion(); }, [tab]);
+
+  const handleMovimiento = async () => {
+    setSaving(true); setError('');
+    try {
+      await api.post('/inventario/movimiento', movForm);
+      setShowMovimiento(false);
+      await load();
+    } catch (err: any) { setError(err?.response?.data?.message || 'Error'); }
+    setSaving(false);
+  };
+
+  const handleCreate = async () => {
+    setSaving(true); setError('');
+    try {
+      await api.post('/inventario', createForm);
+      setShowCreate(false);
+      await load();
+    } catch (err: any) { setError(err?.response?.data?.message || 'Error'); }
+    setSaving(false);
+  };
+
+  const filtered = items.filter(i => {
+    const q = search.toLowerCase();
+    return !q || i.producto?.nombre?.toLowerCase().includes(q) || i.producto?.codigo?.toLowerCase().includes(q) || i.bodega?.toLowerCase().includes(q);
+  });
+
+  const totalItems = items.length;
+  const lowStock = items.filter(i => Number(i.cantidad) <= Number(i.stock_minimo) && Number(i.stock_minimo) > 0);
+  const totalUnidades = items.reduce((s, i) => s + Number(i.cantidad), 0);
 
   if (loading) {
     return <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>;
   }
 
   return (
-    <div>
-      <h1 className="mb-6 text-2xl font-bold text-slate-900">Inventario</h1>
-      <DataTable
-        columns={columns}
-        data={items}
-        searchKeys={['bodega']}
-      />
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Inventario</h1>
+          <p className="text-sm text-slate-500">Control de existencias, movimientos y valorización</p>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => { setMovForm({ producto_id: '', tipo: 'entrada', cantidad: 0, costo_unitario: 0, referencia: '', observaciones: '' }); setError(''); setShowMovimiento(true); }}
+            className="flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+            <ArrowUpCircle size={16} /> Movimiento
+          </button>
+          <button onClick={() => { setCreateForm({ producto_id: '', bodega: 'Principal', stock_minimo: 0, stock_maximo: 0, ubicacion: '' }); setError(''); setShowCreate(true); }}
+            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+            <Plus size={16} /> Nuevo Registro
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+        {[
+          { label: 'Productos en Stock', value: totalItems.toString(), color: 'text-blue-600' },
+          { label: 'Total Unidades', value: totalUnidades.toLocaleString(), color: 'text-slate-700' },
+          { label: 'Stock Bajo', value: lowStock.length.toString(), color: lowStock.length > 0 ? 'text-red-600' : 'text-green-600' },
+          { label: 'Bodegas', value: new Set(items.map(i => i.bodega)).size.toString(), color: 'text-purple-600' },
+        ].map(s => (
+          <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">{s.label}</p>
+            <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
+        {(['stock', 'valorizacion'] as const).map(t => (
+          <button key={t} onClick={() => setTab(t)}
+            className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors ${tab === t ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+            {t === 'stock' ? 'Existencias' : 'Valorización'}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'stock' && (
+        <div className="rounded-xl border bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b px-6 py-4">
+            <h2 className="font-semibold text-slate-900">Existencias por Producto</h2>
+            <div className="relative">
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar producto..." className="rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 w-64" />
+            </div>
+          </div>
+
+          {filtered.length === 0 ? (
+            <div className="p-8 text-center">
+              <Package size={48} className="mx-auto text-slate-300" />
+              <p className="mt-2 text-slate-500">No hay registros de inventario</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                  <tr>
+                    <th className="px-6 py-3">Código</th>
+                    <th className="px-6 py-3">Producto</th>
+                    <th className="px-6 py-3">Categoría</th>
+                    <th className="px-6 py-3">Bodega</th>
+                    <th className="px-6 py-3 text-center">Stock</th>
+                    <th className="px-6 py-3 text-center">Mínimo</th>
+                    <th className="px-6 py-3 text-center">Máximo</th>
+                    <th className="px-6 py-3">Ubicación</th>
+                    <th className="px-6 py-3">Estado</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {filtered.map(i => {
+                    const cant = Number(i.cantidad);
+                    const min = Number(i.stock_minimo);
+                    const isLow = min > 0 && cant <= min;
+                    return (
+                      <tr key={i.id} className="hover:bg-slate-50">
+                        <td className="px-6 py-3 font-mono text-xs">{i.producto?.codigo || '-'}</td>
+                        <td className="px-6 py-3 font-medium">{i.producto?.nombre || '-'}</td>
+                        <td className="px-6 py-3 text-xs text-slate-500">{i.producto?.categoria || '-'}</td>
+                        <td className="px-6 py-3">{i.bodega}</td>
+                        <td className={`px-6 py-3 text-center font-mono font-medium ${isLow ? 'text-red-600' : ''}`}>
+                          {cant} {i.producto?.unidad_medida || ''}
+                        </td>
+                        <td className="px-6 py-3 text-center font-mono text-xs text-slate-500">{min}</td>
+                        <td className="px-6 py-3 text-center font-mono text-xs text-slate-500">{Number(i.stock_maximo)}</td>
+                        <td className="px-6 py-3 text-xs text-slate-500">{i.ubicacion || '-'}</td>
+                        <td className="px-6 py-3">
+                          {isLow ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700">
+                              <AlertTriangle size={10} /> Bajo
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-medium text-green-700">OK</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'valorizacion' && (
+        <div className="rounded-xl border bg-white shadow-sm">
+          <div className="border-b px-6 py-4">
+            <h2 className="font-semibold text-slate-900">Valorización del Inventario</h2>
+          </div>
+          {valorizacion ? (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                    <tr>
+                      <th className="px-6 py-3">Código</th>
+                      <th className="px-6 py-3">Producto</th>
+                      <th className="px-6 py-3 text-right">Cantidad</th>
+                      <th className="px-6 py-3 text-right">Costo Promedio</th>
+                      <th className="px-6 py-3 text-right">Valor Total</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {(valorizacion.items || []).map((v, i) => (
+                      <tr key={i} className="hover:bg-slate-50">
+                        <td className="px-6 py-3 font-mono text-xs">{v.codigo}</td>
+                        <td className="px-6 py-3">{v.nombre}</td>
+                        <td className="px-6 py-3 text-right font-mono">{Number(v.cantidad)}</td>
+                        <td className="px-6 py-3 text-right font-mono">{formatCOP(Number(v.costo_promedio))}</td>
+                        <td className="px-6 py-3 text-right font-mono font-medium">{formatCOP(Number(v.valor_total))}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="border-t bg-slate-50 font-bold">
+                    <tr>
+                      <td colSpan={4} className="px-6 py-3 text-right">Total Valorización</td>
+                      <td className="px-6 py-3 text-right font-mono">{formatCOP(valorizacion.total || 0)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </>
+          ) : (
+            <div className="p-8 text-center text-slate-500">Cargando valorización...</div>
+          )}
+        </div>
+      )}
+
+      {/* Modal movimiento */}
+      {showMovimiento && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b px-6 py-4">
+              <h2 className="text-lg font-bold text-slate-900">Registrar Movimiento</h2>
+              <button onClick={() => setShowMovimiento(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"><X size={20} /></button>
+            </div>
+            <div className="p-6 space-y-4">
+              {error && <p className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{error}</p>}
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Producto *</label>
+                <select value={movForm.producto_id} onChange={e => setMovForm({...movForm, producto_id: e.target.value})}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500">
+                  <option value="">Seleccionar...</option>
+                  {productos.map(p => <option key={p.id} value={p.id}>{p.codigo} — {p.nombre}</option>)}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Tipo</label>
+                  <select value={movForm.tipo} onChange={e => setMovForm({...movForm, tipo: e.target.value})}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500">
+                    <option value="entrada">Entrada</option>
+                    <option value="salida">Salida</option>
+                    <option value="ajuste">Ajuste</option>
+                    <option value="devolucion">Devolución</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Cantidad *</label>
+                  <input type="number" min={1} value={movForm.cantidad || ''} onChange={e => setMovForm({...movForm, cantidad: Number(e.target.value)})}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Costo Unitario (para entradas)</label>
+                <input type="number" min={0} value={movForm.costo_unitario || ''} onChange={e => setMovForm({...movForm, costo_unitario: Number(e.target.value)})}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" placeholder="0" />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Referencia</label>
+                <input value={movForm.referencia} onChange={e => setMovForm({...movForm, referencia: e.target.value})}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" placeholder="OC-001, OT-001, etc." />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Observaciones</label>
+                <textarea value={movForm.observaciones} onChange={e => setMovForm({...movForm, observaciones: e.target.value})} rows={2}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 border-t px-6 py-4">
+              <button onClick={() => setShowMovimiento(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+              <button onClick={handleMovimiento} disabled={saving || !movForm.producto_id || !movForm.cantidad}
+                className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+                {saving ? 'Registrando...' : 'Registrar Movimiento'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal nuevo registro */}
+      {showCreate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b px-6 py-4">
+              <h2 className="text-lg font-bold text-slate-900">Nuevo Registro de Inventario</h2>
+              <button onClick={() => setShowCreate(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"><X size={20} /></button>
+            </div>
+            <div className="p-6 space-y-4">
+              {error && <p className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{error}</p>}
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Producto *</label>
+                <select value={createForm.producto_id} onChange={e => setCreateForm({...createForm, producto_id: e.target.value})}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500">
+                  <option value="">Seleccionar...</option>
+                  {productos.map(p => <option key={p.id} value={p.id}>{p.codigo} — {p.nombre}</option>)}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Bodega</label>
+                  <input value={createForm.bodega} onChange={e => setCreateForm({...createForm, bodega: e.target.value})}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Ubicación</label>
+                  <input value={createForm.ubicacion} onChange={e => setCreateForm({...createForm, ubicacion: e.target.value})}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" placeholder="Estante A-3" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Stock Mínimo</label>
+                  <input type="number" min={0} value={createForm.stock_minimo} onChange={e => setCreateForm({...createForm, stock_minimo: Number(e.target.value)})}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Stock Máximo</label>
+                  <input type="number" min={0} value={createForm.stock_maximo} onChange={e => setCreateForm({...createForm, stock_maximo: Number(e.target.value)})}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" />
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 border-t px-6 py-4">
+              <button onClick={() => setShowCreate(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+              <button onClick={handleCreate} disabled={saving || !createForm.producto_id}
+                className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+                {saving ? 'Guardando...' : 'Crear Registro'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

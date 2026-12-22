@@ -10,6 +10,10 @@ export class CreateClienteDto {
   @ApiProperty({ required: false }) @IsString() @IsOptional() direccion?: string;
   @ApiProperty({ required: false }) @IsString() @IsOptional() ciudad?: string;
   @ApiProperty({ required: false }) @IsString() @IsOptional() pais?: string;
+  @ApiProperty({ required: false }) @IsString() @IsOptional() tipo_documento?: string;
+  @ApiProperty({ required: false }) @IsString() @IsOptional() regimen_tributario?: string;
+  @ApiProperty({ required: false }) @IsString() @IsOptional() responsabilidades_dian?: string;
+  @ApiProperty({ required: false }) @IsString() @IsOptional() actividad_economica?: string;
   @ApiProperty({ required: false }) @IsString() @IsOptional() observaciones?: string;
   empresa_id?: string;
 }
@@ -23,5 +27,9 @@ export class UpdateClienteDto {
   @IsString() @IsOptional() direccion?: string;
   @IsString() @IsOptional() ciudad?: string;
   @IsString() @IsOptional() pais?: string;
+  @IsString() @IsOptional() tipo_documento?: string;
+  @IsString() @IsOptional() regimen_tributario?: string;
+  @IsString() @IsOptional() responsabilidades_dian?: string;
+  @IsString() @IsOptional() actividad_economica?: string;
   @IsString() @IsOptional() observaciones?: string;
 }

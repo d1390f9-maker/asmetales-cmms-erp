@@ -33,6 +33,48 @@ export class Empresa {
   @Column({ length: 500, nullable: true })
   logo_url: string;
 
+  @Column({ length: 50, default: 'Responsable de IVA' })
+  regimen_tributario: string;
+
+  @Column({ type: 'text', nullable: true })
+  responsabilidades_dian: string;
+
+  @Column({ length: 200, nullable: true })
+  actividades_economicas: string;
+
+  @Column({ length: 10, nullable: true })
+  codigo_municipio_dian: string;
+
+  @Column({ length: 50, default: 'Persona Jurídica' })
+  tipo_contribuyente: string;
+
+  @Column({ length: 1, nullable: true })
+  digito_verificacion: string;
+
+  @Column({ length: 200, nullable: true })
+  representante_legal: string;
+
+  @Column({ length: 20, nullable: true })
+  representante_legal_cc: string;
+
+  @Column({ length: 100, nullable: true })
+  software_id_dian: string;
+
+  @Column({ length: 100, nullable: true })
+  software_pin_dian: string;
+
+  @Column({ length: 20, default: 'pruebas' })
+  ambiente_dian: string;
+
+  @Column({ length: 200, nullable: true })
+  certificado_digital_nombre: string;
+
+  @Column({ length: 10, default: 'FV' })
+  prefijo_facturacion: string;
+
+  @Column({ length: 50, nullable: true })
+  numero_resolucion_vigente: string;
+
   @Column({ default: true })
   activa: boolean;
 

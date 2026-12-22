@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { BookOpen, Plus, ChevronRight, X } from 'lucide-react';
+import api from '@/lib/api';
+import { BookOpen, Plus, X, FileText, Calculator, BookMarked, Search, Pencil, Trash2, Check, AlertCircle } from 'lucide-react';
 
 interface Cuenta {
   id: string;
@@ -15,6 +16,46 @@ interface Cuenta {
   activo: boolean;
 }
 
+interface Asiento {
+  id: string;
+  numero: number;
+  fecha: string;
+  tipo: string;
+  descripcion: string;
+  estado: string;
+  referencia: string | null;
+}
+
+interface BalanceFila {
+  cuenta_id: string;
+  codigo: string;
+  nombre: string;
+  tipo: string;
+  naturaleza: string;
+  nivel: number;
+  total_debito: number;
+  total_credito: number;
+  saldo: number;
+}
+
+interface LibroLinea {
+  id: string;
+  fecha: string;
+  asiento: number;
+  referencia: string | null;
+  descripcion: string;
+  debito: number;
+  credito: number;
+  saldo: number;
+}
+
+interface MovimientoLinea {
+  cuenta_id: string;
+  debito: number;
+  credito: number;
+  descripcion: string;
+}
+
 const tipoColor: Record<string, string> = {
   activo: 'bg-blue-100 text-blue-800',
   pasivo: 'bg-red-100 text-red-800',
@@ -24,164 +65,560 @@ const tipoColor: Record<string, string> = {
   costo: 'bg-yellow-100 text-yellow-800',
 };
 
-const API = process.env.NEXT_PUBLIC_API_URL;
+const estadoColor: Record<string, string> = {
+  borrador: 'bg-yellow-100 text-yellow-800',
+  aprobado: 'bg-green-100 text-green-800',
+};
+
+function formatCOP(n: number) {
+  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+}
+
+type Tab = 'cuentas' | 'asientos' | 'balance' | 'libro';
+
+const TABS: { key: Tab; label: string; icon: React.ReactNode }[] = [
+  { key: 'cuentas', label: 'Plan de Cuentas', icon: <BookOpen size={16} /> },
+  { key: 'asientos', label: 'Asientos Contables', icon: <FileText size={16} /> },
+  { key: 'balance', label: 'Balance de Prueba', icon: <Calculator size={16} /> },
+  { key: 'libro', label: 'Libro Mayor', icon: <BookMarked size={16} /> },
+];
 
 export default function ContabilidadPage() {
+  const [tab, setTab] = useState<Tab>('cuentas');
   const [cuentas, setCuentas] = useState<Cuenta[]>([]);
+  const [asientos, setAsientos] = useState<Asiento[]>([]);
+  const [balanceFilas, setBalanceFilas] = useState<BalanceFila[]>([]);
+  const [balanceTotales, setBalanceTotales] = useState({ debito: 0, credito: 0 });
+  const [balanceCuadre, setBalanceCuadre] = useState(true);
+  const [libroLineas, setLibroLineas] = useState<LibroLinea[]>([]);
+  const [libroCuenta, setLibroCuenta] = useState<{ codigo: string; nombre: string; naturaleza: string } | null>(null);
+  const [libroCuentaId, setLibroCuentaId] = useState('');
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [form, setForm] = useState({
+  const [search, setSearch] = useState('');
+
+  // Cuenta modal
+  const [showCuentaModal, setShowCuentaModal] = useState(false);
+  const [editingCuenta, setEditingCuenta] = useState<Cuenta | null>(null);
+  const [cuentaForm, setCuentaForm] = useState({
     codigo: '', nombre: '', tipo: 'activo', naturaleza: 'debito',
     grupo_niif: '', nivel: 1, permite_movimiento: true,
   });
+  const [cuentaSaving, setCuentaSaving] = useState(false);
+  const [cuentaError, setCuentaError] = useState('');
 
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+  // Asiento modal
+  const [showAsientoModal, setShowAsientoModal] = useState(false);
+  const [asientoForm, setAsientoForm] = useState({
+    tipo: 'diario', fecha: '', descripcion: '', referencia: '',
+  });
+  const [movimientos, setMovimientos] = useState<MovimientoLinea[]>([
+    { cuenta_id: '', debito: 0, credito: 0, descripcion: '' },
+    { cuenta_id: '', debito: 0, credito: 0, descripcion: '' },
+  ]);
+  const [asientoSaving, setAsientoSaving] = useState(false);
+  const [asientoError, setAsientoError] = useState('');
 
-  const loadCuentas = useCallback(() => {
-    if (!token) return;
-    setLoading(true);
-    fetch(`${API}/contabilidad/cuentas`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => r.json())
-      .then((data) => setCuentas(Array.isArray(data) ? data : []))
-      .catch(() => setCuentas([]))
-      .finally(() => setLoading(false));
-  }, [token]);
-
-  useEffect(() => { loadCuentas(); }, [loadCuentas]);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setError('');
+  const loadCuentas = useCallback(async () => {
     try {
-      const res = await fetch(`${API}/contabilidad/cuentas`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(form),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => null);
-        throw new Error(err?.message || `Error ${res.status}`);
-      }
-      setShowModal(false);
-      setForm({ codigo: '', nombre: '', tipo: 'activo', naturaleza: 'debito', grupo_niif: '', nivel: 1, permite_movimiento: true });
-      loadCuentas();
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setSaving(false);
+      const res = await api.get('/contabilidad/cuentas');
+      setCuentas(Array.isArray(res.data) ? res.data : []);
+    } catch { setCuentas([]); }
+  }, []);
+
+  const loadAsientos = useCallback(async () => {
+    try {
+      const res = await api.get('/contabilidad/asientos');
+      setAsientos(Array.isArray(res.data) ? res.data : []);
+    } catch { setAsientos([]); }
+  }, []);
+
+  const loadBalance = useCallback(async () => {
+    try {
+      const res = await api.get('/contabilidad/balance-prueba');
+      setBalanceFilas(res.data.filas || []);
+      setBalanceTotales(res.data.totales || { debito: 0, credito: 0 });
+      setBalanceCuadre(res.data.cuadre ?? true);
+    } catch {
+      setBalanceFilas([]);
+      setBalanceTotales({ debito: 0, credito: 0 });
     }
+  }, []);
+
+  const loadLibro = useCallback(async (cuentaId: string) => {
+    if (!cuentaId) { setLibroLineas([]); setLibroCuenta(null); return; }
+    try {
+      const res = await api.get(`/contabilidad/libro-mayor/${cuentaId}`);
+      setLibroLineas(res.data?.lineas || []);
+      setLibroCuenta(res.data?.cuenta || null);
+    } catch { setLibroLineas([]); setLibroCuenta(null); }
+  }, []);
+
+  useEffect(() => {
+    setLoading(true);
+    Promise.all([loadCuentas(), loadAsientos(), loadBalance()])
+      .finally(() => setLoading(false));
+  }, [loadCuentas, loadAsientos, loadBalance]);
+
+  useEffect(() => {
+    if (libroCuentaId) loadLibro(libroCuentaId);
+  }, [libroCuentaId, loadLibro]);
+
+  // --- Cuenta handlers ---
+  const openCreateCuenta = () => {
+    setEditingCuenta(null);
+    setCuentaForm({ codigo: '', nombre: '', tipo: 'activo', naturaleza: 'debito', grupo_niif: '', nivel: 1, permite_movimiento: true });
+    setCuentaError('');
+    setShowCuentaModal(true);
+  };
+
+  const openEditCuenta = (c: Cuenta) => {
+    setEditingCuenta(c);
+    setCuentaForm({ codigo: c.codigo, nombre: c.nombre, tipo: c.tipo, naturaleza: c.naturaleza, grupo_niif: c.grupo_niif || '', nivel: c.nivel, permite_movimiento: c.permite_movimiento });
+    setCuentaError('');
+    setShowCuentaModal(true);
+  };
+
+  const handleCuentaSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCuentaSaving(true);
+    setCuentaError('');
+    try {
+      if (editingCuenta) {
+        await api.put(`/contabilidad/cuentas/${editingCuenta.id}`, cuentaForm);
+      } else {
+        await api.post('/contabilidad/cuentas', cuentaForm);
+      }
+      setShowCuentaModal(false);
+      await loadCuentas();
+    } catch (err: any) {
+      setCuentaError(err?.response?.data?.message || 'Error al guardar');
+    }
+    setCuentaSaving(false);
+  };
+
+  const handleDeleteCuenta = async (c: Cuenta) => {
+    if (!confirm(`¿Eliminar la cuenta "${c.codigo} - ${c.nombre}"?`)) return;
+    try {
+      await api.delete(`/contabilidad/cuentas/${c.id}`);
+      await loadCuentas();
+    } catch (err: any) {
+      alert(err?.response?.data?.message || 'Error al eliminar');
+    }
+  };
+
+  // --- Asiento handlers ---
+  const openCreateAsiento = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    setAsientoForm({ tipo: 'diario', fecha: today, descripcion: '', referencia: '' });
+    setMovimientos([
+      { cuenta_id: '', debito: 0, credito: 0, descripcion: '' },
+      { cuenta_id: '', debito: 0, credito: 0, descripcion: '' },
+    ]);
+    setAsientoError('');
+    setShowAsientoModal(true);
+  };
+
+  const updateMovimiento = (idx: number, field: keyof MovimientoLinea, value: string | number) => {
+    setMovimientos(prev => prev.map((m, i) => i === idx ? { ...m, [field]: value } : m));
+  };
+
+  const addMovimiento = () => {
+    setMovimientos(prev => [...prev, { cuenta_id: '', debito: 0, credito: 0, descripcion: '' }]);
+  };
+
+  const removeMovimiento = (idx: number) => {
+    if (movimientos.length <= 2) return;
+    setMovimientos(prev => prev.filter((_, i) => i !== idx));
+  };
+
+  const totalDebitos = movimientos.reduce((s, m) => s + Number(m.debito || 0), 0);
+  const totalCreditos = movimientos.reduce((s, m) => s + Number(m.credito || 0), 0);
+  const cuadra = Math.abs(totalDebitos - totalCreditos) < 0.01 && totalDebitos > 0;
+
+  const handleAsientoSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cuadra) { setAsientoError('Los débitos deben ser iguales a los créditos'); return; }
+    setAsientoSaving(true);
+    setAsientoError('');
+    try {
+      const nextNum = asientos.length > 0 ? Math.max(...asientos.map(a => a.numero)) + 1 : 1;
+      const asientoRes = await api.post('/contabilidad/asientos', {
+        numero: nextNum,
+        ...asientoForm,
+      });
+      const asientoId = asientoRes.data.id;
+      for (const mov of movimientos) {
+        if (!mov.cuenta_id) continue;
+        if (Number(mov.debito) === 0 && Number(mov.credito) === 0) continue;
+        await api.post('/contabilidad/movimientos', {
+          asiento_id: asientoId,
+          cuenta_id: mov.cuenta_id,
+          debito: Number(mov.debito) || 0,
+          credito: Number(mov.credito) || 0,
+          descripcion: mov.descripcion,
+        });
+      }
+      setShowAsientoModal(false);
+      await Promise.all([loadAsientos(), loadBalance()]);
+    } catch (err: any) {
+      setAsientoError(err?.response?.data?.message || 'Error al crear asiento');
+    }
+    setAsientoSaving(false);
+  };
+
+  const cuentasMovimiento = cuentas.filter(c => c.permite_movimiento && c.activo);
+  const filteredCuentas = cuentas.filter(c =>
+    !search || c.codigo.includes(search) || c.nombre.toLowerCase().includes(search.toLowerCase())
+  );
+
+  if (loading) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Contabilidad</h1>
-          <p className="text-sm text-slate-500">Plan de cuentas NIIF y asientos contables</p>
+        <div className="flex items-center gap-3">
+          <BookOpen size={28} className="text-blue-600" />
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">Contabilidad</h1>
+            <p className="text-sm text-slate-500">Plan de cuentas NIIF, asientos y reportes contables</p>
+          </div>
         </div>
-        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-          <Plus size={16} />
-          Nueva Cuenta
-        </button>
+        {tab === 'cuentas' && (
+          <button onClick={openCreateCuenta} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+            <Plus size={16} /> Nueva Cuenta
+          </button>
+        )}
+        {tab === 'asientos' && (
+          <button onClick={openCreateAsiento} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+            <Plus size={16} /> Nuevo Asiento
+          </button>
+        )}
       </div>
 
+      {/* KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         {[
-          { label: 'Cuentas Activas', value: cuentas.filter(c => c.activo).length, color: 'text-blue-600' },
-          { label: 'Cuentas de Movimiento', value: cuentas.filter(c => c.permite_movimiento).length, color: 'text-green-600' },
-          { label: 'Clases', value: new Set(cuentas.map(c => c.tipo)).size, color: 'text-purple-600' },
-          { label: 'Niveles', value: Math.max(0, ...cuentas.map(c => c.nivel)), color: 'text-orange-600' },
+          { label: 'Cuentas Activas', value: cuentas.filter(c => c.activo).length.toString(), color: 'text-blue-600' },
+          { label: 'Asientos del Período', value: asientos.length.toString(), color: 'text-emerald-600' },
+          { label: 'Total Débitos', value: formatCOP(balanceTotales.debito), color: 'text-violet-600' },
+          { label: 'Total Créditos', value: formatCOP(balanceTotales.credito), color: 'text-orange-600' },
         ].map((s) => (
-          <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
+          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <p className="text-xs text-slate-500">{s.label}</p>
-            <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
+            <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
           </div>
         ))}
       </div>
 
-      <div className="rounded-xl border bg-white shadow-sm">
-        <div className="border-b px-6 py-4">
-          <h2 className="font-semibold text-slate-900">Plan de Cuentas</h2>
-        </div>
-        {loading ? (
-          <div className="p-8 text-center text-slate-500">Cargando plan de cuentas...</div>
-        ) : cuentas.length === 0 ? (
-          <div className="p-8 text-center">
-            <BookOpen size={48} className="mx-auto text-slate-300" />
-            <p className="mt-2 text-slate-500">No hay cuentas registradas</p>
-            <p className="text-xs text-slate-400">Crea el plan de cuentas NIIF para comenzar la contabilidad</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
-                <tr>
-                  <th className="px-6 py-3">Codigo</th>
-                  <th className="px-6 py-3">Nombre</th>
-                  <th className="px-6 py-3">Tipo</th>
-                  <th className="px-6 py-3">Naturaleza</th>
-                  <th className="px-6 py-3">Grupo NIIF</th>
-                  <th className="px-6 py-3">Nivel</th>
-                  <th className="px-6 py-3"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {cuentas.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50">
-                    <td className="px-6 py-3 font-mono text-xs" style={{ paddingLeft: `${(c.nivel - 1) * 16 + 24}px` }}>{c.codigo}</td>
-                    <td className="px-6 py-3 font-medium">{c.nombre}</td>
-                    <td className="px-6 py-3">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tipoColor[c.tipo] || 'bg-slate-100 text-slate-700'}`}>
-                        {c.tipo}
-                      </span>
-                    </td>
-                    <td className="px-6 py-3 capitalize">{c.naturaleza}</td>
-                    <td className="px-6 py-3 text-xs text-slate-500">{c.grupo_niif || '-'}</td>
-                    <td className="px-6 py-3 text-center">{c.nivel}</td>
-                    <td className="px-6 py-3">
-                      <ChevronRight size={16} className="text-slate-400" />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+      {/* Tabs */}
+      <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setTab(t.key)}
+            className={`flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
+              tab === t.key ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            {t.icon} {t.label}
+          </button>
+        ))}
       </div>
 
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b pb-4">
-              <h3 className="text-lg font-semibold text-slate-900">Nueva Cuenta Contable</h3>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
+      {/* TAB: Plan de Cuentas */}
+      {tab === 'cuentas' && (
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+            <h2 className="font-semibold text-slate-900">Plan de Cuentas PUC</h2>
+            <div className="relative">
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar por código o nombre..."
+                className="rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-72"
+              />
             </div>
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          </div>
+          {filteredCuentas.length === 0 ? (
+            <div className="p-8 text-center">
+              <BookOpen size={48} className="mx-auto text-slate-300" />
+              <p className="mt-2 text-slate-500">No hay cuentas registradas</p>
+              <p className="text-xs text-slate-400">Crea el plan de cuentas NIIF para comenzar</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                  <tr>
+                    <th className="px-6 py-3">Código</th>
+                    <th className="px-6 py-3">Nombre</th>
+                    <th className="px-6 py-3">Tipo</th>
+                    <th className="px-6 py-3">Naturaleza</th>
+                    <th className="px-6 py-3">Grupo NIIF</th>
+                    <th className="px-6 py-3 text-center">Nivel</th>
+                    <th className="px-6 py-3 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50">
+                  {filteredCuentas.map((c) => (
+                    <tr key={c.id} className="hover:bg-slate-50/50">
+                      <td className="py-3 font-mono text-xs" style={{ paddingLeft: `${(c.nivel - 1) * 20 + 24}px` }}>
+                        {c.codigo}
+                      </td>
+                      <td className="px-6 py-3 font-medium text-slate-900">{c.nombre}</td>
+                      <td className="px-6 py-3">
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tipoColor[c.tipo] || 'bg-slate-100 text-slate-700'}`}>
+                          {c.tipo}
+                        </span>
+                      </td>
+                      <td className="px-6 py-3 capitalize text-slate-600">{c.naturaleza}</td>
+                      <td className="px-6 py-3 text-xs text-slate-500">{c.grupo_niif || '-'}</td>
+                      <td className="px-6 py-3 text-center text-slate-500">{c.nivel}</td>
+                      <td className="px-6 py-3 text-right">
+                        <div className="flex justify-end gap-1">
+                          <button onClick={() => openEditCuenta(c)} className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-blue-600">
+                            <Pencil size={14} />
+                          </button>
+                          <button onClick={() => handleDeleteCuenta(c)} className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-red-600">
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: Asientos Contables */}
+      {tab === 'asientos' && (
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-100 px-6 py-4">
+            <h2 className="font-semibold text-slate-900">Asientos Contables</h2>
+          </div>
+          {asientos.length === 0 ? (
+            <div className="p-8 text-center">
+              <FileText size={48} className="mx-auto text-slate-300" />
+              <p className="mt-2 text-slate-500">No hay asientos contables</p>
+              <p className="text-xs text-slate-400">Los asientos se crean manualmente o por auto-contabilización</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                  <tr>
+                    <th className="px-6 py-3">No.</th>
+                    <th className="px-6 py-3">Fecha</th>
+                    <th className="px-6 py-3">Tipo</th>
+                    <th className="px-6 py-3">Descripción</th>
+                    <th className="px-6 py-3">Referencia</th>
+                    <th className="px-6 py-3">Estado</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50">
+                  {asientos.map((a) => (
+                    <tr key={a.id} className="hover:bg-slate-50/50">
+                      <td className="px-6 py-3 font-mono text-xs font-medium">{a.numero}</td>
+                      <td className="px-6 py-3">{new Date(a.fecha).toLocaleDateString('es-CO')}</td>
+                      <td className="px-6 py-3 capitalize">{a.tipo}</td>
+                      <td className="px-6 py-3 text-slate-700 max-w-xs truncate">{a.descripcion}</td>
+                      <td className="px-6 py-3 font-mono text-xs text-slate-500">{a.referencia || '-'}</td>
+                      <td className="px-6 py-3">
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${estadoColor[a.estado] || 'bg-slate-100 text-slate-600'}`}>
+                          {a.estado}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: Balance de Prueba */}
+      {tab === 'balance' && (
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+            <h2 className="font-semibold text-slate-900">Balance de Prueba</h2>
+            <div className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+              balanceCuadre ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+            }`}>
+              {balanceCuadre ? <Check size={14} /> : <AlertCircle size={14} />}
+              {balanceCuadre ? 'Cuadre OK' : 'Descuadrado'}
+            </div>
+          </div>
+          {balanceFilas.length === 0 ? (
+            <div className="p-8 text-center">
+              <Calculator size={48} className="mx-auto text-slate-300" />
+              <p className="mt-2 text-slate-500">Sin movimientos contables</p>
+              <p className="text-xs text-slate-400">Crea asientos contables aprobados para ver el balance</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                  <tr>
+                    <th className="px-6 py-3">Código</th>
+                    <th className="px-6 py-3">Nombre</th>
+                    <th className="px-6 py-3">Tipo</th>
+                    <th className="px-6 py-3 text-right">Débitos</th>
+                    <th className="px-6 py-3 text-right">Créditos</th>
+                    <th className="px-6 py-3 text-right">Saldo</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50">
+                  {balanceFilas.map((f) => (
+                    <tr key={f.cuenta_id} className="hover:bg-slate-50/50">
+                      <td className="px-6 py-3 font-mono text-xs">{f.codigo}</td>
+                      <td className="px-6 py-3 font-medium text-slate-900">{f.nombre}</td>
+                      <td className="px-6 py-3">
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tipoColor[f.tipo] || 'bg-slate-100'}`}>
+                          {f.tipo}
+                        </span>
+                      </td>
+                      <td className="px-6 py-3 text-right font-mono">{formatCOP(f.total_debito)}</td>
+                      <td className="px-6 py-3 text-right font-mono">{formatCOP(f.total_credito)}</td>
+                      <td className={`px-6 py-3 text-right font-mono font-medium ${f.saldo >= 0 ? 'text-blue-700' : 'text-red-600'}`}>
+                        {formatCOP(f.saldo)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot className="border-t-2 border-slate-300 bg-slate-50 font-bold">
+                  <tr>
+                    <td className="px-6 py-3" colSpan={3}>TOTALES</td>
+                    <td className="px-6 py-3 text-right font-mono">{formatCOP(balanceTotales.debito)}</td>
+                    <td className="px-6 py-3 text-right font-mono">{formatCOP(balanceTotales.credito)}</td>
+                    <td className="px-6 py-3 text-right font-mono">
+                      {formatCOP(balanceTotales.debito - balanceTotales.credito)}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: Libro Mayor */}
+      {tab === 'libro' && (
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center gap-4 border-b border-slate-100 px-6 py-4">
+            <h2 className="font-semibold text-slate-900">Libro Mayor</h2>
+            <select
+              value={libroCuentaId}
+              onChange={(e) => setLibroCuentaId(e.target.value)}
+              className="flex-1 max-w-md rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+            >
+              <option value="">Seleccionar cuenta...</option>
+              {cuentasMovimiento.map((c) => (
+                <option key={c.id} value={c.id}>{c.codigo} - {c.nombre}</option>
+              ))}
+            </select>
+          </div>
+          {!libroCuentaId ? (
+            <div className="p-8 text-center">
+              <BookMarked size={48} className="mx-auto text-slate-300" />
+              <p className="mt-2 text-slate-500">Selecciona una cuenta para ver su libro mayor</p>
+            </div>
+          ) : libroLineas.length === 0 ? (
+            <div className="p-8 text-center">
+              <BookMarked size={48} className="mx-auto text-slate-300" />
+              <p className="mt-2 text-slate-500">Sin movimientos para esta cuenta</p>
+            </div>
+          ) : (
+            <>
+              {libroCuenta && (
+                <div className="border-b border-slate-100 bg-slate-50 px-6 py-3">
+                  <p className="text-sm font-medium text-slate-700">
+                    {libroCuenta.codigo} — {libroCuenta.nombre}
+                    <span className="ml-2 text-xs text-slate-500 capitalize">({libroCuenta.naturaleza})</span>
+                  </p>
+                </div>
+              )}
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                    <tr>
+                      <th className="px-6 py-3">Fecha</th>
+                      <th className="px-6 py-3">Asiento</th>
+                      <th className="px-6 py-3">Referencia</th>
+                      <th className="px-6 py-3">Descripción</th>
+                      <th className="px-6 py-3 text-right">Débito</th>
+                      <th className="px-6 py-3 text-right">Crédito</th>
+                      <th className="px-6 py-3 text-right">Saldo</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50">
+                    {libroLineas.map((l) => (
+                      <tr key={l.id} className="hover:bg-slate-50/50">
+                        <td className="px-6 py-3">{new Date(l.fecha).toLocaleDateString('es-CO')}</td>
+                        <td className="px-6 py-3 font-mono text-xs">{l.asiento}</td>
+                        <td className="px-6 py-3 font-mono text-xs text-slate-500">{l.referencia || '-'}</td>
+                        <td className="px-6 py-3 text-slate-700 max-w-xs truncate">{l.descripcion}</td>
+                        <td className="px-6 py-3 text-right font-mono">{l.debito > 0 ? formatCOP(l.debito) : '-'}</td>
+                        <td className="px-6 py-3 text-right font-mono">{l.credito > 0 ? formatCOP(l.credito) : '-'}</td>
+                        <td className={`px-6 py-3 text-right font-mono font-medium ${l.saldo >= 0 ? 'text-blue-700' : 'text-red-600'}`}>
+                          {formatCOP(l.saldo)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Modal: Crear/Editar Cuenta */}
+      {showCuentaModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <h3 className="text-lg font-bold text-slate-900">
+                {editingCuenta ? 'Editar Cuenta Contable' : 'Nueva Cuenta Contable'}
+              </h3>
+              <button onClick={() => setShowCuentaModal(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                <X size={20} />
+              </button>
+            </div>
+            <form onSubmit={handleCuentaSubmit} className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Codigo PUC</label>
-                  <input required value={form.codigo} onChange={e => setForm({...form, codigo: e.target.value})}
-                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="110505" />
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Código PUC *</label>
+                  <input required value={cuentaForm.codigo} onChange={e => setCuentaForm({ ...cuentaForm, codigo: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="110505" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Nivel</label>
-                  <input type="number" min={1} max={6} required value={form.nivel} onChange={e => setForm({...form, nivel: Number(e.target.value)})}
-                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Nivel *</label>
+                  <input type="number" min={1} max={6} required value={cuentaForm.nivel} onChange={e => setCuentaForm({ ...cuentaForm, nivel: Number(e.target.value) })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Nombre de la cuenta</label>
-                <input required value={form.nombre} onChange={e => setForm({...form, nombre: e.target.value})}
-                  className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="Caja general" />
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Nombre *</label>
+                <input required value={cuentaForm.nombre} onChange={e => setCuentaForm({ ...cuentaForm, nombre: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="Caja general" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Tipo</label>
-                  <select value={form.tipo} onChange={e => setForm({...form, tipo: e.target.value})}
-                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Tipo</label>
+                  <select value={cuentaForm.tipo} onChange={e => setCuentaForm({ ...cuentaForm, tipo: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     <option value="activo">Activo</option>
                     <option value="pasivo">Pasivo</option>
                     <option value="patrimonio">Patrimonio</option>
@@ -191,29 +628,153 @@ export default function ContabilidadPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Naturaleza</label>
-                  <select value={form.naturaleza} onChange={e => setForm({...form, naturaleza: e.target.value})}
-                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                    <option value="debito">Debito</option>
-                    <option value="credito">Credito</option>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Naturaleza</label>
+                  <select value={cuentaForm.naturaleza} onChange={e => setCuentaForm({ ...cuentaForm, naturaleza: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <option value="debito">Débito</option>
+                    <option value="credito">Crédito</option>
                   </select>
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Grupo NIIF</label>
-                <input value={form.grupo_niif} onChange={e => setForm({...form, grupo_niif: e.target.value})}
-                  className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="Efectivo" />
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Grupo NIIF</label>
+                <input value={cuentaForm.grupo_niif} onChange={e => setCuentaForm({ ...cuentaForm, grupo_niif: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="Efectivo" />
               </div>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={form.permite_movimiento} onChange={e => setForm({...form, permite_movimiento: e.target.checked})}
+              <label className="flex items-center gap-2 text-sm text-slate-700">
+                <input type="checkbox" checked={cuentaForm.permite_movimiento} onChange={e => setCuentaForm({ ...cuentaForm, permite_movimiento: e.target.checked })}
                   className="rounded border-slate-300" />
                 Permite movimiento (cuenta auxiliar)
               </label>
-              {error && <p className="text-sm text-red-600">{error}</p>}
-              <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cancelar</button>
-                <button type="submit" disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
-                  {saving ? 'Guardando...' : 'Crear Cuenta'}
+              {cuentaError && <p className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{cuentaError}</p>}
+              <div className="flex justify-end gap-3 pt-2">
+                <button type="button" onClick={() => setShowCuentaModal(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button type="submit" disabled={cuentaSaving} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors">
+                  {cuentaSaving ? 'Guardando...' : editingCuenta ? 'Actualizar' : 'Crear Cuenta'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Crear Asiento */}
+      {showAsientoModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="w-full max-w-3xl rounded-xl bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <h3 className="text-lg font-bold text-slate-900">Nuevo Asiento Contable</h3>
+              <button onClick={() => setShowAsientoModal(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                <X size={20} />
+              </button>
+            </div>
+            <form onSubmit={handleAsientoSubmit} className="p-6 space-y-5">
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Tipo *</label>
+                  <select value={asientoForm.tipo} onChange={e => setAsientoForm({ ...asientoForm, tipo: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <option value="diario">Diario</option>
+                    <option value="ajuste">Ajuste</option>
+                    <option value="cierre">Cierre</option>
+                    <option value="apertura">Apertura</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Fecha *</label>
+                  <input type="date" required value={asientoForm.fecha} onChange={e => setAsientoForm({ ...asientoForm, fecha: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Referencia</label>
+                  <input value={asientoForm.referencia} onChange={e => setAsientoForm({ ...asientoForm, referencia: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="FV-001" />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Descripción *</label>
+                <input required value={asientoForm.descripcion} onChange={e => setAsientoForm({ ...asientoForm, descripcion: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="Registro de ventas del día" />
+              </div>
+
+              {/* Movimientos */}
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <label className="text-sm font-semibold text-slate-700">Movimientos</label>
+                  <button type="button" onClick={addMovimiento} className="flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                    <Plus size={12} /> Línea
+                  </button>
+                </div>
+                <div className="rounded-lg border border-slate-200 overflow-hidden">
+                  <table className="w-full text-xs">
+                    <thead className="bg-slate-50 border-b">
+                      <tr>
+                        <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase text-slate-500">Cuenta</th>
+                        <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase text-slate-500">Descripción</th>
+                        <th className="px-3 py-2 text-right text-[10px] font-semibold uppercase text-slate-500 w-28">Débito</th>
+                        <th className="px-3 py-2 text-right text-[10px] font-semibold uppercase text-slate-500 w-28">Crédito</th>
+                        <th className="px-3 py-2 w-8"></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {movimientos.map((m, idx) => (
+                        <tr key={idx}>
+                          <td className="p-1.5">
+                            <select value={m.cuenta_id} onChange={e => updateMovimiento(idx, 'cuenta_id', e.target.value)}
+                              className="w-full rounded border border-slate-200 px-2 py-1.5 text-xs outline-none focus:border-blue-500">
+                              <option value="">Seleccionar...</option>
+                              {cuentasMovimiento.map(c => <option key={c.id} value={c.id}>{c.codigo} - {c.nombre}</option>)}
+                            </select>
+                          </td>
+                          <td className="p-1.5">
+                            <input value={m.descripcion} onChange={e => updateMovimiento(idx, 'descripcion', e.target.value)}
+                              className="w-full rounded border border-slate-200 px-2 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Detalle" />
+                          </td>
+                          <td className="p-1.5">
+                            <input type="number" min={0} step={1000} value={m.debito || ''} onChange={e => updateMovimiento(idx, 'debito', Number(e.target.value) || 0)}
+                              className="w-full rounded border border-slate-200 px-2 py-1.5 text-xs text-right outline-none focus:border-blue-500" placeholder="0" />
+                          </td>
+                          <td className="p-1.5">
+                            <input type="number" min={0} step={1000} value={m.credito || ''} onChange={e => updateMovimiento(idx, 'credito', Number(e.target.value) || 0)}
+                              className="w-full rounded border border-slate-200 px-2 py-1.5 text-xs text-right outline-none focus:border-blue-500" placeholder="0" />
+                          </td>
+                          <td className="p-1.5 text-center">
+                            {movimientos.length > 2 && (
+                              <button type="button" onClick={() => removeMovimiento(idx)} className="rounded p-0.5 text-slate-400 hover:text-red-600">
+                                <X size={14} />
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot className="border-t-2 border-slate-300 bg-slate-50">
+                      <tr className="font-bold text-xs">
+                        <td colSpan={2} className="px-3 py-2 text-right">TOTALES</td>
+                        <td className="px-3 py-2 text-right font-mono">{formatCOP(totalDebitos)}</td>
+                        <td className="px-3 py-2 text-right font-mono">{formatCOP(totalCreditos)}</td>
+                        <td></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  {totalDebitos > 0 && (
+                    <div className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${
+                      cuadra ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                    }`}>
+                      {cuadra ? <Check size={12} /> : <AlertCircle size={12} />}
+                      {cuadra ? 'Cuadre OK' : `Diferencia: ${formatCOP(Math.abs(totalDebitos - totalCreditos))}`}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {asientoError && <p className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{asientoError}</p>}
+              <div className="flex justify-end gap-3 pt-2">
+                <button type="button" onClick={() => setShowAsientoModal(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button type="submit" disabled={asientoSaving || !cuadra} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors">
+                  {asientoSaving ? 'Guardando...' : 'Crear Asiento'}
                 </button>
               </div>
             </form>

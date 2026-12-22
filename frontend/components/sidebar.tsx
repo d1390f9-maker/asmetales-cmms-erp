@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Wrench, ClipboardList, CalendarClock,
-  Users, Package, FileText, Menu, X, Cog,
+  Users, Package, FileText, Menu, X, Cog, Settings,
   BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale, CheckSquare,
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
   Shield, Tag, TrendingUp, History,
@@ -14,6 +14,7 @@ import { useState, useEffect } from 'react';
 const adminNav = [
   { href: '/admin/usuarios', label: 'Usuarios', icon: Users },
   { href: '/admin/roles', label: 'Roles y Permisos', icon: Shield },
+  { href: '/admin/configuracion-dian', label: 'Config. DIAN', icon: Settings },
 ];
 
 const cmmsNav = [
