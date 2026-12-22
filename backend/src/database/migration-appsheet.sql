@@ -13,6 +13,9 @@ ALTER TABLE clientes ADD COLUMN IF NOT EXISTS departamento VARCHAR(100);
 ALTER TABLE clientes ADD COLUMN IF NOT EXISTS nombre_corto VARCHAR(50);
 ALTER TABLE clientes ADD COLUMN IF NOT EXISTS forma_pago VARCHAR(100);
 
+-- Ampliar telefono para números internacionales
+ALTER TABLE clientes ALTER COLUMN telefono TYPE VARCHAR(50);
+
 -- Iniciar transacción principal
 BEGIN;
 

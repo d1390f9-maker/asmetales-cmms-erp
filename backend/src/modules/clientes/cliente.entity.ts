@@ -21,7 +21,7 @@ export class Cliente {
   @Column({ length: 200, nullable: true })
   email: string;
 
-  @Column({ length: 20, nullable: true })
+  @Column({ length: 50, nullable: true })
   telefono: string;
 
   @Column({ length: 300, nullable: true })
