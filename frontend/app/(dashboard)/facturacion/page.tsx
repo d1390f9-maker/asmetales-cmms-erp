@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { Receipt, Plus, FileText, X } from 'lucide-react';
+import { Receipt, Plus, FileText, X, Send, Download, Hash } from 'lucide-react';
 
 interface Factura {
   id: string;
@@ -117,6 +117,37 @@ export default function FacturacionPage() {
 
   const totalFacturado = facturas.reduce((s, f) => s + Number(f.total), 0);
   const totalPendiente = facturas.reduce((s, f) => s + Number(f.saldo), 0);
+  const [dianLoading, setDianLoading] = useState<string | null>(null);
+
+  async function generarCufe(facturaId: string) {
+    setDianLoading(facturaId);
+    try {
+      await fetch(`${API}/facturacion/facturas/${facturaId}/cufe`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      loadData();
+    } catch {}
+    finally { setDianLoading(null); }
+  }
+
+  async function enviarDian(facturaId: string) {
+    setDianLoading(facturaId);
+    try {
+      const res = await fetch(`${API}/facturacion/facturas/${facturaId}/enviar-dian`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      alert(`CUFE: ${data.cufe?.slice(0, 20)}...\nEstado: ${data.estado_dian}\n${data.mensaje}`);
+      loadData();
+    } catch {}
+    finally { setDianLoading(null); }
+  }
+
+  function descargarXml(facturaId: string) {
+    window.open(`${API}/facturacion/facturas/${facturaId}/xml?token=${token}`, '_blank');
+  }
 
   return (
     <div className="space-y-6">
@@ -191,7 +222,25 @@ export default function FacturacionPage() {
                       </span>
                     </td>
                     <td className="px-6 py-3">
-                      {f.cufe ? <FileText size={16} className="text-green-500" /> : <span className="text-xs text-slate-400">-</span>}
+                      <div className="flex items-center gap-1">
+                        {f.cufe ? (
+                          <>
+                            <span className="rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-medium text-green-700" title={f.cufe}>{f.estado_dian || 'generado'}</span>
+                            <button onClick={() => descargarXml(f.id)} className="rounded p-1 text-blue-600 hover:bg-blue-50" title="Descargar XML UBL 2.1">
+                              <Download size={14} />
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            onClick={() => enviarDian(f.id)}
+                            disabled={dianLoading === f.id}
+                            className="flex items-center gap-1 rounded bg-purple-100 px-2 py-0.5 text-[10px] font-medium text-purple-700 hover:bg-purple-200 disabled:opacity-50"
+                          >
+                            <Send size={10} />
+                            {dianLoading === f.id ? '...' : 'Enviar DIAN'}
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

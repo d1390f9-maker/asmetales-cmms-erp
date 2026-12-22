@@ -3,11 +3,18 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Factura, DetalleFactura, ResolucionDian } from './facturacion.entity';
 import { FacturacionService } from './facturacion.service';
 import { FacturacionController } from './facturacion.controller';
+import { DianElectronicaService } from './dian-electronica.service';
+import { Empresa } from '../empresas/empresa.entity';
+import { Cliente } from '../clientes/cliente.entity';
+import { ContabilidadModule } from '../contabilidad/contabilidad.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Factura, DetalleFactura, ResolucionDian])],
+  imports: [
+    TypeOrmModule.forFeature([Factura, DetalleFactura, ResolucionDian, Empresa, Cliente]),
+    ContabilidadModule,
+  ],
   controllers: [FacturacionController],
-  providers: [FacturacionService],
-  exports: [FacturacionService],
+  providers: [FacturacionService, DianElectronicaService],
+  exports: [FacturacionService, DianElectronicaService],
 })
 export class FacturacionModule {}

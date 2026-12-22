@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Factura, DetalleFactura, ResolucionDian } from './facturacion.entity';
+import { AutoContabilizacionService } from '../contabilidad/auto-contabilizacion.service';
 
 @Injectable()
 export class FacturacionService {
@@ -9,6 +10,7 @@ export class FacturacionService {
     @InjectRepository(Factura) private facturasRepo: Repository<Factura>,
     @InjectRepository(DetalleFactura) private detallesRepo: Repository<DetalleFactura>,
     @InjectRepository(ResolucionDian) private resolucionesRepo: Repository<ResolucionDian>,
+    private readonly autoContabilizacion: AutoContabilizacionService,
   ) {}
 
   async findAllFacturas(empresaId: string) {
@@ -24,7 +26,13 @@ export class FacturacionService {
 
   async createFactura(empresaId: string, data: Record<string, any>) {
     const factura = this.facturasRepo.create({ ...data, empresa_id: empresaId });
-    return this.facturasRepo.save(factura);
+    const saved = await this.facturasRepo.save(factura);
+
+    try {
+      await this.autoContabilizacion.contabilizarFacturaVenta(empresaId, saved);
+    } catch (_) { /* no bloquear si falta alguna cuenta PUC */ }
+
+    return saved;
   }
 
   async updateFactura(id: string, empresaId: string, data: Record<string, any>) {

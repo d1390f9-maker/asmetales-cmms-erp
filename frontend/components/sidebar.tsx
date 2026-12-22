@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Wrench, ClipboardList, CalendarClock,
   Users, Package, FileText, Menu, X, Cog,
-  BookOpen, Receipt, Wallet, ShoppingCart, Landmark,
+  BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -21,6 +21,7 @@ const cmmsNav = [
 
 const erpNav = [
   { href: '/contabilidad', label: 'Contabilidad', icon: BookOpen },
+  { href: '/balance-prueba', label: 'Balance de Prueba', icon: Scale },
   { href: '/facturacion', label: 'Facturación', icon: Receipt },
   { href: '/cartera', label: 'Cartera', icon: Wallet },
   { href: '/compras', label: 'Compras', icon: ShoppingCart },

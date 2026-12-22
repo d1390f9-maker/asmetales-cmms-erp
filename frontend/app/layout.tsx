@@ -5,8 +5,12 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'Asmetales CMMS+ERP',
-  description: 'Sistema unificado de gestión CMMS+ERP — Asmetales Ingeniería S.A.S.',
+  title: 'ASM·360° Suite',
+  description: 'Sistema unificado CMMS+ERP — Asmetales Ingeniería S.A.S.',
+  manifest: '/manifest.json',
+  icons: { icon: '/icon.svg', apple: '/icon-192.png' },
+  themeColor: '#1e40af',
+  appleWebApp: { capable: true, title: 'ASM·360°', statusBarStyle: 'black-translucent' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

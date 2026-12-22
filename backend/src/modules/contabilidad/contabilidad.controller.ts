@@ -70,4 +70,14 @@ export class ContabilidadController {
   getBalance(@Req() req: any) {
     return this.service.getBalanceGeneral(req.user.empresa_id);
   }
+
+  @Get('balance-prueba')
+  getBalancePrueba(@Req() req: any) {
+    return this.service.getBalancePrueba(req.user.empresa_id);
+  }
+
+  @Get('libro-mayor/:cuentaId')
+  getLibroMayor(@Param('cuentaId') cuentaId: string, @Req() req: any) {
+    return this.service.getLibroMayor(req.user.empresa_id, cuentaId);
+  }
 }

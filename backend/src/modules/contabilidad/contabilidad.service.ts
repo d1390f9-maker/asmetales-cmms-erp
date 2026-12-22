@@ -68,7 +68,7 @@ export class ContabilidadService {
     return this.asientosRepo.delete({ id, empresa_id: empresaId });
   }
 
-  async getBalanceGeneral(empresaId: string) {
+  async getBalancePrueba(empresaId: string) {
     const result = await this.movimientosRepo
       .createQueryBuilder('m')
       .select('m.cuenta_id', 'cuenta_id')
@@ -76,6 +76,7 @@ export class ContabilidadService {
       .addSelect('c.nombre', 'nombre')
       .addSelect('c.tipo', 'tipo')
       .addSelect('c.naturaleza', 'naturaleza')
+      .addSelect('c.nivel', 'nivel')
       .addSelect('SUM(m.debito)', 'total_debito')
       .addSelect('SUM(m.credito)', 'total_credito')
       .innerJoin('plan_cuentas', 'c', 'c.id = m.cuenta_id')
@@ -86,14 +87,90 @@ export class ContabilidadService {
       .addGroupBy('c.nombre')
       .addGroupBy('c.tipo')
       .addGroupBy('c.naturaleza')
+      .addGroupBy('c.nivel')
       .orderBy('c.codigo', 'ASC')
       .getRawMany();
 
-    return result.map((r: any) => ({
-      ...r,
-      saldo: r.naturaleza === 'debito'
-        ? Number(r.total_debito) - Number(r.total_credito)
-        : Number(r.total_credito) - Number(r.total_debito),
-    }));
+    const filas = result.map((r: any) => {
+      const debito = Number(r.total_debito) || 0;
+      const credito = Number(r.total_credito) || 0;
+      const saldo = r.naturaleza === 'debito' ? debito - credito : credito - debito;
+      return { ...r, total_debito: debito, total_credito: credito, saldo };
+    });
+
+    const totales = filas.reduce((acc, f) => ({
+      debito: acc.debito + f.total_debito,
+      credito: acc.credito + f.total_credito,
+    }), { debito: 0, credito: 0 });
+
+    return { filas, totales, cuadre: Math.abs(totales.debito - totales.credito) < 0.01 };
+  }
+
+  async getLibroMayor(empresaId: string, cuentaId: string) {
+    const cuenta = await this.cuentasRepo.findOne({ where: { id: cuentaId, empresa_id: empresaId } });
+    if (!cuenta) return null;
+
+    const movimientos = await this.movimientosRepo
+      .createQueryBuilder('m')
+      .select(['m.id', 'm.debito', 'm.credito', 'm.descripcion', 'm.tercero_id', 'm.created_at'])
+      .addSelect('a.numero', 'asiento_numero')
+      .addSelect('a.fecha', 'asiento_fecha')
+      .addSelect('a.descripcion', 'asiento_descripcion')
+      .addSelect('a.referencia', 'referencia')
+      .innerJoin('asientos_contables', 'a', 'a.id = m.asiento_id AND a.estado = :estado', { estado: 'aprobado' })
+      .where('m.cuenta_id = :cuentaId', { cuentaId })
+      .andWhere('m.empresa_id = :empresaId', { empresaId })
+      .orderBy('a.fecha', 'ASC')
+      .addOrderBy('a.numero', 'ASC')
+      .getRawMany();
+
+    let saldoAcumulado = 0;
+    const lineas = movimientos.map((m: any) => {
+      const debito = Number(m.m_debito) || 0;
+      const credito = Number(m.m_credito) || 0;
+      saldoAcumulado += cuenta.naturaleza === 'debito' ? debito - credito : credito - debito;
+      return {
+        id: m.m_id,
+        fecha: m.asiento_fecha,
+        asiento: m.asiento_numero,
+        referencia: m.referencia,
+        descripcion: m.m_descripcion || m.asiento_descripcion,
+        debito,
+        credito,
+        saldo: saldoAcumulado,
+      };
+    });
+
+    return { cuenta: { id: cuenta.id, codigo: cuenta.codigo, nombre: cuenta.nombre, naturaleza: cuenta.naturaleza }, lineas };
+  }
+
+  async getBalanceGeneral(empresaId: string) {
+    const balance = await this.getBalancePrueba(empresaId);
+
+    const activos = balance.filas.filter((f: any) => f.tipo === 'activo');
+    const pasivos = balance.filas.filter((f: any) => f.tipo === 'pasivo');
+    const patrimonio = balance.filas.filter((f: any) => f.tipo === 'patrimonio');
+    const ingresos = balance.filas.filter((f: any) => f.tipo === 'ingreso');
+    const gastos = balance.filas.filter((f: any) => f.tipo === 'gasto');
+    const costos = balance.filas.filter((f: any) => f.tipo === 'costo');
+
+    const sumSaldo = (arr: any[]) => arr.reduce((s, f) => s + f.saldo, 0);
+
+    return {
+      activos: { cuentas: activos, total: sumSaldo(activos) },
+      pasivos: { cuentas: pasivos, total: sumSaldo(pasivos) },
+      patrimonio: { cuentas: patrimonio, total: sumSaldo(patrimonio) },
+      resultado: {
+        ingresos: sumSaldo(ingresos),
+        gastos: sumSaldo(gastos),
+        costos: sumSaldo(costos),
+        utilidad: sumSaldo(ingresos) - sumSaldo(gastos) - sumSaldo(costos),
+      },
+      ecuacion_patrimonial: {
+        activos: sumSaldo(activos),
+        pasivos_mas_patrimonio: sumSaldo(pasivos) + sumSaldo(patrimonio),
+        cuadra: Math.abs(sumSaldo(activos) - sumSaldo(pasivos) - sumSaldo(patrimonio)) < 0.01,
+      },
+    };
   }
 }

@@ -1,15 +1,20 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Req, Res, UseGuards, Header } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { FacturacionService } from './facturacion.service';
+import { DianElectronicaService } from './dian-electronica.service';
 import { CreateFacturaDto, CreateDetalleFacturaDto, CreateResolucionDianDto } from './dto/create-factura.dto';
+import { Response } from 'express';
 
 @ApiTags('Facturación')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('facturacion')
 export class FacturacionController {
-  constructor(private readonly service: FacturacionService) {}
+  constructor(
+    private readonly service: FacturacionService,
+    private readonly dianService: DianElectronicaService,
+  ) {}
 
   @Get('facturas')
   findAll(@Req() req: any) {
@@ -59,5 +64,22 @@ export class FacturacionController {
   @Get('resumen')
   getResumen(@Req() req: any) {
     return this.service.getResumenFacturacion(req.user.empresa_id);
+  }
+
+  @Post('facturas/:id/cufe')
+  generarCufe(@Param('id') id: string, @Req() req: any) {
+    return this.dianService.generarCUFE(id, req.user.empresa_id);
+  }
+
+  @Get('facturas/:id/xml')
+  async descargarXml(@Param('id') id: string, @Req() req: any, @Res() res: Response) {
+    const xml = await this.dianService.generarXmlUBL21(id, req.user.empresa_id);
+    res.set({ 'Content-Type': 'application/xml', 'Content-Disposition': `attachment; filename="factura-${id}.xml"` });
+    res.send(xml);
+  }
+
+  @Post('facturas/:id/enviar-dian')
+  enviarDian(@Param('id') id: string, @Req() req: any) {
+    return this.dianService.enviarDian(id, req.user.empresa_id);
   }
 }
