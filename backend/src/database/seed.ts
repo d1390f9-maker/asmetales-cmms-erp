@@ -60,27 +60,34 @@ async function seed() {
   }
   const eid = empresa.id;
 
-  // ── Roles ────────────────────────────────────────────────────
-  let rolAdmin = await rolRepo.findOne({ where: { empresa_id: eid, nombre: 'administrador' } });
-  if (!rolAdmin) {
-    rolAdmin = await rolRepo.save({ empresa_id: eid, nombre: 'administrador', permisos: ['*'] });
+  // ── Roles predefinidos ────────────────────────────────────────
+  const rolesDef = [
+    { nombre: 'Administrador', descripcion: 'Acceso total al sistema', color: '#3b82f6', permisos: ['*'], es_predefinido: true },
+    { nombre: 'Técnico', descripcion: 'Operaciones CMMS: activos, OT, planes, inspecciones', color: '#06b6d4', es_predefinido: true,
+      permisos: ['dashboard:ver','activos:ver','activos:crear','activos:editar','ot:ver','ot:crear','ot:editar','planes-pm:ver','planes-pm:crear','planes-pm:editar','fallas:ver','fallas:crear','codigos-servicio:ver','inventario:ver','ordenes-servicio:ver','ordenes-servicio:crear','ordenes-servicio:editar'] },
+    { nombre: 'Almacenista/Inventarios', descripcion: 'Gestión de inventario, kardex, compras y productos', color: '#f59e0b', es_predefinido: true,
+      permisos: ['dashboard:ver','inventario:ver','inventario:crear','inventario:editar','inventario:eliminar','kardex:ver','productos:ver','productos:crear','productos:editar','compras:ver','compras:crear','compras:editar'] },
+    { nombre: 'Contador/Asesor', descripcion: 'Módulos financieros: contabilidad, facturación, tesorería, nómina', color: '#10b981', es_predefinido: true,
+      permisos: ['dashboard:ver','contabilidad:ver','contabilidad:crear','contabilidad:editar','facturacion:ver','facturacion:crear','facturacion:editar','cartera:ver','cartera:crear','cartera:editar','tesoreria:ver','tesoreria:crear','tesoreria:editar','nomina:ver','nomina:crear','nomina:editar','activos-fijos:ver','activos-fijos:crear','activos-fijos:editar','proyectos:ver'] },
+    { nombre: 'Operador POS', descripcion: 'Punto de venta y consulta de inventario', color: '#8b5cf6', es_predefinido: true,
+      permisos: ['dashboard:ver','pos:ver','pos:crear','productos:ver','inventario:ver','clientes:ver'] },
+    { nombre: 'Vendedor/Comercial', descripcion: 'Cotizaciones, clientes, facturación y órdenes de servicio', color: '#f97316', es_predefinido: true,
+      permisos: ['dashboard:ver','clientes:ver','clientes:crear','clientes:editar','cotizaciones:ver','cotizaciones:crear','cotizaciones:editar','facturacion:ver','facturacion:crear','ordenes-servicio:ver','ordenes-servicio:crear','ordenes-servicio:editar','activos:ver','productos:ver'] },
+  ];
+  const rolMap: Record<string, any> = {};
+  for (const rd of rolesDef) {
+    let rol = await rolRepo.findOne({ where: { empresa_id: eid, nombre: rd.nombre } });
+    if (!rol) {
+      rol = await rolRepo.save({ empresa_id: eid, ...rd });
+    } else if (!rol.es_predefinido) {
+      await rolRepo.update(rol.id, { es_predefinido: rd.es_predefinido, descripcion: rd.descripcion, color: rd.color, permisos: rd.permisos });
+      rol = await rolRepo.findOne({ where: { id: rol.id } });
+    }
+    rolMap[rd.nombre] = rol;
   }
-
-  let rolTecnico = await rolRepo.findOne({ where: { empresa_id: eid, nombre: 'tecnico' } });
-  if (!rolTecnico) {
-    rolTecnico = await rolRepo.save({
-      empresa_id: eid, nombre: 'tecnico',
-      permisos: ['activos:ver', 'ot:ver', 'ot:crear', 'ot:editar', 'fallas:ver', 'fallas:crear', 'inventario:ver'],
-    });
-  }
-
-  let rolComercial = await rolRepo.findOne({ where: { empresa_id: eid, nombre: 'comercial' } });
-  if (!rolComercial) {
-    rolComercial = await rolRepo.save({
-      empresa_id: eid, nombre: 'comercial',
-      permisos: ['clientes:ver', 'cotizaciones:ver', 'cotizaciones:crear', 'cotizaciones:editar', 'activos:ver', 'productos:ver'],
-    });
-  }
+  const rolAdmin = rolMap['Administrador'] || rolMap['administrador'];
+  const rolTecnico = rolMap['Técnico'] || rolMap['tecnico'];
+  console.log(`${rolesDef.length} predefined roles seeded`);
 
   // ── Usuarios ─────────────────────────────────────────────────
   const hash = await bcrypt.hash('admin123', 10);

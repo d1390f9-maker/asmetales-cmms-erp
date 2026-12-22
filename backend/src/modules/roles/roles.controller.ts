@@ -14,23 +14,23 @@ import { CreateRolDto, UpdateRolDto } from './dto/create-rol.dto';
 export class RolesController {
   constructor(private readonly service: RolesService) {}
 
-  @Get() @ApiOperation({ summary: 'Listar roles' })
+  @Get() @ApiOperation({ summary: 'Listar roles con conteo de usuarios' })
   findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
 
-  @Get(':id') @ApiOperation({ summary: 'Obtener rol' })
+  @Get(':id') @ApiOperation({ summary: 'Obtener rol por ID' })
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) {
     return this.service.findOne(id, eid);
   }
 
-  @Post() @ApiOperation({ summary: 'Crear rol' })
+  @Post() @ApiOperation({ summary: 'Crear rol personalizado' })
   create(@Body() dto: CreateRolDto) { return this.service.create(dto); }
 
-  @Put(':id') @ApiOperation({ summary: 'Actualizar rol' })
+  @Put(':id') @ApiOperation({ summary: 'Actualizar rol (solo personalizados)' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateRolDto, @CurrentUser('empresa_id') eid: string) {
     return this.service.update(id, eid, dto);
   }
 
-  @Delete(':id') @ApiOperation({ summary: 'Eliminar rol' })
+  @Delete(':id') @ApiOperation({ summary: 'Eliminar rol (solo personalizados sin usuarios)' })
   remove(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) {
     return this.service.remove(id, eid);
   }
