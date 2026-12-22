@@ -14,7 +14,7 @@ DECLARE
   v_empresa_id UUID;
   v_cliente_id UUID;
 BEGIN
-  SELECT id INTO v_empresa_id FROM empresas WHERE nombre ILIKE '%asmetales%' LIMIT 1;
+  SELECT id INTO v_empresa_id FROM empresas WHERE razon_social ILIKE '%asmetales%' LIMIT 1;
   IF v_empresa_id IS NULL THEN
     RAISE EXCEPTION 'Empresa Asmetales not found';
   END IF;
