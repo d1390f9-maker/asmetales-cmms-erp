@@ -45,6 +45,15 @@ export class Cliente {
   @Column({ length: 200, nullable: true })
   actividad_economica: string;
 
+  @Column({ length: 100, nullable: true })
+  departamento: string;
+
+  @Column({ length: 50, nullable: true })
+  nombre_corto: string;
+
+  @Column({ length: 100, nullable: true })
+  forma_pago: string;
+
   @Column({ type: 'text', nullable: true })
   observaciones: string;
 

@@ -14,6 +14,9 @@ export class CreateClienteDto {
   @ApiProperty({ required: false }) @IsString() @IsOptional() regimen_tributario?: string;
   @ApiProperty({ required: false }) @IsString() @IsOptional() responsabilidades_dian?: string;
   @ApiProperty({ required: false }) @IsString() @IsOptional() actividad_economica?: string;
+  @ApiProperty({ required: false }) @IsString() @IsOptional() departamento?: string;
+  @ApiProperty({ required: false }) @IsString() @IsOptional() nombre_corto?: string;
+  @ApiProperty({ required: false }) @IsString() @IsOptional() forma_pago?: string;
   @ApiProperty({ required: false }) @IsString() @IsOptional() observaciones?: string;
   empresa_id?: string;
 }
