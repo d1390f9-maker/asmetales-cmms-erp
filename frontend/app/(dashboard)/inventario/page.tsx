@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
 import { Package, Plus, X, Search, ArrowUpCircle, ArrowDownCircle, AlertTriangle } from 'lucide-react';
 
-interface Producto { id: string; codigo: string; nombre: string; categoria: string; unidad_medida: string; precio_venta: number }
+interface Producto { id: string; codigo: string; nombre: string; descripcion: string; categoria: string; unidad_medida: string; precio_venta: number }
 interface Item {
   id: string;
   producto_id: string;
@@ -78,7 +78,7 @@ export default function InventarioPage() {
 
   const filtered = items.filter(i => {
     const q = search.toLowerCase();
-    return !q || i.producto?.nombre?.toLowerCase().includes(q) || i.producto?.codigo?.toLowerCase().includes(q) || i.bodega?.toLowerCase().includes(q);
+    return !q || i.producto?.nombre?.toLowerCase().includes(q) || i.producto?.descripcion?.toLowerCase().includes(q) || i.producto?.codigo?.toLowerCase().includes(q) || i.bodega?.toLowerCase().includes(q);
   });
 
   const totalItems = items.length;
@@ -154,6 +154,7 @@ export default function InventarioPage() {
                   <tr>
                     <th className="px-6 py-3">Código</th>
                     <th className="px-6 py-3">Producto</th>
+                    <th className="px-6 py-3">Descripción</th>
                     <th className="px-6 py-3">Categoría</th>
                     <th className="px-6 py-3">Bodega</th>
                     <th className="px-6 py-3 text-center">Stock</th>
@@ -172,6 +173,7 @@ export default function InventarioPage() {
                       <tr key={i.id} className="hover:bg-slate-50">
                         <td className="px-6 py-3 font-mono text-xs">{i.producto?.codigo || '-'}</td>
                         <td className="px-6 py-3 font-medium">{i.producto?.nombre || '-'}</td>
+                        <td className="px-6 py-3 text-xs text-slate-600 max-w-xs truncate" title={i.producto?.descripcion || ''}>{i.producto?.descripcion || '-'}</td>
                         <td className="px-6 py-3 text-xs text-slate-500">{i.producto?.categoria || '-'}</td>
                         <td className="px-6 py-3">{i.bodega}</td>
                         <td className={`px-6 py-3 text-center font-mono font-medium ${isLow ? 'text-red-600' : ''}`}>
