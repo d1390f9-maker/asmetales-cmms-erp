@@ -8,8 +8,8 @@ import Input from '@/components/ui/input';
 import Button from '@/components/ui/button';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('admin@asm360.com.co');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -58,7 +58,7 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@asm360.com.co"
+              placeholder="usuario@asm360.com.co"
               required
             />
             <Input
@@ -77,7 +77,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-4 text-center text-xs text-slate-500">
-          Demo: admin@asm360.com.co / admin123
+          ASM&middot;360&deg; Suite v1.0
         </p>
       </div>
     </div>

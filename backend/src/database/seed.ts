@@ -90,12 +90,12 @@ async function seed() {
   console.log(`${rolesDef.length} predefined roles seeded`);
 
   // ── Usuarios ─────────────────────────────────────────────────
-  const hash = await bcrypt.hash('admin123', 10);
-  let admin = await usuarioRepo.findOne({ where: { email: 'admin@asm360.com.co' } });
+  const hash = await bcrypt.hash('Qazxsw21*_*/*_*', 10);
+  let admin = await usuarioRepo.findOne({ where: { email: 'diego.gonzalez@asm360.com.co' } });
   if (!admin) {
     admin = await usuarioRepo.save({
       empresa_id: eid, rol_id: rolAdmin.id,
-      nombre: 'Diego Gonzalez', email: 'admin@asm360.com.co',
+      nombre: 'Diego Gonzalez', email: 'diego.gonzalez@asm360.com.co',
       password_hash: hash, cargo: 'Director General',
       es_super_admin: true,
     });

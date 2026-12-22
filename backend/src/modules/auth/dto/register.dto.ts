@@ -6,7 +6,7 @@ export class RegisterDto {
   @IsString()
   nombre: string;
 
-  @ApiProperty({ example: 'admin@asm360.com.co' })
+  @ApiProperty({ example: 'diego.gonzalez@asm360.com.co' })
   @IsEmail()
   email: string;
 

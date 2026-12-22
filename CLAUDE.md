@@ -24,9 +24,9 @@ cd backend && npm run seed
 - Swagger docs: http://localhost:4100/api/docs
 - Frontend: http://localhost:4200
 
-## Login demo
-- Email: admin@asm360.com.co
-- Password: admin123
+## Login
+- Email: diego.gonzalez@asm360.com.co
+- Password: Qazxsw21*_*/*_*
 
 ## Convenciones
 - Multi-tenant: todas las queries filtran por empresa_id del JWT
