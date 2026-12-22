@@ -8,8 +8,8 @@ import Input from '@/components/ui/input';
 import Button from '@/components/ui/button';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('admin@asm360.com.co');
+  const [password, setPassword] = useState('admin123');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -42,7 +42,7 @@ export default function LoginPage() {
           <p className="text-sm text-slate-400">Sistema CMMS+ERP</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="rounded-xl bg-white p-6 shadow-xl">
+        <form onSubmit={handleSubmit} className="rounded-xl bg-white p-6 shadow-xl" autoComplete="off">
           <h2 className="mb-4 text-lg font-semibold text-slate-900">Iniciar sesión</h2>
 
           {error && (
