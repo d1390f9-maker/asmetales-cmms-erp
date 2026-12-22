@@ -3,37 +3,45 @@ version: '3.8'
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: asmetales
-      POSTGRES_PASSWORD: asmetales_dev_2026
-      POSTGRES_DB: asmetales_dev
+      POSTGRES_USER: ${DB_USER:-asmetales}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-asmetales_dev_2026}
+      POSTGRES_DB: ${DB_NAME:-asmetales_dev}
     ports:
       - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER:-asmetales}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   backend:
     build: ./backend
     ports:
       - '4100:4100'
     environment:
-      - NODE_ENV=development
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_USER=asmetales
-      - DB_PASSWORD=asmetales_dev_2026
-      - DB_NAME=asmetales_dev
-      - JWT_SECRET=asmetales-dev-secret-2026
-      - CORS_ORIGIN=http://localhost:4200
+      NODE_ENV: development
+      PORT: 4100
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-asmetales}
+      DB_PASSWORD: ${DB_PASSWORD:-asmetales_dev_2026}
+      DB_NAME: ${DB_NAME:-asmetales_dev}
+      JWT_SECRET: ${JWT_SECRET:-asmetales-dev-secret-2026}
+      CORS_ORIGIN: http://localhost:4200
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
   frontend:
     build: ./frontend
     ports:
-      - '4200:4200'
+      - '4200:3000'
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:4100/api
+      NEXT_PUBLIC_API_URL: http://localhost:4100/api
     depends_on:
       - backend
 

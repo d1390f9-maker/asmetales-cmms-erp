@@ -19,7 +19,7 @@ async function bootstrap() {
   const doc = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, doc);
 
-  const port = process.env.PORT || 3021;
+  const port = process.env.PORT || 4100;
   await app.listen(port);
   console.log(`Asmetales API running on http://localhost:${port}`);
   console.log(`Swagger docs at http://localhost:${port}/api/docs`);

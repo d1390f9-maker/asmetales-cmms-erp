@@ -27,6 +27,7 @@ import { ProduccionModule } from './modules/produccion/produccion.module';
 import { POSModule } from './modules/pos/pos.module';
 import { OrdenesServicioModule } from './modules/ordenes-servicio/ordenes-servicio.module';
 import { ProyectosModule } from './modules/proyectos/proyectos.module';
+import { HealthModule } from './modules/health/health.module';
 
 @Module({
   imports: [
@@ -60,6 +61,7 @@ import { ProyectosModule } from './modules/proyectos/proyectos.module';
     POSModule,
     OrdenesServicioModule,
     ProyectosModule,
+    HealthModule,
   ],
 })
 export class AppModule {}

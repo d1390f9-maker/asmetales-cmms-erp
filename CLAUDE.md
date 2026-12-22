@@ -136,3 +136,38 @@ Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas e
 ### PWA
 - Manifest para instalar como app de escritorio
 - Iconos SVG + PNG (192x192, 512x512)
+
+## Despliegue (Docker)
+
+### Requisitos
+- Docker + Docker Compose
+- Copiar `.env.example` como `.env` y completar secretos
+
+### Desarrollo local (Docker)
+```bash
+docker compose up --build
+# Backend: http://localhost:4100
+# Frontend: http://localhost:4200
+```
+
+### Producción
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+# Incluye: nginx reverse proxy (puerto 80/443), health checks, rate limiting
+# Login rate limit: 5 req/min
+# API rate limit: 30 req/s
+```
+
+### Arquitectura Docker
+- `postgres`: PostgreSQL 16 Alpine con health check
+- `backend`: NestJS multi-stage build, health endpoint en /api/health
+- `frontend`: Next.js standalone output, optimizado para producción
+- `nginx`: Reverse proxy con security headers, gzip, rate limiting
+
+### CI/CD
+- GitHub Actions: `.github/workflows/ci.yml`
+- Jobs: Backend typecheck + build, Frontend build, Docker build test
+- Triggers: push/PR a main
+
+### Health Check
+- GET /api/health — sin auth, retorna status, timestamp, uptime, database, version
