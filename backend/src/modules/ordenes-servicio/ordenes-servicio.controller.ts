@@ -11,6 +11,16 @@ export class OrdenesServicioController {
   @Get()
   findAll(@Req() req: any) { return this.service.findAll(req.user.empresa_id); }
 
+  @Get('equipo/:activoId/historial')
+  historicoEquipo(@Param('activoId') activoId: string, @Req() req: any) {
+    return this.service.historicoEquipo(activoId, req.user.empresa_id);
+  }
+
+  @Get('cliente/:clienteId/historial')
+  historicoCliente(@Param('clienteId') clienteId: string, @Req() req: any) {
+    return this.service.historicoCliente(clienteId, req.user.empresa_id);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string, @Req() req: any) { return this.service.findOneDetalle(id, req.user.empresa_id); }
 
@@ -39,13 +49,4 @@ export class OrdenesServicioController {
     return this.service.registrarRepuesto(id, req.user.empresa_id, dto);
   }
 
-  @Get('equipo/:activoId/historial')
-  historicoEquipo(@Param('activoId') activoId: string, @Req() req: any) {
-    return this.service.historicoEquipo(activoId, req.user.empresa_id);
-  }
-
-  @Get('cliente/:clienteId/historial')
-  historicoCliente(@Param('clienteId') clienteId: string, @Req() req: any) {
-    return this.service.historicoCliente(clienteId, req.user.empresa_id);
-  }
 }

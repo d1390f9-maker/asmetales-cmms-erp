@@ -14,12 +14,12 @@ export class FallasController {
   @Get() @ApiOperation({ summary: 'Listar fallas' })
   findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
 
+  @Get('activo/:activoId') @ApiOperation({ summary: 'Fallas por activo' })
+  porActivo(@Param('activoId', ParseUUIDPipe) activoId: string, @CurrentUser('empresa_id') eid: string) { return this.service.porActivo(activoId, eid); }
+
   @Get(':id') @ApiOperation({ summary: 'Obtener falla' })
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
 
   @Post() @ApiOperation({ summary: 'Registrar falla' })
   create(@Body() dto: CreateFallaDto) { return this.service.create(dto); }
-
-  @Get('activo/:activoId') @ApiOperation({ summary: 'Fallas por activo' })
-  porActivo(@Param('activoId', ParseUUIDPipe) activoId: string, @CurrentUser('empresa_id') eid: string) { return this.service.porActivo(activoId, eid); }
 }
