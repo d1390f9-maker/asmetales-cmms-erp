@@ -15,7 +15,7 @@ echo "================================================"
 echo ""
 
 # Verificar que el backend este corriendo
-if ! curl -sf http://localhost:4100/api/health >/dev/null 2>&1; then
+if ! curl -sf http://localhost/api/health >/dev/null 2>&1 && ! curl -sf http://localhost:4100/api/health >/dev/null 2>&1; then
   echo "ERROR: El backend no esta respondiendo"
   echo "Ejecutar primero: bash scripts/02-deploy.sh"
   exit 1
