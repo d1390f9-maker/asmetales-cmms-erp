@@ -27,6 +27,7 @@ import { ProduccionModule } from './modules/produccion/produccion.module';
 import { POSModule } from './modules/pos/pos.module';
 import { OrdenesServicioModule } from './modules/ordenes-servicio/ordenes-servicio.module';
 import { ProyectosModule } from './modules/proyectos/proyectos.module';
+import { CodigosServicioModule } from './modules/codigos-servicio/codigos-servicio.module';
 import { HealthModule } from './modules/health/health.module';
 
 @Module({
@@ -49,6 +50,7 @@ import { HealthModule } from './modules/health/health.module';
     FallasModule,
     DashboardModule,
     CotizacionesModule,
+    CodigosServicioModule,
     // ERP
     ContabilidadModule,
     FacturacionModule,

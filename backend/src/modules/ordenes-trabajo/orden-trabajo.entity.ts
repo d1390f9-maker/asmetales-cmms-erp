@@ -21,7 +21,13 @@ export class OrdenTrabajo {
   cliente_id: string;
 
   @Column({ length: 50, default: 'correctivo' })
-  tipo: string;
+  tipo: string; // correctivo, preventivo
+
+  @Column({ length: 50, nullable: true })
+  subtipo: string; // inspeccion_visual, inspeccion_funcional, inspeccion_predictiva (when tipo=preventivo)
+
+  @Column('uuid', { nullable: true })
+  codigo_servicio_id: string;
 
   @Column({ length: 50, default: 'media' })
   prioridad: string;

@@ -7,7 +7,7 @@ import {
   Users, Package, FileText, Menu, X, Cog,
   BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale, CheckSquare,
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
-  Shield,
+  Shield, Tag, TrendingUp, History,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -25,6 +25,10 @@ const cmmsNav = [
   { href: '/inventario', label: 'Inventario', icon: Package },
   { href: '/kardex', label: 'Kardex', icon: Archive },
   { href: '/cotizaciones', label: 'Cotizaciones', icon: FileText },
+  { href: '/codigos-servicio', label: 'Códigos de Servicio', icon: Tag },
+  { href: '/presupuesto-pm', label: 'Presupuesto PM', icon: TrendingUp },
+  { href: '/consumo-repuestos', label: 'Consumo Repuestos', icon: History },
+  { href: '/portal-cliente', label: 'Portal Cliente', icon: Users },
 ];
 
 const erpNav = [

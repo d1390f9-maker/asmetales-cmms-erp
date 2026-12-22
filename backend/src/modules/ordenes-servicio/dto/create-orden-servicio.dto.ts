@@ -16,6 +16,13 @@ export class CreateOrdenServicioDto {
   @IsOptional() @IsNumber() horas_estimadas?: number;
   @IsOptional() @IsBoolean() requiere_hospedaje?: boolean;
   @IsOptional() @IsNumber() dias_hospedaje?: number;
+  @IsOptional() @IsNumber() costo_hospedaje?: number;
+  @IsOptional() @IsNumber() costo_transporte?: number;
+  @IsOptional() @IsString() hotel_nombre?: string;
+  @IsOptional() @IsString() hotel_direccion?: string;
+  @IsOptional() @IsNumber() num_tecnicos?: number;
+  @IsOptional() @IsBoolean() servicio_todo_costo?: boolean;
+  @IsOptional() @IsString() codigo_servicio_id?: string;
   @IsOptional() @IsString() observaciones?: string;
 }
 

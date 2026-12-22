@@ -80,6 +80,27 @@ export class OrdenServicio {
   @Column({ type: 'int', default: 0 })
   dias_hospedaje: number;
 
+  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
+  costo_hospedaje: number;
+
+  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
+  costo_transporte: number;
+
+  @Column({ length: 200, nullable: true })
+  hotel_nombre: string;
+
+  @Column({ length: 300, nullable: true })
+  hotel_direccion: string;
+
+  @Column({ type: 'int', default: 1 })
+  num_tecnicos: number;
+
+  @Column({ default: false })
+  servicio_todo_costo: boolean;
+
+  @Column('uuid', { nullable: true })
+  codigo_servicio_id: string;
+
   @CreateDateColumn()
   created_at: Date;
 

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Param, Body, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Put, Param, Body, Query, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
@@ -16,6 +16,11 @@ export class PlanesMantenimientoController {
 
   @Get('vencidos') @ApiOperation({ summary: 'PM vencidos' })
   vencidos(@CurrentUser('empresa_id') eid: string) { return this.service.vencidos(eid); }
+
+  @Get('presupuesto') @ApiOperation({ summary: 'Proyección presupuesto PM' })
+  presupuesto(@CurrentUser('empresa_id') eid: string, @Query('meses') meses?: string) {
+    return this.service.presupuesto(eid, meses ? parseInt(meses) : 12);
+  }
 
   @Get(':id') @ApiOperation({ summary: 'Obtener plan PM' })
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }

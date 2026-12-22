@@ -28,4 +28,14 @@ export class OrdenesTrabajoController {
 
   @Post(':id/repuestos') @ApiOperation({ summary: 'Agregar repuesto a OT' })
   addRepuesto(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CreateOtRepuestoDto) { return this.service.addRepuesto(id, dto); }
+
+  @Get('historico/equipo/:activoId') @ApiOperation({ summary: 'Histórico repuestos por equipo' })
+  historicoEquipo(@Param('activoId', ParseUUIDPipe) aid: string, @CurrentUser('empresa_id') eid: string) {
+    return this.service.historicoRepuestosEquipo(aid, eid);
+  }
+
+  @Get('historico/cliente/:clienteId') @ApiOperation({ summary: 'Histórico repuestos por cliente' })
+  historicoCliente(@Param('clienteId', ParseUUIDPipe) cid: string, @CurrentUser('empresa_id') eid: string) {
+    return this.service.historicoRepuestosCliente(cid, eid);
+  }
 }

@@ -37,4 +37,53 @@ export class PlanesMantenimientoService {
       relations: ['activo'],
     });
   }
+
+  async presupuesto(empresaId: string, meses: number = 12) {
+    const planes = await this.repo.find({
+      where: { empresa_id: empresaId, estado: 'activo' },
+      relations: ['activo'],
+    });
+
+    const hoy = new Date();
+    const fin = new Date(hoy);
+    fin.setMonth(fin.getMonth() + meses);
+
+    const proyeccion: { mes: string; total: number; detalle: { plan_id: string; plan_nombre: string; activo_nombre: string; costo: number }[] }[] = [];
+    for (let m = 0; m < meses; m++) {
+      const mesDate = new Date(hoy.getFullYear(), hoy.getMonth() + m, 1);
+      const mesStr = `${mesDate.getFullYear()}-${String(mesDate.getMonth() + 1).padStart(2, '0')}`;
+      proyeccion.push({ mes: mesStr, total: 0, detalle: [] });
+    }
+
+    for (const plan of planes) {
+      if (!plan.costo_estimado || !plan.frecuencia_valor) continue;
+      let freq_days: number;
+      switch (plan.frecuencia_unidad) {
+        case 'semanas': freq_days = plan.frecuencia_valor * 7; break;
+        case 'meses': freq_days = plan.frecuencia_valor * 30; break;
+        default: freq_days = plan.frecuencia_valor;
+      }
+
+      let next = plan.proxima_ejecucion ? new Date(plan.proxima_ejecucion) : new Date();
+      while (next <= fin) {
+        if (next >= hoy) {
+          const idx = (next.getFullYear() - hoy.getFullYear()) * 12 + next.getMonth() - hoy.getMonth();
+          if (idx >= 0 && idx < meses) {
+            const costo = Number(plan.costo_estimado);
+            proyeccion[idx].total += costo;
+            proyeccion[idx].detalle.push({
+              plan_id: plan.id,
+              plan_nombre: plan.nombre,
+              activo_nombre: plan.activo?.nombre || '-',
+              costo,
+            });
+          }
+        }
+        next = new Date(next.getTime() + freq_days * 86400000);
+      }
+    }
+
+    const totalAnual = proyeccion.reduce((s, m) => s + m.total, 0);
+    return { periodo_meses: meses, total_proyectado: Math.round(totalAnual), proyeccion_mensual: proyeccion };
+  }
 }

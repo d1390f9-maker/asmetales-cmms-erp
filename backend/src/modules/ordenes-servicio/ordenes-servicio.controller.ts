@@ -21,6 +21,16 @@ export class OrdenesServicioController {
     return this.service.historicoCliente(clienteId, req.user.empresa_id);
   }
 
+  @Get('equipo/:activoId/consumo-repuestos')
+  consumoRepuestosEquipo(@Param('activoId') activoId: string, @Req() req: any) {
+    return this.service.consumoRepuestosEquipo(activoId, req.user.empresa_id);
+  }
+
+  @Get('cliente/:clienteId/consumo-repuestos')
+  consumoRepuestosCliente(@Param('clienteId') clienteId: string, @Req() req: any) {
+    return this.service.consumoRepuestosCliente(clienteId, req.user.empresa_id);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string, @Req() req: any) { return this.service.findOneDetalle(id, req.user.empresa_id); }
 

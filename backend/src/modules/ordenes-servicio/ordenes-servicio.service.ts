@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { OrdenServicio, HoraServicio, RepuestoServicio } from './ordenes-servicio.entity';
+import { Inventario, MovimientoInventario } from '../inventario/inventario.entity';
 
 @Injectable()
 export class OrdenesServicioService {
@@ -9,6 +10,8 @@ export class OrdenesServicioService {
     @InjectRepository(OrdenServicio) private ordenRepo: Repository<OrdenServicio>,
     @InjectRepository(HoraServicio) private horaRepo: Repository<HoraServicio>,
     @InjectRepository(RepuestoServicio) private repuestoRepo: Repository<RepuestoServicio>,
+    @InjectRepository(Inventario) private invRepo: Repository<Inventario>,
+    @InjectRepository(MovimientoInventario) private movRepo: Repository<MovimientoInventario>,
   ) {}
 
   findAll(empresaId: string) {
@@ -71,23 +74,52 @@ export class OrdenesServicioService {
     const subtotal = Number(dto.cantidad) * Number(dto.costo_unitario);
     const rep = this.repuestoRepo.create({ ...dto, subtotal, empresa_id: empresaId, orden_servicio_id: ordenId });
     const saved = await this.repuestoRepo.save(rep);
+
+    if (dto.producto_id) {
+      await this.deducirInventario(empresaId, dto.producto_id, dto.cantidad, dto.costo_unitario, ordenId, 'OS');
+    }
+
     await this.recalcularCostos(ordenId, empresaId);
     return saved;
   }
 
+  private async deducirInventario(empresaId: string, productoId: string, cantidad: number, costoUnitario: number, refId: string, refTipo: string) {
+    const inv = await this.invRepo.findOne({ where: { empresa_id: empresaId, producto_id: productoId } });
+    if (inv) {
+      inv.cantidad = Number(inv.cantidad) - Number(cantidad);
+      await this.invRepo.save(inv);
+    }
+    await this.movRepo.save(this.movRepo.create({
+      empresa_id: empresaId,
+      producto_id: productoId,
+      tipo: 'salida',
+      cantidad: Number(cantidad),
+      costo_unitario: Number(costoUnitario),
+      referencia: refTipo,
+      referencia_id: refId,
+      observaciones: `Consumo en ${refTipo} ${refId.substring(0, 8)}`,
+    }));
+  }
+
   private async recalcularCostos(ordenId: string, empresaId: string) {
+    const orden = await this.ordenRepo.findOne({ where: { id: ordenId, empresa_id: empresaId } });
+    if (!orden) return;
+
     const horas = await this.horaRepo.find({ where: { orden_servicio_id: ordenId, empresa_id: empresaId } });
     const repuestos = await this.repuestoRepo.find({ where: { orden_servicio_id: ordenId, empresa_id: empresaId } });
 
     const horasReales = horas.reduce((s, h) => s + Number(h.horas), 0);
     const costoManoObra = horas.reduce((s, h) => s + Number(h.horas) * Number(h.valor_hora), 0);
     const costoRepuestos = repuestos.reduce((s, r) => s + Number(r.subtotal), 0);
+    const costoHospedaje = Number(orden.costo_hospedaje || 0);
+    const costoTransporte = Number(orden.costo_transporte || 0);
+    const costoViaticos = Number(orden.costo_viaticos || 0);
 
     await this.ordenRepo.update({ id: ordenId }, {
       horas_reales: horasReales,
       costo_mano_obra: Math.round(costoManoObra),
       costo_repuestos: Math.round(costoRepuestos),
-      costo_total: Math.round(costoManoObra + costoRepuestos),
+      costo_total: Math.round(costoManoObra + costoRepuestos + costoHospedaje + costoTransporte + costoViaticos),
     });
   }
 
@@ -103,5 +135,51 @@ export class OrdenesServicioService {
       where: { empresa_id: empresaId, cliente_id: clienteId },
       order: { fecha_inicio: 'DESC' },
     });
+  }
+
+  async consumoRepuestosEquipo(activoId: string, empresaId: string) {
+    const ordenes = await this.ordenRepo.find({
+      where: { empresa_id: empresaId, activo_id: activoId },
+      select: ['id', 'consecutivo', 'fecha_inicio', 'tipo_servicio', 'servicio_todo_costo'],
+    });
+    if (!ordenes.length) return { activo_id: activoId, total_consumo: 0, repuestos: [] };
+
+    const ordenIds = ordenes.map(o => o.id);
+    const repuestos = await this.repuestoRepo.createQueryBuilder('r')
+      .where('r.empresa_id = :empresaId', { empresaId })
+      .andWhere('r.orden_servicio_id IN (:...ordenIds)', { ordenIds })
+      .orderBy('r.created_at', 'DESC')
+      .getMany();
+
+    const ordenMap = new Map(ordenes.map(o => [o.id, o]));
+    const items = repuestos.map(r => {
+      const os = ordenMap.get(r.orden_servicio_id);
+      return { ...r, os_consecutivo: os?.consecutivo, os_fecha: os?.fecha_inicio, os_tipo: os?.tipo_servicio, todo_costo: os?.servicio_todo_costo };
+    });
+
+    return { activo_id: activoId, total_consumo: items.reduce((s, r) => s + Number(r.subtotal), 0), repuestos: items };
+  }
+
+  async consumoRepuestosCliente(clienteId: string, empresaId: string) {
+    const ordenes = await this.ordenRepo.find({
+      where: { empresa_id: empresaId, cliente_id: clienteId },
+      select: ['id', 'consecutivo', 'fecha_inicio', 'tipo_servicio', 'activo_nombre', 'servicio_todo_costo'],
+    });
+    if (!ordenes.length) return { cliente_id: clienteId, total_consumo: 0, repuestos: [] };
+
+    const ordenIds = ordenes.map(o => o.id);
+    const repuestos = await this.repuestoRepo.createQueryBuilder('r')
+      .where('r.empresa_id = :empresaId', { empresaId })
+      .andWhere('r.orden_servicio_id IN (:...ordenIds)', { ordenIds })
+      .orderBy('r.created_at', 'DESC')
+      .getMany();
+
+    const ordenMap = new Map(ordenes.map(o => [o.id, o]));
+    const items = repuestos.map(r => {
+      const os = ordenMap.get(r.orden_servicio_id);
+      return { ...r, os_consecutivo: os?.consecutivo, os_fecha: os?.fecha_inicio, equipo: os?.activo_nombre, todo_costo: os?.servicio_todo_costo };
+    });
+
+    return { cliente_id: clienteId, total_consumo: items.reduce((s, r) => s + Number(r.subtotal), 0), repuestos: items };
   }
 }

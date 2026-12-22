@@ -3,12 +3,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { OrdenTrabajo, OtRepuesto } from './orden-trabajo.entity';
 import { CreateOtDto, UpdateOtDto, CreateOtRepuestoDto } from './dto/create-ot.dto';
+import { Inventario, MovimientoInventario } from '../inventario/inventario.entity';
 
 @Injectable()
 export class OrdenesTrabajoService {
   constructor(
     @InjectRepository(OrdenTrabajo) private readonly otRepo: Repository<OrdenTrabajo>,
     @InjectRepository(OtRepuesto) private readonly repRepo: Repository<OtRepuesto>,
+    @InjectRepository(Inventario) private readonly invRepo: Repository<Inventario>,
+    @InjectRepository(MovimientoInventario) private readonly movRepo: Repository<MovimientoInventario>,
   ) {}
 
   findAll(empresaId: string) {
@@ -35,7 +38,57 @@ export class OrdenesTrabajoService {
     return this.repRepo.find({ where: { ot_id: otId, empresa_id: empresaId } });
   }
 
-  addRepuesto(otId: string, dto: CreateOtRepuestoDto) {
-    return this.repRepo.save(this.repRepo.create({ ...dto, ot_id: otId }));
+  async addRepuesto(otId: string, dto: CreateOtRepuestoDto) {
+    const saved = await this.repRepo.save(this.repRepo.create({ ...dto, ot_id: otId }));
+
+    if (dto.producto_id && dto.empresa_id) {
+      const inv = await this.invRepo.findOne({ where: { empresa_id: dto.empresa_id, producto_id: dto.producto_id } });
+      if (inv) {
+        inv.cantidad = Number(inv.cantidad) - Number(dto.cantidad || 1);
+        await this.invRepo.save(inv);
+      }
+      await this.movRepo.save(this.movRepo.create({
+        empresa_id: dto.empresa_id,
+        producto_id: dto.producto_id,
+        tipo: 'salida',
+        cantidad: Number(dto.cantidad || 1),
+        costo_unitario: Number(dto.costo_unitario || 0),
+        referencia: 'OT',
+        referencia_id: otId,
+        observaciones: `Consumo en OT ${otId.substring(0, 8)}`,
+      }));
+    }
+
+    return saved;
+  }
+
+  async historicoRepuestosEquipo(activoId: string, empresaId: string) {
+    const ots = await this.otRepo.find({ where: { activo_id: activoId, empresa_id: empresaId }, select: ['id', 'consecutivo', 'fecha_inicio'] });
+    const otIds = ots.map(o => o.id);
+    if (!otIds.length) return [];
+    const repuestos = await this.repRepo.createQueryBuilder('r')
+      .where('r.ot_id IN (:...ids)', { ids: otIds })
+      .andWhere('r.empresa_id = :eid', { eid: empresaId })
+      .orderBy('r.created_at', 'DESC')
+      .getMany();
+    return repuestos.map(r => {
+      const ot = ots.find(o => o.id === r.ot_id);
+      return { ...r, ot_consecutivo: ot?.consecutivo, ot_fecha: ot?.fecha_inicio };
+    });
+  }
+
+  async historicoRepuestosCliente(clienteId: string, empresaId: string) {
+    const ots = await this.otRepo.find({ where: { cliente_id: clienteId, empresa_id: empresaId }, select: ['id', 'consecutivo', 'fecha_inicio'] });
+    const otIds = ots.map(o => o.id);
+    if (!otIds.length) return [];
+    const repuestos = await this.repRepo.createQueryBuilder('r')
+      .where('r.ot_id IN (:...ids)', { ids: otIds })
+      .andWhere('r.empresa_id = :eid', { eid: empresaId })
+      .orderBy('r.created_at', 'DESC')
+      .getMany();
+    return repuestos.map(r => {
+      const ot = ots.find(o => o.id === r.ot_id);
+      return { ...r, ot_consecutivo: ot?.consecutivo, ot_fecha: ot?.fecha_inicio };
+    });
   }
 }

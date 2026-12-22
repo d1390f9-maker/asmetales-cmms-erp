@@ -5,6 +5,8 @@ export class CreateOtDto {
   @ApiProperty() @IsUUID() activo_id: string;
   @ApiProperty({ required: false }) @IsUUID() @IsOptional() cliente_id?: string;
   @ApiProperty({ default: 'correctivo' }) @IsString() @IsOptional() tipo?: string;
+  @ApiProperty({ required: false }) @IsString() @IsOptional() subtipo?: string;
+  @ApiProperty({ required: false }) @IsUUID() @IsOptional() codigo_servicio_id?: string;
   @ApiProperty({ default: 'media' }) @IsString() @IsOptional() prioridad?: string;
   @ApiProperty() @IsString() descripcion: string;
   @ApiProperty({ required: false }) @IsString() @IsOptional() solicitante?: string;
