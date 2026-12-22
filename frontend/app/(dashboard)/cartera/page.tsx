@@ -1,0 +1,226 @@
+'use client';
+
+import { useEffect, useState, useCallback } from 'react';
+import { Wallet, Plus, AlertTriangle, X } from 'lucide-react';
+
+interface EdadCartera {
+  cliente: string;
+  consecutivo: string;
+  factura_id: string;
+  fecha: string;
+  fecha_vencimiento: string;
+  total: number;
+  saldo: number;
+  rango_vencimiento: string;
+}
+
+const rangoColor: Record<string, string> = {
+  vigente: 'bg-green-100 text-green-800',
+  '1-30 días': 'bg-yellow-100 text-yellow-800',
+  '31-60 días': 'bg-orange-100 text-orange-800',
+  '61-90 días': 'bg-red-100 text-red-800',
+  'más de 90 días': 'bg-red-200 text-red-900',
+};
+
+function formatCOP(n: number) {
+  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+}
+
+const API = process.env.NEXT_PUBLIC_API_URL;
+
+export default function CarteraPage() {
+  const [cartera, setCartera] = useState<EdadCartera[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({
+    fecha: new Date().toISOString().slice(0, 10), factura_id: '', cliente_id: '',
+    valor: 0, medio_pago: 'transferencia', referencia_pago: '',
+  });
+
+  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+
+  const loadData = useCallback(() => {
+    if (!token) return;
+    setLoading(true);
+    fetch(`${API}/cartera/edad`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => r.json())
+      .then((data) => setCartera(Array.isArray(data) ? data : []))
+      .catch(() => setCartera([]))
+      .finally(() => setLoading(false));
+  }, [token]);
+
+  useEffect(() => { loadData(); }, [loadData]);
+
+  const totalSaldo = cartera.reduce((s, c) => s + Number(c.saldo), 0);
+  const vencido = cartera.filter(c => c.rango_vencimiento !== 'vigente');
+  const totalVencido = vencido.reduce((s, c) => s + Number(c.saldo), 0);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      const body = {
+        ...form,
+        numero: `RC-${Date.now().toString().slice(-6)}`,
+      };
+      const res = await fetch(`${API}/cartera/recaudos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        throw new Error(err?.message || `Error ${res.status}`);
+      }
+      setShowModal(false);
+      setForm({ fecha: new Date().toISOString().slice(0, 10), factura_id: '', cliente_id: '', valor: 0, medio_pago: 'transferencia', referencia_pago: '' });
+      loadData();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function selectFactura(item: EdadCartera) {
+    setForm({ ...form, factura_id: item.factura_id || '', cliente_id: '', valor: Number(item.saldo) });
+    setShowModal(true);
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Cartera</h1>
+          <p className="text-sm text-slate-500">Cuentas por cobrar, recaudos y edad de cartera</p>
+        </div>
+        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          <Plus size={16} />
+          Registrar Recaudo
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {[
+          { label: 'Total por Cobrar', value: formatCOP(totalSaldo), color: 'text-blue-600' },
+          { label: 'Cartera Vencida', value: formatCOP(totalVencido), color: 'text-red-600' },
+          { label: 'Facturas Pendientes', value: cartera.length.toString(), color: 'text-purple-600' },
+        ].map((s) => (
+          <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">{s.label}</p>
+            <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-xl border bg-white shadow-sm">
+        <div className="border-b px-6 py-4">
+          <h2 className="font-semibold text-slate-900">Edad de Cartera</h2>
+        </div>
+        {loading ? (
+          <div className="p-8 text-center text-slate-500">Cargando cartera...</div>
+        ) : cartera.length === 0 ? (
+          <div className="p-8 text-center">
+            <Wallet size={48} className="mx-auto text-slate-300" />
+            <p className="mt-2 text-slate-500">No hay cartera pendiente</p>
+            <p className="text-xs text-slate-400">Las facturas con saldo pendiente apareceran aqui</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                <tr>
+                  <th className="px-6 py-3">Cliente</th>
+                  <th className="px-6 py-3">Factura</th>
+                  <th className="px-6 py-3">Fecha</th>
+                  <th className="px-6 py-3">Vencimiento</th>
+                  <th className="px-6 py-3 text-right">Total</th>
+                  <th className="px-6 py-3 text-right">Saldo</th>
+                  <th className="px-6 py-3">Vencimiento</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {cartera.map((c, i) => (
+                  <tr key={i} className="cursor-pointer hover:bg-slate-50" onClick={() => selectFactura(c)}>
+                    <td className="px-6 py-3 font-medium">{c.cliente}</td>
+                    <td className="px-6 py-3 font-mono text-xs">{c.consecutivo}</td>
+                    <td className="px-6 py-3">{new Date(c.fecha).toLocaleDateString('es-CO')}</td>
+                    <td className="px-6 py-3">{new Date(c.fecha_vencimiento).toLocaleDateString('es-CO')}</td>
+                    <td className="px-6 py-3 text-right font-mono">{formatCOP(Number(c.total))}</td>
+                    <td className="px-6 py-3 text-right font-mono font-medium">{formatCOP(Number(c.saldo))}</td>
+                    <td className="px-6 py-3">
+                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${rangoColor[c.rango_vencimiento] || 'bg-slate-100'}`}>
+                        {c.rango_vencimiento !== 'vigente' && <AlertTriangle size={12} />}
+                        {c.rango_vencimiento}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b pb-4">
+              <h3 className="text-lg font-semibold text-slate-900">Registrar Recaudo</h3>
+              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
+            </div>
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Factura</label>
+                <select required value={form.factura_id} onChange={e => setForm({...form, factura_id: e.target.value})}
+                  className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+                  <option value="">Seleccionar factura pendiente...</option>
+                  {cartera.map((c, i) => (
+                    <option key={i} value={c.factura_id || ''}>{c.consecutivo} — {c.cliente} — Saldo: {formatCOP(Number(c.saldo))}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Fecha del recaudo</label>
+                  <input type="date" required value={form.fecha} onChange={e => setForm({...form, fecha: e.target.value})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Medio de pago</label>
+                  <select value={form.medio_pago} onChange={e => setForm({...form, medio_pago: e.target.value})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+                    <option value="transferencia">Transferencia bancaria</option>
+                    <option value="cheque">Cheque</option>
+                    <option value="efectivo">Efectivo</option>
+                    <option value="tarjeta">Tarjeta</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Valor del recaudo (COP)</label>
+                <input type="number" min={1} step={1000} required value={form.valor || ''} onChange={e => setForm({...form, valor: Number(e.target.value)})}
+                  className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="0" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Referencia de pago</label>
+                <input value={form.referencia_pago} onChange={e => setForm({...form, referencia_pago: e.target.value})}
+                  className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="No. transferencia, cheque, etc." />
+              </div>
+              {error && <p className="text-sm text-red-600">{error}</p>}
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button type="submit" disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+                  {saving ? 'Guardando...' : 'Registrar Recaudo'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,53 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { databaseConfig } from './config/database.config';
+import { AuthModule } from './modules/auth/auth.module';
+import { EmpresasModule } from './modules/empresas/empresas.module';
+import { UsuariosModule } from './modules/usuarios/usuarios.module';
+import { RolesModule } from './modules/roles/roles.module';
+import { ClientesModule } from './modules/clientes/clientes.module';
+import { ProveedoresModule } from './modules/proveedores/proveedores.module';
+import { ProductosModule } from './modules/productos/productos.module';
+import { InventarioModule } from './modules/inventario/inventario.module';
+import { ActivosModule } from './modules/activos/activos.module';
+import { OrdenesTrabajoModule } from './modules/ordenes-trabajo/ordenes-trabajo.module';
+import { PlanesMantenimientoModule } from './modules/planes-mantenimiento/planes-mantenimiento.module';
+import { FallasModule } from './modules/fallas/fallas.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { CotizacionesModule } from './modules/cotizaciones/cotizaciones.module';
+import { ContabilidadModule } from './modules/contabilidad/contabilidad.module';
+import { FacturacionModule } from './modules/facturacion/facturacion.module';
+import { CarteraModule } from './modules/cartera/cartera.module';
+import { ComprasModule } from './modules/compras/compras.module';
+import { TesoreriaModule } from './modules/tesoreria/tesoreria.module';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    TypeOrmModule.forRoot(databaseConfig()),
+    // Auth & Base
+    AuthModule,
+    EmpresasModule,
+    UsuariosModule,
+    RolesModule,
+    ClientesModule,
+    ProveedoresModule,
+    ProductosModule,
+    // CMMS
+    InventarioModule,
+    ActivosModule,
+    OrdenesTrabajoModule,
+    PlanesMantenimientoModule,
+    FallasModule,
+    DashboardModule,
+    CotizacionesModule,
+    // ERP
+    ContabilidadModule,
+    FacturacionModule,
+    CarteraModule,
+    ComprasModule,
+    TesoreriaModule,
+  ],
+})
+export class AppModule {}

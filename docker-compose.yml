@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: asmetales
+      POSTGRES_PASSWORD: asmetales_dev_2026
+      POSTGRES_DB: asmetales_dev
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    ports:
+      - '4100:4100'
+    environment:
+      - NODE_ENV=development
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=asmetales
+      - DB_PASSWORD=asmetales_dev_2026
+      - DB_NAME=asmetales_dev
+      - JWT_SECRET=asmetales-dev-secret-2026
+      - CORS_ORIGIN=http://localhost:4200
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./frontend
+    ports:
+      - '4200:4200'
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4100/api
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

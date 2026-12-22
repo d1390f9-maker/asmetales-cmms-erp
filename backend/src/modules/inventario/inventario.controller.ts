@@ -1,0 +1,28 @@
+import { Controller, Get, Post, Param, Body, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { InventarioService } from './inventario.service';
+import { CreateInventarioDto, CreateMovimientoDto } from './dto/create-inventario.dto';
+
+@ApiTags('Inventario') @ApiBearerAuth() @UseGuards(JwtAuthGuard) @UseInterceptors(EmpresaInterceptor)
+@Controller('inventario')
+export class InventarioController {
+  constructor(private readonly service: InventarioService) {}
+
+  @Get() @ApiOperation({ summary: 'Listar inventario' })
+  findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
+
+  @Get(':id') @ApiOperation({ summary: 'Obtener registro inventario' })
+  findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
+
+  @Post() @ApiOperation({ summary: 'Crear registro inventario' })
+  create(@Body() dto: CreateInventarioDto) { return this.service.create(dto); }
+
+  @Post('movimiento') @ApiOperation({ summary: 'Registrar movimiento (entrada/salida)' })
+  movimiento(@Body() dto: CreateMovimientoDto) { return this.service.registrarMovimiento(dto); }
+
+  @Get('movimientos/lista') @ApiOperation({ summary: 'Listar movimientos' })
+  movimientos(@CurrentUser('empresa_id') eid: string) { return this.service.movimientos(eid); }
+}

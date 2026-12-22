@@ -1,0 +1,52 @@
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Empresa } from '../empresas/empresa.entity';
+import { Rol } from '../roles/rol.entity';
+import { Exclude } from 'class-transformer';
+
+@Entity('usuarios')
+export class Usuario {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column('uuid')
+  empresa_id: string;
+
+  @Column('uuid', { nullable: true })
+  rol_id: string;
+
+  @Column({ length: 200 })
+  nombre: string;
+
+  @Column({ length: 200, unique: true })
+  email: string;
+
+  @Column()
+  @Exclude()
+  password_hash: string;
+
+  @Column({ length: 20, nullable: true })
+  telefono: string;
+
+  @Column({ length: 50, nullable: true })
+  cargo: string;
+
+  @Column({ default: true })
+  activo: boolean;
+
+  @Column({ type: 'timestamp', nullable: true })
+  ultimo_acceso: Date;
+
+  @CreateDateColumn()
+  created_at: Date;
+
+  @UpdateDateColumn()
+  updated_at: Date;
+
+  @ManyToOne(() => Empresa, (e) => e.usuarios, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'empresa_id' })
+  empresa: Empresa;
+
+  @ManyToOne(() => Rol, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'rol_id' })
+  rol: Rol;
+}

@@ -1,0 +1,299 @@
+'use client';
+
+import { useEffect, useState, useCallback } from 'react';
+import { Receipt, Plus, FileText, X } from 'lucide-react';
+
+interface Factura {
+  id: string;
+  consecutivo: string;
+  tipo: string;
+  fecha: string;
+  fecha_vencimiento: string;
+  subtotal: number;
+  iva: number;
+  retefuente: number;
+  total: number;
+  saldo: number;
+  estado: string;
+  estado_dian: string | null;
+  cufe: string | null;
+  descripcion?: string;
+}
+
+interface Cliente {
+  id: string;
+  nombre: string;
+}
+
+const estadoColor: Record<string, string> = {
+  pendiente: 'bg-yellow-100 text-yellow-800',
+  pagada: 'bg-green-100 text-green-800',
+  vencida: 'bg-red-100 text-red-800',
+  anulada: 'bg-slate-100 text-slate-500',
+  parcial: 'bg-blue-100 text-blue-800',
+};
+
+function formatCOP(n: number) {
+  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+}
+
+const API = process.env.NEXT_PUBLIC_API_URL;
+
+export default function FacturacionPage() {
+  const [facturas, setFacturas] = useState<Factura[]>([]);
+  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({
+    tipo: 'venta', fecha: new Date().toISOString().slice(0, 10), dias_credito: 30,
+    cliente_id: '', descripcion: '', subtotal: 0, iva_pct: 19, retefuente_pct: 4,
+    reteiva_pct: 15, reteica_pct: 0, forma_pago: 'crédito',
+  });
+
+  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+
+  const loadData = useCallback(() => {
+    if (!token) return;
+    setLoading(true);
+    const h = { Authorization: `Bearer ${token}` };
+    Promise.all([
+      fetch(`${API}/facturacion/facturas`, { headers: h }).then(r => r.json()),
+      fetch(`${API}/clientes`, { headers: h }).then(r => r.json()),
+    ]).then(([fData, cData]) => {
+      setFacturas(Array.isArray(fData) ? fData : []);
+      setClientes(Array.isArray(cData) ? cData : []);
+    }).catch(() => {}).finally(() => setLoading(false));
+  }, [token]);
+
+  useEffect(() => { loadData(); }, [loadData]);
+
+  const iva = form.subtotal * (form.iva_pct / 100);
+  const retefuente = form.subtotal * (form.retefuente_pct / 100);
+  const reteiva = iva * (form.reteiva_pct / 100);
+  const reteica = form.subtotal * (form.reteica_pct / 100);
+  const total = form.subtotal + iva;
+
+  const fv = new Date(form.fecha);
+  fv.setDate(fv.getDate() + form.dias_credito);
+  const fechaVencimiento = fv.toISOString().slice(0, 10);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      const body = {
+        ...form,
+        fecha_vencimiento: fechaVencimiento,
+        iva, retefuente, reteiva, reteica, total, saldo: total,
+        consecutivo: `FV-${String(facturas.length + 1).padStart(3, '0')}`,
+      };
+      const res = await fetch(`${API}/facturacion/facturas`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        throw new Error(err?.message || `Error ${res.status}`);
+      }
+      setShowModal(false);
+      loadData();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const totalFacturado = facturas.reduce((s, f) => s + Number(f.total), 0);
+  const totalPendiente = facturas.reduce((s, f) => s + Number(f.saldo), 0);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Facturacion Electronica</h1>
+          <p className="text-sm text-slate-500">Facturas de venta, notas credito y resoluciones DIAN</p>
+        </div>
+        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          <Plus size={16} />
+          Nueva Factura
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+        {[
+          { label: 'Total Facturas', value: facturas.length.toString(), color: 'text-blue-600' },
+          { label: 'Facturado', value: formatCOP(totalFacturado), color: 'text-green-600' },
+          { label: 'Saldo Pendiente', value: formatCOP(totalPendiente), color: 'text-red-600' },
+          { label: 'Enviadas DIAN', value: facturas.filter(f => f.cufe).length.toString(), color: 'text-purple-600' },
+        ].map((s) => (
+          <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">{s.label}</p>
+            <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-xl border bg-white shadow-sm">
+        <div className="border-b px-6 py-4">
+          <h2 className="font-semibold text-slate-900">Facturas de Venta</h2>
+        </div>
+        {loading ? (
+          <div className="p-8 text-center text-slate-500">Cargando facturas...</div>
+        ) : facturas.length === 0 ? (
+          <div className="p-8 text-center">
+            <Receipt size={48} className="mx-auto text-slate-300" />
+            <p className="mt-2 text-slate-500">No hay facturas registradas</p>
+            <p className="text-xs text-slate-400">Configura una resolucion DIAN y crea tu primera factura electronica</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                <tr>
+                  <th className="px-6 py-3">No.</th>
+                  <th className="px-6 py-3">Tipo</th>
+                  <th className="px-6 py-3">Fecha</th>
+                  <th className="px-6 py-3">Vencimiento</th>
+                  <th className="px-6 py-3 text-right">Subtotal</th>
+                  <th className="px-6 py-3 text-right">IVA</th>
+                  <th className="px-6 py-3 text-right">Total</th>
+                  <th className="px-6 py-3 text-right">Saldo</th>
+                  <th className="px-6 py-3">Estado</th>
+                  <th className="px-6 py-3">DIAN</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {facturas.map((f) => (
+                  <tr key={f.id} className="hover:bg-slate-50">
+                    <td className="px-6 py-3 font-mono text-xs font-medium">{f.consecutivo}</td>
+                    <td className="px-6 py-3 capitalize">{f.tipo}</td>
+                    <td className="px-6 py-3">{new Date(f.fecha).toLocaleDateString('es-CO')}</td>
+                    <td className="px-6 py-3">{new Date(f.fecha_vencimiento).toLocaleDateString('es-CO')}</td>
+                    <td className="px-6 py-3 text-right font-mono">{formatCOP(Number(f.subtotal))}</td>
+                    <td className="px-6 py-3 text-right font-mono">{formatCOP(Number(f.iva))}</td>
+                    <td className="px-6 py-3 text-right font-mono font-medium">{formatCOP(Number(f.total))}</td>
+                    <td className="px-6 py-3 text-right font-mono">{formatCOP(Number(f.saldo))}</td>
+                    <td className="px-6 py-3">
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${estadoColor[f.estado] || 'bg-slate-100'}`}>
+                        {f.estado}
+                      </span>
+                    </td>
+                    <td className="px-6 py-3">
+                      {f.cufe ? <FileText size={16} className="text-green-500" /> : <span className="text-xs text-slate-400">-</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b pb-4">
+              <h3 className="text-lg font-semibold text-slate-900">Nueva Factura de Venta</h3>
+              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
+            </div>
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Cliente</label>
+                  <select required value={form.cliente_id} onChange={e => setForm({...form, cliente_id: e.target.value})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+                    <option value="">Seleccionar cliente...</option>
+                    {clientes.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Tipo</label>
+                  <select value={form.tipo} onChange={e => setForm({...form, tipo: e.target.value})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+                    <option value="venta">Factura de venta</option>
+                    <option value="exportacion">Factura de exportacion</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Fecha</label>
+                  <input type="date" required value={form.fecha} onChange={e => setForm({...form, fecha: e.target.value})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Dias credito</label>
+                  <input type="number" min={0} value={form.dias_credito} onChange={e => setForm({...form, dias_credito: Number(e.target.value)})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Forma de pago</label>
+                  <select value={form.forma_pago} onChange={e => setForm({...form, forma_pago: e.target.value})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+                    <option value="crédito">Credito</option>
+                    <option value="contado">Contado</option>
+                    <option value="transferencia">Transferencia</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Descripcion</label>
+                <textarea value={form.descripcion} onChange={e => setForm({...form, descripcion: e.target.value})}
+                  className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" rows={2} placeholder="Descripcion del servicio o productos..." />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Subtotal (COP)</label>
+                <input type="number" min={0} step={1000} required value={form.subtotal || ''} onChange={e => setForm({...form, subtotal: Number(e.target.value)})}
+                  className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="0" />
+              </div>
+              <div className="grid grid-cols-4 gap-4">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">IVA %</label>
+                  <input type="number" min={0} max={19} value={form.iva_pct} onChange={e => setForm({...form, iva_pct: Number(e.target.value)})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">ReteFte %</label>
+                  <input type="number" min={0} step={0.5} value={form.retefuente_pct} onChange={e => setForm({...form, retefuente_pct: Number(e.target.value)})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">ReteIVA %</label>
+                  <input type="number" min={0} value={form.reteiva_pct} onChange={e => setForm({...form, reteiva_pct: Number(e.target.value)})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">ReteICA %</label>
+                  <input type="number" min={0} step={0.1} value={form.reteica_pct} onChange={e => setForm({...form, reteica_pct: Number(e.target.value)})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                </div>
+              </div>
+              {form.subtotal > 0 && (
+                <div className="rounded-lg bg-slate-50 p-4 text-sm">
+                  <div className="flex justify-between"><span>Subtotal</span><span className="font-mono">{formatCOP(form.subtotal)}</span></div>
+                  <div className="flex justify-between text-slate-600"><span>IVA ({form.iva_pct}%)</span><span className="font-mono">+ {formatCOP(iva)}</span></div>
+                  <div className="flex justify-between text-slate-500"><span>ReteFte ({form.retefuente_pct}%)</span><span className="font-mono">- {formatCOP(retefuente)}</span></div>
+                  <div className="flex justify-between text-slate-500"><span>ReteIVA ({form.reteiva_pct}%)</span><span className="font-mono">- {formatCOP(reteiva)}</span></div>
+                  {reteica > 0 && <div className="flex justify-between text-slate-500"><span>ReteICA ({form.reteica_pct}%)</span><span className="font-mono">- {formatCOP(reteica)}</span></div>}
+                  <div className="mt-2 flex justify-between border-t pt-2 font-bold"><span>Total</span><span className="font-mono">{formatCOP(total)}</span></div>
+                </div>
+              )}
+              {error && <p className="text-sm text-red-600">{error}</p>}
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button type="submit" disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+                  {saving ? 'Guardando...' : 'Crear Factura'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

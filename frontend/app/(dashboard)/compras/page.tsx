@@ -1,0 +1,237 @@
+'use client';
+
+import { useEffect, useState, useCallback } from 'react';
+import { ShoppingCart, Plus, ChevronRight, X } from 'lucide-react';
+
+interface OrdenCompra {
+  id: string;
+  consecutivo: string;
+  fecha: string;
+  subtotal: number;
+  iva: number;
+  total: number;
+  estado: string;
+  fecha_entrega_esperada: string | null;
+  forma_pago: string | null;
+}
+
+const estadoColor: Record<string, string> = {
+  borrador: 'bg-slate-100 text-slate-700',
+  aprobada: 'bg-blue-100 text-blue-800',
+  enviada: 'bg-purple-100 text-purple-800',
+  recibida_parcial: 'bg-yellow-100 text-yellow-800',
+  recibida: 'bg-green-100 text-green-800',
+  cancelada: 'bg-red-100 text-red-800',
+};
+
+function formatCOP(n: number) {
+  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+}
+
+const API = process.env.NEXT_PUBLIC_API_URL;
+
+export default function ComprasPage() {
+  const [ordenes, setOrdenes] = useState<OrdenCompra[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({
+    fecha: new Date().toISOString().slice(0, 10), subtotal: 0, iva_pct: 19,
+    fecha_entrega_esperada: '', forma_pago: 'crédito', dias_credito: 30, estado: 'borrador',
+  });
+
+  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+
+  const loadData = useCallback(() => {
+    if (!token) return;
+    setLoading(true);
+    fetch(`${API}/compras/ordenes`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => r.json())
+      .then((data) => setOrdenes(Array.isArray(data) ? data : []))
+      .catch(() => setOrdenes([]))
+      .finally(() => setLoading(false));
+  }, [token]);
+
+  useEffect(() => { loadData(); }, [loadData]);
+
+  const iva = form.subtotal * (form.iva_pct / 100);
+  const total = form.subtotal + iva;
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      const body = {
+        ...form,
+        iva, total,
+        consecutivo: `OC-${String(ordenes.length + 1).padStart(3, '0')}`,
+        fecha_entrega_esperada: form.fecha_entrega_esperada || null,
+      };
+      const res = await fetch(`${API}/compras/ordenes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        throw new Error(err?.message || `Error ${res.status}`);
+      }
+      setShowModal(false);
+      setForm({ fecha: new Date().toISOString().slice(0, 10), subtotal: 0, iva_pct: 19, fecha_entrega_esperada: '', forma_pago: 'crédito', dias_credito: 30, estado: 'borrador' });
+      loadData();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const totalCompras = ordenes.reduce((s, o) => s + Number(o.total), 0);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Compras</h1>
+          <p className="text-sm text-slate-500">Ordenes de compra y recepcion de mercancia</p>
+        </div>
+        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          <Plus size={16} />
+          Nueva Orden de Compra
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {[
+          { label: 'Ordenes de Compra', value: ordenes.length.toString(), color: 'text-blue-600' },
+          { label: 'Total Compras', value: formatCOP(totalCompras), color: 'text-green-600' },
+          { label: 'Pendientes Recepcion', value: ordenes.filter(o => o.estado === 'enviada' || o.estado === 'aprobada').length.toString(), color: 'text-orange-600' },
+        ].map((s) => (
+          <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">{s.label}</p>
+            <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-xl border bg-white shadow-sm">
+        <div className="border-b px-6 py-4">
+          <h2 className="font-semibold text-slate-900">Ordenes de Compra</h2>
+        </div>
+        {loading ? (
+          <div className="p-8 text-center text-slate-500">Cargando ordenes...</div>
+        ) : ordenes.length === 0 ? (
+          <div className="p-8 text-center">
+            <ShoppingCart size={48} className="mx-auto text-slate-300" />
+            <p className="mt-2 text-slate-500">No hay ordenes de compra</p>
+            <p className="text-xs text-slate-400">Crea una orden de compra para gestionar las adquisiciones</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                <tr>
+                  <th className="px-6 py-3">OC No.</th>
+                  <th className="px-6 py-3">Fecha</th>
+                  <th className="px-6 py-3 text-right">Subtotal</th>
+                  <th className="px-6 py-3 text-right">IVA</th>
+                  <th className="px-6 py-3 text-right">Total</th>
+                  <th className="px-6 py-3">Entrega Esperada</th>
+                  <th className="px-6 py-3">Estado</th>
+                  <th className="px-6 py-3"></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {ordenes.map((o) => (
+                  <tr key={o.id} className="hover:bg-slate-50">
+                    <td className="px-6 py-3 font-mono text-xs font-medium">{o.consecutivo}</td>
+                    <td className="px-6 py-3">{new Date(o.fecha).toLocaleDateString('es-CO')}</td>
+                    <td className="px-6 py-3 text-right font-mono">{formatCOP(Number(o.subtotal))}</td>
+                    <td className="px-6 py-3 text-right font-mono">{formatCOP(Number(o.iva))}</td>
+                    <td className="px-6 py-3 text-right font-mono font-medium">{formatCOP(Number(o.total))}</td>
+                    <td className="px-6 py-3">{o.fecha_entrega_esperada ? new Date(o.fecha_entrega_esperada).toLocaleDateString('es-CO') : '-'}</td>
+                    <td className="px-6 py-3">
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${estadoColor[o.estado] || 'bg-slate-100'}`}>
+                        {o.estado.replace('_', ' ')}
+                      </span>
+                    </td>
+                    <td className="px-6 py-3"><ChevronRight size={16} className="text-slate-400" /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b pb-4">
+              <h3 className="text-lg font-semibold text-slate-900">Nueva Orden de Compra</h3>
+              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
+            </div>
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Fecha</label>
+                  <input type="date" required value={form.fecha} onChange={e => setForm({...form, fecha: e.target.value})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Fecha entrega esperada</label>
+                  <input type="date" value={form.fecha_entrega_esperada} onChange={e => setForm({...form, fecha_entrega_esperada: e.target.value})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Forma de pago</label>
+                  <select value={form.forma_pago} onChange={e => setForm({...form, forma_pago: e.target.value})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+                    <option value="crédito">Credito</option>
+                    <option value="contado">Contado</option>
+                    <option value="anticipado">Anticipado</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Dias credito</label>
+                  <input type="number" min={0} value={form.dias_credito} onChange={e => setForm({...form, dias_credito: Number(e.target.value)})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Subtotal (COP)</label>
+                  <input type="number" min={0} step={1000} required value={form.subtotal || ''} onChange={e => setForm({...form, subtotal: Number(e.target.value)})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="0" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">IVA %</label>
+                  <input type="number" min={0} max={19} value={form.iva_pct} onChange={e => setForm({...form, iva_pct: Number(e.target.value)})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                </div>
+              </div>
+              {form.subtotal > 0 && (
+                <div className="rounded-lg bg-slate-50 p-3 text-sm">
+                  <div className="flex justify-between"><span>Subtotal</span><span className="font-mono">{formatCOP(form.subtotal)}</span></div>
+                  <div className="flex justify-between text-slate-600"><span>IVA ({form.iva_pct}%)</span><span className="font-mono">+ {formatCOP(iva)}</span></div>
+                  <div className="mt-1 flex justify-between border-t pt-1 font-bold"><span>Total</span><span className="font-mono">{formatCOP(total)}</span></div>
+                </div>
+              )}
+              {error && <p className="text-sm text-red-600">{error}</p>}
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button type="submit" disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+                  {saving ? 'Guardando...' : 'Crear OC'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

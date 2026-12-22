@@ -1,0 +1,192 @@
+'use client';
+
+import { useEffect, useState, useCallback } from 'react';
+import { Landmark, Plus, Building2, X } from 'lucide-react';
+
+interface CuentaBancaria {
+  id: string;
+  banco: string;
+  tipo_cuenta: string;
+  numero_cuenta: string;
+  saldo: number;
+}
+
+interface ResumenTesoreria {
+  cuentas_activas: number;
+  total_disponible: number;
+  cuentas: CuentaBancaria[];
+}
+
+function formatCOP(n: number) {
+  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+}
+
+const API = process.env.NEXT_PUBLIC_API_URL;
+
+export default function TesoreriaPage() {
+  const [resumen, setResumen] = useState<ResumenTesoreria | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({
+    banco: '', tipo_cuenta: 'Corriente', numero_cuenta: '', titular: '', saldo: 0,
+  });
+
+  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+
+  const loadData = useCallback(() => {
+    if (!token) return;
+    setLoading(true);
+    fetch(`${API}/tesoreria/resumen`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => r.json())
+      .then((data) => setResumen(data?.cuentas_activas !== undefined ? data : null))
+      .catch(() => setResumen(null))
+      .finally(() => setLoading(false));
+  }, [token]);
+
+  useEffect(() => { loadData(); }, [loadData]);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      const res = await fetch(`${API}/tesoreria/cuentas`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        throw new Error(err?.message || `Error ${res.status}`);
+      }
+      setShowModal(false);
+      setForm({ banco: '', tipo_cuenta: 'Corriente', numero_cuenta: '', titular: '', saldo: 0 });
+      loadData();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Tesoreria</h1>
+          <p className="text-sm text-slate-500">Cuentas bancarias, movimientos y conciliacion</p>
+        </div>
+        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          <Plus size={16} />
+          Nueva Cuenta Bancaria
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="rounded-xl border bg-white p-6 shadow-sm">
+          <p className="text-xs text-slate-500">Total Disponible</p>
+          <p className="text-3xl font-bold text-green-600">
+            {resumen ? formatCOP(resumen.total_disponible) : '-'}
+          </p>
+        </div>
+        <div className="rounded-xl border bg-white p-6 shadow-sm">
+          <p className="text-xs text-slate-500">Cuentas Bancarias Activas</p>
+          <p className="text-3xl font-bold text-blue-600">{resumen?.cuentas_activas ?? 0}</p>
+        </div>
+      </div>
+
+      <div className="rounded-xl border bg-white shadow-sm">
+        <div className="border-b px-6 py-4">
+          <h2 className="font-semibold text-slate-900">Cuentas Bancarias</h2>
+        </div>
+        {loading ? (
+          <div className="p-8 text-center text-slate-500">Cargando tesoreria...</div>
+        ) : !resumen || resumen.cuentas.length === 0 ? (
+          <div className="p-8 text-center">
+            <Landmark size={48} className="mx-auto text-slate-300" />
+            <p className="mt-2 text-slate-500">No hay cuentas bancarias registradas</p>
+            <p className="text-xs text-slate-400">Registra las cuentas bancarias de la empresa</p>
+          </div>
+        ) : (
+          <div className="grid gap-4 p-6 sm:grid-cols-2">
+            {resumen.cuentas.map((c) => (
+              <div key={c.id} className="flex items-start gap-4 rounded-lg border p-4 transition-colors hover:border-blue-300 hover:bg-blue-50/30">
+                <div className="rounded-lg bg-blue-100 p-2">
+                  <Building2 size={20} className="text-blue-600" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-semibold text-slate-900">{c.banco}</p>
+                  <p className="text-xs text-slate-500">{c.tipo_cuenta} · {c.numero_cuenta}</p>
+                  <p className="mt-2 text-lg font-bold text-green-600">{formatCOP(c.saldo)}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b pb-4">
+              <h3 className="text-lg font-semibold text-slate-900">Nueva Cuenta Bancaria</h3>
+              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
+            </div>
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Banco</label>
+                <select required value={form.banco} onChange={e => setForm({...form, banco: e.target.value})}
+                  className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+                  <option value="">Seleccionar banco...</option>
+                  <option value="Bancolombia">Bancolombia</option>
+                  <option value="Davivienda">Davivienda</option>
+                  <option value="Banco de Bogotá">Banco de Bogota</option>
+                  <option value="BBVA Colombia">BBVA Colombia</option>
+                  <option value="Banco de Occidente">Banco de Occidente</option>
+                  <option value="Banco Popular">Banco Popular</option>
+                  <option value="Banco Agrario">Banco Agrario</option>
+                  <option value="Scotiabank Colpatria">Scotiabank Colpatria</option>
+                  <option value="Itaú Colombia">Itau Colombia</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Tipo de cuenta</label>
+                  <select value={form.tipo_cuenta} onChange={e => setForm({...form, tipo_cuenta: e.target.value})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+                    <option value="Corriente">Corriente</option>
+                    <option value="Ahorros">Ahorros</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Numero de cuenta</label>
+                  <input required value={form.numero_cuenta} onChange={e => setForm({...form, numero_cuenta: e.target.value})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="069-287654-32" />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Titular</label>
+                <input value={form.titular} onChange={e => setForm({...form, titular: e.target.value})}
+                  className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="Asmetales Ingenieria S.A.S." />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Saldo inicial (COP)</label>
+                <input type="number" min={0} step={1000} value={form.saldo || ''} onChange={e => setForm({...form, saldo: Number(e.target.value)})}
+                  className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="0" />
+              </div>
+              {error && <p className="text-sm text-red-600">{error}</p>}
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button type="submit" disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+                  {saving ? 'Guardando...' : 'Crear Cuenta'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

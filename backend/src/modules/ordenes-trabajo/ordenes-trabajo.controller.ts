@@ -1,0 +1,31 @@
+import { Controller, Get, Post, Put, Param, Body, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { OrdenesTrabajoService } from './ordenes-trabajo.service';
+import { CreateOtDto, UpdateOtDto, CreateOtRepuestoDto } from './dto/create-ot.dto';
+
+@ApiTags('Ordenes de Trabajo') @ApiBearerAuth() @UseGuards(JwtAuthGuard) @UseInterceptors(EmpresaInterceptor)
+@Controller('ordenes-trabajo')
+export class OrdenesTrabajoController {
+  constructor(private readonly service: OrdenesTrabajoService) {}
+
+  @Get() @ApiOperation({ summary: 'Listar OTs' })
+  findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
+
+  @Get(':id') @ApiOperation({ summary: 'Obtener OT' })
+  findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
+
+  @Post() @ApiOperation({ summary: 'Crear OT' })
+  create(@Body() dto: CreateOtDto) { return this.service.create(dto); }
+
+  @Put(':id') @ApiOperation({ summary: 'Actualizar OT' })
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateOtDto, @CurrentUser('empresa_id') eid: string) { return this.service.update(id, eid, dto); }
+
+  @Get(':id/repuestos') @ApiOperation({ summary: 'Repuestos de OT' })
+  repuestos(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.repuestos(id, eid); }
+
+  @Post(':id/repuestos') @ApiOperation({ summary: 'Agregar repuesto a OT' })
+  addRepuesto(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CreateOtRepuestoDto) { return this.service.addRepuesto(id, dto); }
+}

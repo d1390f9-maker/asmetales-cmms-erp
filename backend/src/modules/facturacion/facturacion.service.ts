@@ -1,0 +1,70 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Factura, DetalleFactura, ResolucionDian } from './facturacion.entity';
+
+@Injectable()
+export class FacturacionService {
+  constructor(
+    @InjectRepository(Factura) private facturasRepo: Repository<Factura>,
+    @InjectRepository(DetalleFactura) private detallesRepo: Repository<DetalleFactura>,
+    @InjectRepository(ResolucionDian) private resolucionesRepo: Repository<ResolucionDian>,
+  ) {}
+
+  async findAllFacturas(empresaId: string) {
+    return this.facturasRepo.find({
+      where: { empresa_id: empresaId },
+      order: { fecha: 'DESC', consecutivo: 'DESC' },
+    });
+  }
+
+  async findFacturaById(id: string, empresaId: string) {
+    return this.facturasRepo.findOne({ where: { id, empresa_id: empresaId } });
+  }
+
+  async createFactura(empresaId: string, data: Partial<Factura>) {
+    const factura = this.facturasRepo.create({ ...data, empresa_id: empresaId });
+    return this.facturasRepo.save(factura);
+  }
+
+  async updateFactura(id: string, empresaId: string, data: Partial<Factura>) {
+    await this.facturasRepo.update({ id, empresa_id: empresaId }, data);
+    return this.findFacturaById(id, empresaId);
+  }
+
+  async findDetallesByFactura(facturaId: string, empresaId: string) {
+    return this.detallesRepo.find({
+      where: { factura_id: facturaId, empresa_id: empresaId },
+    });
+  }
+
+  async createDetalle(empresaId: string, data: Partial<DetalleFactura>) {
+    const detalle = this.detallesRepo.create({ ...data, empresa_id: empresaId });
+    return this.detallesRepo.save(detalle);
+  }
+
+  async findAllResoluciones(empresaId: string) {
+    return this.resolucionesRepo.find({
+      where: { empresa_id: empresaId },
+      order: { fecha_resolucion: 'DESC' },
+    });
+  }
+
+  async createResolucion(empresaId: string, data: Partial<ResolucionDian>) {
+    const res = this.resolucionesRepo.create({ ...data, empresa_id: empresaId });
+    return this.resolucionesRepo.save(res);
+  }
+
+  async getResumenFacturacion(empresaId: string) {
+    const result = await this.facturasRepo
+      .createQueryBuilder('f')
+      .select('f.estado', 'estado')
+      .addSelect('COUNT(*)', 'cantidad')
+      .addSelect('SUM(f.total)', 'total')
+      .addSelect('SUM(f.saldo)', 'saldo_pendiente')
+      .where('f.empresa_id = :empresaId', { empresaId })
+      .groupBy('f.estado')
+      .getRawMany();
+    return result;
+  }
+}

@@ -1,0 +1,63 @@
+import { Controller, Get, Post, Put, Param, Body, Req, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { ContabilidadService } from './contabilidad.service';
+import { CuentaContable, AsientoContable, MovimientoContable } from './contabilidad.entity';
+
+@ApiTags('Contabilidad')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Controller('contabilidad')
+export class ContabilidadController {
+  constructor(private readonly service: ContabilidadService) {}
+
+  @Get('cuentas')
+  findAllCuentas(@Req() req: any) {
+    return this.service.findAllCuentas(req.user.empresa_id);
+  }
+
+  @Get('cuentas/:id')
+  findCuenta(@Param('id') id: string, @Req() req: any) {
+    return this.service.findCuentaById(id, req.user.empresa_id);
+  }
+
+  @Post('cuentas')
+  createCuenta(@Body() data: Partial<CuentaContable>, @Req() req: any) {
+    return this.service.createCuenta(req.user.empresa_id, data);
+  }
+
+  @Put('cuentas/:id')
+  updateCuenta(@Param('id') id: string, @Body() data: Partial<CuentaContable>, @Req() req: any) {
+    return this.service.updateCuenta(id, req.user.empresa_id, data);
+  }
+
+  @Get('asientos')
+  findAllAsientos(@Req() req: any) {
+    return this.service.findAllAsientos(req.user.empresa_id);
+  }
+
+  @Get('asientos/:id')
+  findAsiento(@Param('id') id: string, @Req() req: any) {
+    return this.service.findAsientoById(id, req.user.empresa_id);
+  }
+
+  @Post('asientos')
+  createAsiento(@Body() data: Partial<AsientoContable>, @Req() req: any) {
+    return this.service.createAsiento(req.user.empresa_id, data);
+  }
+
+  @Get('asientos/:id/movimientos')
+  findMovimientos(@Param('id') asientoId: string, @Req() req: any) {
+    return this.service.findMovimientosByAsiento(asientoId, req.user.empresa_id);
+  }
+
+  @Post('movimientos')
+  createMovimiento(@Body() data: Partial<MovimientoContable>, @Req() req: any) {
+    return this.service.createMovimiento(req.user.empresa_id, data);
+  }
+
+  @Get('balance')
+  getBalance(@Req() req: any) {
+    return this.service.getBalanceGeneral(req.user.empresa_id);
+  }
+}

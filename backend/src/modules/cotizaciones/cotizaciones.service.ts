@@ -1,0 +1,64 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Cotizacion, DetalleCotizacion } from './cotizacion.entity';
+import { CreateCotizacionDto, UpdateCotizacionDto } from './dto/create-cotizacion.dto';
+
+@Injectable()
+export class CotizacionesService {
+  constructor(
+    @InjectRepository(Cotizacion) private readonly cotRepo: Repository<Cotizacion>,
+    @InjectRepository(DetalleCotizacion) private readonly detRepo: Repository<DetalleCotizacion>,
+  ) {}
+
+  findAll(empresaId: string) {
+    return this.cotRepo.find({ where: { empresa_id: empresaId }, relations: ['cliente'], order: { created_at: 'DESC' } });
+  }
+
+  async findOne(id: string, empresaId: string) {
+    const c = await this.cotRepo.findOne({ where: { id, empresa_id: empresaId }, relations: ['cliente'] });
+    if (!c) throw new NotFoundException('Cotización no encontrada');
+    return c;
+  }
+
+  async create(dto: CreateCotizacionDto) {
+    const count = await this.cotRepo.count({ where: { empresa_id: dto.empresa_id } });
+    const consecutivo = `COT-${String(count + 1).padStart(5, '0')}`;
+    const { detalle, ...cotData } = dto;
+    const cot = await this.cotRepo.save(this.cotRepo.create({ ...cotData, consecutivo, estado: 'borrador' }));
+
+    if (detalle?.length) {
+      let subtotal = 0;
+      let iva = 0;
+      for (const linea of detalle) {
+        const lineaSubtotal = linea.cantidad * linea.precio_unitario;
+        const lineaIva = lineaSubtotal * (linea.iva_pct || 19) / 100;
+        subtotal += lineaSubtotal;
+        iva += lineaIva;
+        await this.detRepo.save(this.detRepo.create({
+          empresa_id: dto.empresa_id,
+          cotizacion_id: cot.id,
+          producto_id: linea.producto_id,
+          descripcion: linea.descripcion,
+          cantidad: linea.cantidad,
+          precio_unitario: linea.precio_unitario,
+          iva_pct: linea.iva_pct || 19,
+          subtotal: lineaSubtotal,
+        }));
+      }
+      cot.subtotal = subtotal;
+      cot.iva = iva;
+      cot.total = subtotal + iva;
+      await this.cotRepo.save(cot);
+    }
+    return cot;
+  }
+
+  async update(id: string, empresaId: string, dto: UpdateCotizacionDto) {
+    await this.findOne(id, empresaId); await this.cotRepo.update(id, dto); return this.findOne(id, empresaId);
+  }
+
+  detalle(cotId: string, empresaId: string) {
+    return this.detRepo.find({ where: { cotizacion_id: cotId, empresa_id: empresaId } });
+  }
+}

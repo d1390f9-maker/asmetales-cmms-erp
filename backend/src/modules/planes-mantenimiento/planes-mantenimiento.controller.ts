@@ -1,0 +1,28 @@
+import { Controller, Get, Post, Put, Param, Body, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { PlanesMantenimientoService } from './planes-mantenimiento.service';
+import { CreatePmDto, UpdatePmDto } from './dto/create-pm.dto';
+
+@ApiTags('Planes Mantenimiento') @ApiBearerAuth() @UseGuards(JwtAuthGuard) @UseInterceptors(EmpresaInterceptor)
+@Controller('planes-pm')
+export class PlanesMantenimientoController {
+  constructor(private readonly service: PlanesMantenimientoService) {}
+
+  @Get() @ApiOperation({ summary: 'Listar planes PM' })
+  findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
+
+  @Get('vencidos') @ApiOperation({ summary: 'PM vencidos' })
+  vencidos(@CurrentUser('empresa_id') eid: string) { return this.service.vencidos(eid); }
+
+  @Get(':id') @ApiOperation({ summary: 'Obtener plan PM' })
+  findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
+
+  @Post() @ApiOperation({ summary: 'Crear plan PM' })
+  create(@Body() dto: CreatePmDto) { return this.service.create(dto); }
+
+  @Put(':id') @ApiOperation({ summary: 'Actualizar plan PM' })
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePmDto, @CurrentUser('empresa_id') eid: string) { return this.service.update(id, eid, dto); }
+}
