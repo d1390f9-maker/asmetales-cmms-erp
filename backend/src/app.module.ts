@@ -22,6 +22,8 @@ import { CarteraModule } from './modules/cartera/cartera.module';
 import { ComprasModule } from './modules/compras/compras.module';
 import { TesoreriaModule } from './modules/tesoreria/tesoreria.module';
 import { NominaModule } from './modules/nomina/nomina.module';
+import { ActivosFijosModule } from './modules/activos-fijos/activos-fijos.module';
+import { ProduccionModule } from './modules/produccion/produccion.module';
 
 @Module({
   imports: [
@@ -50,6 +52,8 @@ import { NominaModule } from './modules/nomina/nomina.module';
     ComprasModule,
     TesoreriaModule,
     NominaModule,
+    ActivosFijosModule,
+    ProduccionModule,
   ],
 })
 export class AppModule {}

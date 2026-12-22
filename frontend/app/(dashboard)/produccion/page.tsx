@@ -1,0 +1,293 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import api from '@/lib/api';
+
+const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+
+interface BOMDetalle { id: string; producto_nombre: string; cantidad: number; unidad: string; costo_unitario: number }
+interface BOM { id: string; codigo: string; nombre: string; descripcion: string; cantidad_producida: number; activo: boolean; detalles: BOMDetalle[] }
+interface Orden { id: string; consecutivo: string; bom_id: string; cantidad: number; fecha: string; fecha_entrega: string; estado: string; costo_estimado: number; costo_real: number; responsable: string }
+
+export default function ProduccionPage() {
+  const [tab, setTab] = useState<'bom' | 'ordenes'>('bom');
+  const [boms, setBoms] = useState<BOM[]>([]);
+  const [ordenes, setOrdenes] = useState<Orden[]>([]);
+  const [selectedBOM, setSelectedBOM] = useState<BOM | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const [bomForm, setBomForm] = useState({ codigo: '', nombre: '', descripcion: '', cantidad_producida: 1, unidad: 'unidad', detalles: [] as { producto_id: string; producto_nombre: string; cantidad: number; unidad: string; costo_unitario: number }[] });
+  const [newItem, setNewItem] = useState({ producto_id: '', producto_nombre: '', cantidad: 1, unidad: 'unidad', costo_unitario: 0 });
+  const [ordenForm, setOrdenForm] = useState({ bom_id: '', cantidad: 1, fecha: '', responsable: '' });
+
+  useEffect(() => {
+    setOrdenForm(f => ({ ...f, fecha: new Date().toISOString().slice(0, 10) }));
+  }, []);
+
+  useEffect(() => { loadData(); }, [tab]);
+
+  const loadData = () => {
+    api.get('/produccion/bom').then(r => setBoms(r.data)).catch(() => {});
+    api.get('/produccion/ordenes').then(r => setOrdenes(r.data)).catch(() => {});
+  };
+
+  const addItem = () => {
+    if (!newItem.producto_nombre) return;
+    setBomForm(f => ({ ...f, detalles: [...f.detalles, { ...newItem, producto_id: newItem.producto_id || crypto.randomUUID() }] }));
+    setNewItem({ producto_id: '', producto_nombre: '', cantidad: 1, unidad: 'unidad', costo_unitario: 0 });
+  };
+
+  const removeItem = (i: number) => {
+    setBomForm(f => ({ ...f, detalles: f.detalles.filter((_, idx) => idx !== i) }));
+  };
+
+  const crearBOM = async () => {
+    setLoading(true);
+    try {
+      await api.post('/produccion/bom', bomForm);
+      setShowForm(false);
+      setBomForm({ codigo: '', nombre: '', descripcion: '', cantidad_producida: 1, unidad: 'unidad', detalles: [] });
+      loadData();
+    } catch { /* */ }
+    setLoading(false);
+  };
+
+  const crearOrden = async () => {
+    setLoading(true);
+    try {
+      await api.post('/produccion/ordenes', ordenForm);
+      setShowForm(false);
+      loadData();
+    } catch { /* */ }
+    setLoading(false);
+  };
+
+  const cambiarEstado = async (id: string, estado: string) => {
+    try {
+      await api.post(`/produccion/ordenes/${id}/estado`, { estado });
+      loadData();
+    } catch { /* */ }
+  };
+
+  const costoTotal = (detalles: { cantidad: number; costo_unitario: number }[]) =>
+    detalles.reduce((s, d) => s + Number(d.cantidad) * Number(d.costo_unitario), 0);
+
+  return (
+    <div>
+      <h1 className="mb-4 text-2xl font-bold text-slate-900">Producción / BOM</h1>
+
+      <div className="mb-6 flex gap-2">
+        <button onClick={() => { setTab('bom'); setSelectedBOM(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'bom' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+          Listas de Materiales
+        </button>
+        <button onClick={() => { setTab('ordenes'); setSelectedBOM(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'ordenes' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+          Órdenes de Producción
+        </button>
+      </div>
+
+      {tab === 'bom' && !selectedBOM && (
+        <>
+          <div className="mb-4 flex justify-end">
+            <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+              {showForm ? 'Cancelar' : '+ Nueva BOM'}
+            </button>
+          </div>
+
+          {showForm && (
+            <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="mb-4 text-lg font-semibold text-slate-900">Nueva Lista de Materiales</h2>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Código</label>
+                  <input value={bomForm.codigo} onChange={e => setBomForm({ ...bomForm, codigo: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Nombre</label>
+                  <input value={bomForm.nombre} onChange={e => setBomForm({ ...bomForm, nombre: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Cant. Producida</label>
+                  <input type="number" value={bomForm.cantidad_producida} onChange={e => setBomForm({ ...bomForm, cantidad_producida: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+              </div>
+
+              <h3 className="mb-2 mt-4 text-sm font-semibold text-slate-700">Materiales</h3>
+              <div className="mb-2 flex gap-2">
+                <input placeholder="Nombre material" value={newItem.producto_nombre} onChange={e => setNewItem({ ...newItem, producto_nombre: e.target.value })} className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                <input type="number" placeholder="Cant." value={newItem.cantidad} onChange={e => setNewItem({ ...newItem, cantidad: Number(e.target.value) })} className="w-20 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                <input type="number" placeholder="Costo" value={newItem.costo_unitario} onChange={e => setNewItem({ ...newItem, costo_unitario: Number(e.target.value) })} className="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                <button onClick={addItem} className="rounded-lg bg-slate-200 px-3 py-2 text-sm hover:bg-slate-300">+</button>
+              </div>
+
+              {bomForm.detalles.length > 0 && (
+                <table className="mb-4 w-full text-sm">
+                  <thead className="text-left text-xs text-slate-500">
+                    <tr><th className="py-1">Material</th><th className="py-1 text-right">Cant.</th><th className="py-1 text-right">Costo</th><th className="py-1 text-right">Subtotal</th><th></th></tr>
+                  </thead>
+                  <tbody>
+                    {bomForm.detalles.map((d, i) => (
+                      <tr key={i}>
+                        <td className="py-1">{d.producto_nombre}</td>
+                        <td className="py-1 text-right">{d.cantidad}</td>
+                        <td className="py-1 text-right">{COP(d.costo_unitario)}</td>
+                        <td className="py-1 text-right font-medium">{COP(d.cantidad * d.costo_unitario)}</td>
+                        <td className="py-1 text-right"><button onClick={() => removeItem(i)} className="text-red-500 text-xs">x</button></td>
+                      </tr>
+                    ))}
+                    <tr className="border-t"><td colSpan={3} className="py-1 font-bold">Total</td><td className="py-1 text-right font-bold">{COP(costoTotal(bomForm.detalles))}</td><td></td></tr>
+                  </tbody>
+                </table>
+              )}
+
+              <button onClick={crearBOM} disabled={loading || !bomForm.codigo || !bomForm.nombre || !bomForm.detalles.length} className="rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50">
+                Guardar BOM
+              </button>
+            </div>
+          )}
+
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Código</th>
+                  <th className="px-4 py-3">Nombre</th>
+                  <th className="px-4 py-3 text-center">Materiales</th>
+                  <th className="px-4 py-3 text-right">Costo Est.</th>
+                  <th className="px-4 py-3">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {boms.map(b => (
+                  <tr key={b.id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3 font-mono text-xs">{b.codigo}</td>
+                    <td className="px-4 py-3 font-medium">{b.nombre}</td>
+                    <td className="px-4 py-3 text-center">{b.detalles?.length || 0}</td>
+                    <td className="px-4 py-3 text-right">{COP(costoTotal(b.detalles || []))}</td>
+                    <td className="px-4 py-3">
+                      <button onClick={() => setSelectedBOM(b)} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-200">Ver</button>
+                    </td>
+                  </tr>
+                ))}
+                {boms.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-400">No hay listas de materiales</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {selectedBOM && (
+        <>
+          <button onClick={() => setSelectedBOM(null)} className="mb-4 rounded-lg bg-slate-100 px-4 py-2 text-sm text-slate-600 hover:bg-slate-200">&larr; Volver</button>
+          <h2 className="mb-2 text-lg font-semibold text-slate-900">{selectedBOM.codigo} — {selectedBOM.nombre}</h2>
+          <p className="mb-4 text-sm text-slate-500">Produce {selectedBOM.cantidad_producida} unidades | Costo total: {COP(costoTotal(selectedBOM.detalles || []))}</p>
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Material</th>
+                  <th className="px-4 py-3 text-right">Cantidad</th>
+                  <th className="px-4 py-3 text-right">Costo Unit.</th>
+                  <th className="px-4 py-3 text-right">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {(selectedBOM.detalles || []).map(d => (
+                  <tr key={d.id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3">{d.producto_nombre}</td>
+                    <td className="px-4 py-3 text-right">{d.cantidad} {d.unidad}</td>
+                    <td className="px-4 py-3 text-right">{COP(Number(d.costo_unitario))}</td>
+                    <td className="px-4 py-3 text-right font-medium">{COP(Number(d.cantidad) * Number(d.costo_unitario))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {tab === 'ordenes' && (
+        <>
+          <div className="mb-4 flex justify-end">
+            <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+              {showForm ? 'Cancelar' : '+ Nueva Orden'}
+            </button>
+          </div>
+
+          {showForm && (
+            <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="mb-4 text-lg font-semibold text-slate-900">Nueva Orden de Producción</h2>
+              <div className="grid gap-4 sm:grid-cols-4">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">BOM</label>
+                  <select value={ordenForm.bom_id} onChange={e => setOrdenForm({ ...ordenForm, bom_id: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <option value="">Seleccionar...</option>
+                    {boms.map(b => <option key={b.id} value={b.id}>{b.codigo} — {b.nombre}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Cantidad</label>
+                  <input type="number" value={ordenForm.cantidad} onChange={e => setOrdenForm({ ...ordenForm, cantidad: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Fecha</label>
+                  <input type="date" value={ordenForm.fecha} onChange={e => setOrdenForm({ ...ordenForm, fecha: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Responsable</label>
+                  <input value={ordenForm.responsable} onChange={e => setOrdenForm({ ...ordenForm, responsable: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <button onClick={crearOrden} disabled={loading || !ordenForm.bom_id} className="mt-4 rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50">
+                Crear Orden
+              </button>
+            </div>
+          )}
+
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Consecutivo</th>
+                  <th className="px-4 py-3">Fecha</th>
+                  <th className="px-4 py-3 text-right">Cantidad</th>
+                  <th className="px-4 py-3 text-right">Costo Est.</th>
+                  <th className="px-4 py-3">Responsable</th>
+                  <th className="px-4 py-3">Estado</th>
+                  <th className="px-4 py-3">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {ordenes.map(o => (
+                  <tr key={o.id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3 font-mono font-medium">{o.consecutivo}</td>
+                    <td className="px-4 py-3">{o.fecha?.slice(0, 10)}</td>
+                    <td className="px-4 py-3 text-right">{o.cantidad}</td>
+                    <td className="px-4 py-3 text-right">{COP(Number(o.costo_estimado))}</td>
+                    <td className="px-4 py-3">{o.responsable}</td>
+                    <td className="px-4 py-3">
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                        o.estado === 'completada' ? 'bg-green-100 text-green-700' :
+                        o.estado === 'en_proceso' ? 'bg-blue-100 text-blue-700' :
+                        o.estado === 'cancelada' ? 'bg-red-100 text-red-700' :
+                        'bg-amber-100 text-amber-700'
+                      }`}>{o.estado?.replace('_', ' ')}</span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex gap-1">
+                        {o.estado === 'pendiente' && <button onClick={() => cambiarEstado(o.id, 'en_proceso')} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-200">Iniciar</button>}
+                        {o.estado === 'en_proceso' && <button onClick={() => cambiarEstado(o.id, 'completada')} className="rounded bg-green-100 px-2 py-1 text-xs text-green-700 hover:bg-green-200">Completar</button>}
+                        {(o.estado === 'pendiente' || o.estado === 'en_proceso') && <button onClick={() => cambiarEstado(o.id, 'cancelada')} className="rounded bg-red-100 px-2 py-1 text-xs text-red-700 hover:bg-red-200">Cancelar</button>}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {ordenes.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-slate-400">No hay órdenes de producción</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

@@ -40,10 +40,10 @@ cd backend && npm run seed
 ### CMMS (7)
 Dashboard, Activos, Órdenes de Trabajo, Planes PM, Clientes, Inventario, Cotizaciones
 
-### ERP (7)
-Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas electrónicas DIAN, resoluciones), Cartera (cuentas por cobrar, edad de cartera, recaudos), Compras (órdenes de compra, recepción), Tesorería (cuentas bancarias, movimientos, conciliación), Kardex (movimientos por producto, costo promedio ponderado, valorización), Nómina (empleados, liquidación quincenal, salud 4%, pensión 4%, auxilio transporte)
+### ERP (9)
+Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas electrónicas DIAN, resoluciones), Cartera (cuentas por cobrar, edad de cartera, recaudos), Compras (órdenes de compra, recepción), Tesorería (cuentas bancarias, movimientos, conciliación), Kardex (movimientos por producto, costo promedio ponderado, valorización), Nómina (empleados, liquidación quincenal, salud 4%, pensión 4%, auxilio transporte), Activos Fijos (registro NIIF, depreciación línea recta, historial, resumen por categoría), Producción/BOM (listas de materiales, costeo, órdenes de producción con estados)
 
-### Total: 89 endpoints REST (35 CMMS + 54 ERP)
+### Total: 108 endpoints REST (35 CMMS + 73 ERP)
 - Todos los módulos ERP tienen DTOs con class-validator
 - Endpoints CRUD completos: GET, POST, PUT, DELETE
 
@@ -86,6 +86,23 @@ Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas e
 - Liquidación automática: genera detalle para todos los empleados activos
 - Estados: borrador → aprobada
 - Seed: 8 empleados demo con perfiles típicos colombianos
+
+### Activos Fijos (NIIF)
+- Entidades: ActivoFijo, Depreciacion
+- Categorías: maquinaria, vehículo, equipo_computo, muebles, edificio, terreno
+- Depreciación línea recta: (valor_adquisición - valor_residual) / vida_útil_meses
+- Cuentas PUC: activo (1520), depreciación acumulada (1592), gasto (5160)
+- Endpoints: CRUD, POST /depreciar (batch mensual), GET /:id/depreciaciones, GET /resumen
+- Estados: activo → baja (con motivo y fecha)
+- Frontend: listado, formulario registro, resumen por categoría, historial depreciación
+
+### Producción / BOM
+- Entidades: BOM, BOMDetalle, OrdenProduccion
+- BOM: lista de materiales con costeo automático
+- Órdenes de Producción: consecutivo OP-XXXX, costo estimado basado en BOM
+- Estados: pendiente → en_proceso → completada | cancelada
+- Endpoints: CRUD BOM, GET /bom/:id/costo, CRUD órdenes, POST /ordenes/:id/estado
+- Frontend: creación BOM con materiales inline, listado órdenes con cambio de estado
 
 ### PWA
 - Manifest para instalar como app de escritorio

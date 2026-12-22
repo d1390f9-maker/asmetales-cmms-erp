@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Wrench, ClipboardList, CalendarClock,
   Users, Package, FileText, Menu, X, Cog,
   BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale, CheckSquare,
-  Archive, UserCheck,
+  Archive, UserCheck, Building2, Factory,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -30,6 +30,8 @@ const erpNav = [
   { href: '/tesoreria', label: 'Tesorería', icon: Landmark },
   { href: '/conciliacion', label: 'Conciliación', icon: CheckSquare },
   { href: '/nomina', label: 'Nómina', icon: UserCheck },
+  { href: '/activos-fijos', label: 'Activos Fijos', icon: Building2 },
+  { href: '/produccion', label: 'Producción/BOM', icon: Factory },
 ];
 
 function NavSection({ title, items, pathname, onNavigate }: {

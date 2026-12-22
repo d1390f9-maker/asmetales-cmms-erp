@@ -1,0 +1,308 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import api from '@/lib/api';
+
+const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+
+interface ActivoFijo {
+  id: string; codigo: string; nombre: string; categoria: string; marca: string; modelo: string;
+  valor_adquisicion: number; depreciacion_acumulada: number; valor_en_libros: number;
+  vida_util_meses: number; estado: string; fecha_adquisicion: string;
+}
+
+interface Resumen {
+  total_activos: number; activos_activos: number; activos_baja: number;
+  totalAdquisicion: number; totalDepAcumulada: number; totalValorLibros: number;
+  porCategoria: Record<string, { cantidad: number; valor_adquisicion: number; valor_libros: number }>;
+}
+
+interface Depreciacion { id: string; anio: number; mes: number; valor_depreciacion: number; depreciacion_acumulada: number; valor_en_libros: number }
+
+export default function ActivosFijosPage() {
+  const [tab, setTab] = useState<'lista' | 'resumen'>('lista');
+  const [activos, setActivos] = useState<ActivoFijo[]>([]);
+  const [resumen, setResumen] = useState<Resumen | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [depHistorial, setDepHistorial] = useState<{ activo: ActivoFijo; items: Depreciacion[] } | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const [form, setForm] = useState({
+    codigo: '', nombre: '', categoria: 'maquinaria', marca: '', modelo: '', ubicacion: '',
+    valor_adquisicion: 0, valor_residual: 0, vida_util_meses: 60, fecha_adquisicion: '',
+    cuenta_activo: '1520', cuenta_depreciacion: '1592', cuenta_gasto: '5160',
+  });
+
+  const [depForm, setDepForm] = useState({ anio: 0, mes: 0 });
+
+  useEffect(() => {
+    const d = new Date();
+    setDepForm({ anio: d.getFullYear(), mes: d.getMonth() + 1 });
+    setForm(f => ({ ...f, fecha_adquisicion: d.toISOString().slice(0, 10) }));
+  }, []);
+
+  useEffect(() => { loadData(); }, [tab]);
+
+  const loadData = () => {
+    api.get('/activos-fijos').then(r => setActivos(r.data)).catch(() => {});
+    api.get('/activos-fijos/resumen').then(r => setResumen(r.data)).catch(() => {});
+  };
+
+  const crearActivo = async () => {
+    setLoading(true);
+    try {
+      await api.post('/activos-fijos', form);
+      setShowForm(false);
+      loadData();
+    } catch { /* */ }
+    setLoading(false);
+  };
+
+  const depreciar = async () => {
+    setLoading(true);
+    try {
+      const r = await api.post('/activos-fijos/depreciar', depForm);
+      alert(`Depreciados: ${r.data.activos_depreciados} activos`);
+      loadData();
+    } catch { /* */ }
+    setLoading(false);
+  };
+
+  const verHistorial = async (a: ActivoFijo) => {
+    try {
+      const r = await api.get(`/activos-fijos/${a.id}/depreciaciones`);
+      setDepHistorial({ activo: a, items: r.data });
+    } catch { /* */ }
+  };
+
+  const CATEGORIAS = ['maquinaria', 'vehiculo', 'equipo_computo', 'muebles', 'edificio', 'terreno'];
+  const MESES = ['', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+  return (
+    <div>
+      <h1 className="mb-4 text-2xl font-bold text-slate-900">Activos Fijos</h1>
+
+      <div className="mb-6 flex gap-2">
+        <button onClick={() => { setTab('lista'); setDepHistorial(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'lista' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+          Listado
+        </button>
+        <button onClick={() => { setTab('resumen'); setDepHistorial(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'resumen' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+          Resumen / Depreciación
+        </button>
+      </div>
+
+      {tab === 'lista' && !depHistorial && (
+        <>
+          <div className="mb-4 flex justify-end gap-2">
+            <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+              {showForm ? 'Cancelar' : '+ Nuevo Activo Fijo'}
+            </button>
+          </div>
+
+          {showForm && (
+            <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="mb-4 text-lg font-semibold text-slate-900">Registrar Activo Fijo</h2>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Código</label>
+                  <input value={form.codigo} onChange={e => setForm({ ...form, codigo: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Nombre</label>
+                  <input value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Categoría</label>
+                  <select value={form.categoria} onChange={e => setForm({ ...form, categoria: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    {CATEGORIAS.map(c => <option key={c} value={c}>{c.replace('_', ' ')}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Marca</label>
+                  <input value={form.marca} onChange={e => setForm({ ...form, marca: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Modelo</label>
+                  <input value={form.modelo} onChange={e => setForm({ ...form, modelo: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Ubicación</label>
+                  <input value={form.ubicacion} onChange={e => setForm({ ...form, ubicacion: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Valor Adquisición</label>
+                  <input type="number" value={form.valor_adquisicion} onChange={e => setForm({ ...form, valor_adquisicion: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Valor Residual</label>
+                  <input type="number" value={form.valor_residual} onChange={e => setForm({ ...form, valor_residual: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Vida Útil (meses)</label>
+                  <input type="number" value={form.vida_util_meses} onChange={e => setForm({ ...form, vida_util_meses: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">Fecha Adquisición</label>
+                  <input type="date" value={form.fecha_adquisicion} onChange={e => setForm({ ...form, fecha_adquisicion: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <button onClick={crearActivo} disabled={loading || !form.codigo || !form.nombre} className="mt-4 rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50">
+                Guardar
+              </button>
+            </div>
+          )}
+
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Código</th>
+                  <th className="px-4 py-3">Nombre</th>
+                  <th className="px-4 py-3">Categoría</th>
+                  <th className="px-4 py-3 text-right">V. Adquisición</th>
+                  <th className="px-4 py-3 text-right">Dep. Acum.</th>
+                  <th className="px-4 py-3 text-right">V. en Libros</th>
+                  <th className="px-4 py-3">Estado</th>
+                  <th className="px-4 py-3">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {activos.map(a => (
+                  <tr key={a.id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3 font-mono text-xs">{a.codigo}</td>
+                    <td className="px-4 py-3 font-medium">{a.nombre}</td>
+                    <td className="px-4 py-3 capitalize">{a.categoria?.replace('_', ' ')}</td>
+                    <td className="px-4 py-3 text-right">{COP(Number(a.valor_adquisicion))}</td>
+                    <td className="px-4 py-3 text-right text-red-600">{COP(Number(a.depreciacion_acumulada))}</td>
+                    <td className="px-4 py-3 text-right font-bold">{COP(Number(a.valor_en_libros))}</td>
+                    <td className="px-4 py-3">
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${a.estado === 'activo' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                        {a.estado}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <button onClick={() => verHistorial(a)} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-200">Historial</button>
+                    </td>
+                  </tr>
+                ))}
+                {activos.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">No hay activos fijos registrados</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {depHistorial && (
+        <>
+          <button onClick={() => setDepHistorial(null)} className="mb-4 rounded-lg bg-slate-100 px-4 py-2 text-sm text-slate-600 hover:bg-slate-200">&larr; Volver</button>
+          <h2 className="mb-4 text-lg font-semibold text-slate-900">Depreciación — {depHistorial.activo.nombre}</h2>
+          <div className="mb-4 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+              <p className="text-xs text-blue-600">V. Adquisición</p>
+              <p className="text-xl font-bold text-blue-700">{COP(Number(depHistorial.activo.valor_adquisicion))}</p>
+            </div>
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+              <p className="text-xs text-red-600">Dep. Acumulada</p>
+              <p className="text-xl font-bold text-red-700">{COP(Number(depHistorial.activo.depreciacion_acumulada))}</p>
+            </div>
+            <div className="rounded-xl border border-green-200 bg-green-50 p-4">
+              <p className="text-xs text-green-600">V. en Libros</p>
+              <p className="text-xl font-bold text-green-700">{COP(Number(depHistorial.activo.valor_en_libros))}</p>
+            </div>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-3">Período</th>
+                  <th className="px-4 py-3 text-right">Depreciación</th>
+                  <th className="px-4 py-3 text-right">Dep. Acumulada</th>
+                  <th className="px-4 py-3 text-right">V. en Libros</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {depHistorial.items.map(d => (
+                  <tr key={d.id} className="hover:bg-slate-50">
+                    <td className="px-4 py-3">{MESES[d.mes]} {d.anio}</td>
+                    <td className="px-4 py-3 text-right text-red-600">{COP(Number(d.valor_depreciacion))}</td>
+                    <td className="px-4 py-3 text-right">{COP(Number(d.depreciacion_acumulada))}</td>
+                    <td className="px-4 py-3 text-right font-bold">{COP(Number(d.valor_en_libros))}</td>
+                  </tr>
+                ))}
+                {depHistorial.items.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-slate-400">Sin depreciaciones registradas</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {tab === 'resumen' && (
+        <>
+          {resumen && (
+            <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+                <p className="text-xs text-blue-600">Total Activos</p>
+                <p className="text-2xl font-bold text-blue-700">{resumen.activos_activos}</p>
+                <p className="text-xs text-blue-500">{resumen.activos_baja} dados de baja</p>
+              </div>
+              <div className="rounded-xl border border-purple-200 bg-purple-50 p-4">
+                <p className="text-xs text-purple-600">V. Adquisición</p>
+                <p className="text-xl font-bold text-purple-700">{COP(resumen.totalAdquisicion)}</p>
+              </div>
+              <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+                <p className="text-xs text-red-600">Dep. Acumulada</p>
+                <p className="text-xl font-bold text-red-700">{COP(resumen.totalDepAcumulada)}</p>
+              </div>
+              <div className="rounded-xl border border-green-200 bg-green-50 p-4">
+                <p className="text-xs text-green-600">V. en Libros</p>
+                <p className="text-xl font-bold text-green-700">{COP(resumen.totalValorLibros)}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold text-slate-900">Ejecutar Depreciación Mensual</h2>
+            <div className="flex items-end gap-4">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600">Año</label>
+                <input type="number" value={depForm.anio} onChange={e => setDepForm({ ...depForm, anio: Number(e.target.value) })} className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600">Mes</label>
+                <input type="number" min={1} max={12} value={depForm.mes} onChange={e => setDepForm({ ...depForm, mes: Number(e.target.value) })} className="w-20 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <button onClick={depreciar} disabled={loading} className="rounded-lg bg-amber-600 px-6 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50">
+                Depreciar
+              </button>
+            </div>
+          </div>
+
+          {resumen?.porCategoria && (
+            <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                  <tr>
+                    <th className="px-4 py-3">Categoría</th>
+                    <th className="px-4 py-3 text-center">Cantidad</th>
+                    <th className="px-4 py-3 text-right">V. Adquisición</th>
+                    <th className="px-4 py-3 text-right">V. en Libros</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {Object.entries(resumen.porCategoria).map(([cat, v]) => (
+                    <tr key={cat} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 capitalize font-medium">{cat.replace('_', ' ')}</td>
+                      <td className="px-4 py-3 text-center">{v.cantidad}</td>
+                      <td className="px-4 py-3 text-right">{COP(v.valor_adquisicion)}</td>
+                      <td className="px-4 py-3 text-right font-bold">{COP(v.valor_libros)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
