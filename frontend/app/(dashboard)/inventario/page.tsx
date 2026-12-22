@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
-import { Package, Plus, X, Search, ArrowUpCircle, ArrowDownCircle, AlertTriangle } from 'lucide-react';
+import { Package, Plus, X, Search, ArrowUpCircle, AlertTriangle, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface Producto { id: string; codigo: string; nombre: string; descripcion: string; categoria: string; unidad_medida: string; precio_venta: number }
 interface Item {
@@ -17,14 +17,44 @@ interface Item {
 }
 interface Valorizacion { producto_id: string; nombre: string; codigo: string; cantidad: number; costo_promedio: number; valor_total: number }
 
+type EstadoFilter = 'todos' | 'ok' | 'bajo' | 'critico' | 'sobrestock';
+type CriticidadFilter = 'todas' | 'alta' | 'media' | 'baja';
+
 function formatCOP(n: number) {
   return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 }
 
+function getEstado(cant: number, min: number, max: number): 'ok' | 'bajo' | 'critico' | 'sobrestock' {
+  if (min > 0 && cant === 0) return 'critico';
+  if (min > 0 && cant <= min) return 'bajo';
+  if (max > 0 && cant > max) return 'sobrestock';
+  return 'ok';
+}
+
+function getCriticidad(item: Item): 'alta' | 'media' | 'baja' {
+  const min = Number(item.stock_minimo);
+  const max = Number(item.stock_maximo);
+  if (min > 0 && max > 0) return 'alta';
+  if (min > 0 || max > 0) return 'media';
+  return 'baja';
+}
+
+const estadoBadge: Record<string, { label: string; bg: string; text: string }> = {
+  ok: { label: 'OK', bg: 'bg-green-100', text: 'text-green-700' },
+  bajo: { label: 'Bajo', bg: 'bg-amber-100', text: 'text-amber-700' },
+  critico: { label: 'Agotado', bg: 'bg-red-100', text: 'text-red-700' },
+  sobrestock: { label: 'Sobrestock', bg: 'bg-blue-100', text: 'text-blue-700' },
+};
+
+const criticidadBadge: Record<string, { label: string; bg: string; text: string }> = {
+  alta: { label: 'Alta', bg: 'bg-red-50 border-red-200', text: 'text-red-600' },
+  media: { label: 'Media', bg: 'bg-amber-50 border-amber-200', text: 'text-amber-600' },
+  baja: { label: 'Baja', bg: 'bg-slate-50 border-slate-200', text: 'text-slate-500' },
+};
+
 export default function InventarioPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
   const [showMovimiento, setShowMovimiento] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -32,6 +62,18 @@ export default function InventarioPage() {
   const [error, setError] = useState('');
   const [valorizacion, setValorizacion] = useState<{ items: Valorizacion[]; total: number } | null>(null);
   const [tab, setTab] = useState<'stock' | 'valorizacion'>('stock');
+  const [showFilters, setShowFilters] = useState(false);
+
+  const [filters, setFilters] = useState({
+    codigo: '',
+    producto: '',
+    descripcion: '',
+    categoria: 'todas',
+    bodega: 'todas',
+    ubicacion: '',
+    estado: 'todos' as EstadoFilter,
+    criticidad: 'todas' as CriticidadFilter,
+  });
 
   const [movForm, setMovForm] = useState({ producto_id: '', tipo: 'entrada', cantidad: 0, costo_unitario: 0, referencia: '', observaciones: '' });
   const [createForm, setCreateForm] = useState({ producto_id: '', bodega: 'Principal', stock_minimo: 0, stock_maximo: 0, ubicacion: '' });
@@ -76,13 +118,40 @@ export default function InventarioPage() {
     setSaving(false);
   };
 
-  const filtered = items.filter(i => {
-    const q = search.toLowerCase();
-    return !q || i.producto?.nombre?.toLowerCase().includes(q) || i.producto?.descripcion?.toLowerCase().includes(q) || i.producto?.codigo?.toLowerCase().includes(q) || i.bodega?.toLowerCase().includes(q);
-  });
+  const categorias = useMemo(() => Array.from(new Set(items.map(i => i.producto?.categoria).filter(Boolean))).sort() as string[], [items]);
+  const bodegas = useMemo(() => Array.from(new Set(items.map(i => i.bodega).filter(Boolean))).sort() as string[], [items]);
+
+  const filtered = useMemo(() => items.filter(i => {
+    const cant = Number(i.cantidad);
+    const min = Number(i.stock_minimo);
+    const max = Number(i.stock_maximo);
+    const estado = getEstado(cant, min, max);
+    const criticidad = getCriticidad(i);
+
+    if (filters.codigo && !i.producto?.codigo?.toLowerCase().includes(filters.codigo.toLowerCase())) return false;
+    if (filters.producto && !i.producto?.nombre?.toLowerCase().includes(filters.producto.toLowerCase())) return false;
+    if (filters.descripcion && !i.producto?.descripcion?.toLowerCase().includes(filters.descripcion.toLowerCase())) return false;
+    if (filters.categoria !== 'todas' && i.producto?.categoria !== filters.categoria) return false;
+    if (filters.bodega !== 'todas' && i.bodega !== filters.bodega) return false;
+    if (filters.ubicacion && !(i.ubicacion || '').toLowerCase().includes(filters.ubicacion.toLowerCase())) return false;
+    if (filters.estado !== 'todos' && estado !== filters.estado) return false;
+    if (filters.criticidad !== 'todas' && criticidad !== filters.criticidad) return false;
+    return true;
+  }), [items, filters]);
+
+  const activeFilterCount = [
+    filters.codigo, filters.producto, filters.descripcion, filters.ubicacion,
+    filters.categoria !== 'todas' ? filters.categoria : '',
+    filters.bodega !== 'todas' ? filters.bodega : '',
+    filters.estado !== 'todos' ? filters.estado : '',
+    filters.criticidad !== 'todas' ? filters.criticidad : '',
+  ].filter(Boolean).length;
+
+  const clearFilters = () => setFilters({ codigo: '', producto: '', descripcion: '', categoria: 'todas', bodega: 'todas', ubicacion: '', estado: 'todos', criticidad: 'todas' });
 
   const totalItems = items.length;
-  const lowStock = items.filter(i => Number(i.cantidad) <= Number(i.stock_minimo) && Number(i.stock_minimo) > 0);
+  const lowStock = items.filter(i => { const c = Number(i.cantidad); const m = Number(i.stock_minimo); return m > 0 && c <= m; });
+  const criticalStock = items.filter(i => Number(i.stock_minimo) > 0 && Number(i.cantidad) === 0);
   const totalUnidades = items.reduce((s, i) => s + Number(i.cantidad), 0);
 
   if (loading) {
@@ -108,11 +177,12 @@ export default function InventarioPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">
         {[
           { label: 'Productos en Stock', value: totalItems.toString(), color: 'text-blue-600' },
           { label: 'Total Unidades', value: totalUnidades.toLocaleString(), color: 'text-slate-700' },
-          { label: 'Stock Bajo', value: lowStock.length.toString(), color: lowStock.length > 0 ? 'text-red-600' : 'text-green-600' },
+          { label: 'Stock Bajo', value: lowStock.length.toString(), color: lowStock.length > 0 ? 'text-amber-600' : 'text-green-600' },
+          { label: 'Agotados', value: criticalStock.length.toString(), color: criticalStock.length > 0 ? 'text-red-600' : 'text-green-600' },
           { label: 'Bodegas', value: new Set(items.map(i => i.bodega)).size.toString(), color: 'text-purple-600' },
         ].map(s => (
           <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
@@ -122,7 +192,6 @@ export default function InventarioPage() {
         ))}
       </div>
 
-      {/* Tabs */}
       <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
         {(['stock', 'valorizacion'] as const).map(t => (
           <button key={t} onClick={() => setTab(t)}
@@ -135,61 +204,155 @@ export default function InventarioPage() {
       {tab === 'stock' && (
         <div className="rounded-xl border bg-white shadow-sm">
           <div className="flex items-center justify-between border-b px-6 py-4">
-            <h2 className="font-semibold text-slate-900">Existencias por Producto</h2>
-            <div className="relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar producto..." className="rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 w-64" />
+            <h2 className="font-semibold text-slate-900">
+              Existencias por Producto
+              {activeFilterCount > 0 && <span className="ml-2 text-xs font-normal text-slate-500">({filtered.length} de {totalItems})</span>}
+            </h2>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                  activeFilterCount > 0 ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <Filter size={14} />
+                Filtros
+                {activeFilterCount > 0 && (
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">{activeFilterCount}</span>
+                )}
+                {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </button>
+              {activeFilterCount > 0 && (
+                <button onClick={clearFilters} className="text-xs text-slate-500 hover:text-red-600 transition-colors">Limpiar</button>
+              )}
             </div>
           </div>
+
+          {showFilters && (
+            <div className="border-b bg-slate-50/50 px-6 py-4">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Código</label>
+                  <input value={filters.codigo} onChange={e => setFilters({...filters, codigo: e.target.value})}
+                    className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Producto</label>
+                  <input value={filters.producto} onChange={e => setFilters({...filters, producto: e.target.value})}
+                    className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Descripción</label>
+                  <input value={filters.descripcion} onChange={e => setFilters({...filters, descripcion: e.target.value})}
+                    className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Categoría</label>
+                  <select value={filters.categoria} onChange={e => setFilters({...filters, categoria: e.target.value})}
+                    className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
+                    <option value="todas">Todas</option>
+                    {categorias.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Bodega</label>
+                  <select value={filters.bodega} onChange={e => setFilters({...filters, bodega: e.target.value})}
+                    className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
+                    <option value="todas">Todas</option>
+                    {bodegas.map(b => <option key={b} value={b}>{b}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Ubicación</label>
+                  <input value={filters.ubicacion} onChange={e => setFilters({...filters, ubicacion: e.target.value})}
+                    className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Estado</label>
+                  <select value={filters.estado} onChange={e => setFilters({...filters, estado: e.target.value as EstadoFilter})}
+                    className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
+                    <option value="todos">Todos</option>
+                    <option value="ok">OK</option>
+                    <option value="bajo">Stock Bajo</option>
+                    <option value="critico">Agotado</option>
+                    <option value="sobrestock">Sobrestock</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Criticidad</label>
+                  <select value={filters.criticidad} onChange={e => setFilters({...filters, criticidad: e.target.value as CriticidadFilter})}
+                    className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
+                    <option value="todas">Todas</option>
+                    <option value="alta">Alta</option>
+                    <option value="media">Media</option>
+                    <option value="baja">Baja</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          )}
 
           {filtered.length === 0 ? (
             <div className="p-8 text-center">
               <Package size={48} className="mx-auto text-slate-300" />
-              <p className="mt-2 text-slate-500">No hay registros de inventario</p>
+              <p className="mt-2 text-slate-500">
+                {activeFilterCount > 0 ? 'No hay productos que coincidan con los filtros' : 'No hay registros de inventario'}
+              </p>
+              {activeFilterCount > 0 && (
+                <button onClick={clearFilters} className="mt-2 text-sm text-blue-600 hover:underline">Limpiar filtros</button>
+              )}
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                   <tr>
-                    <th className="px-6 py-3">Código</th>
-                    <th className="px-6 py-3">Producto</th>
-                    <th className="px-6 py-3">Descripción</th>
-                    <th className="px-6 py-3">Categoría</th>
-                    <th className="px-6 py-3">Bodega</th>
-                    <th className="px-6 py-3 text-center">Stock</th>
-                    <th className="px-6 py-3 text-center">Mínimo</th>
-                    <th className="px-6 py-3 text-center">Máximo</th>
-                    <th className="px-6 py-3">Ubicación</th>
-                    <th className="px-6 py-3">Estado</th>
+                    <th className="px-4 py-3">Código</th>
+                    <th className="px-4 py-3">Producto</th>
+                    <th className="px-4 py-3">Descripción</th>
+                    <th className="px-4 py-3">Categoría</th>
+                    <th className="px-4 py-3">Bodega</th>
+                    <th className="px-4 py-3 text-center">Stock</th>
+                    <th className="px-4 py-3 text-center">Mín</th>
+                    <th className="px-4 py-3 text-center">Máx</th>
+                    <th className="px-4 py-3">Ubicación</th>
+                    <th className="px-4 py-3">Estado</th>
+                    <th className="px-4 py-3">Criticidad</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
                   {filtered.map(i => {
                     const cant = Number(i.cantidad);
                     const min = Number(i.stock_minimo);
-                    const isLow = min > 0 && cant <= min;
+                    const max = Number(i.stock_maximo);
+                    const estado = getEstado(cant, min, max);
+                    const criticidad = getCriticidad(i);
+                    const eb = estadoBadge[estado];
+                    const cb = criticidadBadge[criticidad];
                     return (
                       <tr key={i.id} className="hover:bg-slate-50">
-                        <td className="px-6 py-3 font-mono text-xs">{i.producto?.codigo || '-'}</td>
-                        <td className="px-6 py-3 font-medium">{i.producto?.nombre || '-'}</td>
-                        <td className="px-6 py-3 text-xs text-slate-600 max-w-xs truncate" title={i.producto?.descripcion || ''}>{i.producto?.descripcion || '-'}</td>
-                        <td className="px-6 py-3 text-xs text-slate-500">{i.producto?.categoria || '-'}</td>
-                        <td className="px-6 py-3">{i.bodega}</td>
-                        <td className={`px-6 py-3 text-center font-mono font-medium ${isLow ? 'text-red-600' : ''}`}>
-                          {cant} {i.producto?.unidad_medida || ''}
+                        <td className="px-4 py-2.5 font-mono text-xs">{i.producto?.codigo || '-'}</td>
+                        <td className="px-4 py-2.5 font-medium text-xs">{i.producto?.nombre || '-'}</td>
+                        <td className="px-4 py-2.5 text-xs text-slate-600 max-w-[200px] truncate" title={i.producto?.descripcion || ''}>{i.producto?.descripcion || '-'}</td>
+                        <td className="px-4 py-2.5 text-xs text-slate-500">{i.producto?.categoria || '-'}</td>
+                        <td className="px-4 py-2.5 text-xs">{i.bodega}</td>
+                        <td className={`px-4 py-2.5 text-center font-mono text-xs font-medium ${estado === 'critico' ? 'text-red-600' : estado === 'bajo' ? 'text-amber-600' : ''}`}>
+                          {cant}
                         </td>
-                        <td className="px-6 py-3 text-center font-mono text-xs text-slate-500">{min}</td>
-                        <td className="px-6 py-3 text-center font-mono text-xs text-slate-500">{Number(i.stock_maximo)}</td>
-                        <td className="px-6 py-3 text-xs text-slate-500">{i.ubicacion || '-'}</td>
-                        <td className="px-6 py-3">
-                          {isLow ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700">
-                              <AlertTriangle size={10} /> Bajo
-                            </span>
-                          ) : (
-                            <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-medium text-green-700">OK</span>
-                          )}
+                        <td className="px-4 py-2.5 text-center font-mono text-[11px] text-slate-400">{min}</td>
+                        <td className="px-4 py-2.5 text-center font-mono text-[11px] text-slate-400">{max}</td>
+                        <td className="px-4 py-2.5 text-xs text-slate-500">{i.ubicacion || '-'}</td>
+                        <td className="px-4 py-2.5">
+                          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${eb.bg} ${eb.text}`}>
+                            {estado === 'critico' && <AlertTriangle size={10} />}
+                            {estado === 'bajo' && <AlertTriangle size={10} />}
+                            {eb.label}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ${cb.bg} ${cb.text}`}>
+                            {cb.label}
+                          </span>
                         </td>
                       </tr>
                     );
@@ -207,38 +370,36 @@ export default function InventarioPage() {
             <h2 className="font-semibold text-slate-900">Valorización del Inventario</h2>
           </div>
           {valorizacion ? (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
-                    <tr>
-                      <th className="px-6 py-3">Código</th>
-                      <th className="px-6 py-3">Producto</th>
-                      <th className="px-6 py-3 text-right">Cantidad</th>
-                      <th className="px-6 py-3 text-right">Costo Promedio</th>
-                      <th className="px-6 py-3 text-right">Valor Total</th>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                  <tr>
+                    <th className="px-6 py-3">Código</th>
+                    <th className="px-6 py-3">Producto</th>
+                    <th className="px-6 py-3 text-right">Cantidad</th>
+                    <th className="px-6 py-3 text-right">Costo Promedio</th>
+                    <th className="px-6 py-3 text-right">Valor Total</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {(valorizacion.items || []).map((v, i) => (
+                    <tr key={i} className="hover:bg-slate-50">
+                      <td className="px-6 py-3 font-mono text-xs">{v.codigo}</td>
+                      <td className="px-6 py-3">{v.nombre}</td>
+                      <td className="px-6 py-3 text-right font-mono">{Number(v.cantidad)}</td>
+                      <td className="px-6 py-3 text-right font-mono">{formatCOP(Number(v.costo_promedio))}</td>
+                      <td className="px-6 py-3 text-right font-mono font-medium">{formatCOP(Number(v.valor_total))}</td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {(valorizacion.items || []).map((v, i) => (
-                      <tr key={i} className="hover:bg-slate-50">
-                        <td className="px-6 py-3 font-mono text-xs">{v.codigo}</td>
-                        <td className="px-6 py-3">{v.nombre}</td>
-                        <td className="px-6 py-3 text-right font-mono">{Number(v.cantidad)}</td>
-                        <td className="px-6 py-3 text-right font-mono">{formatCOP(Number(v.costo_promedio))}</td>
-                        <td className="px-6 py-3 text-right font-mono font-medium">{formatCOP(Number(v.valor_total))}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot className="border-t bg-slate-50 font-bold">
-                    <tr>
-                      <td colSpan={4} className="px-6 py-3 text-right">Total Valorización</td>
-                      <td className="px-6 py-3 text-right font-mono">{formatCOP(valorizacion.total || 0)}</td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            </>
+                  ))}
+                </tbody>
+                <tfoot className="border-t bg-slate-50 font-bold">
+                  <tr>
+                    <td colSpan={4} className="px-6 py-3 text-right">Total Valorización</td>
+                    <td className="px-6 py-3 text-right font-mono">{formatCOP(valorizacion.total || 0)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
           ) : (
             <div className="p-8 text-center text-slate-500">Cargando valorización...</div>
           )}

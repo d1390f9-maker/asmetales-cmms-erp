@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AuthProvider } from '@/lib/auth';
 import Sidebar from '@/components/sidebar';
@@ -8,15 +8,25 @@ import Header from '@/components/header';
 
 function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
     if (!localStorage.getItem('token')) router.replace('/login');
+    const saved = localStorage.getItem('sidebar_collapsed');
+    if (saved === 'true') setCollapsed(true);
   }, [router]);
+
+  const toggleCollapse = () => {
+    setCollapsed(prev => {
+      localStorage.setItem('sidebar_collapsed', String(!prev));
+      return !prev;
+    });
+  };
 
   return (
     <div className="flex h-screen">
-      <Sidebar />
-      <div className="flex flex-1 flex-col lg:ml-64">
+      <Sidebar collapsed={collapsed} onToggleCollapse={toggleCollapse} />
+      <div className={`flex flex-1 flex-col transition-all duration-300 ${collapsed ? 'lg:ml-16' : 'lg:ml-64'}`}>
         <Header />
         <main className="flex-1 overflow-y-auto p-6">{children}</main>
       </div>

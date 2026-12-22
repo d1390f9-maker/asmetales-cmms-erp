@@ -7,7 +7,7 @@ import {
   Users, Package, FileText, Menu, X, Cog, Settings,
   BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale, CheckSquare,
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
-  Shield, Tag, TrendingUp, History,
+  Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -48,16 +48,17 @@ const erpNav = [
   { href: '/proyectos', label: 'Proyectos', icon: FolderKanban },
 ];
 
-function NavSection({ title, items, pathname, onNavigate }: {
+function NavSection({ title, items, pathname, onNavigate, collapsed }: {
   title: string;
   items: typeof cmmsNav;
   pathname: string;
   onNavigate: () => void;
+  collapsed: boolean;
 }) {
   return (
     <div>
-      <div className="mb-1 px-3 pt-4 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
-        {title}
+      <div className={`mb-1 pt-4 text-[10px] font-semibold uppercase tracking-widest text-slate-500 ${collapsed ? 'px-1 text-center' : 'px-3'}`}>
+        {collapsed ? title.slice(0, 3) : title}
       </div>
       {items.map((item) => {
         const active = pathname.startsWith(item.href);
@@ -66,14 +67,22 @@ function NavSection({ title, items, pathname, onNavigate }: {
             key={item.href}
             href={item.href}
             onClick={onNavigate}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+            title={collapsed ? item.label : undefined}
+            className={`group relative flex items-center rounded-lg text-sm font-medium transition-colors ${
+              collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3 py-2.5'
+            } ${
               active
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-300 hover:bg-slate-800 hover:text-white'
             }`}
           >
             <item.icon size={18} />
-            {item.label}
+            {!collapsed && item.label}
+            {collapsed && (
+              <span className="pointer-events-none absolute left-full ml-2 hidden whitespace-nowrap rounded-md bg-slate-800 px-2.5 py-1.5 text-xs text-white shadow-lg group-hover:block z-50">
+                {item.label}
+              </span>
+            )}
           </Link>
         );
       })}
@@ -81,10 +90,11 @@ function NavSection({ title, items, pathname, onNavigate }: {
   );
 }
 
-export default function Sidebar() {
+export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: boolean; onToggleCollapse?: () => void }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const isCollapsed = collapsed ?? false;
 
   useEffect(() => {
     try {
@@ -106,32 +116,49 @@ export default function Sidebar() {
       </button>
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-slate-900 text-white transition-transform lg:translate-x-0 ${
-          open ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-slate-900 text-white transition-all duration-300 lg:translate-x-0 ${
+          isCollapsed ? 'w-16' : 'w-64'
+        } ${open ? 'translate-x-0' : '-translate-x-full'}`}
       >
-        <div className="flex h-16 items-center gap-3 border-b border-slate-700 px-6">
-          <ClipboardList size={24} className="text-blue-400" />
-          <div className="flex flex-col">
-            <span className="text-sm font-bold leading-tight">ASM·360° Suite</span>
-            <span className="text-[10px] text-slate-400">CMMS + ERP</span>
-          </div>
+        <div className={`flex h-16 items-center border-b border-slate-700 ${isCollapsed ? 'justify-center px-2' : 'gap-3 px-6'}`}>
+          <ClipboardList size={24} className="text-blue-400 shrink-0" />
+          {!isCollapsed && (
+            <div className="flex flex-col">
+              <span className="text-sm font-bold leading-tight">ASM·360° Suite</span>
+              <span className="text-[10px] text-slate-400">CMMS + ERP</span>
+            </div>
+          )}
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
-          <NavSection title="CMMS" items={cmmsNav} pathname={pathname} onNavigate={() => setOpen(false)} />
+        <nav className={`flex-1 space-y-1 overflow-y-auto py-2 ${isCollapsed ? 'px-1' : 'px-3'}`}>
+          <NavSection title="CMMS" items={cmmsNav} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
           <div className="my-2 border-t border-slate-700/50" />
-          <NavSection title="ERP" items={erpNav} pathname={pathname} onNavigate={() => setOpen(false)} />
+          <NavSection title="ERP" items={erpNav} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
           {isAdmin && (
             <>
               <div className="my-2 border-t border-slate-700/50" />
-              <NavSection title="ADMINISTRACIÓN" items={adminNav} pathname={pathname} onNavigate={() => setOpen(false)} />
+              <NavSection title="ADMINISTRACIÓN" items={adminNav} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
             </>
           )}
         </nav>
 
-        <div className="border-t border-slate-700 px-6 py-3 text-xs text-slate-500">
-          ASM·360° Suite v0.2
+        <div className="border-t border-slate-700">
+          {onToggleCollapse && (
+            <button
+              onClick={onToggleCollapse}
+              className={`hidden lg:flex w-full items-center text-slate-400 hover:bg-slate-800 hover:text-white transition-colors ${
+                isCollapsed ? 'justify-center px-2 py-3' : 'gap-3 px-6 py-3'
+              }`}
+              title={isCollapsed ? 'Expandir menú' : 'Colapsar menú'}
+            >
+              {isCollapsed ? <ChevronRight size={16} /> : <><ChevronLeft size={16} /><span className="text-xs">Colapsar</span></>}
+            </button>
+          )}
+          {!isCollapsed && (
+            <div className="px-6 py-3 text-xs text-slate-500">
+              ASM·360° Suite v0.2
+            </div>
+          )}
         </div>
       </aside>
     </>
