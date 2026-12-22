@@ -20,8 +20,9 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const { data } = await api.post('/auth/login', { email, password });
+      const u = data.usuario || data.user;
       localStorage.setItem('token', data.access_token);
-      localStorage.setItem('user', JSON.stringify(data.user));
+      localStorage.setItem('user', JSON.stringify(u));
       router.push('/dashboard');
     } catch {
       setError('Credenciales incorrectas');
