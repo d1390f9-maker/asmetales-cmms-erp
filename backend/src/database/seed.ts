@@ -458,6 +458,27 @@ async function seed() {
   }
   console.log(`${facturasDemo.length} invoices seeded`);
 
+  // --- Empleados demo ---
+  const empleadoRepo = ds.getRepository('empleados');
+  const empleadosDemo = [
+    { cedula: '1144567890', nombre: 'Juan Carlos Ramírez Ortega', cargo: 'Técnico Senior', departamento: 'Mantenimiento', salario_base: 3200000, tipo_contrato: 'indefinido', eps: 'SOS', fondo_pension: 'Porvenir', arl: 'Sura', caja_compensacion: 'Comfandi' },
+    { cedula: '1098234567', nombre: 'María Fernanda López Díaz', cargo: 'Ingeniera de Campo', departamento: 'Operaciones', salario_base: 4500000, tipo_contrato: 'indefinido', eps: 'Nueva EPS', fondo_pension: 'Protección', arl: 'Sura', caja_compensacion: 'Comfandi' },
+    { cedula: '1065789012', nombre: 'Carlos Andrés Gutiérrez M.', cargo: 'Mecánico', departamento: 'Mantenimiento', salario_base: 2400000, tipo_contrato: 'indefinido', eps: 'SOS', fondo_pension: 'Porvenir', arl: 'Positiva', caja_compensacion: 'Comfenalco' },
+    { cedula: '1119876543', nombre: 'Sandra Milena Torres V.', cargo: 'Contadora', departamento: 'Administración', salario_base: 4000000, tipo_contrato: 'indefinido', eps: 'Sanitas', fondo_pension: 'Old Mutual', arl: 'Sura', caja_compensacion: 'Comfandi' },
+    { cedula: '1087654321', nombre: 'Diego Alejandro Patiño R.', cargo: 'Soldador Calificado', departamento: 'Producción', salario_base: 2800000, tipo_contrato: 'indefinido', eps: 'Coomeva', fondo_pension: 'Porvenir', arl: 'Positiva', caja_compensacion: 'Comfenalco' },
+    { cedula: '1156789012', nombre: 'Luisa Fernanda Castro B.', cargo: 'Auxiliar Administrativo', departamento: 'Administración', salario_base: 1600000, tipo_contrato: 'fijo', eps: 'Nueva EPS', fondo_pension: 'Colpensiones', arl: 'Sura', caja_compensacion: 'Comfandi' },
+    { cedula: '1023456789', nombre: 'Andrés Felipe Moreno S.', cargo: 'Técnico Electromecánico', departamento: 'Mantenimiento', salario_base: 2900000, tipo_contrato: 'indefinido', eps: 'Famisanar', fondo_pension: 'Protección', arl: 'Sura', caja_compensacion: 'Comfandi' },
+    { cedula: '1176543210', nombre: 'Paola Andrea Muñoz J.', cargo: 'Jefe de Almacén', departamento: 'Logística', salario_base: 2600000, tipo_contrato: 'indefinido', eps: 'SOS', fondo_pension: 'Porvenir', arl: 'Positiva', caja_compensacion: 'Comfenalco' },
+  ];
+
+  for (const e of empleadosDemo) {
+    const exists = await empleadoRepo.findOne({ where: { empresa_id: eid, cedula: e.cedula } });
+    if (!exists) {
+      await empleadoRepo.save({ empresa_id: eid, ...e, fecha_ingreso: '2024-01-15', activo: true, auxilio_transporte: e.salario_base <= 2600000 });
+    }
+  }
+  console.log(`${empleadosDemo.length} employees seeded`);
+
   await ds.destroy();
   console.log('Seed completed successfully');
 }

@@ -40,10 +40,10 @@ cd backend && npm run seed
 ### CMMS (7)
 Dashboard, Activos, Órdenes de Trabajo, Planes PM, Clientes, Inventario, Cotizaciones
 
-### ERP (5)
-Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas electrónicas DIAN, resoluciones), Cartera (cuentas por cobrar, edad de cartera, recaudos), Compras (órdenes de compra, recepción), Tesorería (cuentas bancarias, movimientos, conciliación)
+### ERP (7)
+Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas electrónicas DIAN, resoluciones), Cartera (cuentas por cobrar, edad de cartera, recaudos), Compras (órdenes de compra, recepción), Tesorería (cuentas bancarias, movimientos, conciliación), Kardex (movimientos por producto, costo promedio ponderado, valorización), Nómina (empleados, liquidación quincenal, salud 4%, pensión 4%, auxilio transporte)
 
-### Total: 77 endpoints REST (35 CMMS + 42 ERP)
+### Total: 89 endpoints REST (35 CMMS + 54 ERP)
 - Todos los módulos ERP tienen DTOs con class-validator
 - Endpoints CRUD completos: GET, POST, PUT, DELETE
 
@@ -70,6 +70,22 @@ Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas e
 - Tabs CMMS / ERP Financiero
 - KPIs ERP: Total facturado, Cartera pendiente/vencida, Disponible bancos
 - Gráficos: Pie chart estado facturación, Indicadores DIAN, % recaudo
+
+### Kardex (Inventario)
+- GET /inventario/kardex/:productoId: movimientos con saldo corrido
+- Costo promedio ponderado: recalculado en cada entrada
+- GET /inventario/valorizacion/resumen: valor total del inventario
+- Frontend: selector de producto, tabla de movimientos con saldo/costo/valor
+
+### Nómina Básica
+- Entidades: Empleado, Nomina, DetalleNomina
+- Endpoints: CRUD empleados, POST /liquidar, GET detalle, PUT detalle, POST aprobar
+- Reglas colombianas: Salud 4%, Pensión 4%, Auxilio transporte (si salario ≤ 2×SMMLV)
+- SMMLV 2024: $1,300,000, Auxilio: $162,000
+- Horas extras: factor 1.25x
+- Liquidación automática: genera detalle para todos los empleados activos
+- Estados: borrador → aprobada
+- Seed: 8 empleados demo con perfiles típicos colombianos
 
 ### PWA
 - Manifest para instalar como app de escritorio

@@ -25,4 +25,12 @@ export class InventarioController {
 
   @Get('movimientos/lista') @ApiOperation({ summary: 'Listar movimientos' })
   movimientos(@CurrentUser('empresa_id') eid: string) { return this.service.movimientos(eid); }
+
+  @Get('kardex/:productoId') @ApiOperation({ summary: 'Kardex de producto (movimientos con saldo acumulado)' })
+  kardex(@Param('productoId', ParseUUIDPipe) pid: string, @CurrentUser('empresa_id') eid: string) {
+    return this.service.kardex(pid, eid);
+  }
+
+  @Get('valorizacion/resumen') @ApiOperation({ summary: 'Valorización de inventario' })
+  valorizacion(@CurrentUser('empresa_id') eid: string) { return this.service.resumenValorizacion(eid); }
 }

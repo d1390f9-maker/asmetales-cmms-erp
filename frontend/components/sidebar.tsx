@@ -6,6 +6,7 @@ import {
   LayoutDashboard, Wrench, ClipboardList, CalendarClock,
   Users, Package, FileText, Menu, X, Cog,
   BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale, CheckSquare,
+  Archive, UserCheck,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -16,6 +17,7 @@ const cmmsNav = [
   { href: '/planes-pm', label: 'Planes PM', icon: CalendarClock },
   { href: '/clientes', label: 'Clientes', icon: Users },
   { href: '/inventario', label: 'Inventario', icon: Package },
+  { href: '/kardex', label: 'Kardex', icon: Archive },
   { href: '/cotizaciones', label: 'Cotizaciones', icon: FileText },
 ];
 
@@ -27,6 +29,7 @@ const erpNav = [
   { href: '/compras', label: 'Compras', icon: ShoppingCart },
   { href: '/tesoreria', label: 'Tesorería', icon: Landmark },
   { href: '/conciliacion', label: 'Conciliación', icon: CheckSquare },
+  { href: '/nomina', label: 'Nómina', icon: UserCheck },
 ];
 
 function NavSection({ title, items, pathname, onNavigate }: {
