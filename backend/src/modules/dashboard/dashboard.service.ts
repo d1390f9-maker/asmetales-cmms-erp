@@ -7,6 +7,8 @@ import { PlanMantenimiento } from '../planes-mantenimiento/plan-mantenimiento.en
 import { RegistroFalla } from '../fallas/falla.entity';
 import { Cliente } from '../clientes/cliente.entity';
 import { Inventario } from '../inventario/inventario.entity';
+import { Factura } from '../facturacion/facturacion.entity';
+import { CuentaBancaria } from '../tesoreria/tesoreria.entity';
 
 @Injectable()
 export class DashboardService {
@@ -17,6 +19,8 @@ export class DashboardService {
     @InjectRepository(RegistroFalla) private readonly fallaRepo: Repository<RegistroFalla>,
     @InjectRepository(Cliente) private readonly clienteRepo: Repository<Cliente>,
     @InjectRepository(Inventario) private readonly invRepo: Repository<Inventario>,
+    @InjectRepository(Factura) private readonly facturaRepo: Repository<Factura>,
+    @InjectRepository(CuentaBancaria) private readonly cuentaBancariaRepo: Repository<CuentaBancaria>,
   ) {}
 
   async getKpis(empresaId: string) {
@@ -48,6 +52,36 @@ export class DashboardService {
       .groupBy('ot.estado')
       .getRawMany();
 
+    const [facturacion, cartera, tesoreriaData] = await Promise.all([
+      this.facturaRepo.createQueryBuilder('f')
+        .select([
+          'COUNT(*) as total_facturas',
+          'COALESCE(SUM(f.total), 0) as total_facturado',
+          "COALESCE(SUM(CASE WHEN f.estado = 'emitida' THEN f.total ELSE 0 END), 0) as facturado_pendiente",
+          "COALESCE(SUM(CASE WHEN f.estado = 'pagada' THEN f.total ELSE 0 END), 0) as facturado_pagado",
+          'COUNT(CASE WHEN f.cufe IS NOT NULL THEN 1 END) as facturas_dian',
+        ])
+        .where('f.empresa_id = :eid', { eid: empresaId })
+        .andWhere("f.estado != 'anulada'")
+        .getRawOne(),
+
+      this.facturaRepo.createQueryBuilder('f')
+        .select([
+          'COALESCE(SUM(f.saldo), 0) as saldo_cartera',
+          'COUNT(CASE WHEN f.saldo > 0 AND f.fecha_vencimiento < CURRENT_DATE THEN 1 END) as facturas_vencidas',
+          'COALESCE(SUM(CASE WHEN f.saldo > 0 AND f.fecha_vencimiento < CURRENT_DATE THEN f.saldo ELSE 0 END), 0) as cartera_vencida',
+        ])
+        .where('f.empresa_id = :eid', { eid: empresaId })
+        .andWhere("f.estado != 'anulada'")
+        .getRawOne(),
+
+      this.cuentaBancariaRepo.find({
+        where: { empresa_id: empresaId, activo: true },
+      }),
+    ]);
+
+    const totalDisponible = tesoreriaData.reduce((s, c) => s + Number(c.saldo), 0);
+
     return {
       activos: { total: totalActivos },
       ordenes_trabajo: { total: totalOt, abiertas: otAbiertas, por_tipo: otPorTipo, por_estado: otPorEstado },
@@ -55,6 +89,24 @@ export class DashboardService {
       fallas: { total: totalFallas },
       clientes: { total: totalClientes },
       inventario: { items_bajo_stock: itemsBajoStock },
+      erp: {
+        facturacion: {
+          total_facturas: Number(facturacion.total_facturas),
+          total_facturado: Number(facturacion.total_facturado),
+          facturado_pendiente: Number(facturacion.facturado_pendiente),
+          facturado_pagado: Number(facturacion.facturado_pagado),
+          facturas_dian: Number(facturacion.facturas_dian),
+        },
+        cartera: {
+          saldo_cartera: Number(cartera.saldo_cartera),
+          facturas_vencidas: Number(cartera.facturas_vencidas),
+          cartera_vencida: Number(cartera.cartera_vencida),
+        },
+        tesoreria: {
+          cuentas_activas: tesoreriaData.length,
+          total_disponible: totalDisponible,
+        },
+      },
     };
   }
 }

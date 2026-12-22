@@ -47,6 +47,46 @@ export class TesoreriaService {
     return this.cuentasRepo.delete({ id, empresa_id: empresaId });
   }
 
+  async conciliarMovimientos(empresaId: string, ids: string[]) {
+    if (!ids.length) return { conciliados: 0 };
+    const result = await this.movimientosRepo
+      .createQueryBuilder()
+      .update()
+      .set({ conciliado: true })
+      .where('empresa_id = :empresaId', { empresaId })
+      .andWhere('id IN (:...ids)', { ids })
+      .execute();
+    return { conciliados: result.affected || 0 };
+  }
+
+  async getEstadoConciliacion(cuentaId: string, empresaId: string) {
+    const movimientos = await this.movimientosRepo.find({
+      where: { cuenta_bancaria_id: cuentaId, empresa_id: empresaId },
+      order: { fecha: 'DESC' },
+    });
+
+    const conciliados = movimientos.filter(m => m.conciliado);
+    const pendientes = movimientos.filter(m => !m.conciliado);
+
+    const sumDebito = (arr: typeof movimientos) => arr.reduce((s, m) => s + Number(m.debito), 0);
+    const sumCredito = (arr: typeof movimientos) => arr.reduce((s, m) => s + Number(m.credito), 0);
+
+    return {
+      total_movimientos: movimientos.length,
+      conciliados: {
+        cantidad: conciliados.length,
+        debitos: sumDebito(conciliados),
+        creditos: sumCredito(conciliados),
+      },
+      pendientes: {
+        cantidad: pendientes.length,
+        debitos: sumDebito(pendientes),
+        creditos: sumCredito(pendientes),
+        detalle: pendientes,
+      },
+    };
+  }
+
   async getResumenTesoreria(empresaId: string) {
     const cuentas = await this.cuentasRepo.find({
       where: { empresa_id: empresaId, activo: true },

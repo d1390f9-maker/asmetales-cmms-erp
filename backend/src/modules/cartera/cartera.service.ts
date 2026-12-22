@@ -2,12 +2,16 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Recaudo, NotaCredito } from './cartera.entity';
+import { Factura } from '../facturacion/facturacion.entity';
+import { AutoContabilizacionService } from '../contabilidad/auto-contabilizacion.service';
 
 @Injectable()
 export class CarteraService {
   constructor(
     @InjectRepository(Recaudo) private recaudosRepo: Repository<Recaudo>,
     @InjectRepository(NotaCredito) private notasRepo: Repository<NotaCredito>,
+    @InjectRepository(Factura) private facturasRepo: Repository<Factura>,
+    private readonly autoContabilizacion: AutoContabilizacionService,
   ) {}
 
   async findAllRecaudos(empresaId: string) {
@@ -19,7 +23,32 @@ export class CarteraService {
 
   async createRecaudo(empresaId: string, data: Record<string, any>) {
     const recaudo = this.recaudosRepo.create({ ...data, empresa_id: empresaId });
-    return this.recaudosRepo.save(recaudo);
+    const saved = await this.recaudosRepo.save(recaudo);
+
+    if (saved.factura_id) {
+      const factura = await this.facturasRepo.findOne({
+        where: { id: saved.factura_id, empresa_id: empresaId },
+      });
+      if (factura) {
+        const nuevoSaldo = Math.max(0, Number(factura.saldo) - Number(saved.valor));
+        await this.facturasRepo.update(
+          { id: factura.id, empresa_id: empresaId },
+          { saldo: nuevoSaldo, estado: nuevoSaldo <= 0 ? 'pagada' : 'parcial' },
+        );
+
+        try {
+          await this.autoContabilizacion.contabilizarRecaudo(empresaId, {
+            factura_consecutivo: factura.consecutivo,
+            fecha: saved.fecha,
+            valor: Number(saved.valor),
+            medio_pago: saved.medio_pago,
+            cliente_id: saved.cliente_id,
+          });
+        } catch (_) { /* no bloquear si falta cuenta PUC */ }
+      }
+    }
+
+    return saved;
   }
 
   async findAllNotas(empresaId: string) {

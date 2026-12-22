@@ -50,4 +50,14 @@ export class TesoreriaController {
   getResumen(@Req() req: any) {
     return this.service.getResumenTesoreria(req.user.empresa_id);
   }
+
+  @Post('conciliar')
+  conciliar(@Body() body: { ids: string[] }, @Req() req: any) {
+    return this.service.conciliarMovimientos(req.user.empresa_id, body.ids);
+  }
+
+  @Get('cuentas/:id/conciliacion')
+  getConciliacion(@Param('id') id: string, @Req() req: any) {
+    return this.service.getEstadoConciliacion(id, req.user.empresa_id);
+  }
 }

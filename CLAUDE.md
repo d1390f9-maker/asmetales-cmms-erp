@@ -43,7 +43,7 @@ Dashboard, Activos, Órdenes de Trabajo, Planes PM, Clientes, Inventario, Cotiza
 ### ERP (5)
 Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas electrónicas DIAN, resoluciones), Cartera (cuentas por cobrar, edad de cartera, recaudos), Compras (órdenes de compra, recepción), Tesorería (cuentas bancarias, movimientos, conciliación)
 
-### Total: 73 endpoints REST (35 CMMS + 38 ERP)
+### Total: 77 endpoints REST (35 CMMS + 42 ERP)
 - Todos los módulos ERP tienen DTOs con class-validator
 - Endpoints CRUD completos: GET, POST, PUT, DELETE
 
@@ -56,9 +56,20 @@ Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas e
 
 ### Contabilidad
 - Auto-contabilización: asientos automáticos al crear facturas y recaudos
+- Recaudo → actualiza saldo factura + auto-contabilización (Bancos/CxC)
 - Balance de prueba: saldos por cuenta con verificación de cuadre
 - Libro mayor: movimientos detallados por cuenta con saldo acumulado
 - Balance general: activos, pasivos, patrimonio + ecuación patrimonial
+
+### Conciliación Bancaria
+- GET /tesoreria/cuentas/:id/conciliacion: estado por cuenta (conciliados vs pendientes)
+- POST /tesoreria/conciliar: marcar movimientos como conciliados en batch
+- Frontend: página dedicada con selección y conciliación masiva
+
+### Dashboard
+- Tabs CMMS / ERP Financiero
+- KPIs ERP: Total facturado, Cartera pendiente/vencida, Disponible bancos
+- Gráficos: Pie chart estado facturación, Indicadores DIAN, % recaudo
 
 ### PWA
 - Manifest para instalar como app de escritorio

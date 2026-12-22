@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Wrench, ClipboardList, CalendarClock,
   Users, Package, FileText, Menu, X, Cog,
-  BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale,
+  BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale, CheckSquare,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -26,6 +26,7 @@ const erpNav = [
   { href: '/cartera', label: 'Cartera', icon: Wallet },
   { href: '/compras', label: 'Compras', icon: ShoppingCart },
   { href: '/tesoreria', label: 'Tesorería', icon: Landmark },
+  { href: '/conciliacion', label: 'Conciliación', icon: CheckSquare },
 ];
 
 function NavSection({ title, items, pathname, onNavigate }: {

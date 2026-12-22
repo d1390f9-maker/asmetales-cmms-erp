@@ -6,11 +6,13 @@ import { PlanMantenimiento } from '../planes-mantenimiento/plan-mantenimiento.en
 import { RegistroFalla } from '../fallas/falla.entity';
 import { Cliente } from '../clientes/cliente.entity';
 import { Inventario } from '../inventario/inventario.entity';
+import { Factura } from '../facturacion/facturacion.entity';
+import { CuentaBancaria } from '../tesoreria/tesoreria.entity';
 import { DashboardService } from './dashboard.service';
 import { DashboardController } from './dashboard.controller';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Activo, OrdenTrabajo, PlanMantenimiento, RegistroFalla, Cliente, Inventario])],
+  imports: [TypeOrmModule.forFeature([Activo, OrdenTrabajo, PlanMantenimiento, RegistroFalla, Cliente, Inventario, Factura, CuentaBancaria])],
   providers: [DashboardService],
   controllers: [DashboardController],
 })
