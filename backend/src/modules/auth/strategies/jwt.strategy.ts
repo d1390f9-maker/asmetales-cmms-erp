@@ -7,6 +7,7 @@ export interface JwtPayload {
   email: string;
   empresa_id: string;
   rol: string | null;
+  es_super_admin: boolean;
 }
 
 @Injectable()
@@ -25,6 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       email: payload.email,
       empresa_id: payload.empresa_id,
       rol: payload.rol,
+      es_super_admin: payload.es_super_admin ?? false,
     };
   }
 }

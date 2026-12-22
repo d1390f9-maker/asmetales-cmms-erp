@@ -11,6 +11,7 @@ interface User {
   nombre: string;
   empresa_id: string;
   rol?: string;
+  es_super_admin?: boolean;
 }
 
 interface AuthContextType {

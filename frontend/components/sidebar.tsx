@@ -7,8 +7,14 @@ import {
   Users, Package, FileText, Menu, X, Cog,
   BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale, CheckSquare,
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
+  Shield,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+
+const adminNav = [
+  { href: '/admin/usuarios', label: 'Usuarios', icon: Users },
+  { href: '/admin/roles', label: 'Roles y Permisos', icon: Shield },
+];
 
 const cmmsNav = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -73,6 +79,17 @@ function NavSection({ title, items, pathname, onNavigate }: {
 export default function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const u = JSON.parse(raw);
+        setIsAdmin(u.es_super_admin === true || u.rol === 'administrador');
+      }
+    } catch {}
+  }, []);
 
   return (
     <>
@@ -100,6 +117,12 @@ export default function Sidebar() {
           <NavSection title="CMMS" items={cmmsNav} pathname={pathname} onNavigate={() => setOpen(false)} />
           <div className="my-2 border-t border-slate-700/50" />
           <NavSection title="ERP" items={erpNav} pathname={pathname} onNavigate={() => setOpen(false)} />
+          {isAdmin && (
+            <>
+              <div className="my-2 border-t border-slate-700/50" />
+              <NavSection title="ADMINISTRACIÓN" items={adminNav} pathname={pathname} onNavigate={() => setOpen(false)} />
+            </>
+          )}
         </nav>
 
         <div className="border-t border-slate-700 px-6 py-3 text-xs text-slate-500">

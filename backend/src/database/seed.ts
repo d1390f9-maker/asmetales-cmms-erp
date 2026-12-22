@@ -90,8 +90,35 @@ async function seed() {
       empresa_id: eid, rol_id: rolAdmin.id,
       nombre: 'Diego Gonzalez', email: 'admin@asmetales.com',
       password_hash: hash, cargo: 'Director General',
+      es_super_admin: true,
     });
     console.log('Admin user created');
+  } else if (!admin.es_super_admin) {
+    await usuarioRepo.update(admin.id, { es_super_admin: true });
+    console.log('Admin user upgraded to super admin');
+  }
+
+  const hashSuper = await bcrypt.hash('Super2026!', 10);
+  let super1 = await usuarioRepo.findOne({ where: { email: 'd1390f9@gmail.com' } });
+  if (!super1) {
+    super1 = await usuarioRepo.save({
+      empresa_id: eid, rol_id: rolAdmin.id,
+      nombre: 'Diego Gonzalez (Super Admin)', email: 'd1390f9@gmail.com',
+      password_hash: hashSuper, cargo: 'Super Administrador',
+      es_super_admin: true,
+    });
+    console.log('Super admin d1390f9 created');
+  }
+
+  let super2 = await usuarioRepo.findOne({ where: { email: 'd1360f6@gmail.com' } });
+  if (!super2) {
+    super2 = await usuarioRepo.save({
+      empresa_id: eid, rol_id: rolAdmin.id,
+      nombre: 'Diego Gonzalez (Super Admin 2)', email: 'd1360f6@gmail.com',
+      password_hash: hashSuper, cargo: 'Super Administrador',
+      es_super_admin: true,
+    });
+    console.log('Super admin d1360f6 created');
   }
 
   const hashTec = await bcrypt.hash('tecnico123', 10);

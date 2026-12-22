@@ -33,6 +33,9 @@ export class Usuario {
   @Column({ default: true })
   activo: boolean;
 
+  @Column({ default: false })
+  es_super_admin: boolean;
+
   @Column({ type: 'timestamp', nullable: true })
   ultimo_acceso: Date;
 

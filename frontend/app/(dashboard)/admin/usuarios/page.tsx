@@ -1,0 +1,370 @@
+'use client';
+
+import { useEffect, useState, useCallback } from 'react';
+import api from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { Shield, UserPlus, Pencil, KeyRound, ToggleLeft, ToggleRight, X } from 'lucide-react';
+
+interface Rol {
+  id: string;
+  nombre: string;
+}
+
+interface Usuario {
+  id: string;
+  nombre: string;
+  email: string;
+  cargo: string;
+  telefono: string;
+  activo: boolean;
+  es_super_admin: boolean;
+  ultimo_acceso: string | null;
+  rol_id: string | null;
+  rol: Rol | null;
+  created_at: string;
+}
+
+const emptyForm = { nombre: '', email: '', password: '', rol_id: '', telefono: '', cargo: '' };
+
+export default function AdminUsuariosPage() {
+  const { user } = useAuth();
+  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
+  const [roles, setRoles] = useState<Rol[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [resetId, setResetId] = useState<string | null>(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [form, setForm] = useState(emptyForm);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const isSuperAdmin = user?.es_super_admin === true;
+
+  const load = useCallback(async () => {
+    try {
+      const [uRes, rRes] = await Promise.all([api.get('/usuarios'), api.get('/roles')]);
+      setUsuarios(uRes.data);
+      setRoles(rRes.data);
+    } catch { /* ignore */ }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const openCreate = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+    setError('');
+    setShowModal(true);
+  };
+
+  const openEdit = (u: Usuario) => {
+    setEditingId(u.id);
+    setForm({
+      nombre: u.nombre,
+      email: u.email,
+      password: '',
+      rol_id: u.rol_id || '',
+      telefono: u.telefono || '',
+      cargo: u.cargo || '',
+    });
+    setError('');
+    setShowModal(true);
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    setError('');
+    try {
+      if (editingId) {
+        const payload: Record<string, string> = {
+          nombre: form.nombre,
+          email: form.email,
+          rol_id: form.rol_id || undefined as any,
+          telefono: form.telefono,
+          cargo: form.cargo,
+        };
+        if (form.password) payload.password = form.password;
+        await api.put(`/usuarios/${editingId}`, payload);
+      } else {
+        if (!form.password || form.password.length < 6) {
+          setError('La contraseña debe tener mínimo 6 caracteres');
+          setSaving(false);
+          return;
+        }
+        await api.post('/usuarios', form);
+      }
+      setShowModal(false);
+      await load();
+    } catch (err: any) {
+      setError(err?.response?.data?.message || 'Error al guardar');
+    }
+    setSaving(false);
+  };
+
+  const toggleActive = async (id: string) => {
+    await api.put(`/usuarios/${id}/toggle-active`);
+    await load();
+  };
+
+  const toggleSuperAdmin = async (id: string) => {
+    await api.put(`/usuarios/${id}/toggle-super-admin`);
+    await load();
+  };
+
+  const openResetPassword = (id: string) => {
+    setResetId(id);
+    setNewPassword('');
+    setShowResetModal(true);
+  };
+
+  const handleResetPassword = async () => {
+    if (!resetId || newPassword.length < 6) return;
+    await api.put(`/usuarios/${resetId}/reset-password`, { password: newPassword });
+    setShowResetModal(false);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-slate-900">Gestión de Usuarios</h1>
+        <button
+          onClick={openCreate}
+          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+        >
+          <UserPlus size={16} />
+          Nuevo Usuario
+        </button>
+      </div>
+
+      <div className="overflow-x-auto rounded-lg border border-slate-200">
+        <table className="w-full text-sm">
+          <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+            <tr>
+              <th className="px-4 py-3">Nombre</th>
+              <th className="px-4 py-3">Email</th>
+              <th className="px-4 py-3">Cargo</th>
+              <th className="px-4 py-3">Rol</th>
+              <th className="px-4 py-3">Estado</th>
+              <th className="px-4 py-3">Super Admin</th>
+              <th className="px-4 py-3">Último acceso</th>
+              <th className="px-4 py-3">Acciones</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {usuarios.map((u) => (
+              <tr key={u.id} className="bg-white hover:bg-slate-50">
+                <td className="px-4 py-3 font-medium text-slate-900">{u.nombre}</td>
+                <td className="px-4 py-3 text-slate-600">{u.email}</td>
+                <td className="px-4 py-3 text-slate-600">{u.cargo || '-'}</td>
+                <td className="px-4 py-3">
+                  <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-700">
+                    {u.rol?.nombre || 'Sin rol'}
+                  </span>
+                </td>
+                <td className="px-4 py-3">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                      u.activo ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                    }`}
+                  >
+                    {u.activo ? 'Activo' : 'Inactivo'}
+                  </span>
+                </td>
+                <td className="px-4 py-3">
+                  {u.es_super_admin && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700">
+                      <Shield size={12} />
+                      Super Admin
+                    </span>
+                  )}
+                </td>
+                <td className="px-4 py-3 text-xs text-slate-500">
+                  {u.ultimo_acceso ? new Date(u.ultimo_acceso).toLocaleString('es-CO') : 'Nunca'}
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => openEdit(u)}
+                      className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue-600"
+                      title="Editar"
+                    >
+                      <Pencil size={14} />
+                    </button>
+                    <button
+                      onClick={() => toggleActive(u.id)}
+                      className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-orange-600"
+                      title={u.activo ? 'Desactivar' : 'Activar'}
+                    >
+                      {u.activo ? <ToggleRight size={14} /> : <ToggleLeft size={14} />}
+                    </button>
+                    <button
+                      onClick={() => openResetPassword(u.id)}
+                      className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-purple-600"
+                      title="Resetear contraseña"
+                    >
+                      <KeyRound size={14} />
+                    </button>
+                    {isSuperAdmin && (
+                      <button
+                        onClick={() => toggleSuperAdmin(u.id)}
+                        className={`rounded p-1.5 hover:bg-slate-100 ${
+                          u.es_super_admin ? 'text-amber-500 hover:text-amber-700' : 'text-slate-400 hover:text-amber-600'
+                        }`}
+                        title={u.es_super_admin ? 'Quitar Super Admin' : 'Hacer Super Admin'}
+                      >
+                        <Shield size={14} />
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-slate-400">{usuarios.length} usuarios</p>
+
+      {/* Modal crear/editar */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-slate-900">
+                {editingId ? 'Editar Usuario' : 'Nuevo Usuario'}
+              </h2>
+              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">
+                <X size={20} />
+              </button>
+            </div>
+            {error && <p className="mb-3 rounded-lg bg-red-50 p-2 text-sm text-red-600">{error}</p>}
+            <div className="space-y-3">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Nombre *</label>
+                <input
+                  value={form.nombre}
+                  onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Email *</label>
+                <input
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Contraseña {editingId ? '(dejar vacío para no cambiar)' : '*'}
+                </label>
+                <input
+                  type="password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Rol</label>
+                <select
+                  value={form.rol_id}
+                  onChange={(e) => setForm({ ...form, rol_id: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                >
+                  <option value="">Sin rol</option>
+                  {roles.map((r) => (
+                    <option key={r.id} value={r.id}>{r.nombre}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Teléfono</label>
+                  <input
+                    value={form.telefono}
+                    onChange={(e) => setForm({ ...form, telefono: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Cargo</label>
+                  <input
+                    value={form.cargo}
+                    onChange={(e) => setForm({ ...form, cargo: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-3">
+              <button
+                onClick={() => setShowModal(false)}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={handleSave}
+                disabled={saving || !form.nombre || !form.email}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {saving ? 'Guardando...' : editingId ? 'Actualizar' : 'Crear'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal resetear contraseña */}
+      {showResetModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-slate-900">Resetear Contraseña</h2>
+              <button onClick={() => setShowResetModal(false)} className="text-slate-400 hover:text-slate-600">
+                <X size={20} />
+              </button>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Nueva contraseña (mín. 6 caracteres)</label>
+              <input
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+              />
+            </div>
+            <div className="mt-5 flex justify-end gap-3">
+              <button
+                onClick={() => setShowResetModal(false)}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={handleResetPassword}
+                disabled={newPassword.length < 6}
+                className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-50"
+              >
+                Resetear
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

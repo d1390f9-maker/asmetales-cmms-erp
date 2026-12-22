@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsOptional, IsUUID, MinLength } from 'class-validator';
+import { IsString, IsEmail, IsOptional, IsUUID, MinLength, IsBoolean } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateUsuarioDto {
@@ -18,4 +18,5 @@ export class UpdateUsuarioDto {
   @IsUUID() @IsOptional() rol_id?: string;
   @IsString() @IsOptional() telefono?: string;
   @IsString() @IsOptional() cargo?: string;
+  @IsBoolean() @IsOptional() activo?: boolean;
 }

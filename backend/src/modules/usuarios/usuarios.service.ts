@@ -48,4 +48,30 @@ export class UsuariosService {
     await this.repo.update(id, data);
     return this.findOne(id, empresaId);
   }
+
+  async remove(id: string, empresaId: string) {
+    await this.findOne(id, empresaId);
+    await this.repo.update(id, { activo: false });
+    return { deleted: true };
+  }
+
+  async toggleActive(id: string, empresaId: string) {
+    const user = await this.findOne(id, empresaId);
+    await this.repo.update(id, { activo: !user.activo });
+    return this.findOne(id, empresaId);
+  }
+
+  async toggleSuperAdmin(id: string) {
+    const user = await this.repo.findOne({ where: { id }, relations: ['rol'] });
+    if (!user) throw new NotFoundException('Usuario no encontrado');
+    await this.repo.update(id, { es_super_admin: !user.es_super_admin });
+    return this.repo.findOne({ where: { id }, relations: ['rol'] });
+  }
+
+  async resetPassword(id: string, empresaId: string, newPassword: string) {
+    await this.findOne(id, empresaId);
+    const hash = await bcrypt.hash(newPassword, 10);
+    await this.repo.update(id, { password_hash: hash });
+    return { message: 'Contraseña actualizada' };
+  }
 }
