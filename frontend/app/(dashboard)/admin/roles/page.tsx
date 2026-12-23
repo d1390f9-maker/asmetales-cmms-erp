@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 import { Plus, Pencil, Trash2, X, Check, Lock, Users, Shield } from 'lucide-react';
 
 interface Rol {
@@ -203,6 +204,7 @@ export default function AdminRolesPage() {
             <p className="text-sm text-slate-500">Gestión de acceso por módulo del sistema</p>
           </div>
         </div>
+        <PermisoGate modulo="roles" accion="crear">
         <button
           onClick={openCreate}
           className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors"
@@ -210,6 +212,7 @@ export default function AdminRolesPage() {
           <Plus size={16} />
           Nuevo Rol
         </button>
+        </PermisoGate>
       </div>
 
       <div className="flex gap-6" style={{ minHeight: 'calc(100vh - 220px)' }}>
@@ -253,18 +256,22 @@ export default function AdminRolesPage() {
                   </div>
                   {!r.es_predefinido && (
                     <div className="flex gap-0.5 flex-shrink-0">
+                      <PermisoGate modulo="roles" accion="editar">
                       <button
                         onClick={(e) => { e.stopPropagation(); openEdit(r); }}
                         className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-blue-600"
                       >
                         <Pencil size={12} />
                       </button>
+                      </PermisoGate>
+                      <PermisoGate modulo="roles" accion="eliminar">
                       <button
                         onClick={(e) => { e.stopPropagation(); handleDelete(r); }}
                         className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-red-600"
                       >
                         <Trash2 size={12} />
                       </button>
+                      </PermisoGate>
                     </div>
                   )}
                 </button>
@@ -314,7 +321,7 @@ export default function AdminRolesPage() {
               <div className="p-4">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm min-w-[640px]">
-                    <thead>
+                    <thead className="sticky top-0 z-10">
                       <tr className="border-b border-slate-200">
                         <th className="pb-3 pl-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Módulo</th>
                         {ACCIONES.map((a) => (

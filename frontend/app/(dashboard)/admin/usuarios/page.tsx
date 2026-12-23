@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import PermisoGate from '@/components/permiso-gate';
 import { Shield, UserPlus, Pencil, KeyRound, ToggleLeft, ToggleRight, X } from 'lucide-react';
 
 interface Rol {
@@ -138,6 +139,7 @@ export default function AdminUsuariosPage() {
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Gestión de Usuarios</h1>
+        <PermisoGate modulo="usuarios" accion="crear">
         <button
           onClick={openCreate}
           className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
@@ -145,11 +147,12 @@ export default function AdminUsuariosPage() {
           <UserPlus size={16} />
           Nuevo Usuario
         </button>
+        </PermisoGate>
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-slate-200">
         <table className="w-full text-sm min-w-[640px]">
-          <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+          <thead className="sticky top-0 z-10 border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
             <tr>
               <th className="px-4 py-3">Nombre</th>
               <th className="px-4 py-3">Email</th>
@@ -194,6 +197,7 @@ export default function AdminUsuariosPage() {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-1">
+                    <PermisoGate modulo="usuarios" accion="editar">
                     <button
                       onClick={() => openEdit(u)}
                       className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue-600"
@@ -215,6 +219,7 @@ export default function AdminUsuariosPage() {
                     >
                       <KeyRound size={14} />
                     </button>
+                    </PermisoGate>
                     {isSuperAdmin && (
                       <button
                         onClick={() => toggleSuperAdmin(u.id)}

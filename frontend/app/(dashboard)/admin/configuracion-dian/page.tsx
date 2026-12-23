@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 import { Settings, Building2, FileCheck, Save, Shield, Check } from 'lucide-react';
 
 interface EmpresaDian {
@@ -127,6 +128,7 @@ export default function ConfiguracionDianPage() {
             </p>
           </div>
         </div>
+        <PermisoGate modulo="configuracion-dian" accion="editar">
         <button
           onClick={handleSave}
           disabled={saving}
@@ -137,6 +139,7 @@ export default function ConfiguracionDianPage() {
           {saved ? <Check size={16} /> : <Save size={16} />}
           {saving ? 'Guardando...' : saved ? 'Guardado' : 'Guardar Cambios'}
         </button>
+        </PermisoGate>
       </div>
 
       {error && (
@@ -331,6 +334,7 @@ export default function ConfiguracionDianPage() {
       </div>
 
       <div className="mt-6 flex justify-end">
+        <PermisoGate modulo="configuracion-dian" accion="editar">
         <button
           onClick={handleSave}
           disabled={saving}
@@ -341,6 +345,7 @@ export default function ConfiguracionDianPage() {
           {saved ? <Check size={16} /> : <Save size={16} />}
           {saving ? 'Guardando...' : saved ? 'Configuración Guardada' : 'Guardar Configuración DIAN'}
         </button>
+        </PermisoGate>
       </div>
     </div>
   );
