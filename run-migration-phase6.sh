@@ -24,16 +24,13 @@ LINE_COUNT=$(wc -l < "$SQL_FILE")
 echo "SQL file: $SQL_FILE ($LINE_COUNT lines)"
 echo ""
 
-# Detect environment (Docker or local)
-if docker compose -f docker-compose.prod.yml ps postgres 2>/dev/null | grep -q "running"; then
-    echo "Detected: Docker environment (production)"
+# Detect environment: Docker or local
+if command -v docker &> /dev/null && docker ps --format '{{.Names}}' 2>/dev/null | grep -q postgres; then
     EXEC_CMD="docker compose -f docker-compose.prod.yml exec -T postgres psql -U asmetales -d $DB_NAME"
-elif docker compose ps postgres 2>/dev/null | grep -q "running"; then
-    echo "Detected: Docker environment (development)"
-    EXEC_CMD="docker compose exec -T postgres psql -U asmetales -d $DB_NAME"
+    echo "Detected: Docker PostgreSQL"
 else
-    echo "Detected: Local PostgreSQL"
     EXEC_CMD="psql -U asmetales -d $DB_NAME"
+    echo "Detected: Local PostgreSQL"
 fi
 
 echo ""
