@@ -25,4 +25,7 @@ export class CotizacionesController {
 
   @Get(':id/detalle') @ApiOperation({ summary: 'Detalle de cotización' })
   detalle(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.detalle(id, eid); }
+
+  @Post('recalcular-totales') @ApiOperation({ summary: 'Recalcular totales de todas las cotizaciones desde sus detalles' })
+  recalcular(@CurrentUser('empresa_id') eid: string) { return this.service.recalcularTotales(eid); }
 }

@@ -8,8 +8,10 @@ import { CreatePmDto, UpdatePmDto } from './dto/create-pm.dto';
 export class PlanesMantenimientoService {
   constructor(@InjectRepository(PlanMantenimiento) private readonly repo: Repository<PlanMantenimiento>) {}
 
-  findAll(empresaId: string) {
-    return this.repo.find({ where: { empresa_id: empresaId }, relations: ['activo'], order: { proxima_ejecucion: 'ASC' } });
+  findAll(empresaId: string, activoId?: string) {
+    const where: any = { empresa_id: empresaId };
+    if (activoId) where.activo_id = activoId;
+    return this.repo.find({ where, relations: ['activo'], order: { proxima_ejecucion: 'ASC' } });
   }
 
   async findOne(id: string, empresaId: string) {

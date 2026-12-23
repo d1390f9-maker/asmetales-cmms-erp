@@ -14,8 +14,11 @@ export class OrdenesTrabajoService {
     @InjectRepository(MovimientoInventario) private readonly movRepo: Repository<MovimientoInventario>,
   ) {}
 
-  findAll(empresaId: string) {
-    return this.otRepo.find({ where: { empresa_id: empresaId }, relations: ['activo', 'cliente'], order: { created_at: 'DESC' } });
+  findAll(empresaId: string, filters?: { activo_id?: string; cliente_id?: string }) {
+    const where: any = { empresa_id: empresaId };
+    if (filters?.activo_id) where.activo_id = filters.activo_id;
+    if (filters?.cliente_id) where.cliente_id = filters.cliente_id;
+    return this.otRepo.find({ where, relations: ['activo', 'cliente'], order: { created_at: 'DESC' } });
   }
 
   async findOne(id: string, empresaId: string) {

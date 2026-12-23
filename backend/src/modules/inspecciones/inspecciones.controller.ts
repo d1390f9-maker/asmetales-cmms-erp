@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Param, Body, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Put, Param, Body, Query, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
@@ -16,8 +16,8 @@ export class InspeccionesController {
 
   @Get()
   @ApiOperation({ summary: 'Listar inspecciones' })
-  findAll(@CurrentUser('empresa_id') eid: string) {
-    return this.service.findAll(eid);
+  findAll(@CurrentUser('empresa_id') eid: string, @Query('activo_id') activoId?: string) {
+    return this.service.findAll(eid, activoId);
   }
 
   @Get('resumen')

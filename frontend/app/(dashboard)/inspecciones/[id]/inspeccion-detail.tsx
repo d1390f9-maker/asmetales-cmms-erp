@@ -151,7 +151,7 @@ export default function InspeccionDetallePage({ id }: { id: string }) {
     try {
       for (const d of detalles) {
         if (d.id) continue;
-        await api.post(`/inspecciones/${inspeccion.id}/detalle`, {
+        await api.post(`/inspecciones/${inspeccion.id}/detalles`, {
           categoria: d.categoria, punto_inspeccion: d.punto_inspeccion, estado: d.estado,
           observacion: d.observacion || null, foto_url: d.foto_url || null,
           requiere_accion: d.requiere_accion, accion_recomendada: d.accion_recomendada || null, orden: d.orden,
@@ -206,12 +206,12 @@ export default function InspeccionDetallePage({ id }: { id: string }) {
           {isEditable && <button onClick={saveDetalles} disabled={saving} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm"><Save size={16} />{saving ? 'Guardando...' : 'Guardar'}</button>}
           <PermisoGate permiso="inspecciones:crear">
             {inspeccion.estado === 'completada' && !inspeccion.cotizacion_id && (
-              <button onClick={async () => { if (confirm('¿Convertir a cotización?')) { try { await api.post(`/inspecciones/${inspeccion.id}/convertir-cotizacion`); fetchInspeccion(); } catch { alert('Error'); } }}} className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm"><DollarSign size={16} />Cotización</button>
+              <button onClick={async () => { if (confirm('¿Convertir a cotización?')) { try { await api.post(`/inspecciones/${inspeccion.id}/cotizacion`); fetchInspeccion(); } catch { alert('Error'); } }}} className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm"><DollarSign size={16} />Cotización</button>
             )}
           </PermisoGate>
           <PermisoGate permiso="ordenes-trabajo:crear">
             {(inspeccion.estado === 'cotizada' || inspeccion.estado === 'completada') && !inspeccion.ot_id && (
-              <button onClick={async () => { if (confirm('¿Crear OT?')) { try { await api.post(`/inspecciones/${inspeccion.id}/convertir-ot`); fetchInspeccion(); } catch { alert('Error'); } }}} className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"><Wrench size={16} />Crear OT</button>
+              <button onClick={async () => { if (confirm('¿Crear OT?')) { try { await api.post(`/inspecciones/${inspeccion.id}/ot`); fetchInspeccion(); } catch { alert('Error'); } }}} className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"><Wrench size={16} />Crear OT</button>
             )}
           </PermisoGate>
         </div>

@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
+import { Search, Download, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -20,6 +21,30 @@ export default function ProyectosPage() {
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ codigo: '', nombre: '', descripcion: '', cliente_nombre: '', fecha_inicio: '', fecha_fin_estimada: '', presupuesto: 0, responsable: '' });
   const [tareaForm, setTareaForm] = useState({ nombre: '', responsable: '', fecha_inicio: '', fecha_fin: '' });
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState({ search: '', estado: 'todos', responsable: '' });
+
+  const filtered = useMemo(() => proyectos.filter(p => {
+    if (filters.search) {
+      const s = filters.search.toLowerCase();
+      if (!p.codigo?.toLowerCase().includes(s) && !p.nombre?.toLowerCase().includes(s) && !p.cliente_nombre?.toLowerCase().includes(s)) return false;
+    }
+    if (filters.estado !== 'todos' && p.estado !== filters.estado) return false;
+    if (filters.responsable && !(p.responsable || '').toLowerCase().includes(filters.responsable.toLowerCase())) return false;
+    return true;
+  }), [proyectos, filters]);
+
+  const filterCount = [filters.search, filters.estado !== 'todos' ? filters.estado : '', filters.responsable].filter(Boolean).length;
+  const estadosList = useMemo(() => Array.from(new Set(proyectos.map(p => p.estado).filter(Boolean))).sort(), [proyectos]);
+
+  function exportProyectoPDF(p: Proyecto) {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    const tareaRows = (p.tareas || []).map(t => `<tr><td>${t.nombre}</td><td>${t.responsable || '-'}</td><td class="c">${t.avance}%</td><td>${t.estado}</td><td>${t.fecha_inicio || '-'}</td><td>${t.fecha_fin || '-'}</td></tr>`).join('');
+    w.document.write(`<!DOCTYPE html><html><head><title>${p.codigo} — ${p.nombre}</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px}h2{font-size:14px;margin-top:16px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px}.r{text-align:right}.c{text-align:center}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}.grid div{padding:6px;border:1px solid #eee;border-radius:4px}.grid span{font-size:11px;color:#666}.bar{height:12px;background:#e5e7eb;border-radius:6px;overflow:hidden;margin:4px 0}.bar div{height:100%;background:#2563eb;border-radius:6px}</style></head><body><h1>ASM·360° — Proyecto ${p.codigo}</h1><h2>${p.nombre}</h2><div class="grid"><div><span>Cliente:</span> ${p.cliente_nombre || '-'}</div><div><span>Responsable:</span> ${p.responsable || '-'}</div><div><span>Estado:</span> ${p.estado}</div><div><span>Inicio:</span> ${p.fecha_inicio}</div><div><span>Fin Estimada:</span> ${p.fecha_fin_estimada || '-'}</div><div><span>Avance:</span> <strong>${p.avance}%</strong></div><div><span>Presupuesto:</span> ${COP(Number(p.presupuesto))}</div><div><span>Costo Real:</span> ${COP(Number(p.costo_real))}</div><div><span>Variación:</span> ${COP(Number(p.presupuesto) - Number(p.costo_real))}</div></div>${p.descripcion ? `<p>${p.descripcion}</p>` : ''}${tareaRows ? `<h2>Tareas</h2><table><thead><tr><th>Nombre</th><th>Responsable</th><th class="c">Avance</th><th>Estado</th><th>Inicio</th><th>Fin</th></tr></thead><tbody>${tareaRows}</tbody></table>` : ''}</body></html>`);
+    w.document.close();
+    w.print();
+  }
 
   useEffect(() => { load(); }, []);
 
@@ -61,7 +86,10 @@ export default function ProyectosPage() {
 
   if (detalle) return (
     <div>
-      <button onClick={() => { setDetalle(null); load(); }} className="mb-4 text-sm text-blue-600 hover:underline">&larr; Volver</button>
+      <div className="mb-4 flex items-center gap-3">
+        <button onClick={() => { setDetalle(null); load(); }} className="text-sm text-blue-600 hover:underline">&larr; Volver</button>
+        <button onClick={() => exportProyectoPDF(detalle)} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"><Download size={16} />Exportar PDF</button>
+      </div>
       <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -138,7 +166,43 @@ export default function ProyectosPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Proyectos</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Proyectos</h1>
+          <p className="text-sm text-slate-500">{filtered.length} de {proyectos.length} proyectos</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {filterCount > 0 && <button onClick={() => setFilters({ search: '', estado: 'todos', responsable: '' })} className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Limpiar ({filterCount})</button>}
+          <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${showFilters ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+            <Filter size={14} />Filtros {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </button>
+        </div>
+      </div>
+
+      {showFilters && (
+        <div className="mb-4 rounded-xl border bg-slate-50/50 p-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Buscar</label>
+              <div className="relative">
+                <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
+                <input value={filters.search} onChange={e => setFilters({ ...filters, search: e.target.value })} placeholder="Código, nombre, cliente..." className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-sm outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Estado</label>
+              <select value={filters.estado} onChange={e => setFilters({ ...filters, estado: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
+                <option value="todos">Todos</option>
+                {estadosList.map(e => <option key={e} value={e}>{e}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Responsable</label>
+              <input value={filters.responsable} onChange={e => setFilters({ ...filters, responsable: e.target.value })} placeholder="Nombre..." className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500" />
+            </div>
+          </div>
+        </div>
+      )}
 
       {resumen && (
         <div className="mb-6 grid gap-4 sm:grid-cols-4">
@@ -185,7 +249,7 @@ export default function ProyectosPage() {
             <tr><th className="px-4 py-3">Código</th><th className="px-4 py-3">Nombre</th><th className="px-4 py-3">Cliente</th><th className="px-4 py-3">Avance</th><th className="px-4 py-3 text-right">Presupuesto</th><th className="px-4 py-3">Estado</th></tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {proyectos.map(p => (
+            {filtered.map(p => (
               <tr key={p.id} className="cursor-pointer hover:bg-slate-50" onClick={() => verDetalle(p.id)}>
                 <td className="px-4 py-3 font-mono font-medium">{p.codigo}</td>
                 <td className="px-4 py-3">{p.nombre}</td>

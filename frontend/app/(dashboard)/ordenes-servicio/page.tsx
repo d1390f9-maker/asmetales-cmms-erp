@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
+import { Search, Download, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -20,6 +21,31 @@ export default function OrdenesServicioPage() {
   const [form, setForm] = useState({ cliente_nombre: '', activo_nombre: '', tipo_servicio: 'mantenimiento', descripcion: '', fecha_inicio: '', fecha_fin: '', prioridad: 'normal', responsable: '', horas_estimadas: 0, ubicacion: '' });
   const [horaForm, setHoraForm] = useState({ tecnico_nombre: '', fecha: '', horas: 0, tipo_hora: 'normal', valor_hora: 0, actividad: '' });
   const [repForm, setRepForm] = useState({ descripcion: '', cantidad: 1, costo_unitario: 0 });
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState({ search: '', tipo: 'todos', estado: 'todos', prioridad: 'todas' });
+
+  const filtered = useMemo(() => ordenes.filter(o => {
+    if (filters.search) {
+      const s = filters.search.toLowerCase();
+      if (!o.consecutivo?.toLowerCase().includes(s) && !o.cliente_nombre?.toLowerCase().includes(s) && !o.activo_nombre?.toLowerCase().includes(s)) return false;
+    }
+    if (filters.tipo !== 'todos' && o.tipo_servicio !== filters.tipo) return false;
+    if (filters.estado !== 'todos' && o.estado !== filters.estado) return false;
+    if (filters.prioridad !== 'todas' && o.prioridad !== filters.prioridad) return false;
+    return true;
+  }), [ordenes, filters]);
+
+  const filterCount = [filters.search, filters.tipo !== 'todos' ? filters.tipo : '', filters.estado !== 'todos' ? filters.estado : '', filters.prioridad !== 'todas' ? filters.prioridad : ''].filter(Boolean).length;
+
+  function exportOSPdf(os: OS) {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    const horasRows = (os.horas || []).map((h: any) => `<tr><td>${h.tecnico_nombre}</td><td>${h.fecha}</td><td class="r">${h.horas}h</td><td>${h.tipo_hora}</td><td class="r">${COP(Number(h.horas) * Number(h.valor_hora))}</td></tr>`).join('');
+    const repRows = (os.repuestos || []).map((r: any) => `<tr><td>${r.descripcion}</td><td class="c">${r.cantidad}</td><td class="r">${COP(Number(r.costo_unitario))}</td><td class="r">${COP(Number(r.subtotal))}</td></tr>`).join('');
+    w.document.write(`<!DOCTYPE html><html><head><title>${os.consecutivo}</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px}h2{font-size:14px;margin-top:16px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px}.r{text-align:right}.c{text-align:center}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}.grid div{padding:6px;border:1px solid #eee;border-radius:4px}.grid span{font-size:11px;color:#666}</style></head><body><h1>ASM·360° — Orden de Servicio ${os.consecutivo}</h1><div class="grid"><div><span>Cliente:</span> ${os.cliente_nombre}</div><div><span>Equipo:</span> ${os.activo_nombre || '-'}</div><div><span>Tipo:</span> ${os.tipo_servicio}</div><div><span>Estado:</span> ${os.estado}</div><div><span>Prioridad:</span> ${os.prioridad}</div><div><span>Responsable:</span> ${os.responsable || '-'}</div><div><span>Inicio:</span> ${os.fecha_inicio}</div><div><span>Fin:</span> ${os.fecha_fin || '-'}</div><div><span>Costo Total:</span> <strong>${COP(Number(os.costo_total))}</strong></div></div><p>${os.descripcion}</p>${horasRows ? `<h2>Horas</h2><table><thead><tr><th>Técnico</th><th>Fecha</th><th class="r">Horas</th><th>Tipo</th><th class="r">Valor</th></tr></thead><tbody>${horasRows}</tbody></table>` : ''}${repRows ? `<h2>Repuestos</h2><table><thead><tr><th>Descripción</th><th class="c">Cant.</th><th class="r">C. Unit.</th><th class="r">Subtotal</th></tr></thead><tbody>${repRows}</tbody></table>` : ''}</body></html>`);
+    w.document.close();
+    w.print();
+  }
 
   useEffect(() => { load(); }, []);
 
@@ -67,7 +93,10 @@ export default function OrdenesServicioPage() {
 
   if (detalle) return (
     <div>
-      <button onClick={() => setDetalle(null)} className="mb-4 text-sm text-blue-600 hover:underline">&larr; Volver</button>
+      <div className="mb-4 flex items-center gap-3">
+        <button onClick={() => setDetalle(null)} className="text-sm text-blue-600 hover:underline">&larr; Volver</button>
+        <button onClick={() => exportOSPdf(detalle)} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"><Download size={16} />Exportar PDF</button>
+      </div>
       <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold text-slate-900">{detalle.consecutivo}</h2>
@@ -140,15 +169,58 @@ export default function OrdenesServicioPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Órdenes de Servicio</h1>
-
-      <PermisoGate modulo="ordenes-servicio" accion="crear">
-        <div className="mb-4 flex justify-end">
-          <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-            {showForm ? 'Cancelar' : '+ Nueva Orden'}
-          </button>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Órdenes de Servicio</h1>
+          <p className="text-sm text-slate-500">{filtered.length} de {ordenes.length} órdenes</p>
         </div>
-      </PermisoGate>
+        <div className="flex items-center gap-2">
+          {filterCount > 0 && <button onClick={() => setFilters({ search: '', tipo: 'todos', estado: 'todos', prioridad: 'todas' })} className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Limpiar ({filterCount})</button>}
+          <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${showFilters ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+            <Filter size={14} />Filtros {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </button>
+          <PermisoGate modulo="ordenes-servicio" accion="crear">
+            <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+              {showForm ? 'Cancelar' : '+ Nueva Orden'}
+            </button>
+          </PermisoGate>
+        </div>
+      </div>
+
+      {showFilters && (
+        <div className="mb-4 rounded-xl border bg-slate-50/50 p-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Buscar</label>
+              <div className="relative">
+                <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
+                <input value={filters.search} onChange={e => setFilters({ ...filters, search: e.target.value })} placeholder="Consec., cliente, equipo..." className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-sm outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Tipo</label>
+              <select value={filters.tipo} onChange={e => setFilters({ ...filters, tipo: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
+                <option value="todos">Todos</option>
+                {tipos.map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Estado</label>
+              <select value={filters.estado} onChange={e => setFilters({ ...filters, estado: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
+                <option value="todos">Todos</option>
+                {estados.map(e => <option key={e} value={e}>{e}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Prioridad</label>
+              <select value={filters.prioridad} onChange={e => setFilters({ ...filters, prioridad: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
+                <option value="todas">Todas</option>
+                {prioridades.map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showForm && (
         <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -174,7 +246,7 @@ export default function OrdenesServicioPage() {
             <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">Cliente</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Inicio</th><th className="px-4 py-3">Prioridad</th><th className="px-4 py-3 text-right">Horas</th><th className="px-4 py-3 text-right">Costo</th><th className="px-4 py-3">Estado</th></tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {ordenes.map(o => (
+            {filtered.map(o => (
               <tr key={o.id} className="cursor-pointer hover:bg-slate-50" onClick={() => verDetalle(o.id)}>
                 <td className="px-4 py-3 font-mono font-medium">{o.consecutivo}</td>
                 <td className="px-4 py-3">{o.cliente_nombre || '-'}</td>
@@ -186,7 +258,7 @@ export default function OrdenesServicioPage() {
                 <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${colorEstado(o.estado)}`}>{o.estado}</span></td>
               </tr>
             ))}
-            {ordenes.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">No hay órdenes de servicio</td></tr>}
+            {filtered.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">No hay órdenes de servicio</td></tr>}
           </tbody>
         </table>
       </div>

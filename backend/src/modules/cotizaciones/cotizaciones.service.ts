@@ -61,4 +61,25 @@ export class CotizacionesService {
   detalle(cotId: string, empresaId: string) {
     return this.detRepo.find({ where: { cotizacion_id: cotId, empresa_id: empresaId } });
   }
+
+  async recalcularTotales(empresaId: string) {
+    const cots = await this.cotRepo.find({ where: { empresa_id: empresaId } });
+    let updated = 0;
+    for (const cot of cots) {
+      const detalles = await this.detRepo.find({ where: { cotizacion_id: cot.id, empresa_id: empresaId } });
+      if (!detalles.length) continue;
+      let subtotal = 0;
+      let iva = 0;
+      for (const d of detalles) {
+        const ls = Number(d.cantidad) * Number(d.precio_unitario);
+        subtotal += ls;
+        iva += ls * Number(d.iva_pct || 19) / 100;
+      }
+      if (Number(cot.total) !== subtotal + iva) {
+        await this.cotRepo.update(cot.id, { subtotal, iva, total: subtotal + iva });
+        updated++;
+      }
+    }
+    return { recalculadas: updated, total: cots.length };
+  }
 }

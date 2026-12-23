@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Param, Body, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Put, Param, Body, Query, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
@@ -12,7 +12,9 @@ export class OrdenesTrabajoController {
   constructor(private readonly service: OrdenesTrabajoService) {}
 
   @Get() @ApiOperation({ summary: 'Listar OTs' })
-  findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
+  findAll(@CurrentUser('empresa_id') eid: string, @Query('activo_id') activoId?: string, @Query('cliente_id') clienteId?: string) {
+    return this.service.findAll(eid, { activo_id: activoId, cliente_id: clienteId });
+  }
 
   @Get(':id') @ApiOperation({ summary: 'Obtener OT' })
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }

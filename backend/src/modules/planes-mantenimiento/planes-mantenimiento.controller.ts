@@ -12,7 +12,7 @@ export class PlanesMantenimientoController {
   constructor(private readonly service: PlanesMantenimientoService) {}
 
   @Get() @ApiOperation({ summary: 'Listar planes PM' })
-  findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
+  findAll(@CurrentUser('empresa_id') eid: string, @Query('activo_id') activoId?: string) { return this.service.findAll(eid, activoId); }
 
   @Get('vencidos') @ApiOperation({ summary: 'PM vencidos' })
   vencidos(@CurrentUser('empresa_id') eid: string) { return this.service.vencidos(eid); }

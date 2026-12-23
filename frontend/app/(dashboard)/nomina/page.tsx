@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import PermisoGate from '@/components/permiso-gate';
 import api from '@/lib/api';
+import { Search, Download, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -26,6 +27,29 @@ export default function NominaPage() {
 
   const [empForm, setEmpForm] = useState({ cedula: '', nombre: '', cargo: '', salario_base: 0, fecha_ingreso: '', departamento: '', eps: '', fondo_pension: '' });
   const [nomForm, setNomForm] = useState({ anio: 0, mes: 0, quincena: 1, fecha_pago: '' });
+  const [showFilters, setShowFilters] = useState(false);
+  const [empSearch, setEmpSearch] = useState('');
+  const [empCargo, setEmpCargo] = useState('todos');
+  const [empEstado, setEmpEstado] = useState('todos');
+
+  const cargos = useMemo(() => Array.from(new Set(empleados.map(e => e.cargo).filter(Boolean))).sort(), [empleados]);
+  const filteredEmpleados = useMemo(() => empleados.filter(e => {
+    if (empSearch && !e.nombre.toLowerCase().includes(empSearch.toLowerCase()) && !e.cedula.includes(empSearch)) return false;
+    if (empCargo !== 'todos' && e.cargo !== empCargo) return false;
+    if (empEstado !== 'todos' && (empEstado === 'activo' ? !e.activo : e.activo)) return false;
+    return true;
+  }), [empleados, empSearch, empCargo, empEstado]);
+
+  const empFilterCount = [empSearch, empCargo !== 'todos' ? empCargo : '', empEstado !== 'todos' ? empEstado : ''].filter(Boolean).length;
+
+  function exportNominaPDF(nomina: NominaItem, items: DetalleItem[]) {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    const rows = items.map(d => `<tr><td>${d.empleado?.nombre || ''}</td><td class="r">${COP(Number(d.salario_base))}</td><td class="r">${COP(Number(d.auxilio_transporte))}</td><td class="c">${d.dias_trabajados}</td><td class="r">${COP(Number(d.total_devengado))}</td><td class="r">${COP(Number(d.total_deducciones))}</td><td class="r b">${COP(Number(d.neto_pagar))}</td></tr>`).join('');
+    w.document.write(`<!DOCTYPE html><html><head><title>Nómina ${MESES[nomina.mes]} ${nomina.anio} Q${nomina.quincena}</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}th{background:#f5f5f5;font-size:11px;text-transform:uppercase}.r{text-align:right}.c{text-align:center}.b{font-weight:bold}.summary{margin-top:16px;display:flex;gap:24px}.summary div{padding:8px 16px;border:1px solid #ddd;border-radius:6px}.green{color:#15803d;font-weight:bold}</style></head><body><h1>ASM·360° — Liquidación de Nómina</h1><p>${MESES[nomina.mes]} ${nomina.anio} — Quincena ${nomina.quincena} · Estado: ${nomina.estado}</p><table><thead><tr><th>Empleado</th><th class="r">Salario</th><th class="r">Aux. Transp.</th><th class="c">Días</th><th class="r">Devengado</th><th class="r">Deducciones</th><th class="r">Neto</th></tr></thead><tbody>${rows}</tbody></table><div class="summary"><div>Total Devengado: <span class="b">${COP(Number(nomina.total_devengado))}</span></div><div>Total Deducciones: <span class="b" style="color:#dc2626">${COP(Number(nomina.total_deducciones))}</span></div><div>Neto a Pagar: <span class="green">${COP(Number(nomina.total_neto))}</span></div></div></body></html>`);
+    w.document.close();
+    w.print();
+  }
 
   useEffect(() => {
     const d = new Date();
@@ -96,13 +120,49 @@ export default function NominaPage() {
 
       {tab === 'empleados' && (
         <>
-          <div className="mb-4 flex justify-end">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              {empFilterCount > 0 && <button onClick={() => { setEmpSearch(''); setEmpCargo('todos'); setEmpEstado('todos'); }} className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Limpiar ({empFilterCount})</button>}
+              <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${showFilters ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                <Filter size={14} />Filtros {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </button>
+              <span className="text-sm text-slate-500">{filteredEmpleados.length} empleados</span>
+            </div>
             <PermisoGate permiso="nomina:crear">
               <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                 {showForm ? 'Cancelar' : '+ Nuevo Empleado'}
               </button>
             </PermisoGate>
           </div>
+
+          {showFilters && (
+            <div className="mb-4 rounded-xl border bg-slate-50/50 p-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Buscar</label>
+                  <div className="relative">
+                    <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
+                    <input value={empSearch} onChange={e => setEmpSearch(e.target.value)} placeholder="Nombre o cédula..." className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-sm outline-none focus:border-blue-500" />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Cargo</label>
+                  <select value={empCargo} onChange={e => setEmpCargo(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
+                    <option value="todos">Todos</option>
+                    {cargos.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Estado</label>
+                  <select value={empEstado} onChange={e => setEmpEstado(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
+                    <option value="todos">Todos</option>
+                    <option value="activo">Activo</option>
+                    <option value="retirado">Retirado</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          )}
 
           {showForm && (
             <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -159,7 +219,7 @@ export default function NominaPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {empleados.map(e => (
+                {filteredEmpleados.map(e => (
                   <tr key={e.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3">{e.cedula}</td>
                     <td className="px-4 py-3 font-medium">{e.nombre}</td>
@@ -172,7 +232,7 @@ export default function NominaPage() {
                     </td>
                   </tr>
                 ))}
-                {empleados.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-400">No hay empleados registrados</td></tr>}
+                {filteredEmpleados.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-400">No hay empleados registrados</td></tr>}
               </tbody>
             </table>
           </div>
@@ -248,6 +308,7 @@ export default function NominaPage() {
                     <td className="px-4 py-3">
                       <div className="flex gap-2">
                         <button onClick={() => verDetalle(n)} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-200">Ver</button>
+                        <button onClick={async () => { const r = await api.get(`/nomina/liquidaciones/${n.id}/detalle`).catch(() => ({ data: [] })); exportNominaPDF(n, r.data); }} className="rounded bg-red-50 px-2 py-1 text-xs text-red-700 hover:bg-red-100 flex items-center gap-1"><Download size={12} />PDF</button>
                         {n.estado === 'borrador' && (
                           <PermisoGate permiso="nomina:editar">
                             <button onClick={() => aprobarNomina(n.id)} className="rounded bg-green-100 px-2 py-1 text-xs text-green-700 hover:bg-green-200">Aprobar</button>
@@ -266,9 +327,14 @@ export default function NominaPage() {
 
       {selectedNomina && (
         <>
-          <button onClick={() => setSelectedNomina(null)} className="mb-4 rounded-lg bg-slate-100 px-4 py-2 text-sm text-slate-600 hover:bg-slate-200">
-            &larr; Volver a liquidaciones
-          </button>
+          <div className="mb-4 flex items-center gap-3">
+            <button onClick={() => setSelectedNomina(null)} className="rounded-lg bg-slate-100 px-4 py-2 text-sm text-slate-600 hover:bg-slate-200">
+              &larr; Volver a liquidaciones
+            </button>
+            <button onClick={() => exportNominaPDF(selectedNomina, detalle)} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100">
+              <Download size={16} />Exportar PDF
+            </button>
+          </div>
 
           <div className="mb-4 flex items-center gap-4">
             <h2 className="text-lg font-semibold text-slate-900">
