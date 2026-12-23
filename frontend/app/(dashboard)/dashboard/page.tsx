@@ -51,7 +51,7 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-slate-900">Dashboard</h1>
+      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Dashboard</h1>
 
       <div className="mb-6 flex gap-2">
         <button onClick={() => setTab('cmms')} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'cmms' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>

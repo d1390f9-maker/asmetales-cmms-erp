@@ -44,7 +44,7 @@ export default function NuevaOTPage() {
       <Link href="/ordenes-trabajo" className="mb-4 inline-flex items-center gap-1 text-sm text-blue-600 hover:underline">
         <ArrowLeft size={16} /> Volver
       </Link>
-      <h1 className="mb-6 text-2xl font-bold text-slate-900">Nueva Orden de Trabajo</h1>
+      <h1 className="mb-6 text-xl sm:text-2xl font-bold text-slate-900">Nueva Orden de Trabajo</h1>
 
       <form onSubmit={handleSubmit(onSubmit)} className="max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="grid gap-4 md:grid-cols-2">

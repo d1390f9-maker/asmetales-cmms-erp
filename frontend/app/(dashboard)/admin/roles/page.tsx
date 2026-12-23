@@ -195,11 +195,11 @@ export default function AdminRolesPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Shield size={28} className="text-blue-600" />
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Roles y Permisos</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Roles y Permisos</h1>
             <p className="text-sm text-slate-500">Gestión de acceso por módulo del sistema</p>
           </div>
         </div>
@@ -313,7 +313,7 @@ export default function AdminRolesPage() {
               {/* Matriz de permisos */}
               <div className="p-4">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full text-sm min-w-[640px]">
                     <thead>
                       <tr className="border-b border-slate-200">
                         <th className="pb-3 pl-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Módulo</th>

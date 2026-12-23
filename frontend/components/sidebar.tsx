@@ -116,6 +116,13 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
         {open ? <X size={20} /> : <Menu size={20} />}
       </button>
 
+      {open && (
+        <div
+          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          onClick={() => setOpen(false)}
+        />
+      )}
+
       <aside
         className={`fixed inset-y-0 left-0 z-40 flex flex-col bg-slate-900 text-white transition-all duration-300 lg:translate-x-0 ${
           isCollapsed ? 'w-16' : 'w-64'

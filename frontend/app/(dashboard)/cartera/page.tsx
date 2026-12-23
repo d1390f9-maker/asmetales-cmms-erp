@@ -96,9 +96,9 @@ export default function CarteraPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Cartera</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Cartera</h1>
           <p className="text-sm text-slate-500">Cuentas por cobrar, recaudos y edad de cartera</p>
         </div>
         <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
@@ -134,7 +134,7 @@ export default function CarteraPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                 <tr>
                   <th className="px-6 py-3">Cliente</th>
@@ -170,7 +170,7 @@ export default function CarteraPage() {
       </div>
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b pb-4">
               <h3 className="text-lg font-semibold text-slate-900">Registrar Recaudo</h3>

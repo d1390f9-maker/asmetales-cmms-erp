@@ -82,7 +82,7 @@ export default function NominaPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-slate-900">Nómina</h1>
+      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Nómina</h1>
 
       <div className="mb-6 flex gap-2">
         <button onClick={() => { setTab('empleados'); setSelectedNomina(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'empleados' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
@@ -145,7 +145,7 @@ export default function NominaPage() {
           )}
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Cédula</th>
@@ -215,7 +215,7 @@ export default function NominaPage() {
           )}
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Período</th>
@@ -288,7 +288,7 @@ export default function NominaPage() {
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-3 py-3">Empleado</th>

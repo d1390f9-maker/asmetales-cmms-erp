@@ -174,9 +174,9 @@ export default function OrdenesTrabajoPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Órdenes de Trabajo</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Órdenes de Trabajo</h1>
           <p className="text-sm text-slate-500">Gestión de mantenimiento correctivo y preventivo</p>
         </div>
         <PermisoGate modulo="ot" accion="crear">
@@ -272,7 +272,7 @@ export default function OrdenesTrabajoPage() {
           </div>
         ) : (
           <div className="overflow-auto max-h-[70vh]">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-6 py-3">No.</th>
@@ -344,7 +344,7 @@ export default function OrdenesTrabajoPage() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-slate-700">Tipo</label>
                   <select value={form.tipo} onChange={e => setForm({...form, tipo: e.target.value})}
@@ -418,7 +418,7 @@ export default function OrdenesTrabajoPage() {
               </div>
             </div>
             <div className="max-h-[70vh] overflow-y-auto p-6 space-y-5">
-              <div className="grid grid-cols-3 gap-4 text-sm">
+              <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
                 <div><span className="text-xs text-slate-500">Prioridad</span><p className="font-medium capitalize">{showDetalle.prioridad}</p></div>
                 <div><span className="text-xs text-slate-500">Técnico</span><p className="font-medium">{showDetalle.tecnico_responsable || 'Sin asignar'}</p></div>
                 <div><span className="text-xs text-slate-500">Solicitante</span><p className="font-medium">{showDetalle.solicitante || '-'}</p></div>
@@ -446,7 +446,7 @@ export default function OrdenesTrabajoPage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
                   { label: 'Horas', value: `${Number(showDetalle.horas_trabajo)} h` },
                   { label: 'Mano de Obra', value: formatCOP(Number(showDetalle.costo_mano_obra)) },
@@ -463,7 +463,7 @@ export default function OrdenesTrabajoPage() {
               {repuestos.length > 0 && (
                 <div>
                   <h3 className="mb-2 text-xs font-semibold text-slate-500 uppercase">Repuestos utilizados</h3>
-                  <table className="w-full text-sm">
+                  <table className="w-full text-sm min-w-[640px]">
                     <thead className="border-b text-xs text-slate-500">
                       <tr>
                         <th className="px-3 py-1.5 text-left">Descripción</th>

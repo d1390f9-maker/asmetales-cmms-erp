@@ -136,8 +136,8 @@ export default function AdminUsuariosPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Gestión de Usuarios</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Gestión de Usuarios</h1>
         <button
           onClick={openCreate}
           className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
@@ -148,7 +148,7 @@ export default function AdminUsuariosPage() {
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-slate-200">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm min-w-[640px]">
           <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
             <tr>
               <th className="px-4 py-3">Nombre</th>
@@ -237,9 +237,9 @@ export default function AdminUsuariosPage() {
 
       {/* Modal crear/editar */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-bold text-slate-900">
                 {editingId ? 'Editar Usuario' : 'Nuevo Usuario'}
               </h2>
@@ -330,9 +330,9 @@ export default function AdminUsuariosPage() {
 
       {/* Modal resetear contraseña */}
       {showResetModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-bold text-slate-900">Resetear Contraseña</h2>
               <button onClick={() => setShowResetModal(false)} className="text-slate-400 hover:text-slate-600">
                 <X size={20} />

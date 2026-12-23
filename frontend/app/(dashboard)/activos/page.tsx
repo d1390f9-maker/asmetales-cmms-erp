@@ -75,8 +75,8 @@ export default function ActivosPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Activos</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Activos</h1>
         <PermisoGate modulo="activos" accion="crear">
           <button onClick={() => router.push('/activos/nuevo')}
             className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
@@ -166,7 +166,7 @@ export default function ActivosPage() {
           </div>
         ) : (
           <div className="overflow-auto max-h-[calc(100vh-320px)]">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-4 py-3 bg-slate-50">Código</th>

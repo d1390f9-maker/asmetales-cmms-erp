@@ -69,7 +69,7 @@ export default function ConsumoRepuestosPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Consumo Histórico de Repuestos</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Consumo Histórico de Repuestos</h1>
         <p className="text-sm text-slate-500">Consulta consolidada de OTs y Órdenes de Servicio</p>
       </div>
 
@@ -123,8 +123,8 @@ export default function ConsumoRepuestosPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border bg-white shadow-sm">
-            <table className="w-full text-sm">
+          <div className="rounded-xl border bg-white shadow-sm overflow-x-auto">
+            <table className="w-full text-sm min-w-[600px]">
               <thead className="border-b bg-slate-50">
                 <tr>
                   <th className="px-4 py-3 text-left font-medium text-slate-600">Referencia</th>

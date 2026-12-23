@@ -64,7 +64,7 @@ export default function ConciliacionPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold text-slate-900">Conciliación Bancaria</h1>
+      <h1 className="mb-6 text-xl sm:text-2xl font-bold text-slate-900">Conciliación Bancaria</h1>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
         <div>
@@ -132,7 +132,7 @@ export default function ConciliacionPage() {
                 </div>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[640px]">
                   <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                     <tr>
                       <th className="px-4 py-3 w-10"></th>

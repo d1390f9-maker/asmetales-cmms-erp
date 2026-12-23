@@ -117,11 +117,11 @@ export default function ConfiguracionDianPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Settings size={28} className="text-blue-600" />
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Configuración DIAN</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Configuración DIAN</h1>
             <p className="text-sm text-slate-500">
               {empresa?.razon_social || 'Empresa'} — NIT {empresa?.nit || ''}
             </p>

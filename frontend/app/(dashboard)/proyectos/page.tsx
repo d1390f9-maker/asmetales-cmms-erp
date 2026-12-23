@@ -62,7 +62,7 @@ export default function ProyectosPage() {
     <div>
       <button onClick={() => { setDetalle(null); load(); }} className="mb-4 text-sm text-blue-600 hover:underline">&larr; Volver</button>
       <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold text-slate-900">{detalle.codigo} — {detalle.nombre}</h2>
             <p className="text-sm text-slate-500">{detalle.cliente_nombre}</p>
@@ -133,7 +133,7 @@ export default function ProyectosPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-slate-900">Proyectos</h1>
+      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Proyectos</h1>
 
       {resumen && (
         <div className="mb-6 grid gap-4 sm:grid-cols-4">
@@ -173,7 +173,7 @@ export default function ProyectosPage() {
       )}
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm min-w-[640px]">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
             <tr><th className="px-4 py-3">Código</th><th className="px-4 py-3">Nombre</th><th className="px-4 py-3">Cliente</th><th className="px-4 py-3">Avance</th><th className="px-4 py-3 text-right">Presupuesto</th><th className="px-4 py-3">Estado</th></tr>
           </thead>

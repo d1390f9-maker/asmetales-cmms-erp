@@ -55,7 +55,7 @@ export default function POSPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-slate-900">Punto de Venta</h1>
+      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Punto de Venta</h1>
 
       {resumen && (
         <div className="mb-6 grid gap-4 sm:grid-cols-4">
@@ -140,7 +140,7 @@ export default function POSPage() {
       )}
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm min-w-[640px]">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
             <tr>
               <th className="px-4 py-3">Consec.</th>

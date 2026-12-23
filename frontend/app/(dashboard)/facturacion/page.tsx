@@ -152,9 +152,9 @@ export default function FacturacionPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Facturacion Electronica</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Facturacion Electronica</h1>
           <p className="text-sm text-slate-500">Facturas de venta, notas credito y resoluciones DIAN</p>
         </div>
         <PermisoGate modulo="facturacion" accion="crear">
@@ -193,7 +193,7 @@ export default function FacturacionPage() {
           </div>
         ) : (
           <div className="overflow-auto max-h-[calc(100vh-380px)]">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-6 py-3 bg-slate-50">No.</th>
@@ -254,7 +254,7 @@ export default function FacturacionPage() {
       </div>
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b pb-4">
               <h3 className="text-lg font-semibold text-slate-900">Nueva Factura de Venta</h3>
@@ -279,7 +279,7 @@ export default function FacturacionPage() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-700">Fecha</label>
                   <input type="date" required value={form.fecha} onChange={e => setForm({...form, fecha: e.target.value})}
@@ -310,7 +310,7 @@ export default function FacturacionPage() {
                 <input type="number" min={0} step={1000} required value={form.subtotal || ''} onChange={e => setForm({...form, subtotal: Number(e.target.value)})}
                   className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="0" />
               </div>
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-700">IVA %</label>
                   <input type="number" min={0} max={19} value={form.iva_pct} onChange={e => setForm({...form, iva_pct: Number(e.target.value)})}

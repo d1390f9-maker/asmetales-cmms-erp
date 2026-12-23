@@ -28,7 +28,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
       <Sidebar collapsed={collapsed} onToggleCollapse={toggleCollapse} />
       <div className={`flex flex-1 flex-col transition-all duration-300 ${collapsed ? 'lg:ml-16' : 'lg:ml-64'}`}>
         <Header />
-        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto p-3 sm:p-6">{children}</main>
       </div>
     </div>
   );

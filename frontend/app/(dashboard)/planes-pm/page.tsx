@@ -100,9 +100,9 @@ export default function PlanesPMPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Planes de Mantenimiento</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Planes de Mantenimiento</h1>
           <p className="text-sm text-slate-500">Plan Maestro Backhus — Ciclo preventivo completo</p>
         </div>
         <button onClick={() => setShowFilters(!showFilters)} className="relative rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">

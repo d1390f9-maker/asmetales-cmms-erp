@@ -36,7 +36,7 @@ export default function PortalClientePage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-slate-900">Portal del Cliente</h1>
+      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Portal del Cliente</h1>
 
       <div className="mb-6">
         <label className="mb-1 block text-xs font-medium text-slate-600">Seleccionar Cliente</label>
@@ -77,7 +77,7 @@ export default function PortalClientePage() {
 
           {tab === 'equipos' && (
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                   <tr><th className="px-4 py-3">Equipo</th><th className="px-4 py-3">Modelo</th><th className="px-4 py-3">Serial</th><th className="px-4 py-3">Ubicacion</th><th className="px-4 py-3">Estado</th></tr>
                 </thead>
@@ -99,7 +99,7 @@ export default function PortalClientePage() {
 
           {tab === 'ot' && (
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                   <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Descripcion</th><th className="px-4 py-3">Fecha</th><th className="px-4 py-3 text-right">Costo Rep.</th><th className="px-4 py-3">Estado</th></tr>
                 </thead>
@@ -122,7 +122,7 @@ export default function PortalClientePage() {
 
           {tab === 'os' && (
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                   <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Descripcion</th><th className="px-4 py-3">Fecha</th><th className="px-4 py-3 text-right">Costo Total</th><th className="px-4 py-3">Estado</th></tr>
                 </thead>

@@ -61,9 +61,9 @@ export default function CodigosServicioPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-slate-900">Codigos de Servicio</h1>
+      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Codigos de Servicio</h1>
 
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
           <select value={filtro} onChange={e => setFiltro(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
             <option value="">Todas las categorias</option>
@@ -95,7 +95,7 @@ export default function CodigosServicioPage() {
       )}
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm min-w-[640px]">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
             <tr><th className="px-4 py-3">Codigo</th><th className="px-4 py-3">Nombre</th><th className="px-4 py-3">Categoria</th><th className="px-4 py-3 text-center">CMMS</th><th className="px-4 py-3 text-center">ERP</th><th className="px-4 py-3 text-center">Estado</th><th className="px-4 py-3 text-right">Acciones</th></tr>
           </thead>

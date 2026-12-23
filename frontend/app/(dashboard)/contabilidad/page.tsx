@@ -283,11 +283,11 @@ export default function ContabilidadPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <BookOpen size={28} className="text-blue-600" />
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Contabilidad</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Contabilidad</h1>
             <p className="text-sm text-slate-500">Plan de cuentas NIIF, asientos y reportes contables</p>
           </div>
         </div>
@@ -360,7 +360,7 @@ export default function ContabilidadPage() {
             </div>
           ) : (
             <div className="overflow-auto max-h-[calc(100vh-380px)]">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                   <tr>
                     <th className="px-6 py-3 bg-slate-50">Código</th>
@@ -420,7 +420,7 @@ export default function ContabilidadPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                   <tr>
                     <th className="px-6 py-3">No.</th>
@@ -473,7 +473,7 @@ export default function ContabilidadPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                   <tr>
                     <th className="px-6 py-3">Código</th>
@@ -555,7 +555,7 @@ export default function ContabilidadPage() {
                 </div>
               )}
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[640px]">
                   <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                     <tr>
                       <th className="px-6 py-3">Fecha</th>
@@ -674,7 +674,7 @@ export default function ContabilidadPage() {
               </button>
             </div>
             <form onSubmit={handleAsientoSubmit} className="p-6 space-y-5">
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-slate-700">Tipo *</label>
                   <select value={asientoForm.tipo} onChange={e => setAsientoForm({ ...asientoForm, tipo: e.target.value })}

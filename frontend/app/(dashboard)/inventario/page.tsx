@@ -175,9 +175,9 @@ export default function InventarioPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Inventario</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Inventario</h1>
           <p className="text-sm text-slate-500">Control de existencias, movimientos y valorización</p>
         </div>
         <div className="flex gap-2">
@@ -247,7 +247,7 @@ export default function InventarioPage() {
             </div>
           ) : (
             <div className="overflow-auto max-h-[calc(100vh-380px)]">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                   <tr>
                     <th className="px-4 py-3 bg-slate-50">Código</th>
@@ -379,7 +379,7 @@ export default function InventarioPage() {
             </div>
           ) : (
             <div className="overflow-auto max-h-[calc(100vh-380px)]">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                   <tr>
                     <th className="px-4 py-3 bg-slate-50">Código</th>
@@ -450,7 +450,7 @@ export default function InventarioPage() {
           </div>
           {valorizacion ? (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                   <tr>
                     <th className="px-6 py-3">Código</th>

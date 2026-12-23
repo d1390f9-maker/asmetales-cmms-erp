@@ -32,7 +32,7 @@ export default function KardexPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold text-slate-900">Kardex de Inventario</h1>
+      <h1 className="mb-6 text-xl sm:text-2xl font-bold text-slate-900">Kardex de Inventario</h1>
 
       <div className="mb-6">
         <label className="mb-1 block text-sm font-medium text-slate-700">Producto</label>
@@ -82,7 +82,7 @@ export default function KardexPage() {
               <h2 className="text-lg font-semibold text-slate-900">Movimientos</h2>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                   <tr>
                     <th className="px-4 py-3">Fecha</th>

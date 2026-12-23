@@ -68,7 +68,7 @@ export default function OrdenesServicioPage() {
     <div>
       <button onClick={() => setDetalle(null)} className="mb-4 text-sm text-blue-600 hover:underline">&larr; Volver</button>
       <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold text-slate-900">{detalle.consecutivo}</h2>
           <span className={`rounded-full px-3 py-1 text-xs font-medium ${colorEstado(detalle.estado)}`}>{detalle.estado}</span>
         </div>
@@ -105,7 +105,7 @@ export default function OrdenesServicioPage() {
           <button onClick={registrarHoras} className="rounded bg-blue-600 px-3 py-1 text-sm text-white">+ Registrar</button>
         </div>
         {detalle.horas && detalle.horas.length > 0 && (
-          <table className="w-full text-sm">
+          <table className="w-full text-sm min-w-[640px]">
             <thead className="text-left text-xs text-slate-500"><tr><th className="py-1">Técnico</th><th>Fecha</th><th className="text-right">Horas</th><th>Tipo</th><th className="text-right">Valor</th><th>Actividad</th></tr></thead>
             <tbody>{detalle.horas.map((h: any) => (
               <tr key={h.id}><td className="py-1">{h.tecnico_nombre}</td><td>{h.fecha}</td><td className="text-right">{h.horas}h</td><td className="capitalize">{h.tipo_hora}</td><td className="text-right">{COP(Number(h.horas) * Number(h.valor_hora))}</td><td>{h.actividad}</td></tr>
@@ -124,7 +124,7 @@ export default function OrdenesServicioPage() {
           <button onClick={registrarRepuesto} className="rounded bg-blue-600 px-3 py-1 text-sm text-white">+ Agregar</button>
         </div>
         {detalle.repuestos && detalle.repuestos.length > 0 && (
-          <table className="w-full text-sm">
+          <table className="w-full text-sm min-w-[640px]">
             <thead className="text-left text-xs text-slate-500"><tr><th className="py-1">Descripción</th><th className="text-right">Cant.</th><th className="text-right">C. Unit.</th><th className="text-right">Subtotal</th></tr></thead>
             <tbody>{detalle.repuestos.map((r: any) => (
               <tr key={r.id}><td className="py-1">{r.descripcion}</td><td className="text-right">{r.cantidad}</td><td className="text-right">{COP(Number(r.costo_unitario))}</td><td className="text-right">{COP(Number(r.subtotal))}</td></tr>
@@ -137,7 +137,7 @@ export default function OrdenesServicioPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-slate-900">Órdenes de Servicio</h1>
+      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Órdenes de Servicio</h1>
 
       <div className="mb-4 flex justify-end">
         <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
@@ -164,7 +164,7 @@ export default function OrdenesServicioPage() {
       )}
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm min-w-[640px]">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
             <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">Cliente</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Inicio</th><th className="px-4 py-3">Prioridad</th><th className="px-4 py-3 text-right">Horas</th><th className="px-4 py-3 text-right">Costo</th><th className="px-4 py-3">Estado</th></tr>
           </thead>

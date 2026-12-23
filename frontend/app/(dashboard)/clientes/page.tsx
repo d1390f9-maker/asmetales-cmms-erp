@@ -140,11 +140,11 @@ export default function ClientesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Building2 size={28} className="text-blue-600" />
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Clientes</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Clientes</h1>
             <p className="text-sm text-slate-500">Gestión de clientes y datos tributarios</p>
           </div>
         </div>
@@ -253,7 +253,7 @@ export default function ClientesPage() {
           </div>
         ) : (
           <div className="overflow-auto max-h-[calc(100vh-420px)]">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-4 py-3 bg-slate-50">NIT</th>

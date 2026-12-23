@@ -75,7 +75,7 @@ export default function ProduccionPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold text-slate-900">Producción / BOM</h1>
+      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Producción / BOM</h1>
 
       <div className="mb-6 flex gap-2">
         <button onClick={() => { setTab('bom'); setSelectedBOM(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'bom' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
@@ -147,7 +147,7 @@ export default function ProduccionPage() {
           )}
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Código</th>
@@ -182,7 +182,7 @@ export default function ProduccionPage() {
           <h2 className="mb-2 text-lg font-semibold text-slate-900">{selectedBOM.codigo} — {selectedBOM.nombre}</h2>
           <p className="mb-4 text-sm text-slate-500">Produce {selectedBOM.cantidad_producida} unidades | Costo total: {COP(costoTotal(selectedBOM.detalles || []))}</p>
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Material</th>
@@ -245,7 +245,7 @@ export default function ProduccionPage() {
           )}
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Consecutivo</th>

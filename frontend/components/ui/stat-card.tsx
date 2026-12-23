@@ -18,15 +18,15 @@ const bgColors: Record<string, string> = {
 
 export default function StatCard({ title, value, icon: Icon, color = 'blue', subtitle }: StatCardProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-slate-500">{title}</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
+    <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-xs sm:text-sm text-slate-500 truncate">{title}</p>
+          <p className="mt-1 text-lg sm:text-2xl font-bold text-slate-900 truncate">{value}</p>
           {subtitle && <p className="mt-1 text-xs text-slate-400">{subtitle}</p>}
         </div>
-        <div className={`rounded-xl p-3 ${bgColors[color] || bgColors.blue}`}>
-          <Icon size={24} />
+        <div className={`shrink-0 rounded-lg sm:rounded-xl p-2 sm:p-3 ${bgColors[color] || bgColors.blue}`}>
+          <Icon size={22} />
         </div>
       </div>
     </div>

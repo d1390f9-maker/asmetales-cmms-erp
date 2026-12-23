@@ -166,9 +166,9 @@ export default function CotizacionesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Cotizaciones</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Cotizaciones</h1>
           <p className="text-sm text-slate-500">Gestión de propuestas comerciales y cotizaciones</p>
         </div>
         <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
@@ -206,7 +206,7 @@ export default function CotizacionesPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[640px]">
               <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                 <tr>
                   <th className="px-6 py-3">No.</th>
@@ -402,7 +402,7 @@ export default function CotizacionesPage() {
               {detalleLineas.length === 0 ? (
                 <p className="text-center text-sm text-slate-500">No hay líneas de detalle</p>
               ) : (
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[640px]">
                   <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
                     <tr>
                       <th className="px-4 py-2 text-left">Descripción</th>
