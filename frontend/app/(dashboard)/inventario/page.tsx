@@ -61,7 +61,7 @@ export default function InventarioPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [valorizacion, setValorizacion] = useState<{ items: Valorizacion[]; total: number } | null>(null);
-  const [tab, setTab] = useState<'stock' | 'valorizacion'>('stock');
+  const [tab, setTab] = useState<'catalogo' | 'stock' | 'valorizacion'>('catalogo');
   const [showFilters, setShowFilters] = useState(false);
 
   const [filters, setFilters] = useState({
@@ -120,6 +120,19 @@ export default function InventarioPage() {
 
   const categorias = useMemo(() => Array.from(new Set(items.map(i => i.producto?.categoria).filter(Boolean))).sort() as string[], [items]);
   const bodegas = useMemo(() => Array.from(new Set(items.map(i => i.bodega).filter(Boolean))).sort() as string[], [items]);
+  const catalogoCategorias = useMemo(() => Array.from(new Set(productos.map(p => p.categoria).filter(Boolean))).sort() as string[], [productos]);
+
+  const [catalogoSearch, setCatalogoSearch] = useState('');
+  const [catalogoCat, setCatalogoCat] = useState('todas');
+
+  const filteredCatalogo = useMemo(() => productos.filter(p => {
+    if (catalogoCat !== 'todas' && p.categoria !== catalogoCat) return false;
+    if (catalogoSearch) {
+      const q = catalogoSearch.toLowerCase();
+      return (p.codigo?.toLowerCase().includes(q) || p.nombre?.toLowerCase().includes(q) || p.descripcion?.toLowerCase().includes(q));
+    }
+    return true;
+  }), [productos, catalogoSearch, catalogoCat]);
 
   const filtered = useMemo(() => items.filter(i => {
     const cant = Number(i.cantidad);
@@ -180,8 +193,8 @@ export default function InventarioPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {[
-          { label: 'Productos en Stock', value: totalItems.toString(), color: 'text-blue-600' },
-          { label: 'Total Unidades', value: totalUnidades.toLocaleString(), color: 'text-slate-700' },
+          { label: 'Productos en Catálogo', value: productos.length.toString(), color: 'text-blue-600' },
+          { label: 'Con Stock', value: totalItems.toString(), color: 'text-slate-700' },
           { label: 'Valorización', value: formatCOP(valorTotal), color: 'text-emerald-600' },
           { label: 'Stock Bajo', value: lowStock.length.toString(), color: lowStock.length > 0 ? 'text-amber-600' : 'text-green-600' },
           { label: 'Agotados', value: criticalStock.length.toString(), color: criticalStock.length > 0 ? 'text-red-600' : 'text-green-600' },
@@ -195,13 +208,70 @@ export default function InventarioPage() {
       </div>
 
       <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
-        {(['stock', 'valorizacion'] as const).map(t => (
-          <button key={t} onClick={() => setTab(t)}
+        {([['catalogo', 'Catálogo de Productos'], ['stock', 'Existencias'], ['valorizacion', 'Valorización']] as const).map(([t, label]) => (
+          <button key={t} onClick={() => setTab(t as typeof tab)}
             className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors ${tab === t ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
-            {t === 'stock' ? 'Existencias' : 'Valorización'}
+            {label}
           </button>
         ))}
       </div>
+
+      {tab === 'catalogo' && (
+        <div className="rounded-xl border bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b px-6 py-4">
+            <h2 className="font-semibold text-slate-900">
+              Catálogo de Productos
+              <span className="ml-2 text-xs font-normal text-slate-500">({filteredCatalogo.length} de {productos.length})</span>
+            </h2>
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input value={catalogoSearch} onChange={e => setCatalogoSearch(e.target.value)}
+                  className="w-56 rounded-lg border border-slate-200 py-1.5 pl-8 pr-3 text-xs outline-none focus:border-blue-500"
+                  placeholder="Buscar código, nombre..." />
+              </div>
+              <select value={catalogoCat} onChange={e => setCatalogoCat(e.target.value)}
+                className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
+                <option value="todas">Todas las categorías</option>
+                {catalogoCategorias.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+          </div>
+          {filteredCatalogo.length === 0 ? (
+            <div className="p-8 text-center">
+              <Package size={48} className="mx-auto text-slate-300" />
+              <p className="mt-2 text-slate-500">No hay productos que coincidan</p>
+            </div>
+          ) : (
+            <div className="overflow-auto max-h-[calc(100vh-380px)]">
+              <table className="w-full text-sm">
+                <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
+                  <tr>
+                    <th className="px-4 py-3 bg-slate-50">Código</th>
+                    <th className="px-4 py-3 bg-slate-50">Nombre</th>
+                    <th className="px-4 py-3 bg-slate-50">Descripción</th>
+                    <th className="px-4 py-3 bg-slate-50">Categoría</th>
+                    <th className="px-4 py-3 bg-slate-50">Unidad</th>
+                    <th className="px-4 py-3 bg-slate-50 text-right">Precio Unit.</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {filteredCatalogo.map(p => (
+                    <tr key={p.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-2.5 font-mono text-xs">{p.codigo || '-'}</td>
+                      <td className="px-4 py-2.5 text-xs font-medium">{p.nombre || '-'}</td>
+                      <td className="px-4 py-2.5 text-xs text-slate-600 max-w-[300px] truncate" title={p.descripcion || ''}>{p.descripcion || '-'}</td>
+                      <td className="px-4 py-2.5 text-xs text-slate-500">{p.categoria || '-'}</td>
+                      <td className="px-4 py-2.5 text-xs text-slate-500">{p.unidad_medida || '-'}</td>
+                      <td className="px-4 py-2.5 text-right font-mono text-xs">{formatCOP(Number(p.precio_unitario || 0))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
       {tab === 'stock' && (
         <div className="rounded-xl border bg-white shadow-sm">
