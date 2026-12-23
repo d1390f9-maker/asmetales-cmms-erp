@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
-import { Wrench, Plus, X, Eye, Clock, AlertTriangle, CheckCircle, Filter, ChevronDown, ChevronUp } from 'lucide-react';
+import { Wrench, Plus, X, Eye, Clock, AlertTriangle, CheckCircle, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
+import { exportOTPdf } from '@/lib/pdf-ot';
 import PermisoGate from '@/components/permiso-gate';
 
 interface OT {
@@ -501,7 +502,13 @@ export default function OrdenesTrabajoPage() {
                   <button onClick={() => cambiarEstado(showDetalle.id, 'cerrada')} className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">Cerrar OT</button>
                 )}
               </div>
-              <button onClick={() => setShowDetalle(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cerrar</button>
+              <div className="flex gap-2">
+                <button onClick={() => exportOTPdf(showDetalle, repuestos)} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100 transition-colors">
+                  <FileDown size={16} />
+                  Exportar PDF
+                </button>
+                <button onClick={() => setShowDetalle(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cerrar</button>
+              </div>
             </div>
           </div>
         </div>
