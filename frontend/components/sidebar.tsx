@@ -7,7 +7,7 @@ import {
   Users, Package, FileText, Menu, X, Cog, Settings,
   BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale, CheckSquare,
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
-  Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight,
+  Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight, Truck,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -29,6 +29,7 @@ const cmmsNav = [
   { href: '/codigos-servicio', label: 'Códigos de Servicio', icon: Tag },
   { href: '/presupuesto-pm', label: 'Presupuesto PM', icon: TrendingUp },
   { href: '/consumo-repuestos', label: 'Consumo Repuestos', icon: History },
+  { href: '/proveedores', label: 'Proveedores', icon: Truck },
   { href: '/portal-cliente', label: 'Portal Cliente', icon: Users },
 ];
 

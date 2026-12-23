@@ -1,0 +1,208 @@
+'use client';
+
+import { useEffect, useState, useMemo } from 'react';
+import api from '@/lib/api';
+
+interface Proveedor {
+  id: string;
+  nit: string;
+  nombre: string;
+  contacto: string;
+  email: string;
+  telefono: string;
+  direccion: string;
+  ciudad: string;
+  pais: string;
+  categorias: string;
+  activo: boolean;
+}
+
+const emptyForm = { nit: '', nombre: '', contacto: '', email: '', telefono: '', direccion: '', ciudad: '', pais: 'Colombia', categorias: '' };
+
+export default function ProveedoresPage() {
+  const [proveedores, setProveedores] = useState<Proveedor[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [form, setForm] = useState(emptyForm);
+  const [saving, setSaving] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState({
+    nit: '', nombre: '', contacto: '', email: '', telefono: '', ciudad: '', estado: 'todos',
+  });
+
+  useEffect(() => { load(); }, []);
+
+  const load = () => {
+    setLoading(true);
+    api.get('/proveedores').then(r => setProveedores(r.data)).catch(() => {}).finally(() => setLoading(false));
+  };
+
+  const guardar = async () => {
+    setSaving(true);
+    try {
+      if (editId) {
+        await api.put(`/proveedores/${editId}`, form);
+      } else {
+        await api.post('/proveedores', form);
+      }
+      setShowForm(false);
+      setEditId(null);
+      setForm(emptyForm);
+      load();
+    } catch { /* */ }
+    setSaving(false);
+  };
+
+  const editar = (p: Proveedor) => {
+    setForm({ nit: p.nit || '', nombre: p.nombre, contacto: p.contacto || '', email: p.email || '', telefono: p.telefono || '', direccion: p.direccion || '', ciudad: p.ciudad || '', pais: p.pais || 'Colombia', categorias: p.categorias || '' });
+    setEditId(p.id);
+    setShowForm(true);
+  };
+
+  const toggleActivo = async (p: Proveedor) => {
+    await api.put(`/proveedores/${p.id}`, { activo: !p.activo });
+    load();
+  };
+
+  const activeFilterCount = useMemo(() =>
+    Object.entries(filters).filter(([k, v]) => k === 'estado' ? v !== 'todos' : v !== '').length, [filters]);
+
+  const ciudades = useMemo(() =>
+    [...new Set(proveedores.map(p => p.ciudad).filter(Boolean))].sort(), [proveedores]);
+
+  const filtered = useMemo(() => proveedores.filter(p => {
+    if (filters.nit && !(p.nit || '').toLowerCase().includes(filters.nit.toLowerCase())) return false;
+    if (filters.nombre && !p.nombre.toLowerCase().includes(filters.nombre.toLowerCase())) return false;
+    if (filters.contacto && !(p.contacto || '').toLowerCase().includes(filters.contacto.toLowerCase())) return false;
+    if (filters.email && !(p.email || '').toLowerCase().includes(filters.email.toLowerCase())) return false;
+    if (filters.telefono && !(p.telefono || '').toLowerCase().includes(filters.telefono.toLowerCase())) return false;
+    if (filters.ciudad && filters.ciudad !== 'todas' && p.ciudad !== filters.ciudad) return false;
+    if (filters.estado === 'activo' && !p.activo) return false;
+    if (filters.estado === 'inactivo' && p.activo) return false;
+    return true;
+  }), [proveedores, filters]);
+
+  const resetFilters = () => setFilters({ nit: '', nombre: '', contacto: '', email: '', telefono: '', ciudad: '', estado: 'todos' });
+
+  if (loading) {
+    return <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>;
+  }
+
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-slate-900">Proveedores</h1>
+        <div className="flex gap-2">
+          <button onClick={() => { setShowFilters(!showFilters); }} className="relative rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            Filtros
+            {activeFilterCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">{activeFilterCount}</span>}
+          </button>
+          <button onClick={() => { setShowForm(!showForm); setEditId(null); setForm(emptyForm); }} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            {showForm ? 'Cancelar' : '+ Nuevo Proveedor'}
+          </button>
+        </div>
+      </div>
+
+      {showFilters && (
+        <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-sm font-semibold text-slate-700">Filtros avanzados</span>
+            {activeFilterCount > 0 && <button onClick={resetFilters} className="text-xs text-blue-600 hover:underline">Limpiar filtros</button>}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-4">
+            <input placeholder="NIT..." value={filters.nit} onChange={e => setFilters({ ...filters, nit: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input placeholder="Nombre..." value={filters.nombre} onChange={e => setFilters({ ...filters, nombre: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input placeholder="Contacto..." value={filters.contacto} onChange={e => setFilters({ ...filters, contacto: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input placeholder="Email..." value={filters.email} onChange={e => setFilters({ ...filters, email: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input placeholder="Teléfono..." value={filters.telefono} onChange={e => setFilters({ ...filters, telefono: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <select value={filters.ciudad} onChange={e => setFilters({ ...filters, ciudad: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+              <option value="">Todas las ciudades</option>
+              {ciudades.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <select value={filters.estado} onChange={e => setFilters({ ...filters, estado: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+              <option value="todos">Todos los estados</option>
+              <option value="activo">Activo</option>
+              <option value="inactivo">Inactivo</option>
+            </select>
+          </div>
+        </div>
+      )}
+
+      {showForm && (
+        <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h3 className="mb-4 text-lg font-semibold">{editId ? 'Editar' : 'Nuevo'} Proveedor</h3>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">NIT</label><input value={form.nit} onChange={e => setForm({ ...form, nit: e.target.value })} placeholder="900.123.456-1" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">Nombre / Razón Social</label><input value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">Contacto</label><input value={form.contacto} onChange={e => setForm({ ...form, contacto: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">Email</label><input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">Teléfono</label><input value={form.telefono} onChange={e => setForm({ ...form, telefono: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">Ciudad</label><input value={form.ciudad} onChange={e => setForm({ ...form, ciudad: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">País</label><input value={form.pais} onChange={e => setForm({ ...form, pais: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div className="sm:col-span-2"><label className="mb-1 block text-xs font-medium text-slate-600">Dirección</label><input value={form.direccion} onChange={e => setForm({ ...form, direccion: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div className="sm:col-span-3"><label className="mb-1 block text-xs font-medium text-slate-600">Categorías (separadas por coma)</label><input value={form.categorias} onChange={e => setForm({ ...form, categorias: e.target.value })} placeholder="Repuestos, Filtros, Lubricantes, Servicios" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+          </div>
+          <div className="mt-4 flex justify-end">
+            <button onClick={guardar} disabled={saving || !form.nombre} className="rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50">
+              {editId ? 'Guardar Cambios' : 'Crear Proveedor'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="max-h-[70vh] overflow-auto">
+          <table className="w-full text-sm">
+            <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
+              <tr>
+                <th className="bg-slate-50 px-4 py-3">NIT</th>
+                <th className="bg-slate-50 px-4 py-3">Nombre</th>
+                <th className="bg-slate-50 px-4 py-3">Contacto</th>
+                <th className="bg-slate-50 px-4 py-3">Email</th>
+                <th className="bg-slate-50 px-4 py-3">Teléfono</th>
+                <th className="bg-slate-50 px-4 py-3">Ciudad</th>
+                <th className="bg-slate-50 px-4 py-3">Categorías</th>
+                <th className="bg-slate-50 px-4 py-3 text-center">Estado</th>
+                <th className="bg-slate-50 px-4 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filtered.map(p => (
+                <tr key={p.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-3 font-mono text-xs">{p.nit || '-'}</td>
+                  <td className="px-4 py-3 font-medium">{p.nombre}</td>
+                  <td className="px-4 py-3">{p.contacto || '-'}</td>
+                  <td className="px-4 py-3 text-xs">{p.email || '-'}</td>
+                  <td className="px-4 py-3">{p.telefono || '-'}</td>
+                  <td className="px-4 py-3">{p.ciudad || '-'}</td>
+                  <td className="px-4 py-3">
+                    {p.categorias ? p.categorias.split(',').map((c, i) => (
+                      <span key={i} className="mr-1 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{c.trim()}</span>
+                    )) : '-'}
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <button onClick={() => toggleActivo(p)} className={`rounded-full px-2 py-0.5 text-xs font-medium ${p.activo ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                      {p.activo ? 'Activo' : 'Inactivo'}
+                    </button>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button onClick={() => editar(p)} className="mr-2 text-xs text-blue-600 hover:underline">Editar</button>
+                  </td>
+                </tr>
+              ))}
+              {filtered.length === 0 && (
+                <tr><td colSpan={9} className="px-4 py-8 text-center text-slate-400">
+                  {proveedores.length === 0 ? 'No hay proveedores registrados' : 'No se encontraron proveedores con los filtros aplicados'}
+                </td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500">
+          {filtered.length} de {proveedores.length} proveedores
+        </div>
+      </div>
+    </div>
+  );
+}
