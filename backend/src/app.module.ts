@@ -32,6 +32,8 @@ import { RemisionesModule } from './modules/remisiones/remisiones.module';
 import { OcClientesModule } from './modules/oc-clientes/oc-clientes.module';
 import { RegistroHorasModule } from './modules/registro-horas/registro-horas.module';
 import { HealthModule } from './modules/health/health.module';
+import { HorometroModule } from './modules/horometro/horometro.module';
+import { InspeccionesModule } from './modules/inspecciones/inspecciones.module';
 
 @Module({
   imports: [
@@ -57,6 +59,8 @@ import { HealthModule } from './modules/health/health.module';
     RemisionesModule,
     OcClientesModule,
     RegistroHorasModule,
+    HorometroModule,
+    InspeccionesModule,
     // ERP
     ContabilidadModule,
     FacturacionModule,

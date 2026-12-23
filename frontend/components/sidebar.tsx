@@ -8,7 +8,7 @@ import {
   BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale, CheckSquare,
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
   Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight, Truck,
-  FileBox, ShoppingBasket, Clock,
+  FileBox, ShoppingBasket, Clock, Gauge, Search, CalendarRange,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -33,7 +33,13 @@ const cmmsNav = [
   { href: '/remisiones', label: 'Remisiones', icon: FileBox },
   { href: '/oc-clientes', label: 'OC Clientes', icon: ShoppingBasket },
   { href: '/registro-horas', label: 'Registro Horas', icon: Clock },
+  { href: '/inspecciones', label: 'Inspecciones 360°', icon: Search },
+  { href: '/horometro', label: 'Horómetro', icon: Gauge },
+  { href: '/matriz-pm', label: 'Matriz Programación PM', icon: CalendarRange },
   { href: '/proveedores', label: 'Proveedores', icon: Truck },
+  { href: '/horometro', label: 'Horómetro', icon: Gauge },
+  { href: '/inspecciones', label: 'Inspección 360°', icon: Search },
+  { href: '/matriz-pm', label: 'Matriz PM', icon: CalendarRange },
   { href: '/portal-cliente', label: 'Portal Cliente', icon: Users },
 ];
 
