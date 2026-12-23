@@ -82,6 +82,8 @@ docker compose -f docker-compose.prod.yml exec -T postgres psql -U asmetales -d 
 ALTER TABLE codigos_servicio ADD COLUMN IF NOT EXISTS aplica_cmms BOOLEAN DEFAULT true;
 ALTER TABLE codigos_servicio ADD COLUMN IF NOT EXISTS aplica_erp BOOLEAN DEFAULT true;
 ALTER TABLE codigos_servicio ADD COLUMN IF NOT EXISTS activo BOOLEAN DEFAULT true;
+ALTER TABLE codigos_servicio ADD COLUMN IF NOT EXISTS frecuencia_horas INTEGER;
+ALTER TABLE codigos_servicio ADD COLUMN IF NOT EXISTS tiempo_estimado_horas DECIMAL(10,2);
 ALTER TABLE planes_mantenimiento ADD COLUMN IF NOT EXISTS actividades JSONB;
 ALTER TABLE planes_mantenimiento ADD COLUMN IF NOT EXISTS procedimiento TEXT;
 ALTER TABLE planes_mantenimiento ADD COLUMN IF NOT EXISTS frecuencia_horas INTEGER;
@@ -90,9 +92,9 @@ SQL
 echo "✓ Columns verified"
 echo ""
 
-# Step 2: Run Plan Maestro migration
-echo "Step 2: Loading Plan Maestro data..."
-docker compose -f docker-compose.prod.yml exec -T postgres psql -U asmetales -d asmetales_prod < backend/src/database/appsheet-migration/phase3-plan-maestro.sql
+# Step 2: Run Plan Maestro v3 migration (22 models + CARRETES HD, 72 activos)
+echo "Step 2: Loading Plan Maestro v3 data (22 models, 72 activos, ~466 plans)..."
+docker compose -f docker-compose.prod.yml exec -T postgres psql -U asmetales -d asmetales_prod < backend/src/database/appsheet-migration/phase3-plan-maestro-v3.sql
 echo ""
 
 # Step 3: Create read-only role and user for Héctor Fabio Muñoz
@@ -150,9 +152,9 @@ echo ""
 # Step 4: Verify
 echo "Step 4: Verification..."
 docker compose -f docker-compose.prod.yml exec -T postgres psql -U asmetales -d asmetales_prod <<'SQL'
-SELECT 'Códigos de Servicio' as tabla, COUNT(*) as total FROM codigos_servicio WHERE codigo LIKE 'PM-%';
+SELECT 'Códigos de Servicio' as tabla, COUNT(*) as total FROM codigos_servicio WHERE codigo LIKE 'PM-%' OR codigo LIKE 'HD-%';
 SELECT 'Planes Mantenimiento' as tabla, COUNT(*) as total FROM planes_mantenimiento;
-SELECT nombre, frecuencia_horas as horas, costo_estimado as costo FROM planes_mantenimiento ORDER BY frecuencia_horas;
+SELECT split_part(nombre, ' — ', 1) as tipo_plan, COUNT(*) as cantidad FROM planes_mantenimiento GROUP BY split_part(nombre, ' — ', 1) ORDER BY split_part(nombre, ' — ', 1);
 SELECT '---' as "---";
 SELECT 'Usuarios' as tabla, COUNT(*) as total FROM usuarios;
 SELECT nombre, email, cargo, activo FROM usuarios ORDER BY nombre;
