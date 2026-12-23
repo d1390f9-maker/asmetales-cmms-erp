@@ -1,12 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus } from 'lucide-react';
+import { Plus, Cog, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 import api from '@/lib/api';
-import DataTable from '@/components/ui/data-table';
-import Badge from '@/components/ui/badge';
-import Button from '@/components/ui/button';
 
 interface Activo {
   id: string;
@@ -21,55 +18,188 @@ interface Activo {
   [key: string]: unknown;
 }
 
+const estadoColors: Record<string, { bg: string; text: string }> = {
+  operativo: { bg: 'bg-green-100', text: 'text-green-700' },
+  en_mantenimiento: { bg: 'bg-amber-100', text: 'text-amber-700' },
+  inactivo: { bg: 'bg-slate-100', text: 'text-slate-600' },
+  fuera_servicio: { bg: 'bg-red-100', text: 'text-red-700' },
+  dado_de_baja: { bg: 'bg-red-50', text: 'text-red-500' },
+};
+
 export default function ActivosPage() {
   const [activos, setActivos] = useState<Activo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState({
+    codigo: '', nombre: '', marca: 'todas', modelo: 'todas', tipo: 'todos', estado: 'todos', ubicacion: '',
+  });
   const router = useRouter();
 
   useEffect(() => {
-    api
-      .get('/activos')
+    api.get('/activos')
       .then((r) => setActivos(r.data))
-      .catch(() => {
-        setActivos([
-          { id: '1', codigo: 'BH-A50-001', nombre: 'BACKHUS A 50', marca: 'Backhus', modelo: 'A 50', tipo: 'equipo_industrial', estado: 'operativo', ubicacion: 'Planta Bogotá', horometro: 4520 },
-          { id: '2', codigo: 'BH-A75-001', nombre: 'BACKHUS A 75', marca: 'Backhus', modelo: 'A 75', tipo: 'equipo_industrial', estado: 'en_mantenimiento', ubicacion: 'Planta Medellín', horometro: 3200 },
-          { id: '3', codigo: 'BH-CON60-001', nombre: 'BACKHUS CON 60', marca: 'Backhus', modelo: 'CON 60', tipo: 'equipo_industrial', estado: 'operativo', ubicacion: 'Planta Panamá', horometro: 1890 },
-          { id: '4', codigo: 'CAT-320-001', nombre: 'Excavadora CAT 320', marca: 'Caterpillar', modelo: '320', tipo: 'maquinaria_amarilla', estado: 'inactivo', ubicacion: 'Taller Central', horometro: 8750 },
-        ]);
-      })
+      .catch(() => setActivos([]))
       .finally(() => setLoading(false));
   }, []);
 
-  const columns = [
-    { key: 'codigo', header: 'Código' },
-    { key: 'nombre', header: 'Nombre' },
-    { key: 'marca', header: 'Marca' },
-    { key: 'modelo', header: 'Modelo' },
-    { key: 'tipo', header: 'Tipo', render: (r: Activo) => <Badge>{r.tipo.replace('_', ' ')}</Badge> },
-    { key: 'estado', header: 'Estado', render: (r: Activo) => <Badge>{r.estado.replace('_', ' ')}</Badge> },
-    { key: 'ubicacion', header: 'Ubicación' },
-    { key: 'horometro', header: 'Horómetro', render: (r: Activo) => `${r.horometro.toLocaleString()} h` },
-  ];
+  const marcas = useMemo(() => Array.from(new Set(activos.map(a => a.marca).filter(Boolean))).sort(), [activos]);
+  const modelos = useMemo(() => Array.from(new Set(activos.map(a => a.modelo).filter(Boolean))).sort(), [activos]);
+  const tipos = useMemo(() => Array.from(new Set(activos.map(a => a.tipo).filter(Boolean))).sort(), [activos]);
+  const estados = useMemo(() => Array.from(new Set(activos.map(a => a.estado).filter(Boolean))).sort(), [activos]);
+
+  const filtered = useMemo(() => activos.filter(a => {
+    if (filters.codigo && !a.codigo?.toLowerCase().includes(filters.codigo.toLowerCase())) return false;
+    if (filters.nombre && !a.nombre?.toLowerCase().includes(filters.nombre.toLowerCase())) return false;
+    if (filters.marca !== 'todas' && a.marca !== filters.marca) return false;
+    if (filters.modelo !== 'todas' && a.modelo !== filters.modelo) return false;
+    if (filters.tipo !== 'todos' && a.tipo !== filters.tipo) return false;
+    if (filters.estado !== 'todos' && a.estado !== filters.estado) return false;
+    if (filters.ubicacion && !(a.ubicacion || '').toLowerCase().includes(filters.ubicacion.toLowerCase())) return false;
+    return true;
+  }), [activos, filters]);
+
+  const activeFilterCount = [
+    filters.codigo, filters.nombre, filters.ubicacion,
+    filters.marca !== 'todas' ? filters.marca : '',
+    filters.modelo !== 'todas' ? filters.modelo : '',
+    filters.tipo !== 'todos' ? filters.tipo : '',
+    filters.estado !== 'todos' ? filters.estado : '',
+  ].filter(Boolean).length;
+
+  const clearFilters = () => setFilters({ codigo: '', nombre: '', marca: 'todas', modelo: 'todas', tipo: 'todos', estado: 'todos', ubicacion: '' });
 
   if (loading) {
     return <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>;
   }
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-slate-900">Activos</h1>
-        <Button onClick={() => router.push('/activos/nuevo')}>
+        <button onClick={() => router.push('/activos/nuevo')}
+          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
           <Plus size={16} /> Nuevo Activo
-        </Button>
+        </button>
       </div>
-      <DataTable
-        columns={columns}
-        data={activos}
-        searchKeys={['codigo', 'nombre', 'marca', 'ubicacion']}
-        onRowClick={(r) => router.push(`/activos/${r.id}`)}
-      />
+
+      <div className="rounded-xl border bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b px-6 py-4">
+          <h2 className="font-semibold text-slate-900">
+            Activos
+            {activeFilterCount > 0 && <span className="ml-2 text-xs font-normal text-slate-500">({filtered.length} de {activos.length})</span>}
+          </h2>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setShowFilters(!showFilters)}
+              className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                activeFilterCount > 0 ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+              }`}>
+              <Filter size={14} /> Filtros
+              {activeFilterCount > 0 && <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">{activeFilterCount}</span>}
+              {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+            {activeFilterCount > 0 && <button onClick={clearFilters} className="text-xs text-slate-500 hover:text-red-600">Limpiar</button>}
+          </div>
+        </div>
+
+        {showFilters && (
+          <div className="border-b bg-slate-50/50 px-6 py-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Código</label>
+                <input value={filters.codigo} onChange={e => setFilters({...filters, codigo: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Nombre</label>
+                <input value={filters.nombre} onChange={e => setFilters({...filters, nombre: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Marca</label>
+                <select value={filters.marca} onChange={e => setFilters({...filters, marca: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
+                  <option value="todas">Todas</option>
+                  {marcas.map(m => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Modelo</label>
+                <select value={filters.modelo} onChange={e => setFilters({...filters, modelo: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
+                  <option value="todas">Todos</option>
+                  {modelos.map(m => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Tipo</label>
+                <select value={filters.tipo} onChange={e => setFilters({...filters, tipo: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
+                  <option value="todos">Todos</option>
+                  {tipos.map(t => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Estado</label>
+                <select value={filters.estado} onChange={e => setFilters({...filters, estado: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
+                  <option value="todos">Todos</option>
+                  {estados.map(e => <option key={e} value={e}>{e.replace(/_/g, ' ')}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Ubicación</label>
+                <input value={filters.ubicacion} onChange={e => setFilters({...filters, ubicacion: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {filtered.length === 0 ? (
+          <div className="p-8 text-center">
+            <Cog size={48} className="mx-auto text-slate-300" />
+            <p className="mt-2 text-slate-500">{activeFilterCount > 0 ? 'No hay activos que coincidan con los filtros' : 'No hay activos registrados'}</p>
+            {activeFilterCount > 0 && <button onClick={clearFilters} className="mt-2 text-sm text-blue-600 hover:underline">Limpiar filtros</button>}
+          </div>
+        ) : (
+          <div className="overflow-auto max-h-[calc(100vh-320px)]">
+            <table className="w-full text-sm">
+              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
+                <tr>
+                  <th className="px-4 py-3 bg-slate-50">Código</th>
+                  <th className="px-4 py-3 bg-slate-50">Nombre</th>
+                  <th className="px-4 py-3 bg-slate-50">Marca</th>
+                  <th className="px-4 py-3 bg-slate-50">Modelo</th>
+                  <th className="px-4 py-3 bg-slate-50">Tipo</th>
+                  <th className="px-4 py-3 bg-slate-50">Estado</th>
+                  <th className="px-4 py-3 bg-slate-50">Ubicación</th>
+                  <th className="px-4 py-3 bg-slate-50">Horómetro</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {filtered.map(a => {
+                  const ec = estadoColors[a.estado] || { bg: 'bg-slate-100', text: 'text-slate-600' };
+                  return (
+                    <tr key={a.id} className="hover:bg-slate-50 cursor-pointer" onClick={() => router.push(`/activos/${a.id}`)}>
+                      <td className="px-4 py-2.5 font-mono text-xs">{a.codigo}</td>
+                      <td className="px-4 py-2.5 font-medium">{a.nombre}</td>
+                      <td className="px-4 py-2.5 text-xs">{a.marca || '-'}</td>
+                      <td className="px-4 py-2.5 text-xs">{a.modelo || '-'}</td>
+                      <td className="px-4 py-2.5"><span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">{(a.tipo || '-').replace(/_/g, ' ')}</span></td>
+                      <td className="px-4 py-2.5"><span className={`rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${ec.bg} ${ec.text}`}>{(a.estado || '-').replace(/_/g, ' ')}</span></td>
+                      <td className="px-4 py-2.5 text-xs text-slate-500">{a.ubicacion || '-'}</td>
+                      <td className="px-4 py-2.5 font-mono text-xs">{Number(a.horometro || 0).toLocaleString()} h</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="border-t px-4 py-2.5">
+          <p className="text-[11px] text-slate-400">{filtered.length} de {activos.length} activos</p>
+        </div>
+      </div>
     </div>
   );
 }

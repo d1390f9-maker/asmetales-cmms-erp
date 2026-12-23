@@ -305,23 +305,23 @@ export default function InventarioPage() {
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-auto max-h-[calc(100vh-380px)]">
               <table className="w-full text-sm">
-                <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                   <tr>
-                    <th className="px-4 py-3">Código</th>
-                    <th className="px-4 py-3">Producto</th>
-                    <th className="px-4 py-3">Descripción</th>
-                    <th className="px-4 py-3">Categoría</th>
-                    <th className="px-4 py-3">Bodega</th>
-                    <th className="px-4 py-3 text-center">Stock</th>
-                    <th className="px-4 py-3 text-center">Mín</th>
-                    <th className="px-4 py-3 text-center">Máx</th>
-                    <th className="px-4 py-3">Ubicación</th>
-                    <th className="px-4 py-3 text-right">Costo Unit.</th>
-                    <th className="px-4 py-3 text-right">Valor Total</th>
-                    <th className="px-4 py-3">Estado</th>
-                    <th className="px-4 py-3">Criticidad</th>
+                    <th className="px-4 py-3 bg-slate-50">Código</th>
+                    <th className="px-4 py-3 bg-slate-50">Producto</th>
+                    <th className="px-4 py-3 bg-slate-50">Descripción</th>
+                    <th className="px-4 py-3 bg-slate-50">Categoría</th>
+                    <th className="px-4 py-3 bg-slate-50">Bodega</th>
+                    <th className="px-4 py-3 bg-slate-50 text-center">Stock</th>
+                    <th className="px-4 py-3 bg-slate-50 text-center">Mín</th>
+                    <th className="px-4 py-3 bg-slate-50 text-center">Máx</th>
+                    <th className="px-4 py-3 bg-slate-50">Ubicación</th>
+                    <th className="px-4 py-3 bg-slate-50 text-right">Costo Unit.</th>
+                    <th className="px-4 py-3 bg-slate-50 text-right">Valor Total</th>
+                    <th className="px-4 py-3 bg-slate-50">Estado</th>
+                    <th className="px-4 py-3 bg-slate-50">Criticidad</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">

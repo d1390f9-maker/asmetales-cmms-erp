@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
-import { Users, Globe, MapPin, Plus, Pencil, Trash2, X, Search, Building2 } from 'lucide-react';
+import { Users, Globe, MapPin, Plus, Pencil, Trash2, X, Search, Building2, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface Cliente {
   id: string;
@@ -37,6 +37,8 @@ export default function ClientesPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState({ nit: '', nombre: '', contacto: '', email: '', telefono: '', ciudad: 'todas', pais: 'todos' });
 
   const load = useCallback(async () => {
     try {
@@ -48,11 +50,27 @@ export default function ClientesPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  const filtered = clientes.filter((c) => {
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return [c.nombre, c.nit, c.contacto, c.ciudad, c.email].some((v) => v?.toLowerCase().includes(q));
-  });
+  const ciudades_list = useMemo(() => Array.from(new Set(clientes.map(c => c.ciudad).filter(Boolean))).sort(), [clientes]);
+  const paises_list = useMemo(() => Array.from(new Set(clientes.map(c => c.pais).filter(Boolean))).sort(), [clientes]);
+
+  const filtered = useMemo(() => clientes.filter((c) => {
+    if (filters.nit && !c.nit?.toLowerCase().includes(filters.nit.toLowerCase())) return false;
+    if (filters.nombre && !c.nombre?.toLowerCase().includes(filters.nombre.toLowerCase())) return false;
+    if (filters.contacto && !c.contacto?.toLowerCase().includes(filters.contacto.toLowerCase())) return false;
+    if (filters.email && !c.email?.toLowerCase().includes(filters.email.toLowerCase())) return false;
+    if (filters.telefono && !c.telefono?.toLowerCase().includes(filters.telefono.toLowerCase())) return false;
+    if (filters.ciudad !== 'todas' && c.ciudad !== filters.ciudad) return false;
+    if (filters.pais !== 'todos' && c.pais !== filters.pais) return false;
+    return true;
+  }), [clientes, filters]);
+
+  const activeFilterCount = [
+    filters.nit, filters.nombre, filters.contacto, filters.email, filters.telefono,
+    filters.ciudad !== 'todas' ? filters.ciudad : '',
+    filters.pais !== 'todos' ? filters.pais : '',
+  ].filter(Boolean).length;
+
+  const clearFilters = () => setFilters({ nit: '', nombre: '', contacto: '', email: '', telefono: '', ciudad: 'todas', pais: 'todos' });
 
   const nacionales = clientes.filter((c) => c.pais?.toLowerCase() === 'colombia').length;
   const internacionales = clientes.length - nacionales;
@@ -160,17 +178,70 @@ export default function ClientesPage() {
       {/* Search + Table */}
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <h2 className="font-semibold text-slate-900">Directorio de Clientes</h2>
-          <div className="relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por nombre, NIT, contacto, ciudad..."
-              className="rounded-lg border border-slate-300 py-2 pl-9 pr-4 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-80"
-            />
+          <h2 className="font-semibold text-slate-900">
+            Directorio de Clientes
+            {activeFilterCount > 0 && <span className="ml-2 text-xs font-normal text-slate-500">({filtered.length} de {clientes.length})</span>}
+          </h2>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setShowFilters(!showFilters)}
+              className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                activeFilterCount > 0 ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+              }`}>
+              <Filter size={14} /> Filtros
+              {activeFilterCount > 0 && <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">{activeFilterCount}</span>}
+              {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+            {activeFilterCount > 0 && <button onClick={clearFilters} className="text-xs text-slate-500 hover:text-red-600">Limpiar</button>}
           </div>
         </div>
+
+        {showFilters && (
+          <div className="border-b bg-slate-50/50 px-6 py-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">NIT</label>
+                <input value={filters.nit} onChange={e => setFilters({...filters, nit: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Nombre</label>
+                <input value={filters.nombre} onChange={e => setFilters({...filters, nombre: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Contacto</label>
+                <input value={filters.contacto} onChange={e => setFilters({...filters, contacto: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Email</label>
+                <input value={filters.email} onChange={e => setFilters({...filters, email: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Teléfono</label>
+                <input value={filters.telefono} onChange={e => setFilters({...filters, telefono: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Ciudad</label>
+                <select value={filters.ciudad} onChange={e => setFilters({...filters, ciudad: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
+                  <option value="todas">Todas</option>
+                  {ciudades_list.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">País</label>
+                <select value={filters.pais} onChange={e => setFilters({...filters, pais: e.target.value})}
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
+                  <option value="todos">Todos</option>
+                  {paises_list.map(p => <option key={p} value={p}>{p}</option>)}
+                </select>
+              </div>
+            </div>
+          </div>
+        )}
 
         {filtered.length === 0 ? (
           <div className="p-12 text-center">
@@ -178,18 +249,18 @@ export default function ClientesPage() {
             <p className="text-sm text-slate-500">{search ? 'Sin resultados para la búsqueda' : 'No hay clientes registrados'}</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-auto max-h-[calc(100vh-420px)]">
             <table className="w-full text-sm">
-              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
-                  <th className="px-4 py-3">NIT</th>
-                  <th className="px-4 py-3">Nombre</th>
-                  <th className="px-4 py-3">Contacto</th>
-                  <th className="px-4 py-3">Email</th>
-                  <th className="px-4 py-3">Teléfono</th>
-                  <th className="px-4 py-3">Ciudad</th>
-                  <th className="px-4 py-3">País</th>
-                  <th className="px-4 py-3 text-right">Acciones</th>
+                  <th className="px-4 py-3 bg-slate-50">NIT</th>
+                  <th className="px-4 py-3 bg-slate-50">Nombre</th>
+                  <th className="px-4 py-3 bg-slate-50">Contacto</th>
+                  <th className="px-4 py-3 bg-slate-50">Email</th>
+                  <th className="px-4 py-3 bg-slate-50">Teléfono</th>
+                  <th className="px-4 py-3 bg-slate-50">Ciudad</th>
+                  <th className="px-4 py-3 bg-slate-50">País</th>
+                  <th className="px-4 py-3 bg-slate-50 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
