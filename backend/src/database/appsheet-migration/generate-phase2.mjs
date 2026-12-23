@@ -110,8 +110,8 @@ for (const row of allOTs) {
 
   if (serial) {
     sql += `  -- ${consecutivo} (${serial})
-  INSERT INTO ordenes_trabajo (id, empresa_id, consecutivo, activo_id, cliente_id, tipo, subtipo, prioridad, estado, descripcion, diagnostico, trabajos_realizados, fecha_inicio, fecha_fin, horas_trabajo, created_at, updated_at)
-  SELECT gen_random_uuid(), v_emp_id, ${escNotNull(consecutivo)}, a.id, a.cliente_id, ${escNotNull(tipo)}, ${esc(subtipo)}, 'media', ${escNotNull(estado)}, ${esc(objeto)}, ${esc(info)}, ${esc(alcance)}, ${fechaInicio ? `'${fechaInicio}'::timestamp` : 'NULL'}, ${fechaFin ? `'${fechaFin}'::timestamp` : 'NULL'}, ${horas}, ${createdAt ? `'${createdAt}'::timestamp` : 'NOW()'}, NOW()
+  INSERT INTO ordenes_trabajo (id, empresa_id, consecutivo, activo_id, cliente_id, tipo, prioridad, estado, descripcion, diagnostico, trabajos_realizados, fecha_inicio, fecha_fin, horas_trabajo, created_at, updated_at)
+  SELECT gen_random_uuid(), v_emp_id, ${escNotNull(consecutivo)}, a.id, a.cliente_id, ${escNotNull(tipo)}, 'media', ${escNotNull(estado)}, ${esc(objeto)}, ${esc(info)}, ${esc(alcance)}, ${fechaInicio ? `'${fechaInicio}'::timestamp` : 'NULL'}, ${fechaFin ? `'${fechaFin}'::timestamp` : 'NULL'}, ${horas}, ${createdAt ? `'${createdAt}'::timestamp` : 'NOW()'}, NOW()
   FROM activos_cmms a WHERE a.empresa_id = v_emp_id AND a.codigo = ${escNotNull(serial)} LIMIT 1;
   v_count := v_count + 1;
 `;
