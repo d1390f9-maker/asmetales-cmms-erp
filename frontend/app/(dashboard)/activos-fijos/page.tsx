@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { useEffect, useState, useMemo } from 'react';
+import { Search, Download, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -37,6 +37,30 @@ export default function ActivosFijosPage() {
   });
 
   const [depForm, setDepForm] = useState({ anio: 0, mes: 0 });
+  const [showFilters, setShowFilters] = useState(false);
+  const [catFilter, setCatFilter] = useState('todas');
+  const [estadoFilter, setEstadoFilter] = useState('todos');
+
+  const filtered = useMemo(() => activos.filter(a => {
+    if (search) {
+      const q = search.toLowerCase();
+      if (!a.codigo.toLowerCase().includes(q) && !a.nombre.toLowerCase().includes(q) && !(a.marca || '').toLowerCase().includes(q)) return false;
+    }
+    if (catFilter !== 'todas' && a.categoria !== catFilter) return false;
+    if (estadoFilter !== 'todos' && a.estado !== estadoFilter) return false;
+    return true;
+  }), [activos, search, catFilter, estadoFilter]);
+
+  const filterCount = [search, catFilter !== 'todas' ? catFilter : '', estadoFilter !== 'todos' ? estadoFilter : ''].filter(Boolean).length;
+
+  function exportDepHistorialPDF(activo: ActivoFijo, items: Depreciacion[]) {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    const rows = items.map(d => `<tr><td>${MESES[d.mes]} ${d.anio}</td><td class="r" style="color:#dc2626">${COP(Number(d.valor_depreciacion))}</td><td class="r">${COP(Number(d.depreciacion_acumulada))}</td><td class="r b">${COP(Number(d.valor_en_libros))}</td></tr>`).join('');
+    w.document.write(`<!DOCTYPE html><html><head><title>Depreciación — ${activo.nombre}</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px}h2{font-size:14px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px}.r{text-align:right}.b{font-weight:bold}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}.grid div{padding:8px;border:1px solid #eee;border-radius:4px}.grid span{font-size:11px;color:#666}</style></head><body><h1>ASM·360° — Depreciación Activo Fijo</h1><h2>${activo.codigo} — ${activo.nombre}</h2><div class="grid"><div><span>Categoría:</span> ${activo.categoria}</div><div><span>Marca:</span> ${activo.marca || '-'}</div><div><span>Estado:</span> ${activo.estado}</div><div><span>V. Adquisición:</span> <strong>${COP(Number(activo.valor_adquisicion))}</strong></div><div><span>Dep. Acumulada:</span> <strong style="color:#dc2626">${COP(Number(activo.depreciacion_acumulada))}</strong></div><div><span>V. en Libros:</span> <strong style="color:#15803d">${COP(Number(activo.valor_en_libros))}</strong></div></div><table><thead><tr><th>Período</th><th class="r">Depreciación</th><th class="r">Dep. Acumulada</th><th class="r">V. en Libros</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
+    w.document.close();
+    w.print();
+  }
 
   useEffect(() => {
     const d = new Date();
@@ -81,9 +105,28 @@ export default function ActivosFijosPage() {
   const CATEGORIAS = ['maquinaria', 'vehiculo', 'equipo_computo', 'muebles', 'edificio', 'terreno'];
   const MESES = ['', 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
+  function exportActivosFijosPDF() {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    const rows = activos.map(a => `<tr><td class="mono">${a.codigo}</td><td>${a.nombre}</td><td>${(a.categoria || '').replace('_', ' ')}</td><td class="r">${COP(Number(a.valor_adquisicion))}</td><td class="r red">${COP(Number(a.depreciacion_acumulada))}</td><td class="r b">${COP(Number(a.valor_en_libros))}</td><td>${a.estado}</td></tr>`).join('');
+    const totalAdq = activos.reduce((s, a) => s + Number(a.valor_adquisicion), 0);
+    const totalDep = activos.reduce((s, a) => s + Number(a.depreciacion_acumulada), 0);
+    const totalLib = activos.reduce((s, a) => s + Number(a.valor_en_libros), 0);
+    w.document.write(`<!DOCTYPE html><html><head><title>Activos Fijos — ASM·360°</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px;text-transform:uppercase}.r{text-align:right}.b{font-weight:bold}.mono{font-family:monospace}.red{color:#dc2626}tfoot td{font-weight:bold;background:#f5f5f5}</style></head><body><h1>ASM·360° — Activos Fijos (NIIF)</h1><p>Generado: ${new Date().toLocaleDateString('es-CO')} · ${activos.length} activos</p><table><thead><tr><th>Código</th><th>Nombre</th><th>Categoría</th><th class="r">V. Adquisición</th><th class="r">Dep. Acum.</th><th class="r">V. en Libros</th><th>Estado</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">TOTALES</td><td class="r">${COP(totalAdq)}</td><td class="r red">${COP(totalDep)}</td><td class="r b">${COP(totalLib)}</td><td></td></tr></tfoot></table></body></html>`);
+    w.document.close();
+    w.print();
+  }
+
   return (
     <div>
-      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Activos Fijos</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Activos Fijos</h1>
+        {activos.length > 0 && (
+          <button onClick={exportActivosFijosPDF} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100">
+            <Download size={16} />Exportar PDF
+          </button>
+        )}
+      </div>
 
       <div className="mb-6 flex gap-2">
         <button onClick={() => { setTab('lista'); setDepHistorial(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'lista' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>

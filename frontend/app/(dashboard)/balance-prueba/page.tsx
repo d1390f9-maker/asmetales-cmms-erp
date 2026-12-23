@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { Scale, ChevronRight, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Scale, ChevronRight, CheckCircle, AlertTriangle, Download } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface FilaBalance {
@@ -82,11 +82,27 @@ export default function BalancePruebaPage() {
     finally { setLoadingLibro(false); }
   }
 
+  function exportBalancePDF() {
+    const w = window.open('', '_blank');
+    if (!w) return;
+    const rows = filas.map(f => `<tr><td class="mono">${f.codigo}</td><td>${f.nombre}</td><td>${f.tipo}</td><td class="r mono">${fmt(f.total_debito)}</td><td class="r mono">${fmt(f.total_credito)}</td><td class="r mono b ${f.saldo >= 0 ? '' : 'red'}">${fmt(f.saldo)}</td></tr>`).join('');
+    w.document.write(`<!DOCTYPE html><html><head><title>Balance de Prueba — ASM·360°</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px;text-transform:uppercase}.r{text-align:right}.b{font-weight:bold}.mono{font-family:monospace}.red{color:#dc2626}.green{color:#16a34a}.summary{display:flex;gap:16px;margin:12px 0}.summary div{padding:8px 16px;border:1px solid #ddd;border-radius:6px}tfoot td{font-weight:bold;background:#f5f5f5}</style></head><body><h1>ASM·360° — Balance de Prueba</h1><p>Generado: ${new Date().toLocaleDateString('es-CO')}</p><div class="summary"><div>Total Débitos: <span class="b">${fmt(totales.debito)}</span></div><div>Total Créditos: <span class="b">${fmt(totales.credito)}</span></div><div>Estado: <span class="${cuadre ? 'green' : 'red'} b">${cuadre ? 'Cuadra' : 'Descuadre: ' + fmt(Math.abs(totales.debito - totales.credito))}</span></div></div><table><thead><tr><th>Código</th><th>Cuenta</th><th>Tipo</th><th class="r">Débito</th><th class="r">Crédito</th><th class="r">Saldo</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">TOTALES</td><td class="r mono">${fmt(totales.debito)}</td><td class="r mono">${fmt(totales.credito)}</td><td class="r mono">${fmt(totales.debito - totales.credito)}</td></tr></tfoot></table></body></html>`);
+    w.document.close();
+    w.print();
+  }
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Balance de Prueba</h1>
-        <p className="text-sm text-slate-500">Saldos por cuenta — débitos, créditos y saldo neto</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Balance de Prueba</h1>
+          <p className="text-sm text-slate-500">Saldos por cuenta — débitos, créditos y saldo neto</p>
+        </div>
+        {filas.length > 0 && (
+          <button onClick={exportBalancePDF} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100">
+            <Download size={16} />Exportar PDF
+          </button>
+        )}
       </div>
 
       <div className="flex gap-2">
