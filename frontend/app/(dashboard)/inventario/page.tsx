@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
 import { Package, Plus, X, Search, ArrowUpCircle, AlertTriangle, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 
-interface Producto { id: string; codigo: string; nombre: string; descripcion: string; categoria: string; unidad_medida: string; precio_venta: number }
+interface Producto { id: string; codigo: string; nombre: string; descripcion: string; categoria: string; unidad_medida: string; precio_unitario: number; precio_venta: number }
 interface Item {
   id: string;
   producto_id: string;
@@ -153,6 +153,7 @@ export default function InventarioPage() {
   const lowStock = items.filter(i => { const c = Number(i.cantidad); const m = Number(i.stock_minimo); return m > 0 && c <= m; });
   const criticalStock = items.filter(i => Number(i.stock_minimo) > 0 && Number(i.cantidad) === 0);
   const totalUnidades = items.reduce((s, i) => s + Number(i.cantidad), 0);
+  const valorTotal = items.reduce((s, i) => s + Number(i.cantidad) * Number(i.producto?.precio_unitario || 0), 0);
 
   if (loading) {
     return <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>;
@@ -177,10 +178,11 @@ export default function InventarioPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {[
           { label: 'Productos en Stock', value: totalItems.toString(), color: 'text-blue-600' },
           { label: 'Total Unidades', value: totalUnidades.toLocaleString(), color: 'text-slate-700' },
+          { label: 'Valorización', value: formatCOP(valorTotal), color: 'text-emerald-600' },
           { label: 'Stock Bajo', value: lowStock.length.toString(), color: lowStock.length > 0 ? 'text-amber-600' : 'text-green-600' },
           { label: 'Agotados', value: criticalStock.length.toString(), color: criticalStock.length > 0 ? 'text-red-600' : 'text-green-600' },
           { label: 'Bodegas', value: new Set(items.map(i => i.bodega)).size.toString(), color: 'text-purple-600' },
@@ -316,6 +318,8 @@ export default function InventarioPage() {
                     <th className="px-4 py-3 text-center">Mín</th>
                     <th className="px-4 py-3 text-center">Máx</th>
                     <th className="px-4 py-3">Ubicación</th>
+                    <th className="px-4 py-3 text-right">Costo Unit.</th>
+                    <th className="px-4 py-3 text-right">Valor Total</th>
                     <th className="px-4 py-3">Estado</th>
                     <th className="px-4 py-3">Criticidad</th>
                   </tr>
@@ -342,6 +346,8 @@ export default function InventarioPage() {
                         <td className="px-4 py-2.5 text-center font-mono text-[11px] text-slate-400">{min}</td>
                         <td className="px-4 py-2.5 text-center font-mono text-[11px] text-slate-400">{max}</td>
                         <td className="px-4 py-2.5 text-xs text-slate-500">{i.ubicacion || '-'}</td>
+                        <td className="px-4 py-2.5 text-right font-mono text-xs">{formatCOP(Number(i.producto?.precio_unitario || 0))}</td>
+                        <td className="px-4 py-2.5 text-right font-mono text-xs font-medium">{formatCOP(cant * Number(i.producto?.precio_unitario || 0))}</td>
                         <td className="px-4 py-2.5">
                           <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${eb.bg} ${eb.text}`}>
                             {estado === 'critico' && <AlertTriangle size={10} />}
