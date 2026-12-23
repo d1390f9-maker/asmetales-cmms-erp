@@ -54,13 +54,13 @@ $EXEC_CMD < "$SQL_FILE"
 echo ""
 echo "--- Post-migration verification ---"
 $EXEC_CMD -c "
-SELECT 'registro_horas' AS tabla, COUNT(*) AS total FROM registro_horas WHERE empresa_id = '11111111-1111-1111-1111-111111111111'
+SELECT 'registro_horas' AS tabla, COUNT(*) AS total FROM registro_horas WHERE appsheet_row_id IS NOT NULL
 UNION ALL
-SELECT 'configuraciones_equipo', COUNT(*) FROM configuraciones_equipo WHERE empresa_id = '11111111-1111-1111-1111-111111111111'
+SELECT 'configuraciones_equipo', COUNT(*) FROM configuraciones_equipo WHERE appsheet_row_id IS NOT NULL
 UNION ALL
-SELECT 'recargos_horas_extra', COUNT(*) FROM recargos_horas_extra WHERE empresa_id = '11111111-1111-1111-1111-111111111111'
+SELECT 'recargos_horas_extra', COUNT(*) FROM recargos_horas_extra WHERE appsheet_row_id IS NOT NULL
 UNION ALL
-SELECT 'compensatorios', COUNT(*) FROM compensatorios WHERE empresa_id = '11111111-1111-1111-1111-111111111111'
+SELECT 'compensatorios', COUNT(*) FROM compensatorios WHERE appsheet_row_id IS NOT NULL
 ORDER BY tabla;
 "
 

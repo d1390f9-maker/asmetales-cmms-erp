@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS registro_horas (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
-DELETE FROM registro_horas WHERE empresa_id = '11111111-1111-1111-1111-111111111111';
+DELETE FROM registro_horas WHERE appsheet_row_id IS NOT NULL;
 
 INSERT INTO registro_horas (empresa_id, empleado_ref, centro_costo_ref, fecha_hora_inicio, fecha_hora_final, hospedaje, horas_trabajadas, horas_extras_nocturnas_tempranas, horas_extras_diurnas_tempranas, horas_extras_diurnas_tardias, horas_extras_nocturnas_tardias, horas_trabajadas_festivo, horas_extras_nocturnas_tempranas_festivo, horas_extras_diurnas_tempranas_festivo, horas_extras_diurnas_tardias_festivo, horas_extras_nocturnas_tardias_festivo, appsheet_row_id) VALUES ('11111111-1111-1111-1111-111111111111', '2kjgrXt0Eg4PeG5Z9DRD4f', 'uISwJH0Z6HHlgNXBmdtcs0', '2025-05-02 05:30:00', '2025-05-02 20:30:00', TRUE, 9.0, 0.5, 1.0, 3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, '079425ed');
 INSERT INTO registro_horas (empresa_id, empleado_ref, centro_costo_ref, fecha_hora_inicio, fecha_hora_final, hospedaje, horas_trabajadas, horas_extras_nocturnas_tempranas, horas_extras_diurnas_tempranas, horas_extras_diurnas_tardias, horas_extras_nocturnas_tardias, horas_trabajadas_festivo, horas_extras_nocturnas_tempranas_festivo, horas_extras_diurnas_tempranas_festivo, horas_extras_diurnas_tardias_festivo, horas_extras_nocturnas_tardias_festivo, appsheet_row_id) VALUES ('11111111-1111-1111-1111-111111111111', '0j5YXJv2iK4dUsffrYmvla', 'yPbwDFoXgeaO6d8EWmcBq5', '2025-05-02 09:15:00', '2025-05-02 14:20:00', FALSE, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 'c8b580ec');
@@ -1009,7 +1009,7 @@ CREATE TABLE IF NOT EXISTS configuraciones_equipo (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
-DELETE FROM configuraciones_equipo WHERE empresa_id = '11111111-1111-1111-1111-111111111111';
+DELETE FROM configuraciones_equipo WHERE appsheet_row_id IS NOT NULL;
 
 INSERT INTO configuraciones_equipo (empresa_id, tipo, equipo_ref, cliente_ref, cliente_nombre, imagen, observaciones, fecha_registro, cotizacion_ref, detalles_cotizados, cotizacion_actualizada, appsheet_row_id) VALUES ('11111111-1111-1111-1111-111111111111', 'Volteadora de compostaje', 'h65a9BzkiK4RuKv0-8a4p3', 'OsepzWU67L4HidgCA48va8', 'ENTREPALMAS', 'Images/h65a9BzkiK4RuKv0-8a4p3.Imagen.194143.jpg', '- Pintura: RAL 5010 azul
 - Ancho de la pila 5,5 m
@@ -1093,7 +1093,7 @@ CREATE TABLE IF NOT EXISTS recargos_horas_extra (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
-DELETE FROM recargos_horas_extra WHERE empresa_id = '11111111-1111-1111-1111-111111111111';
+DELETE FROM recargos_horas_extra WHERE appsheet_row_id IS NOT NULL;
 
 INSERT INTO recargos_horas_extra (empresa_id, concepto, porcentaje, fecha_aplicacion, appsheet_row_id) VALUES ('11111111-1111-1111-1111-111111111111', 'Recargo nocturno', 35.0, '2025-01-07', '4fd83f89');
 INSERT INTO recargos_horas_extra (empresa_id, concepto, porcentaje, fecha_aplicacion, appsheet_row_id) VALUES ('11111111-1111-1111-1111-111111111111', 'Hora extra diurna', 25.0, '2025-01-07', '03b53287');
@@ -1129,7 +1129,7 @@ CREATE TABLE IF NOT EXISTS compensatorios (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
-DELETE FROM compensatorios WHERE empresa_id = '11111111-1111-1111-1111-111111111111';
+DELETE FROM compensatorios WHERE appsheet_row_id IS NOT NULL;
 
 INSERT INTO compensatorios (empresa_id, empleado_ref, tipo, fecha_salida, horas, fecha_regreso, aprobado, appsheet_row_id) VALUES ('11111111-1111-1111-1111-111111111111', 'b4ze-6FiWM4LYjSVBmO3J9', 'Descanso', '2025-07-02 07:00:00', 1.5, '2025-07-02 08:30:00', TRUE, '3f0799ce');
 INSERT INTO compensatorios (empresa_id, empleado_ref, tipo, fecha_salida, horas, fecha_regreso, aprobado, appsheet_row_id) VALUES ('11111111-1111-1111-1111-111111111111', 'GR9iL3sZBr4JEVrOCzCec7', 'Descanso', '2025-07-02 07:00:00', 9.0, '2025-10-02 07:00:00', TRUE, 'bb8160a5');
@@ -1202,12 +1202,28 @@ INSERT INTO compensatorios (empresa_id, empleado_ref, tipo, fecha_salida, horas,
 -- Inserted 67 compensatorios rows
 
 -- ============================================================
+-- Fix empresa_id: replace placeholder with actual empresa UUID
+-- ============================================================
+
+UPDATE registro_horas SET empresa_id = (SELECT id FROM empresas LIMIT 1)
+  WHERE empresa_id = '11111111-1111-1111-1111-111111111111';
+
+UPDATE configuraciones_equipo SET empresa_id = (SELECT id FROM empresas LIMIT 1)
+  WHERE empresa_id = '11111111-1111-1111-1111-111111111111';
+
+UPDATE recargos_horas_extra SET empresa_id = (SELECT id FROM empresas LIMIT 1)
+  WHERE empresa_id = '11111111-1111-1111-1111-111111111111';
+
+UPDATE compensatorios SET empresa_id = (SELECT id FROM empresas LIMIT 1)
+  WHERE empresa_id = '11111111-1111-1111-1111-111111111111';
+
+-- ============================================================
 -- Verification Queries
 -- ============================================================
 
-SELECT 'registro_horas' AS tabla, COUNT(*) AS total FROM registro_horas WHERE empresa_id = '11111111-1111-1111-1111-111111111111';
-SELECT 'configuraciones_equipo' AS tabla, COUNT(*) AS total FROM configuraciones_equipo WHERE empresa_id = '11111111-1111-1111-1111-111111111111';
-SELECT 'recargos_horas_extra' AS tabla, COUNT(*) AS total FROM recargos_horas_extra WHERE empresa_id = '11111111-1111-1111-1111-111111111111';
-SELECT 'compensatorios' AS tabla, COUNT(*) AS total FROM compensatorios WHERE empresa_id = '11111111-1111-1111-1111-111111111111';
+SELECT 'registro_horas' AS tabla, COUNT(*) AS total FROM registro_horas WHERE appsheet_row_id IS NOT NULL;
+SELECT 'configuraciones_equipo' AS tabla, COUNT(*) AS total FROM configuraciones_equipo WHERE appsheet_row_id IS NOT NULL;
+SELECT 'recargos_horas_extra' AS tabla, COUNT(*) AS total FROM recargos_horas_extra WHERE appsheet_row_id IS NOT NULL;
+SELECT 'compensatorios' AS tabla, COUNT(*) AS total FROM compensatorios WHERE appsheet_row_id IS NOT NULL;
 
 COMMIT;
