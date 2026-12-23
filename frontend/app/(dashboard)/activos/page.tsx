@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Cog, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 interface Activo {
   id: string;
@@ -76,10 +77,12 @@ export default function ActivosPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-slate-900">Activos</h1>
-        <button onClick={() => router.push('/activos/nuevo')}
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-          <Plus size={16} /> Nuevo Activo
-        </button>
+        <PermisoGate modulo="activos" accion="crear">
+          <button onClick={() => router.push('/activos/nuevo')}
+            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+            <Plus size={16} /> Nuevo Activo
+          </button>
+        </PermisoGate>
       </div>
 
       <div className="rounded-xl border bg-white shadow-sm">

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
 import { BookOpen, Plus, X, FileText, Calculator, BookMarked, Search, Pencil, Trash2, Check, AlertCircle } from 'lucide-react';
+import PermisoGate from '@/components/permiso-gate';
 
 interface Cuenta {
   id: string;
@@ -291,14 +292,18 @@ export default function ContabilidadPage() {
           </div>
         </div>
         {tab === 'cuentas' && (
-          <button onClick={openCreateCuenta} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-            <Plus size={16} /> Nueva Cuenta
-          </button>
+          <PermisoGate modulo="contabilidad" accion="crear">
+            <button onClick={openCreateCuenta} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+              <Plus size={16} /> Nueva Cuenta
+            </button>
+          </PermisoGate>
         )}
         {tab === 'asientos' && (
-          <button onClick={openCreateAsiento} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-            <Plus size={16} /> Nuevo Asiento
-          </button>
+          <PermisoGate modulo="contabilidad" accion="crear">
+            <button onClick={openCreateAsiento} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+              <Plus size={16} /> Nuevo Asiento
+            </button>
+          </PermisoGate>
         )}
       </div>
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 interface Proveedor {
   id: string;
@@ -98,9 +99,11 @@ export default function ProveedoresPage() {
             Filtros
             {activeFilterCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">{activeFilterCount}</span>}
           </button>
-          <button onClick={() => { setShowForm(!showForm); setEditId(null); setForm(emptyForm); }} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-            {showForm ? 'Cancelar' : '+ Nuevo Proveedor'}
-          </button>
+          <PermisoGate modulo="productos" accion="crear">
+            <button onClick={() => { setShowForm(!showForm); setEditId(null); setForm(emptyForm); }} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+              {showForm ? 'Cancelar' : '+ Nuevo Proveedor'}
+            </button>
+          </PermisoGate>
         </div>
       </div>
 

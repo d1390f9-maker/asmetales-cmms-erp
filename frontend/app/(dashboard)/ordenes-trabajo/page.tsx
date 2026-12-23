@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
 import { Wrench, Plus, X, Eye, Clock, AlertTriangle, CheckCircle, Filter, ChevronDown, ChevronUp } from 'lucide-react';
+import PermisoGate from '@/components/permiso-gate';
 
 interface OT {
   id: string;
@@ -177,9 +178,11 @@ export default function OrdenesTrabajoPage() {
           <h1 className="text-2xl font-bold text-slate-900">Órdenes de Trabajo</h1>
           <p className="text-sm text-slate-500">Gestión de mantenimiento correctivo y preventivo</p>
         </div>
-        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-          <Plus size={16} /> Nueva OT
-        </button>
+        <PermisoGate modulo="ot" accion="crear">
+          <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+            <Plus size={16} /> Nueva OT
+          </button>
+        </PermisoGate>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">

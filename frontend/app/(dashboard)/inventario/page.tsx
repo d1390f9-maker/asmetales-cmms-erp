@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
 import { Package, Plus, X, Search, ArrowUpCircle, AlertTriangle, Filter, ChevronDown, ChevronUp } from 'lucide-react';
+import PermisoGate from '@/components/permiso-gate';
 
 interface Producto { id: string; codigo: string; nombre: string; descripcion: string; categoria: string; unidad_medida: string; precio_unitario: number; precio_venta: number }
 interface Item {
@@ -184,10 +185,12 @@ export default function InventarioPage() {
             className="flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">
             <ArrowUpCircle size={16} /> Movimiento
           </button>
-          <button onClick={() => { setCreateForm({ producto_id: '', bodega: 'Principal', stock_minimo: 0, stock_maximo: 0, ubicacion: '' }); setError(''); setShowCreate(true); }}
-            className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-            <Plus size={16} /> Nuevo Registro
-          </button>
+          <PermisoGate modulo="inventario" accion="crear">
+            <button onClick={() => { setCreateForm({ producto_id: '', bodega: 'Principal', stock_minimo: 0, stock_maximo: 0, ubicacion: '' }); setError(''); setShowCreate(true); }}
+              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+              <Plus size={16} /> Nuevo Registro
+            </button>
+          </PermisoGate>
         </div>
       </div>
 

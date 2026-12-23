@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 interface Codigo { id: string; codigo: string; nombre: string; categoria: string; descripcion: string; aplica_cmms: boolean; aplica_erp: boolean; activo: boolean }
 
@@ -69,9 +70,11 @@ export default function CodigosServicioPage() {
             {categorias.map(c => <option key={c} value={c} className="capitalize">{c}</option>)}
           </select>
         </div>
-        <button onClick={() => { setShowForm(!showForm); setEditId(null); setForm({ codigo: '', nombre: '', categoria: 'preventivo', descripcion: '', aplica_cmms: true, aplica_erp: true }); }} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-          {showForm ? 'Cancelar' : '+ Nuevo Codigo'}
-        </button>
+        <PermisoGate modulo="codigos-servicio" accion="crear">
+          <button onClick={() => { setShowForm(!showForm); setEditId(null); setForm({ codigo: '', nombre: '', categoria: 'preventivo', descripcion: '', aplica_cmms: true, aplica_erp: true }); }} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            {showForm ? 'Cancelar' : '+ Nuevo Codigo'}
+          </button>
+        </PermisoGate>
       </div>
 
       {showForm && (

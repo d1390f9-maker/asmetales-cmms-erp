@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Receipt, Plus, FileText, X, Send, Download, Hash } from 'lucide-react';
+import PermisoGate from '@/components/permiso-gate';
 
 interface Factura {
   id: string;
@@ -156,10 +157,12 @@ export default function FacturacionPage() {
           <h1 className="text-2xl font-bold text-slate-900">Facturacion Electronica</h1>
           <p className="text-sm text-slate-500">Facturas de venta, notas credito y resoluciones DIAN</p>
         </div>
-        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-          <Plus size={16} />
-          Nueva Factura
-        </button>
+        <PermisoGate modulo="facturacion" accion="crear">
+          <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            <Plus size={16} />
+            Nueva Factura
+          </button>
+        </PermisoGate>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
