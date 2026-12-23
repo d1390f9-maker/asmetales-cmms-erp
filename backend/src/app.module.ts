@@ -34,6 +34,7 @@ import { RegistroHorasModule } from './modules/registro-horas/registro-horas.mod
 import { HealthModule } from './modules/health/health.module';
 import { HorometroModule } from './modules/horometro/horometro.module';
 import { InspeccionesModule } from './modules/inspecciones/inspecciones.module';
+import { CaracterizacionModule } from './modules/caracterizacion/caracterizacion.module';
 
 @Module({
   imports: [
@@ -61,6 +62,7 @@ import { InspeccionesModule } from './modules/inspecciones/inspecciones.module';
     RegistroHorasModule,
     HorometroModule,
     InspeccionesModule,
+    CaracterizacionModule,
     // ERP
     ContabilidadModule,
     FacturacionModule,

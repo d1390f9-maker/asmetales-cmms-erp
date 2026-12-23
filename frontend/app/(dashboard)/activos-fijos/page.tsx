@@ -139,20 +139,49 @@ export default function ActivosFijosPage() {
 
       {tab === 'lista' && !depHistorial && (
         <>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input type="text" placeholder="Buscar por código, nombre, categoría, estado..." value={search} onChange={e => setSearch(e.target.value)}
-                className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              {filterCount > 0 && <button onClick={() => { setSearch(''); setCatFilter('todas'); setEstadoFilter('todos'); }} className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Limpiar ({filterCount})</button>}
+              <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${showFilters ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                <Filter size={14} />Filtros {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </button>
+              <span className="text-sm text-slate-500">{filtered.length} activos</span>
             </div>
-          </div>
-          <PermisoGate modulo="activos-fijos" accion="crear">
-            <div className="mb-4 flex justify-end gap-2">
+            <PermisoGate modulo="activos-fijos" accion="crear">
               <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                 {showForm ? 'Cancelar' : '+ Nuevo Activo Fijo'}
               </button>
+            </PermisoGate>
+          </div>
+
+          {showFilters && (
+            <div className="mb-4 rounded-xl border bg-slate-50/50 p-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Buscar</label>
+                  <div className="relative">
+                    <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
+                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Código, nombre, marca..." className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-sm outline-none focus:border-blue-500" />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Categoría</label>
+                  <select value={catFilter} onChange={e => setCatFilter(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
+                    <option value="todas">Todas</option>
+                    {CATEGORIAS.map(c => <option key={c} value={c}>{c.replace('_', ' ')}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Estado</label>
+                  <select value={estadoFilter} onChange={e => setEstadoFilter(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
+                    <option value="todos">Todos</option>
+                    <option value="activo">Activo</option>
+                    <option value="baja">Baja</option>
+                  </select>
+                </div>
+              </div>
             </div>
-          </PermisoGate>
+          )}
 
           {showForm && (
             <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -222,11 +251,7 @@ export default function ActivosFijosPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {activos.filter(a => {
-                  if (!search) return true;
-                  const q = search.toLowerCase();
-                  return a.codigo.toLowerCase().includes(q) || a.nombre.toLowerCase().includes(q) || (a.categoria || '').toLowerCase().includes(q) || (a.estado || '').toLowerCase().includes(q) || (a.marca || '').toLowerCase().includes(q);
-                }).map(a => (
+                {filtered.map(a => (
                   <tr key={a.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-mono text-xs">{a.codigo}</td>
                     <td className="px-4 py-3 font-medium">{a.nombre}</td>
@@ -244,7 +269,7 @@ export default function ActivosFijosPage() {
                     </td>
                   </tr>
                 ))}
-                {activos.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">No hay activos fijos registrados</td></tr>}
+                {filtered.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">No hay activos fijos registrados</td></tr>}
               </tbody>
             </table>
           </div>
@@ -253,7 +278,10 @@ export default function ActivosFijosPage() {
 
       {depHistorial && (
         <>
-          <button onClick={() => setDepHistorial(null)} className="mb-4 rounded-lg bg-slate-100 px-4 py-2 text-sm text-slate-600 hover:bg-slate-200">&larr; Volver</button>
+          <div className="mb-4 flex items-center gap-3">
+            <button onClick={() => setDepHistorial(null)} className="rounded-lg bg-slate-100 px-4 py-2 text-sm text-slate-600 hover:bg-slate-200">&larr; Volver</button>
+            <button onClick={() => exportDepHistorialPDF(depHistorial.activo, depHistorial.items)} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"><Download size={16} />Exportar PDF</button>
+          </div>
           <h2 className="mb-4 text-lg font-semibold text-slate-900">Depreciación — {depHistorial.activo.nombre}</h2>
           <div className="mb-4 grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
