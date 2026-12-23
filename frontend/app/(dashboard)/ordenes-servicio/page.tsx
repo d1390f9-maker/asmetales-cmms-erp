@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -84,11 +85,13 @@ export default function OrdenesServicioPage() {
           <div><span className="text-slate-500">Costo Total:</span> <span className="font-bold text-green-700">{COP(Number(detalle.costo_total))}</span></div>
         </div>
         <p className="text-sm text-slate-600">{detalle.descripcion}</p>
-        <div className="mt-4 flex gap-2">
-          {detalle.estado === 'programada' && <button onClick={() => cambiarEstado(detalle.id, 'en_ejecucion')} className="rounded bg-amber-600 px-3 py-1 text-xs text-white">Iniciar</button>}
-          {detalle.estado === 'en_ejecucion' && <button onClick={() => cambiarEstado(detalle.id, 'completada')} className="rounded bg-green-600 px-3 py-1 text-xs text-white">Completar</button>}
-          {['programada', 'en_ejecucion'].includes(detalle.estado) && <button onClick={() => cambiarEstado(detalle.id, 'cancelada')} className="rounded bg-red-600 px-3 py-1 text-xs text-white">Cancelar</button>}
-        </div>
+        <PermisoGate modulo="ordenes-servicio" accion="editar">
+          <div className="mt-4 flex gap-2">
+            {detalle.estado === 'programada' && <button onClick={() => cambiarEstado(detalle.id, 'en_ejecucion')} className="rounded bg-amber-600 px-3 py-1 text-xs text-white">Iniciar</button>}
+            {detalle.estado === 'en_ejecucion' && <button onClick={() => cambiarEstado(detalle.id, 'completada')} className="rounded bg-green-600 px-3 py-1 text-xs text-white">Completar</button>}
+            {['programada', 'en_ejecucion'].includes(detalle.estado) && <button onClick={() => cambiarEstado(detalle.id, 'cancelada')} className="rounded bg-red-600 px-3 py-1 text-xs text-white">Cancelar</button>}
+          </div>
+        </PermisoGate>
       </div>
 
       {/* Horas */}
@@ -102,7 +105,7 @@ export default function OrdenesServicioPage() {
             <option value="normal">Normal</option><option value="extra_diurna">Extra Diurna</option><option value="extra_nocturna">Extra Nocturna</option><option value="dominical">Dominical</option>
           </select>
           <input type="number" placeholder="$/hora" value={horaForm.valor_hora} onChange={e => setHoraForm({ ...horaForm, valor_hora: Number(e.target.value) })} className="rounded border px-2 py-1 text-sm" />
-          <button onClick={registrarHoras} className="rounded bg-blue-600 px-3 py-1 text-sm text-white">+ Registrar</button>
+          <PermisoGate modulo="ordenes-servicio" accion="editar"><button onClick={registrarHoras} className="rounded bg-blue-600 px-3 py-1 text-sm text-white">+ Registrar</button></PermisoGate>
         </div>
         {detalle.horas && detalle.horas.length > 0 && (
           <table className="w-full text-sm min-w-[640px]">
@@ -121,7 +124,7 @@ export default function OrdenesServicioPage() {
           <input placeholder="Descripción" value={repForm.descripcion} onChange={e => setRepForm({ ...repForm, descripcion: e.target.value })} className="rounded border px-2 py-1 text-sm" />
           <input type="number" placeholder="Cant." value={repForm.cantidad} onChange={e => setRepForm({ ...repForm, cantidad: Number(e.target.value) })} className="rounded border px-2 py-1 text-sm" />
           <input type="number" placeholder="Costo unit." value={repForm.costo_unitario} onChange={e => setRepForm({ ...repForm, costo_unitario: Number(e.target.value) })} className="rounded border px-2 py-1 text-sm" />
-          <button onClick={registrarRepuesto} className="rounded bg-blue-600 px-3 py-1 text-sm text-white">+ Agregar</button>
+          <PermisoGate modulo="ordenes-servicio" accion="editar"><button onClick={registrarRepuesto} className="rounded bg-blue-600 px-3 py-1 text-sm text-white">+ Agregar</button></PermisoGate>
         </div>
         {detalle.repuestos && detalle.repuestos.length > 0 && (
           <table className="w-full text-sm min-w-[640px]">
@@ -139,11 +142,13 @@ export default function OrdenesServicioPage() {
     <div>
       <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Órdenes de Servicio</h1>
 
-      <div className="mb-4 flex justify-end">
-        <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-          {showForm ? 'Cancelar' : '+ Nueva Orden'}
-        </button>
-      </div>
+      <PermisoGate modulo="ordenes-servicio" accion="crear">
+        <div className="mb-4 flex justify-end">
+          <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            {showForm ? 'Cancelar' : '+ Nueva Orden'}
+          </button>
+        </div>
+      </PermisoGate>
 
       {showForm && (
         <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -165,7 +170,7 @@ export default function OrdenesServicioPage() {
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
         <table className="w-full text-sm min-w-[640px]">
-          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
             <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">Cliente</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Inicio</th><th className="px-4 py-3">Prioridad</th><th className="px-4 py-3 text-right">Horas</th><th className="px-4 py-3 text-right">Costo</th><th className="px-4 py-3">Estado</th></tr>
           </thead>
           <tbody className="divide-y divide-slate-100">

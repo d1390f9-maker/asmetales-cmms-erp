@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import PermisoGate from '@/components/permiso-gate';
 import api from '@/lib/api';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
@@ -122,18 +123,20 @@ export default function ConciliacionPage() {
                   <button onClick={selectAll} className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-200">
                     {selected.size === conciliacion.pendientes.detalle.length ? 'Deseleccionar todo' : 'Seleccionar todo'}
                   </button>
-                  <button
-                    onClick={conciliar}
-                    disabled={selected.size === 0}
-                    className="rounded-lg bg-green-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
-                  >
-                    Conciliar ({selected.size})
-                  </button>
+                  <PermisoGate permiso="conciliacion:crear">
+                    <button
+                      onClick={conciliar}
+                      disabled={selected.size === 0}
+                      className="rounded-lg bg-green-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
+                    >
+                      Conciliar ({selected.size})
+                    </button>
+                  </PermisoGate>
                 </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm min-w-[640px]">
-                  <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                  <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
                     <tr>
                       <th className="px-4 py-3 w-10"></th>
                       <th className="px-4 py-3">Fecha</th>

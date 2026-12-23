@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -28,6 +29,7 @@ export default function PresupuestoPMPage() {
   const maxMensual = data ? Math.max(...data.proyeccion_mensual.map(m => m.total), 1) : 1;
 
   return (
+    <PermisoGate permiso="presupuesto-pm:ver">
     <div>
       <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Presupuesto Mantenimiento Preventivo</h1>
 
@@ -88,7 +90,7 @@ export default function PresupuestoPMPage() {
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+              <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr><th className="px-4 py-3">Mes</th><th className="px-4 py-3 text-right">PM Programados</th><th className="px-4 py-3 text-right">Costo Estimado</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -112,5 +114,6 @@ export default function PresupuestoPMPage() {
 
       {!data && <div className="py-12 text-center text-slate-400">Cargando proyeccion...</div>}
     </div>
+    </PermisoGate>
   );
 }

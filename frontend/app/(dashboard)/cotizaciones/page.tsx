@@ -214,9 +214,11 @@ export default function CotizacionesPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Cotizaciones</h1>
           <p className="text-sm text-slate-500">Gestión de propuestas comerciales y cotizaciones</p>
         </div>
-        <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-          <Plus size={16} /> Nueva Cotización
-        </button>
+        <PermisoGate permiso="cotizaciones:crear">
+          <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+            <Plus size={16} /> Nueva Cotización
+          </button>
+        </PermisoGate>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
@@ -250,7 +252,7 @@ export default function CotizacionesPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
-              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+              <thead className="sticky top-0 z-10 border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                 <tr>
                   <th className="px-6 py-3">No.</th>
                   <th className="px-6 py-3">Cliente</th>
@@ -288,17 +290,19 @@ export default function CotizacionesPage() {
                             <Download size={14} />
                           </button>
                         </PermisoGate>
-                        {c.estado === 'borrador' && (
-                          <button onClick={() => cambiarEstado(c.id, 'enviada')} className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-blue-600" title="Enviar">
-                            <Send size={14} />
-                          </button>
-                        )}
-                        {c.estado === 'enviada' && (
-                          <>
-                            <button onClick={() => cambiarEstado(c.id, 'aprobada')} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-green-700 bg-green-50 hover:bg-green-100">Aprobar</button>
-                            <button onClick={() => cambiarEstado(c.id, 'rechazada')} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-red-700 bg-red-50 hover:bg-red-100">Rechazar</button>
-                          </>
-                        )}
+                        <PermisoGate permiso="cotizaciones:editar">
+                          {c.estado === 'borrador' && (
+                            <button onClick={() => cambiarEstado(c.id, 'enviada')} className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-blue-600" title="Enviar">
+                              <Send size={14} />
+                            </button>
+                          )}
+                          {c.estado === 'enviada' && (
+                            <>
+                              <button onClick={() => cambiarEstado(c.id, 'aprobada')} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-green-700 bg-green-50 hover:bg-green-100">Aprobar</button>
+                              <button onClick={() => cambiarEstado(c.id, 'rechazada')} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-red-700 bg-red-50 hover:bg-red-100">Rechazar</button>
+                            </>
+                          )}
+                        </PermisoGate>
                       </div>
                     </td>
                   </tr>

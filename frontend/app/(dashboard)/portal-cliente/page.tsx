@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -35,6 +36,7 @@ export default function PortalClientePage() {
   };
 
   return (
+    <PermisoGate permiso="portal-cliente:ver">
     <div>
       <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Portal del Cliente</h1>
 
@@ -78,7 +80,7 @@ export default function PortalClientePage() {
           {tab === 'equipos' && (
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
               <table className="w-full text-sm min-w-[640px]">
-                <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
                   <tr><th className="px-4 py-3">Equipo</th><th className="px-4 py-3">Modelo</th><th className="px-4 py-3">Serial</th><th className="px-4 py-3">Ubicacion</th><th className="px-4 py-3">Estado</th></tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -100,7 +102,7 @@ export default function PortalClientePage() {
           {tab === 'ot' && (
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
               <table className="w-full text-sm min-w-[640px]">
-                <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
                   <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Descripcion</th><th className="px-4 py-3">Fecha</th><th className="px-4 py-3 text-right">Costo Rep.</th><th className="px-4 py-3">Estado</th></tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -123,7 +125,7 @@ export default function PortalClientePage() {
           {tab === 'os' && (
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
               <table className="w-full text-sm min-w-[640px]">
-                <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
                   <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Descripcion</th><th className="px-4 py-3">Fecha</th><th className="px-4 py-3 text-right">Costo Total</th><th className="px-4 py-3">Estado</th></tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -152,5 +154,6 @@ export default function PortalClientePage() {
         </div>
       )}
     </div>
+    </PermisoGate>
   );
 }

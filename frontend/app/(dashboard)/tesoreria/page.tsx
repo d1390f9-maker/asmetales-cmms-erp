@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Landmark, Plus, Building2, X } from 'lucide-react';
+import PermisoGate from '@/components/permiso-gate';
 
 interface CuentaBancaria {
   id: string;
@@ -78,10 +79,12 @@ export default function TesoreriaPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Tesoreria</h1>
           <p className="text-sm text-slate-500">Cuentas bancarias, movimientos y conciliacion</p>
         </div>
-        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-          <Plus size={16} />
-          Nueva Cuenta Bancaria
-        </button>
+        <PermisoGate permiso="tesoreria:crear">
+          <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            <Plus size={16} />
+            Nueva Cuenta Bancaria
+          </button>
+        </PermisoGate>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { History, Package, Search } from 'lucide-react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 interface Activo { id: string; nombre: string; codigo?: string; }
 interface Cliente { id: string; nombre: string; }
@@ -67,6 +68,7 @@ export default function ConsumoRepuestosPage() {
   };
 
   return (
+    <PermisoGate permiso="consumo-repuestos:ver">
     <div className="space-y-6">
       <div>
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Consumo Histórico de Repuestos</h1>
@@ -125,7 +127,7 @@ export default function ConsumoRepuestosPage() {
 
           <div className="rounded-xl border bg-white shadow-sm overflow-x-auto">
             <table className="w-full text-sm min-w-[600px]">
-              <thead className="border-b bg-slate-50">
+              <thead className="sticky top-0 z-10 border-b bg-slate-50">
                 <tr>
                   <th className="px-4 py-3 text-left font-medium text-slate-600">Referencia</th>
                   <th className="px-4 py-3 text-left font-medium text-slate-600">Descripción</th>
@@ -160,5 +162,6 @@ export default function ConsumoRepuestosPage() {
 
       {!loading && repuestos.length === 0 && selectedId && <p className="text-center text-slate-400">No se encontraron registros de consumo</p>}
     </div>
+    </PermisoGate>
   );
 }

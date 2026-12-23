@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -93,11 +94,13 @@ export default function ActivosFijosPage() {
 
       {tab === 'lista' && !depHistorial && (
         <>
-          <div className="mb-4 flex justify-end gap-2">
-            <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-              {showForm ? 'Cancelar' : '+ Nuevo Activo Fijo'}
-            </button>
-          </div>
+          <PermisoGate modulo="activos-fijos" accion="crear">
+            <div className="mb-4 flex justify-end gap-2">
+              <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                {showForm ? 'Cancelar' : '+ Nuevo Activo Fijo'}
+              </button>
+            </div>
+          </PermisoGate>
 
           {showForm && (
             <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -154,7 +157,7 @@ export default function ActivosFijosPage() {
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-4 py-3">Código</th>
                   <th className="px-4 py-3">Nombre</th>
@@ -212,7 +215,7 @@ export default function ActivosFijosPage() {
           </div>
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-4 py-3">Período</th>
                   <th className="px-4 py-3 text-right">Depreciación</th>
@@ -271,16 +274,18 @@ export default function ActivosFijosPage() {
                 <label className="mb-1 block text-xs font-medium text-slate-600">Mes</label>
                 <input type="number" min={1} max={12} value={depForm.mes} onChange={e => setDepForm({ ...depForm, mes: Number(e.target.value) })} className="w-20 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
               </div>
-              <button onClick={depreciar} disabled={loading} className="rounded-lg bg-amber-600 px-6 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50">
-                Depreciar
-              </button>
+              <PermisoGate modulo="activos-fijos" accion="editar">
+                <button onClick={depreciar} disabled={loading} className="rounded-lg bg-amber-600 px-6 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50">
+                  Depreciar
+                </button>
+              </PermisoGate>
             </div>
           </div>
 
           {resumen?.porCategoria && (
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
               <table className="w-full text-sm min-w-[640px]">
-                <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+                <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
                   <tr>
                     <th className="px-4 py-3">Categoría</th>
                     <th className="px-4 py-3 text-center">Cantidad</th>

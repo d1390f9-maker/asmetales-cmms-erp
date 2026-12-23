@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Wallet, Plus, AlertTriangle, X } from 'lucide-react';
+import PermisoGate from '@/components/permiso-gate';
 
 interface EdadCartera {
   cliente: string;
@@ -101,10 +102,12 @@ export default function CarteraPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Cartera</h1>
           <p className="text-sm text-slate-500">Cuentas por cobrar, recaudos y edad de cartera</p>
         </div>
-        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-          <Plus size={16} />
-          Registrar Recaudo
-        </button>
+        <PermisoGate permiso="cartera:crear">
+          <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            <Plus size={16} />
+            Registrar Recaudo
+          </button>
+        </PermisoGate>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -135,7 +138,7 @@ export default function CarteraPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
-              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+              <thead className="sticky top-0 z-10 border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                 <tr>
                   <th className="px-6 py-3">Cliente</th>
                   <th className="px-6 py-3">Factura</th>

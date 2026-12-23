@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Scale, ChevronRight, CheckCircle, AlertTriangle } from 'lucide-react';
+import PermisoGate from '@/components/permiso-gate';
 
 interface FilaBalance {
   cuenta_id: string;
@@ -132,7 +133,7 @@ export default function BalancePruebaPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm min-w-[640px]">
-                  <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                  <thead className="sticky top-0 z-10 border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                     <tr>
                       <th className="px-6 py-3">Código</th>
                       <th className="px-6 py-3">Cuenta</th>
@@ -196,7 +197,7 @@ export default function BalancePruebaPage() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm min-w-[640px]">
-                  <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                  <thead className="sticky top-0 z-10 border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                     <tr>
                       <th className="px-6 py-3">Fecha</th>
                       <th className="px-6 py-3">Asiento</th>

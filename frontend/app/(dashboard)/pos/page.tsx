@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -76,11 +77,13 @@ export default function POSPage() {
         </div>
       )}
 
-      <div className="mb-4 flex justify-end">
-        <button onClick={() => setShowVenta(!showVenta)} className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
-          {showVenta ? 'Cancelar' : '+ Nueva Venta'}
-        </button>
-      </div>
+      <PermisoGate modulo="pos" accion="crear">
+        <div className="mb-4 flex justify-end">
+          <button onClick={() => setShowVenta(!showVenta)} className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
+            {showVenta ? 'Cancelar' : '+ Nueva Venta'}
+          </button>
+        </div>
+      </PermisoGate>
 
       {showVenta && (
         <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -141,7 +144,7 @@ export default function POSPage() {
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
         <table className="w-full text-sm min-w-[640px]">
-          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
             <tr>
               <th className="px-4 py-3">Consec.</th>
               <th className="px-4 py-3">Fecha</th>

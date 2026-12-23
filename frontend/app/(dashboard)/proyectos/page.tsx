@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -87,12 +88,14 @@ export default function ProyectosPage() {
         </div>
         {detalle.descripcion && <p className="mb-4 text-sm text-slate-600">{detalle.descripcion}</p>}
 
-        <div className="flex gap-2">
-          <button onClick={() => actualizarAvance(25)} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700">25%</button>
-          <button onClick={() => actualizarAvance(50)} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700">50%</button>
-          <button onClick={() => actualizarAvance(75)} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700">75%</button>
-          <button onClick={() => actualizarAvance(100)} className="rounded bg-green-100 px-2 py-1 text-xs text-green-700">100%</button>
-        </div>
+        <PermisoGate modulo="proyectos" accion="editar">
+          <div className="flex gap-2">
+            <button onClick={() => actualizarAvance(25)} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700">25%</button>
+            <button onClick={() => actualizarAvance(50)} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700">50%</button>
+            <button onClick={() => actualizarAvance(75)} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700">75%</button>
+            <button onClick={() => actualizarAvance(100)} className="rounded bg-green-100 px-2 py-1 text-xs text-green-700">100%</button>
+          </div>
+        </PermisoGate>
       </div>
 
       {/* Tareas */}
@@ -103,7 +106,7 @@ export default function ProyectosPage() {
           <input placeholder="Responsable" value={tareaForm.responsable} onChange={e => setTareaForm({ ...tareaForm, responsable: e.target.value })} className="rounded border px-2 py-1 text-sm" />
           <input type="date" value={tareaForm.fecha_inicio} onChange={e => setTareaForm({ ...tareaForm, fecha_inicio: e.target.value })} className="rounded border px-2 py-1 text-sm" />
           <input type="date" value={tareaForm.fecha_fin} onChange={e => setTareaForm({ ...tareaForm, fecha_fin: e.target.value })} className="rounded border px-2 py-1 text-sm" />
-          <button onClick={agregarTarea} className="rounded bg-blue-600 px-3 py-1 text-sm text-white">+ Tarea</button>
+          <PermisoGate modulo="proyectos" accion="crear"><button onClick={agregarTarea} className="rounded bg-blue-600 px-3 py-1 text-sm text-white">+ Tarea</button></PermisoGate>
         </div>
         {detalle.tareas && detalle.tareas.length > 0 ? (
           <div className="space-y-2">
@@ -119,10 +122,12 @@ export default function ProyectosPage() {
                   </div>
                 </div>
                 <span className="w-12 text-right text-xs font-bold">{t.avance}%</span>
-                <div className="flex gap-1">
-                  <button onClick={() => actualizarTarea(t.id, 50)} className="rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-600">50%</button>
-                  <button onClick={() => actualizarTarea(t.id, 100)} className="rounded bg-green-50 px-2 py-0.5 text-xs text-green-600">100%</button>
-                </div>
+                <PermisoGate modulo="proyectos" accion="editar">
+                  <div className="flex gap-1">
+                    <button onClick={() => actualizarTarea(t.id, 50)} className="rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-600">50%</button>
+                    <button onClick={() => actualizarTarea(t.id, 100)} className="rounded bg-green-50 px-2 py-0.5 text-xs text-green-600">100%</button>
+                  </div>
+                </PermisoGate>
               </div>
             ))}
           </div>
@@ -152,9 +157,11 @@ export default function ProyectosPage() {
         </div>
       )}
 
-      <div className="mb-4 flex justify-end">
-        <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">{showForm ? 'Cancelar' : '+ Nuevo Proyecto'}</button>
-      </div>
+      <PermisoGate modulo="proyectos" accion="crear">
+        <div className="mb-4 flex justify-end">
+          <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">{showForm ? 'Cancelar' : '+ Nuevo Proyecto'}</button>
+        </div>
+      </PermisoGate>
 
       {showForm && (
         <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -174,7 +181,7 @@ export default function ProyectosPage() {
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
         <table className="w-full text-sm min-w-[640px]">
-          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
             <tr><th className="px-4 py-3">Código</th><th className="px-4 py-3">Nombre</th><th className="px-4 py-3">Cliente</th><th className="px-4 py-3">Avance</th><th className="px-4 py-3 text-right">Presupuesto</th><th className="px-4 py-3">Estado</th></tr>
           </thead>
           <tbody className="divide-y divide-slate-100">

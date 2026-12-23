@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 const fdt = (d: string | null) => d ? new Date(d).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : '-';
 const fnum = (n: number) => Number(n).toFixed(1);
@@ -50,6 +51,7 @@ export default function RegistroHorasPage() {
   const totalHoras = useMemo(() => filtered.reduce((s, r) => s + Number(r.horas_trabajadas), 0), [filtered]);
 
   return (
+    <PermisoGate permiso="registro-horas:ver">
     <div>
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Registro de Horas</h1>
@@ -172,5 +174,6 @@ export default function RegistroHorasPage() {
         </div>
       )}
     </div>
+    </PermisoGate>
   );
 }

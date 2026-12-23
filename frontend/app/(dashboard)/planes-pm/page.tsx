@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 interface Actividad {
   n: number;
@@ -99,6 +100,7 @@ export default function PlanesPMPage() {
   }
 
   return (
+    <PermisoGate permiso="planes-pm:ver">
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -204,7 +206,7 @@ export default function PlanesPMPage() {
                   {(pm.actividades || []).length > 0 && (
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs">
-                        <thead className="bg-slate-100 text-left uppercase text-slate-500">
+                        <thead className="sticky top-0 z-10 bg-slate-100 text-left uppercase text-slate-500">
                           <tr>
                             <th className="px-3 py-2 w-10">#</th>
                             <th className="px-3 py-2">Código</th>
@@ -260,5 +262,6 @@ export default function PlanesPMPage() {
         )}
       </div>
     </div>
+    </PermisoGate>
   );
 }

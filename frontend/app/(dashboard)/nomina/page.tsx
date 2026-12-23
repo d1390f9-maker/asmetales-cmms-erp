@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import PermisoGate from '@/components/permiso-gate';
 import api from '@/lib/api';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
@@ -96,9 +97,11 @@ export default function NominaPage() {
       {tab === 'empleados' && (
         <>
           <div className="mb-4 flex justify-end">
-            <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-              {showForm ? 'Cancelar' : '+ Nuevo Empleado'}
-            </button>
+            <PermisoGate permiso="nomina:crear">
+              <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                {showForm ? 'Cancelar' : '+ Nuevo Empleado'}
+              </button>
+            </PermisoGate>
           </div>
 
           {showForm && (
@@ -146,7 +149,7 @@ export default function NominaPage() {
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+              <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Cédula</th>
                   <th className="px-4 py-3">Nombre</th>
@@ -179,9 +182,11 @@ export default function NominaPage() {
       {tab === 'nominas' && !selectedNomina && (
         <>
           <div className="mb-4 flex justify-end">
-            <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-              {showForm ? 'Cancelar' : '+ Liquidar Nómina'}
-            </button>
+            <PermisoGate permiso="nomina:crear">
+              <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                {showForm ? 'Cancelar' : '+ Liquidar Nómina'}
+              </button>
+            </PermisoGate>
           </div>
 
           {showForm && (
@@ -216,7 +221,7 @@ export default function NominaPage() {
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+              <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Período</th>
                   <th className="px-4 py-3">Fecha Pago</th>
@@ -244,7 +249,9 @@ export default function NominaPage() {
                       <div className="flex gap-2">
                         <button onClick={() => verDetalle(n)} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-200">Ver</button>
                         {n.estado === 'borrador' && (
-                          <button onClick={() => aprobarNomina(n.id)} className="rounded bg-green-100 px-2 py-1 text-xs text-green-700 hover:bg-green-200">Aprobar</button>
+                          <PermisoGate permiso="nomina:editar">
+                            <button onClick={() => aprobarNomina(n.id)} className="rounded bg-green-100 px-2 py-1 text-xs text-green-700 hover:bg-green-200">Aprobar</button>
+                          </PermisoGate>
                         )}
                       </div>
                     </td>
@@ -289,7 +296,7 @@ export default function NominaPage() {
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+              <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-3 py-3">Empleado</th>
                   <th className="px-3 py-3 text-right">Salario</th>

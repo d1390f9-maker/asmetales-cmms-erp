@@ -96,7 +96,7 @@ export default function CodigosServicioPage() {
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
         <table className="w-full text-sm min-w-[640px]">
-          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+          <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
             <tr><th className="px-4 py-3">Codigo</th><th className="px-4 py-3">Nombre</th><th className="px-4 py-3">Categoria</th><th className="px-4 py-3 text-center">CMMS</th><th className="px-4 py-3 text-center">ERP</th><th className="px-4 py-3 text-center">Estado</th><th className="px-4 py-3 text-right">Acciones</th></tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -111,8 +111,8 @@ export default function CodigosServicioPage() {
                   <button onClick={() => toggleActivo(c)} className={`rounded-full px-2 py-0.5 text-xs font-medium ${c.activo ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{c.activo ? 'Activo' : 'Inactivo'}</button>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <button onClick={() => editar(c)} className="mr-2 text-xs text-blue-600 hover:underline">Editar</button>
-                  <button onClick={() => eliminar(c.id)} className="text-xs text-red-600 hover:underline">Eliminar</button>
+                  <PermisoGate permiso="codigos-servicio:editar"><button onClick={() => editar(c)} className="mr-2 text-xs text-blue-600 hover:underline">Editar</button></PermisoGate>
+                  <PermisoGate permiso="codigos-servicio:eliminar"><button onClick={() => eliminar(c.id)} className="text-xs text-red-600 hover:underline">Eliminar</button></PermisoGate>
                 </td>
               </tr>
             ))}

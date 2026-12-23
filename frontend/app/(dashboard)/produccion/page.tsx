@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import PermisoGate from '@/components/permiso-gate';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -88,11 +89,13 @@ export default function ProduccionPage() {
 
       {tab === 'bom' && !selectedBOM && (
         <>
-          <div className="mb-4 flex justify-end">
-            <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-              {showForm ? 'Cancelar' : '+ Nueva BOM'}
-            </button>
-          </div>
+          <PermisoGate modulo="produccion" accion="crear">
+            <div className="mb-4 flex justify-end">
+              <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                {showForm ? 'Cancelar' : '+ Nueva BOM'}
+              </button>
+            </div>
+          </PermisoGate>
 
           {showForm && (
             <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -148,7 +151,7 @@ export default function ProduccionPage() {
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-4 py-3">Código</th>
                   <th className="px-4 py-3">Nombre</th>
@@ -183,7 +186,7 @@ export default function ProduccionPage() {
           <p className="mb-4 text-sm text-slate-500">Produce {selectedBOM.cantidad_producida} unidades | Costo total: {COP(costoTotal(selectedBOM.detalles || []))}</p>
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-4 py-3">Material</th>
                   <th className="px-4 py-3 text-right">Cantidad</th>
@@ -208,11 +211,13 @@ export default function ProduccionPage() {
 
       {tab === 'ordenes' && (
         <>
-          <div className="mb-4 flex justify-end">
-            <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-              {showForm ? 'Cancelar' : '+ Nueva Orden'}
-            </button>
-          </div>
+          <PermisoGate modulo="produccion" accion="crear">
+            <div className="mb-4 flex justify-end">
+              <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                {showForm ? 'Cancelar' : '+ Nueva Orden'}
+              </button>
+            </div>
+          </PermisoGate>
 
           {showForm && (
             <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -246,7 +251,7 @@ export default function ProduccionPage() {
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-4 py-3">Consecutivo</th>
                   <th className="px-4 py-3">Fecha</th>
@@ -274,11 +279,13 @@ export default function ProduccionPage() {
                       }`}>{o.estado?.replace('_', ' ')}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex gap-1">
-                        {o.estado === 'pendiente' && <button onClick={() => cambiarEstado(o.id, 'en_proceso')} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-200">Iniciar</button>}
-                        {o.estado === 'en_proceso' && <button onClick={() => cambiarEstado(o.id, 'completada')} className="rounded bg-green-100 px-2 py-1 text-xs text-green-700 hover:bg-green-200">Completar</button>}
-                        {(o.estado === 'pendiente' || o.estado === 'en_proceso') && <button onClick={() => cambiarEstado(o.id, 'cancelada')} className="rounded bg-red-100 px-2 py-1 text-xs text-red-700 hover:bg-red-200">Cancelar</button>}
-                      </div>
+                      <PermisoGate modulo="produccion" accion="editar">
+                        <div className="flex gap-1">
+                          {o.estado === 'pendiente' && <button onClick={() => cambiarEstado(o.id, 'en_proceso')} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-200">Iniciar</button>}
+                          {o.estado === 'en_proceso' && <button onClick={() => cambiarEstado(o.id, 'completada')} className="rounded bg-green-100 px-2 py-1 text-xs text-green-700 hover:bg-green-200">Completar</button>}
+                          {(o.estado === 'pendiente' || o.estado === 'en_proceso') && <button onClick={() => cambiarEstado(o.id, 'cancelada')} className="rounded bg-red-100 px-2 py-1 text-xs text-red-700 hover:bg-red-200">Cancelar</button>}
+                        </div>
+                      </PermisoGate>
                     </td>
                   </tr>
                 ))}
