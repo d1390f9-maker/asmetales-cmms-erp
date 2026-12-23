@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Search } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -25,6 +26,7 @@ export default function ActivosFijosPage() {
   const [activos, setActivos] = useState<ActivoFijo[]>([]);
   const [resumen, setResumen] = useState<Resumen | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [search, setSearch] = useState('');
   const [depHistorial, setDepHistorial] = useState<{ activo: ActivoFijo; items: Depreciacion[] } | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -94,6 +96,13 @@ export default function ActivosFijosPage() {
 
       {tab === 'lista' && !depHistorial && (
         <>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input type="text" placeholder="Buscar por código, nombre, categoría, estado..." value={search} onChange={e => setSearch(e.target.value)}
+                className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+            </div>
+          </div>
           <PermisoGate modulo="activos-fijos" accion="crear">
             <div className="mb-4 flex justify-end gap-2">
               <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
@@ -170,7 +179,11 @@ export default function ActivosFijosPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {activos.map(a => (
+                {activos.filter(a => {
+                  if (!search) return true;
+                  const q = search.toLowerCase();
+                  return a.codigo.toLowerCase().includes(q) || a.nombre.toLowerCase().includes(q) || (a.categoria || '').toLowerCase().includes(q) || (a.estado || '').toLowerCase().includes(q) || (a.marca || '').toLowerCase().includes(q);
+                }).map(a => (
                   <tr key={a.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-mono text-xs">{a.codigo}</td>
                     <td className="px-4 py-3 font-medium">{a.nombre}</td>

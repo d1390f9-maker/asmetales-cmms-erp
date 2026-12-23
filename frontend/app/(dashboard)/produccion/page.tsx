@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Search } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -16,6 +17,7 @@ export default function ProduccionPage() {
   const [ordenes, setOrdenes] = useState<Orden[]>([]);
   const [selectedBOM, setSelectedBOM] = useState<BOM | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
 
   const [bomForm, setBomForm] = useState({ codigo: '', nombre: '', descripcion: '', cantidad_producida: 1, unidad: 'unidad', detalles: [] as { producto_id: string; producto_nombre: string; cantidad: number; unidad: string; costo_unitario: number }[] });
@@ -85,6 +87,14 @@ export default function ProduccionPage() {
         <button onClick={() => { setTab('ordenes'); setSelectedBOM(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'ordenes' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
           Órdenes de Producción
         </button>
+      </div>
+
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input type="text" placeholder="Buscar por código, nombre, estado, responsable..." value={search} onChange={e => setSearch(e.target.value)}
+            className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+        </div>
       </div>
 
       {tab === 'bom' && !selectedBOM && (
@@ -161,7 +171,11 @@ export default function ProduccionPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {boms.map(b => (
+                {boms.filter(b => {
+                  if (!search) return true;
+                  const q = search.toLowerCase();
+                  return b.codigo.toLowerCase().includes(q) || b.nombre.toLowerCase().includes(q);
+                }).map(b => (
                   <tr key={b.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-mono text-xs">{b.codigo}</td>
                     <td className="px-4 py-3 font-medium">{b.nombre}</td>
@@ -263,7 +277,11 @@ export default function ProduccionPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {ordenes.map(o => (
+                {ordenes.filter(o => {
+                  if (!search) return true;
+                  const q = search.toLowerCase();
+                  return (o.consecutivo || '').toLowerCase().includes(q) || (o.responsable || '').toLowerCase().includes(q) || (o.estado || '').toLowerCase().includes(q);
+                }).map(o => (
                   <tr key={o.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-mono font-medium">{o.consecutivo}</td>
                     <td className="px-4 py-3">{o.fecha?.slice(0, 10)}</td>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Search } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -14,6 +15,7 @@ export default function POSPage() {
   const [ventas, setVentas] = useState<Venta[]>([]);
   const [resumen, setResumen] = useState<Resumen | null>(null);
   const [showVenta, setShowVenta] = useState(false);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
 
   const [items, setItems] = useState<Item[]>([]);
@@ -142,6 +144,14 @@ export default function POSPage() {
         </div>
       )}
 
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input type="text" placeholder="Buscar por consecutivo, cliente, forma de pago..." value={search} onChange={e => setSearch(e.target.value)}
+            className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+        </div>
+      </div>
+
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
         <table className="w-full text-sm min-w-[640px]">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
@@ -155,7 +165,11 @@ export default function POSPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {ventas.map(v => (
+            {ventas.filter(v => {
+              if (!search) return true;
+              const q = search.toLowerCase();
+              return (v.consecutivo || '').toLowerCase().includes(q) || (v.cliente_nombre || '').toLowerCase().includes(q) || (v.forma_pago || '').toLowerCase().includes(q) || (v.estado || '').toLowerCase().includes(q);
+            }).map(v => (
               <tr key={v.id} className="hover:bg-slate-50">
                 <td className="px-4 py-3 font-mono font-medium">{v.consecutivo}</td>
                 <td className="px-4 py-3">{v.fecha?.slice(0, 16).replace('T', ' ')}</td>

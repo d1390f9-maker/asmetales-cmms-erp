@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { Landmark, Plus, Building2, X } from 'lucide-react';
+import { Landmark, Plus, Building2, X, Search } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface CuentaBancaria {
@@ -27,6 +27,7 @@ const API = process.env.NEXT_PUBLIC_API_URL;
 export default function TesoreriaPage() {
   const [resumen, setResumen] = useState<ResumenTesoreria | null>(null);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -100,6 +101,14 @@ export default function TesoreriaPage() {
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input type="text" placeholder="Buscar por banco, número de cuenta, tipo..." value={search} onChange={e => setSearch(e.target.value)}
+            className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+        </div>
+      </div>
+
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="border-b px-6 py-4">
           <h2 className="font-semibold text-slate-900">Cuentas Bancarias</h2>
@@ -114,7 +123,11 @@ export default function TesoreriaPage() {
           </div>
         ) : (
           <div className="grid gap-4 p-6 sm:grid-cols-2">
-            {resumen.cuentas.map((c) => (
+            {resumen.cuentas.filter(c => {
+              if (!search) return true;
+              const q = search.toLowerCase();
+              return c.banco.toLowerCase().includes(q) || c.numero_cuenta.toLowerCase().includes(q) || c.tipo_cuenta.toLowerCase().includes(q);
+            }).map((c) => (
               <div key={c.id} className="flex items-start gap-4 rounded-lg border p-4 transition-colors hover:border-blue-300 hover:bg-blue-50/30">
                 <div className="rounded-lg bg-blue-100 p-2">
                   <Building2 size={20} className="text-blue-600" />

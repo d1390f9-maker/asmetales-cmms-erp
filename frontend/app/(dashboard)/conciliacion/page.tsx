@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Search } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 import api from '@/lib/api';
 
@@ -20,6 +21,7 @@ export default function ConciliacionPage() {
   const [conciliacion, setConciliacion] = useState<Conciliacion | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     api.get('/tesoreria/cuentas').then(r => setCuentas(r.data)).catch(() => {});
@@ -115,6 +117,14 @@ export default function ConciliacionPage() {
             </div>
           </div>
 
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input type="text" placeholder="Buscar por descripción, referencia, tipo..." value={search} onChange={e => setSearch(e.target.value)}
+                className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+            </div>
+          </div>
+
           {conciliacion.pendientes.detalle.length > 0 && (
             <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
               <div className="flex items-center justify-between border-b border-slate-200 p-4">
@@ -148,7 +158,11 @@ export default function ConciliacionPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {conciliacion.pendientes.detalle.map(m => (
+                    {conciliacion.pendientes.detalle.filter(m => {
+                      if (!search) return true;
+                      const q = search.toLowerCase();
+                      return (m.descripcion || '').toLowerCase().includes(q) || (m.referencia || '').toLowerCase().includes(q) || (m.tipo || '').toLowerCase().includes(q);
+                    }).map(m => (
                       <tr key={m.id} className={`hover:bg-slate-50 ${selected.has(m.id) ? 'bg-blue-50' : ''}`}>
                         <td className="px-4 py-3">
                           <input type="checkbox" checked={selected.has(m.id)} onChange={() => toggleSelect(m.id)} className="rounded border-slate-300" />

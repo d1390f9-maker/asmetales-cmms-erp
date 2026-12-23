@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { ShoppingCart, Plus, ChevronRight, X } from 'lucide-react';
+import { ShoppingCart, Plus, ChevronRight, X, Search } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface OrdenCompra {
@@ -34,6 +34,7 @@ const API = process.env.NEXT_PUBLIC_API_URL;
 export default function ComprasPage() {
   const [ordenes, setOrdenes] = useState<OrdenCompra[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -123,6 +124,14 @@ export default function ComprasPage() {
         ))}
       </div>
 
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input type="text" placeholder="Buscar por consecutivo, estado, forma de pago..." value={search} onChange={e => setSearch(e.target.value)}
+            className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+        </div>
+      </div>
+
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="border-b px-6 py-4">
           <h2 className="font-semibold text-slate-900">Ordenes de Compra</h2>
@@ -151,7 +160,11 @@ export default function ComprasPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {ordenes.map((o) => (
+                {ordenes.filter(o => {
+                  if (!search) return true;
+                  const q = search.toLowerCase();
+                  return (o.consecutivo || '').toLowerCase().includes(q) || (o.estado || '').toLowerCase().includes(q) || (o.forma_pago || '').toLowerCase().includes(q);
+                }).map((o) => (
                   <tr key={o.id} className="hover:bg-slate-50">
                     <td className="px-6 py-3 font-mono text-xs font-medium">{o.consecutivo}</td>
                     <td className="px-6 py-3">{new Date(o.fecha).toLocaleDateString('es-CO')}</td>
