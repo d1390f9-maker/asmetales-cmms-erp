@@ -354,17 +354,17 @@ export default function ContabilidadPage() {
               <p className="text-xs text-slate-400">Crea el plan de cuentas NIIF para comenzar</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-auto max-h-[calc(100vh-380px)]">
               <table className="w-full text-sm">
-                <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+                <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                   <tr>
-                    <th className="px-6 py-3">Código</th>
-                    <th className="px-6 py-3">Nombre</th>
-                    <th className="px-6 py-3">Tipo</th>
-                    <th className="px-6 py-3">Naturaleza</th>
-                    <th className="px-6 py-3">Grupo NIIF</th>
-                    <th className="px-6 py-3 text-center">Nivel</th>
-                    <th className="px-6 py-3 text-right">Acciones</th>
+                    <th className="px-6 py-3 bg-slate-50">Código</th>
+                    <th className="px-6 py-3 bg-slate-50">Nombre</th>
+                    <th className="px-6 py-3 bg-slate-50">Tipo</th>
+                    <th className="px-6 py-3 bg-slate-50">Naturaleza</th>
+                    <th className="px-6 py-3 bg-slate-50">Grupo NIIF</th>
+                    <th className="px-6 py-3 bg-slate-50 text-center">Nivel</th>
+                    <th className="px-6 py-3 bg-slate-50 text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">

@@ -189,20 +189,20 @@ export default function FacturacionPage() {
             <p className="text-xs text-slate-400">Configura una resolucion DIAN y crea tu primera factura electronica</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-auto max-h-[calc(100vh-380px)]">
             <table className="w-full text-sm">
-              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
-                  <th className="px-6 py-3">No.</th>
-                  <th className="px-6 py-3">Tipo</th>
-                  <th className="px-6 py-3">Fecha</th>
-                  <th className="px-6 py-3">Vencimiento</th>
-                  <th className="px-6 py-3 text-right">Subtotal</th>
-                  <th className="px-6 py-3 text-right">IVA</th>
-                  <th className="px-6 py-3 text-right">Total</th>
-                  <th className="px-6 py-3 text-right">Saldo</th>
-                  <th className="px-6 py-3">Estado</th>
-                  <th className="px-6 py-3">DIAN</th>
+                  <th className="px-6 py-3 bg-slate-50">No.</th>
+                  <th className="px-6 py-3 bg-slate-50">Tipo</th>
+                  <th className="px-6 py-3 bg-slate-50">Fecha</th>
+                  <th className="px-6 py-3 bg-slate-50">Vencimiento</th>
+                  <th className="px-6 py-3 bg-slate-50 text-right">Subtotal</th>
+                  <th className="px-6 py-3 bg-slate-50 text-right">IVA</th>
+                  <th className="px-6 py-3 bg-slate-50 text-right">Total</th>
+                  <th className="px-6 py-3 bg-slate-50 text-right">Saldo</th>
+                  <th className="px-6 py-3 bg-slate-50">Estado</th>
+                  <th className="px-6 py-3 bg-slate-50">DIAN</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
