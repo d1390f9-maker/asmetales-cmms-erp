@@ -37,13 +37,13 @@ cd backend && npm run seed
 - Swagger decorators en todos los controllers
 
 ## Módulos
-### CMMS (7)
-Dashboard, Activos, Órdenes de Trabajo, Planes PM, Clientes, Inventario, Cotizaciones
+### CMMS (10)
+Dashboard, Activos, Órdenes de Trabajo, Planes PM, Clientes, Inventario, Cotizaciones, Horómetro, Inspecciones 360°, Matriz Programación PM
 
 ### ERP (12)
 Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas electrónicas DIAN, resoluciones), Cartera (cuentas por cobrar, edad de cartera, recaudos), Compras (órdenes de compra, recepción), Tesorería (cuentas bancarias, movimientos, conciliación), Kardex (movimientos por producto, costo promedio ponderado, valorización), Nómina (empleados, liquidación quincenal, salud 4%, pensión 4%, auxilio transporte), Activos Fijos (registro NIIF, depreciación línea recta, historial, resumen por categoría), Producción/BOM (listas de materiales, costeo, órdenes de producción con estados), POS (punto de venta, consecutivo POS-XXXXX, resumen diario, anulación), Órdenes de Servicio (consecutivo por cliente OS-XXX-XXXX, control horas técnicos, repuestos, estados), Proyectos (gestión con tareas, avance automático, presupuesto vs costo real)
 
-### Total: 130+ endpoints REST (35 CMMS + 95+ ERP)
+### Total: 150+ endpoints REST (55+ CMMS + 95+ ERP)
 - Todos los módulos ERP tienen DTOs con class-validator
 - Endpoints CRUD completos: GET, POST, PUT, DELETE
 
