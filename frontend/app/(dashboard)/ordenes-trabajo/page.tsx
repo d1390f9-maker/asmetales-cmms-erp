@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
-import { Wrench, Plus, X, Search, Eye, Clock, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Wrench, Plus, X, Eye, Clock, AlertTriangle, CheckCircle, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface OT {
   id: string;
@@ -59,8 +59,10 @@ export default function OrdenesTrabajoPage() {
   const [activos, setActivos] = useState<Activo[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [filtroEstado, setFiltroEstado] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState({
+    consecutivo: '', activo: '', tipo: 'todos', prioridad: 'todas', estado: 'todos', tecnico: '', programada: '',
+  });
   const [showCreate, setShowCreate] = useState(false);
   const [showDetalle, setShowDetalle] = useState<OT | null>(null);
   const [repuestos, setRepuestos] = useState<Repuesto[]>([]);
@@ -88,6 +90,31 @@ export default function OrdenesTrabajoPage() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  const tipos = useMemo(() => Array.from(new Set(ots.map(o => o.tipo).filter(Boolean))).sort(), [ots]);
+  const prioridades = useMemo(() => Array.from(new Set(ots.map(o => o.prioridad).filter(Boolean))).sort(), [ots]);
+  const estados = useMemo(() => Array.from(new Set(ots.map(o => o.estado).filter(Boolean))).sort(), [ots]);
+
+  const filtered = useMemo(() => ots.filter(o => {
+    if (filters.consecutivo && !o.consecutivo?.toLowerCase().includes(filters.consecutivo.toLowerCase())) return false;
+    if (filters.activo && !(o.activo?.nombre || '').toLowerCase().includes(filters.activo.toLowerCase())) return false;
+    if (filters.tipo !== 'todos' && o.tipo !== filters.tipo) return false;
+    if (filters.prioridad !== 'todas' && o.prioridad !== filters.prioridad) return false;
+    if (filters.estado !== 'todos' && o.estado !== filters.estado) return false;
+    if (filters.tecnico && !(o.tecnico_responsable || '').toLowerCase().includes(filters.tecnico.toLowerCase())) return false;
+    if (filters.programada && o.fecha_programada && !o.fecha_programada.startsWith(filters.programada)) return false;
+    if (filters.programada && !o.fecha_programada) return false;
+    return true;
+  }), [ots, filters]);
+
+  const activeFilterCount = [
+    filters.consecutivo, filters.activo, filters.tecnico, filters.programada,
+    filters.tipo !== 'todos' ? filters.tipo : '',
+    filters.prioridad !== 'todas' ? filters.prioridad : '',
+    filters.estado !== 'todos' ? filters.estado : '',
+  ].filter(Boolean).length;
+
+  const clearFilters = () => setFilters({ consecutivo: '', activo: '', tipo: 'todos', prioridad: 'todas', estado: 'todos', tecnico: '', programada: '' });
 
   const openCreate = () => {
     setForm({ activo_id: '', cliente_id: '', tipo: 'correctivo', prioridad: 'media', descripcion: '', solicitante: '', tecnico_responsable: '', fecha_programada: new Date().toISOString().slice(0, 10), horometro_apertura: 0 });
@@ -131,17 +158,13 @@ export default function OrdenesTrabajoPage() {
     } catch { setShowDetalle(ot); setRepuestos([]); }
   };
 
-  const filtered = ots.filter(o => {
-    const q = search.toLowerCase();
-    const matchSearch = !q || o.consecutivo?.toLowerCase().includes(q) || o.activo?.nombre?.toLowerCase().includes(q) || o.tecnico_responsable?.toLowerCase().includes(q) || o.descripcion?.toLowerCase().includes(q);
-    const matchEstado = !filtroEstado || o.estado === filtroEstado;
-    return matchSearch && matchEstado;
-  });
-
   const abiertas = ots.filter(o => o.estado === 'abierta').length;
   const enProceso = ots.filter(o => o.estado === 'en_proceso').length;
   const cerradas = ots.filter(o => o.estado === 'cerrada').length;
   const costoTotal = ots.reduce((s, o) => s + Number(o.costo_mano_obra) + Number(o.costo_repuestos) + Number(o.costo_externo), 0);
+
+  const inputCls = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500';
+  const selectCls = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white';
 
   if (loading) {
     return <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>;
@@ -176,23 +199,67 @@ export default function OrdenesTrabajoPage() {
         ))}
       </div>
 
-      <div className="flex items-center gap-2 flex-wrap">
-        {['', 'abierta', 'en_proceso', 'cerrada', 'cancelada'].map(e => (
-          <button key={e} onClick={() => setFiltroEstado(e)}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${filtroEstado === e ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-            {e ? e.replace('_', ' ') : 'Todas'}
-          </button>
-        ))}
-      </div>
-
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="flex items-center justify-between border-b px-6 py-4">
           <h2 className="font-semibold text-slate-900">Listado de OTs ({filtered.length})</h2>
-          <div className="relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar..." className="rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 w-64" />
+          <div className="flex items-center gap-2">
+            {activeFilterCount > 0 && (
+              <button onClick={clearFilters} className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">
+                Limpiar filtros ({activeFilterCount})
+              </button>
+            )}
+            <button onClick={() => setShowFilters(!showFilters)}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${showFilters ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+              <Filter size={14} />
+              Filtros
+              {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
           </div>
         </div>
+
+        {showFilters && (
+          <div className="border-b bg-slate-50/50 px-6 py-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">No.</label>
+                <input value={filters.consecutivo} onChange={e => setFilters({...filters, consecutivo: e.target.value})} placeholder="Buscar..." className={inputCls} />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Activo</label>
+                <input value={filters.activo} onChange={e => setFilters({...filters, activo: e.target.value})} placeholder="Nombre..." className={inputCls} />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Tipo</label>
+                <select value={filters.tipo} onChange={e => setFilters({...filters, tipo: e.target.value})} className={selectCls}>
+                  <option value="todos">Todos</option>
+                  {tipos.map(t => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Prioridad</label>
+                <select value={filters.prioridad} onChange={e => setFilters({...filters, prioridad: e.target.value})} className={selectCls}>
+                  <option value="todas">Todas</option>
+                  {prioridades.map(p => <option key={p} value={p}>{p}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Estado</label>
+                <select value={filters.estado} onChange={e => setFilters({...filters, estado: e.target.value})} className={selectCls}>
+                  <option value="todos">Todos</option>
+                  {estados.map(e => <option key={e} value={e}>{e.replace('_', ' ')}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Técnico</label>
+                <input value={filters.tecnico} onChange={e => setFilters({...filters, tecnico: e.target.value})} placeholder="Nombre..." className={inputCls} />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Programada</label>
+                <input type="date" value={filters.programada} onChange={e => setFilters({...filters, programada: e.target.value})} className={inputCls} />
+              </div>
+            </div>
+          </div>
+        )}
 
         {filtered.length === 0 ? (
           <div className="p-8 text-center">
@@ -200,9 +267,9 @@ export default function OrdenesTrabajoPage() {
             <p className="mt-2 text-slate-500">No hay órdenes de trabajo</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-auto max-h-[70vh]">
             <table className="w-full text-sm">
-              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
+              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-6 py-3">No.</th>
                   <th className="px-6 py-3">Activo</th>
