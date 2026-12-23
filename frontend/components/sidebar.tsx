@@ -37,9 +37,6 @@ const cmmsNav = [
   { href: '/horometro', label: 'Horómetro', icon: Gauge },
   { href: '/matriz-pm', label: 'Matriz Programación PM', icon: CalendarRange },
   { href: '/proveedores', label: 'Proveedores', icon: Truck },
-  { href: '/horometro', label: 'Horómetro', icon: Gauge },
-  { href: '/inspecciones', label: 'Inspección 360°', icon: Search },
-  { href: '/matriz-pm', label: 'Matriz PM', icon: CalendarRange },
   { href: '/portal-cliente', label: 'Portal Cliente', icon: Users },
 ];
 
