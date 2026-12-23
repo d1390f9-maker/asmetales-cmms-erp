@@ -3,12 +3,13 @@
 import { useEffect, useState, ReactNode } from 'react';
 
 interface Props {
-  modulo: string;
-  accion: 'crear' | 'editar' | 'eliminar';
+  modulo?: string;
+  accion?: 'ver' | 'crear' | 'editar' | 'eliminar';
+  permiso?: string;
   children: ReactNode;
 }
 
-export default function PermisoGate({ modulo, accion, children }: Props) {
+export default function PermisoGate({ modulo, accion, permiso, children }: Props) {
   const [allowed, setAllowed] = useState(true);
 
   useEffect(() => {
@@ -17,11 +18,13 @@ export default function PermisoGate({ modulo, accion, children }: Props) {
       if (user.es_super_admin) { setAllowed(true); return; }
       const permisos: string[] = user.permisos || [];
       if (permisos.length === 0) { setAllowed(true); return; }
-      setAllowed(permisos.includes(`${modulo}:${accion}`));
+      const check = permiso || (modulo && accion ? `${modulo}:${accion}` : null);
+      if (!check) { setAllowed(true); return; }
+      setAllowed(permisos.includes(check));
     } catch {
       setAllowed(true);
     }
-  }, [modulo, accion]);
+  }, [modulo, accion, permiso]);
 
   if (!allowed) return null;
   return <>{children}</>;

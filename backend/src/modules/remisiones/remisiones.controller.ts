@@ -1,0 +1,25 @@
+import { Controller, Get, Post, Put, Param, Body, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { RemisionesService } from './remisiones.service';
+import { CreateRemisionDto, UpdateRemisionDto } from './dto/create-remision.dto';
+
+@ApiTags('Remisiones') @ApiBearerAuth() @UseGuards(JwtAuthGuard) @UseInterceptors(EmpresaInterceptor)
+@Controller('remisiones')
+export class RemisionesController {
+  constructor(private readonly service: RemisionesService) {}
+
+  @Get() @ApiOperation({ summary: 'Listar remisiones' })
+  findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
+
+  @Get(':id') @ApiOperation({ summary: 'Obtener remisión' })
+  findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
+
+  @Post() @ApiOperation({ summary: 'Crear remisión' })
+  create(@Body() dto: CreateRemisionDto) { return this.service.create(dto); }
+
+  @Put(':id') @ApiOperation({ summary: 'Actualizar remisión' })
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateRemisionDto, @CurrentUser('empresa_id') eid: string) { return this.service.update(id, eid, dto); }
+}

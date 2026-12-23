@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
-import { FileText, Plus, X, Eye, Send, Pencil, Trash2, Search, ChevronDown, Package } from 'lucide-react';
+import { FileText, Plus, X, Eye, Send, Pencil, Trash2, Search, ChevronDown, Package, Download } from 'lucide-react';
+import PermisoGate from '@/components/permiso-gate';
 
 interface Cotizacion {
   id: string;
@@ -162,6 +163,46 @@ export default function CotizacionesPage() {
   const aprobadas = cotizaciones.filter(c => c.estado === 'aprobada');
   const totalAprobado = aprobadas.reduce((s, c) => s + Number(c.total), 0);
 
+  const exportPdf = async (c: Cotizacion) => {
+    let det: DetalleLine[] = [];
+    try { const r = await api.get(`/cotizaciones/${c.id}/detalle`); det = r.data; } catch {}
+    const { default: jsPDF } = await import('jspdf');
+    const { default: autoTable } = await import('jspdf-autotable');
+    const doc = new jsPDF('p', 'mm', 'letter');
+    const pw = doc.internal.pageSize.getWidth(); const m = 15;
+    doc.setFillColor(15, 23, 42); doc.rect(0, 0, pw, 32, 'F');
+    doc.setTextColor(255); doc.setFontSize(18); doc.setFont('helvetica', 'bold');
+    doc.text('COTIZACIÓN', m, 15);
+    doc.setFontSize(11); doc.setFont('helvetica', 'normal');
+    doc.text('ASM·360° Suite  |  Asmetales Ingeniería S.A.S.', m, 23);
+    doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+    doc.text(c.consecutivo, pw - m, 15, { align: 'right' });
+    doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+    doc.text(`Estado: ${c.estado.toUpperCase()}`, pw - m, 23, { align: 'right' });
+    let y = 40; doc.setTextColor(0);
+    autoTable(doc, { startY: y, margin: { left: m, right: m },
+      body: [['Consecutivo', c.consecutivo], ['Cliente', c.cliente?.nombre || '-'],
+        ['Fecha', new Date(c.fecha).toLocaleDateString('es-CO')], ['Vigencia', c.vigencia ? new Date(c.vigencia).toLocaleDateString('es-CO') : '-'],
+        ['Vendedor', c.vendedor || '-'], ['Subtotal', formatCOP(Number(c.subtotal))], ['IVA', formatCOP(Number(c.iva))], ['Total', formatCOP(Number(c.total))],
+        ['Condiciones', c.condiciones || '-'], ['Observaciones', c.observaciones || '-']],
+      theme: 'plain', styles: { fontSize: 9, cellPadding: 2 },
+      columnStyles: { 0: { fontStyle: 'bold', cellWidth: 42, textColor: [100, 116, 139] }, 1: { textColor: [15, 23, 42] } },
+    });
+    y = (doc as any).lastAutoTable.finalY + 8;
+    if (det.length) {
+      autoTable(doc, { startY: y, margin: { left: m, right: m },
+        head: [['#', 'Descripción', 'Cant.', 'P. Unit.', 'IVA %', 'Subtotal']],
+        body: det.map((d, i) => [(i+1).toString(), d.descripcion, Number(d.cantidad).toString(), formatCOP(Number(d.precio_unitario)), `${d.iva_pct}%`, formatCOP(Number(d.cantidad)*Number(d.precio_unitario))]),
+        theme: 'striped', styles: { fontSize: 8, cellPadding: 2 },
+        headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255] },
+        columnStyles: { 0: { cellWidth: 10, halign: 'center' as const }, 4: { halign: 'center' as const }, 5: { halign: 'right' as const } },
+      });
+    }
+    doc.setFontSize(7); doc.setTextColor(148, 163, 184);
+    doc.text(`Generado por ASM·360° Suite  |  ${new Date().toLocaleDateString('es-CO')}`, m, doc.internal.pageSize.getHeight() - 10);
+    doc.save(`COT_${c.consecutivo}.pdf`);
+  };
+
   if (loading) {
     return <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>;
   }
@@ -242,6 +283,11 @@ export default function CotizacionesPage() {
                         <button onClick={() => verDetalle(c.id)} className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-blue-600" title="Ver detalle">
                           <Eye size={14} />
                         </button>
+                        <PermisoGate permiso="cotizaciones:ver">
+                          <button onClick={() => exportPdf(c)} className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-green-600" title="Exportar PDF">
+                            <Download size={14} />
+                          </button>
+                        </PermisoGate>
                         {c.estado === 'borrador' && (
                           <button onClick={() => cambiarEstado(c.id, 'enviada')} className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-blue-600" title="Enviar">
                             <Send size={14} />

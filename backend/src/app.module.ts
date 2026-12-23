@@ -28,6 +28,9 @@ import { POSModule } from './modules/pos/pos.module';
 import { OrdenesServicioModule } from './modules/ordenes-servicio/ordenes-servicio.module';
 import { ProyectosModule } from './modules/proyectos/proyectos.module';
 import { CodigosServicioModule } from './modules/codigos-servicio/codigos-servicio.module';
+import { RemisionesModule } from './modules/remisiones/remisiones.module';
+import { OcClientesModule } from './modules/oc-clientes/oc-clientes.module';
+import { RegistroHorasModule } from './modules/registro-horas/registro-horas.module';
 import { HealthModule } from './modules/health/health.module';
 
 @Module({
@@ -51,6 +54,9 @@ import { HealthModule } from './modules/health/health.module';
     DashboardModule,
     CotizacionesModule,
     CodigosServicioModule,
+    RemisionesModule,
+    OcClientesModule,
+    RegistroHorasModule,
     // ERP
     ContabilidadModule,
     FacturacionModule,

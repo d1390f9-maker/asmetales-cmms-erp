@@ -150,6 +150,37 @@ export default function FacturacionPage() {
     window.open(`${API}/facturacion/facturas/${facturaId}/xml?token=${token}`, '_blank');
   }
 
+  async function exportPdf(f: Factura) {
+    const { default: jsPDF } = await import('jspdf');
+    const { default: autoTable } = await import('jspdf-autotable');
+    const doc = new jsPDF('p', 'mm', 'letter');
+    const pw = doc.internal.pageSize.getWidth(); const m = 15;
+    doc.setFillColor(15, 23, 42); doc.rect(0, 0, pw, 32, 'F');
+    doc.setTextColor(255); doc.setFontSize(18); doc.setFont('helvetica', 'bold');
+    doc.text('FACTURA DE VENTA', m, 15);
+    doc.setFontSize(11); doc.setFont('helvetica', 'normal');
+    doc.text('ASM·360° Suite  |  Asmetales Ingeniería S.A.S.', m, 23);
+    doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+    doc.text(f.consecutivo, pw - m, 15, { align: 'right' });
+    doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+    doc.text(`Estado: ${f.estado.toUpperCase()}`, pw - m, 23, { align: 'right' });
+    let y = 40; doc.setTextColor(0);
+    autoTable(doc, { startY: y, margin: { left: m, right: m },
+      body: [['Consecutivo', f.consecutivo], ['Tipo', f.tipo],
+        ['Fecha', new Date(f.fecha).toLocaleDateString('es-CO')],
+        ['Vencimiento', f.fecha_vencimiento ? new Date(f.fecha_vencimiento).toLocaleDateString('es-CO') : '-'],
+        ['Subtotal', formatCOP(Number(f.subtotal))], ['IVA', formatCOP(Number(f.iva))],
+        ['Retefuente', formatCOP(Number(f.retefuente))], ['Total', formatCOP(Number(f.total))],
+        ['Saldo', formatCOP(Number(f.saldo))],
+        ['CUFE', f.cufe || 'No generado'], ['Estado DIAN', f.estado_dian || '-']],
+      theme: 'plain', styles: { fontSize: 9, cellPadding: 2 },
+      columnStyles: { 0: { fontStyle: 'bold', cellWidth: 42, textColor: [100, 116, 139] }, 1: { textColor: [15, 23, 42] } },
+    });
+    doc.setFontSize(7); doc.setTextColor(148, 163, 184);
+    doc.text(`Generado por ASM·360° Suite  |  ${new Date().toLocaleDateString('es-CO')}`, m, doc.internal.pageSize.getHeight() - 10);
+    doc.save(`FAC_${f.consecutivo}.pdf`);
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -226,6 +257,11 @@ export default function FacturacionPage() {
                     </td>
                     <td className="px-6 py-3">
                       <div className="flex items-center gap-1">
+                        <PermisoGate permiso="facturacion:ver">
+                          <button onClick={() => exportPdf(f)} className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-green-600" title="Exportar PDF">
+                            <Download size={14} />
+                          </button>
+                        </PermisoGate>
                         {f.cufe ? (
                           <>
                             <span className="rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-medium text-green-700" title={f.cufe}>{f.estado_dian || 'generado'}</span>

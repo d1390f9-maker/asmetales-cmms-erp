@@ -8,6 +8,7 @@ import {
   BookOpen, Receipt, Wallet, ShoppingCart, Landmark, Scale, CheckSquare,
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
   Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight, Truck,
+  FileBox, ShoppingBasket, Clock,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -29,6 +30,9 @@ const cmmsNav = [
   { href: '/codigos-servicio', label: 'Códigos de Servicio', icon: Tag },
   { href: '/presupuesto-pm', label: 'Presupuesto PM', icon: TrendingUp },
   { href: '/consumo-repuestos', label: 'Consumo Repuestos', icon: History },
+  { href: '/remisiones', label: 'Remisiones', icon: FileBox },
+  { href: '/oc-clientes', label: 'OC Clientes', icon: ShoppingBasket },
+  { href: '/registro-horas', label: 'Registro Horas', icon: Clock },
   { href: '/proveedores', label: 'Proveedores', icon: Truck },
   { href: '/portal-cliente', label: 'Portal Cliente', icon: Users },
 ];
