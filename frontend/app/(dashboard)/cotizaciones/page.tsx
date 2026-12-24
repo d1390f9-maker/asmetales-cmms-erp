@@ -90,7 +90,7 @@ export default function CotizacionesPage() {
     setLoading(false);
   }, [tabTipo]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { setLoading(true); load(); }, [load]);
 
   const today = () => new Date().toISOString().slice(0, 10);
   const addDays = (d: string, n: number) => {
@@ -251,8 +251,17 @@ export default function CotizacionesPage() {
       </div>
 
       <div className="rounded-xl border bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b px-6 py-4">
-          <h2 className="font-semibold text-slate-900">Listado de Cotizaciones</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
+          <div className="flex items-center gap-3">
+            <h2 className="font-semibold text-slate-900">Listado de Cotizaciones</h2>
+            <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs">
+              {[{ label: 'Todos', value: '' }, { label: 'Clientes', value: 'venta' }, { label: 'Proveedores', value: 'compra' }].map(t => (
+                <button key={t.value} onClick={() => setTabTipo(t.value)} className={`px-3 py-1.5 font-medium transition-colors ${tabTipo === t.value ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="relative">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar..." className="rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-64" />
@@ -270,7 +279,8 @@ export default function CotizacionesPage() {
               <thead className="sticky top-0 z-10 border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                 <tr>
                   <th className="px-6 py-3">No.</th>
-                  <th className="px-6 py-3">Cliente</th>
+                  <th className="px-6 py-3">Tipo</th>
+                  <th className="px-6 py-3">Cliente / Proveedor</th>
                   <th className="px-6 py-3">Fecha</th>
                   <th className="px-6 py-3">Vigencia</th>
                   <th className="px-6 py-3 text-right">Subtotal</th>
@@ -285,7 +295,12 @@ export default function CotizacionesPage() {
                 {filtered.map(c => (
                   <tr key={c.id} className="hover:bg-slate-50">
                     <td className="px-6 py-3 font-mono text-xs font-medium">{c.consecutivo}</td>
-                    <td className="px-6 py-3">{c.cliente?.nombre || '-'}</td>
+                    <td className="px-6 py-3">
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${c.tipo_documento === 'compra' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                        {c.tipo_documento === 'compra' ? 'Compra' : 'Venta'}
+                      </span>
+                    </td>
+                    <td className="px-6 py-3">{c.tipo_documento === 'compra' ? c.proveedor?.nombre || '-' : c.cliente?.nombre || '-'}</td>
                     <td className="px-6 py-3">{new Date(c.fecha).toLocaleDateString('es-CO')}</td>
                     <td className="px-6 py-3">{c.vigencia ? new Date(c.vigencia).toLocaleDateString('es-CO') : '-'}</td>
                     <td className="px-6 py-3 text-right font-mono">{formatCOP(Number(c.subtotal))}</td>
@@ -339,14 +354,34 @@ export default function CotizacionesPage() {
             <div className="max-h-[70vh] overflow-y-auto p-6">
               {error && <p className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{error}</p>}
 
+              <div className="mb-5">
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Tipo de Documento</label>
+                <div className="flex rounded-lg border border-slate-200 overflow-hidden text-sm w-fit">
+                  <button type="button" onClick={() => setForm({...form, tipo_documento: 'venta', proveedor_id: ''})} className={`px-4 py-2 font-medium transition-colors ${form.tipo_documento === 'venta' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>Venta (Cliente)</button>
+                  <button type="button" onClick={() => setForm({...form, tipo_documento: 'compra', cliente_id: ''})} className={`px-4 py-2 font-medium transition-colors ${form.tipo_documento === 'compra' ? 'bg-purple-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>Compra (Proveedor)</button>
+                </div>
+              </div>
               <div className="mb-5 grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Cliente *</label>
-                  <select value={form.cliente_id} onChange={e => setForm({...form, cliente_id: e.target.value})}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="">Seleccionar...</option>
-                    {clientes.map(cl => <option key={cl.id} value={cl.id}>{cl.nombre} — {cl.nit}</option>)}
-                  </select>
+                  {form.tipo_documento === 'venta' ? (
+                    <>
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700">Cliente *</label>
+                      <select value={form.cliente_id} onChange={e => setForm({...form, cliente_id: e.target.value})}
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        <option value="">Seleccionar...</option>
+                        {clientes.map(cl => <option key={cl.id} value={cl.id}>{cl.nombre} — {cl.nit}</option>)}
+                      </select>
+                    </>
+                  ) : (
+                    <>
+                      <label className="mb-1.5 block text-xs font-medium text-slate-700">Proveedor *</label>
+                      <select value={form.proveedor_id} onChange={e => setForm({...form, proveedor_id: e.target.value})}
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        <option value="">Seleccionar...</option>
+                        {proveedores.map(p => <option key={p.id} value={p.id}>{p.nombre} — {p.nit}</option>)}
+                      </select>
+                    </>
+                  )}
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-slate-700">Vendedor</label>
