@@ -75,17 +75,20 @@ export default function CotizacionesPage() {
 
   const load = useCallback(async () => {
     try {
-      const [cRes, clRes, pRes] = await Promise.all([
-        api.get('/cotizaciones'),
+      const params = tabTipo ? `?tipo_documento=${tabTipo}` : '';
+      const [cRes, clRes, provRes, pRes] = await Promise.all([
+        api.get(`/cotizaciones${params}`),
         api.get('/clientes'),
+        api.get('/proveedores').catch(() => ({ data: [] })),
         api.get('/productos').catch(() => ({ data: [] })),
       ]);
       setCotizaciones(cRes.data);
       setClientes(clRes.data);
+      setProveedores(provRes.data);
       setProductos(pRes.data);
     } catch { /* ignore */ }
     setLoading(false);
-  }, []);
+  }, [tabTipo]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -97,7 +100,7 @@ export default function CotizacionesPage() {
 
   const openCreate = () => {
     const f = today();
-    setForm({ cliente_id: '', fecha: f, vigencia: addDays(f, 30), condiciones: 'Precios en COP, incluyen IVA. Vigencia 30 días calendario.', observaciones: '', vendedor: '' });
+    setForm({ cliente_id: '', proveedor_id: '', tipo_documento: 'venta', fecha: f, vigencia: addDays(f, 30), condiciones: 'Precios en COP, incluyen IVA. Vigencia 30 días calendario.', observaciones: '', vendedor: '' });
     setLineas([{ descripcion: '', cantidad: 1, precio_unitario: 0, iva_pct: 19 }]);
     setError('');
     setShowModal(true);
@@ -125,10 +128,11 @@ export default function CotizacionesPage() {
   const totalLineas = subtotalLineas + ivaLineas;
 
   const handleSubmit = async () => {
-    if (!form.cliente_id || lineas.every(l => !l.descripcion)) return;
+    const hasContraparte = form.tipo_documento === 'compra' ? !!form.proveedor_id : !!form.cliente_id;
+    if (!hasContraparte || lineas.every(l => !l.descripcion)) return;
     setSaving(true); setError('');
     try {
-      await api.post('/cotizaciones', {
+      const payload: any = {
         ...form,
         detalle: lineas.filter(l => l.descripcion).map(l => ({
           descripcion: l.descripcion,
@@ -137,7 +141,10 @@ export default function CotizacionesPage() {
           iva_pct: l.iva_pct,
           producto_id: l.producto_id || undefined,
         })),
-      });
+      };
+      if (form.tipo_documento === 'compra') { payload.cliente_id = undefined; }
+      else { payload.proveedor_id = undefined; }
+      await api.post('/cotizaciones', payload);
       setShowModal(false);
       await load();
     } catch (err: any) { setError(err?.response?.data?.message || 'Error al crear'); }
@@ -163,6 +170,7 @@ export default function CotizacionesPage() {
     const q = search.toLowerCase();
     return !q || c.consecutivo?.toLowerCase().includes(q) ||
       c.cliente?.nombre?.toLowerCase().includes(q) ||
+      c.proveedor?.nombre?.toLowerCase().includes(q) ||
       c.vendedor?.toLowerCase().includes(q);
   });
 
