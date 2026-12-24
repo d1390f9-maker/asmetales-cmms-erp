@@ -18,7 +18,7 @@ export class ClientesController {
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
 
   @Post() @ApiOperation({ summary: 'Crear cliente' })
-  create(@Body() dto: CreateClienteDto) { return this.service.create(dto); }
+  create(@Body() dto: CreateClienteDto, @CurrentUser('empresa_id') eid: string) { dto.empresa_id = eid; return this.service.create(dto); }
 
   @Put(':id') @ApiOperation({ summary: 'Actualizar cliente' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateClienteDto, @CurrentUser('empresa_id') eid: string) { return this.service.update(id, eid, dto); }
