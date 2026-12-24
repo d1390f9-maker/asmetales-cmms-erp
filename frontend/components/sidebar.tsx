@@ -9,6 +9,7 @@ import {
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
   Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight, Truck,
   FileBox, ShoppingBasket, Clock, Gauge, Search, CalendarRange,
+  GraduationCap, Bell, Database, Upload,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -16,6 +17,8 @@ const adminNav = [
   { href: '/admin/usuarios', label: 'Usuarios', icon: Users },
   { href: '/admin/roles', label: 'Roles y Permisos', icon: Shield },
   { href: '/admin/configuracion-dian', label: 'Config. DIAN', icon: Settings },
+  { href: '/admin/backups', label: 'Backups', icon: Database },
+  { href: '/admin/import-export', label: 'Import/Export', icon: Upload },
 ];
 
 const cmmsNav = [
@@ -38,6 +41,8 @@ const cmmsNav = [
   { href: '/matriz-pm', label: 'Matriz Programación PM', icon: CalendarRange },
   { href: '/proveedores', label: 'Proveedores', icon: Truck },
   { href: '/portal-cliente', label: 'Portal Cliente', icon: Users },
+  { href: '/aprendizaje', label: 'Aprendizaje Técnico', icon: GraduationCap },
+  { href: '/notificaciones', label: 'Notificaciones', icon: Bell },
 ];
 
 const erpNav = [

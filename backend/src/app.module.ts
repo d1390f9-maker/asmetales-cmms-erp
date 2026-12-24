@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ScheduleModule } from '@nestjs/schedule';
 import { databaseConfig } from './config/database.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { EmpresasModule } from './modules/empresas/empresas.module';
@@ -36,10 +37,15 @@ import { HorometroModule } from './modules/horometro/horometro.module';
 import { InspeccionesModule } from './modules/inspecciones/inspecciones.module';
 import { CaracterizacionModule } from './modules/caracterizacion/caracterizacion.module';
 import { PortalClienteModule } from './modules/portal-cliente/portal-cliente.module';
+import { AprendizajeModule } from './modules/aprendizaje/aprendizaje.module';
+import { NotificacionesModule } from './modules/notificaciones/notificaciones.module';
+import { BackupsModule } from './modules/backups/backups.module';
+import { ImportExportModule } from './modules/import-export/import-export.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    ScheduleModule.forRoot(),
     TypeOrmModule.forRoot(databaseConfig()),
     // Auth & Base
     AuthModule,
@@ -78,6 +84,11 @@ import { PortalClienteModule } from './modules/portal-cliente/portal-cliente.mod
     ProyectosModule,
     HealthModule,
     PortalClienteModule,
+    // Nuevos módulos
+    AprendizajeModule,
+    NotificacionesModule,
+    BackupsModule,
+    ImportExportModule,
   ],
 })
 export class AppModule {}
