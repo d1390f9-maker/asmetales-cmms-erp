@@ -18,7 +18,7 @@ export class FacturacionController {
 
   @Get('facturas')
   findAll(@Req() req: any, @Query('tipo_documento') tipo?: string) {
-    return this.service.findAllFacturas(req.user.empresa_id, tipo);
+    return this.service.findAllFacturas(req.user.empresa_id, tipo, req.user.cliente_id || undefined);
   }
 
   @Get('facturas/:id')

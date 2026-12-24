@@ -8,9 +8,10 @@ import { CreateRemisionDto, UpdateRemisionDto } from './dto/create-remision.dto'
 export class RemisionesService {
   constructor(@InjectRepository(Remision) private readonly repo: Repository<Remision>) {}
 
-  findAll(empresaId: string, tipoDocumento?: string) {
+  findAll(empresaId: string, tipoDocumento?: string, clienteId?: string) {
     const where: any = { empresa_id: empresaId };
     if (tipoDocumento) where.tipo_documento = tipoDocumento;
+    if (clienteId) where.cliente_id = clienteId;
     return this.repo.find({ where, relations: ['cliente', 'proveedor'], order: { fecha: 'DESC' } });
   }
 

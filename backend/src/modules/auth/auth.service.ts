@@ -38,6 +38,7 @@ export class AuthService {
       empresa_id: user.empresa_id,
       rol: user.rol?.nombre || null,
       es_super_admin: user.es_super_admin ?? false,
+      cliente_id: user.cliente_id || null,
     };
 
     return {
@@ -51,6 +52,7 @@ export class AuthService {
         rol: user.rol?.nombre,
         permisos: user.rol?.permisos || [],
         es_super_admin: user.es_super_admin ?? false,
+        cliente_id: user.cliente_id || null,
       },
     };
   }

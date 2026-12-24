@@ -14,8 +14,10 @@ export class OrdenesServicioService {
     @InjectRepository(MovimientoInventario) private movRepo: Repository<MovimientoInventario>,
   ) {}
 
-  findAll(empresaId: string) {
-    return this.ordenRepo.find({ where: { empresa_id: empresaId }, order: { created_at: 'DESC' } });
+  findAll(empresaId: string, clienteId?: string) {
+    const where: any = { empresa_id: empresaId };
+    if (clienteId) where.cliente_id = clienteId;
+    return this.ordenRepo.find({ where, order: { created_at: 'DESC' } });
   }
 
   async findOne(id: string, empresaId: string) {

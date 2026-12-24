@@ -9,7 +9,7 @@ export class OrdenesServicioController {
   constructor(private readonly service: OrdenesServicioService) {}
 
   @Get()
-  findAll(@Req() req: any) { return this.service.findAll(req.user.empresa_id); }
+  findAll(@Req() req: any) { return this.service.findAll(req.user.empresa_id, req.user.cliente_id || undefined); }
 
   @Get('equipo/:activoId/historial')
   historicoEquipo(@Param('activoId') activoId: string, @Req() req: any) {

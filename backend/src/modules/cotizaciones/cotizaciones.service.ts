@@ -11,10 +11,11 @@ export class CotizacionesService {
     @InjectRepository(DetalleCotizacion) private readonly detRepo: Repository<DetalleCotizacion>,
   ) {}
 
-  findAll(empresaId: string, tipoDocumento?: string, proveedorId?: string) {
+  findAll(empresaId: string, tipoDocumento?: string, proveedorId?: string, clienteId?: string) {
     const where: any = { empresa_id: empresaId };
     if (tipoDocumento) where.tipo_documento = tipoDocumento;
     if (proveedorId) where.proveedor_id = proveedorId;
+    if (clienteId) where.cliente_id = clienteId;
     return this.cotRepo.find({ where, relations: ['cliente', 'proveedor'], order: { created_at: 'DESC' } });
   }
 

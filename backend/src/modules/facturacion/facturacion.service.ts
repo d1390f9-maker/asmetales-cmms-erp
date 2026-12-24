@@ -13,9 +13,10 @@ export class FacturacionService {
     private readonly autoContabilizacion: AutoContabilizacionService,
   ) {}
 
-  async findAllFacturas(empresaId: string, tipoDocumento?: string) {
+  async findAllFacturas(empresaId: string, tipoDocumento?: string, clienteId?: string) {
     const where: any = { empresa_id: empresaId };
     if (tipoDocumento) where.tipo_documento = tipoDocumento;
+    if (clienteId) where.cliente_id = clienteId;
     return this.facturasRepo.find({
       where,
       relations: ['proveedor'],

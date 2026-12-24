@@ -12,6 +12,7 @@ interface User {
   empresa_id: string;
   rol?: string;
   es_super_admin?: boolean;
+  cliente_id?: string | null;
 }
 
 interface AuthContextType {
@@ -57,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('user', JSON.stringify(u));
     setToken(data.access_token);
     setUser(u);
-    router.push('/dashboard');
+    router.push(u.cliente_id ? '/portal-cliente' : '/dashboard');
   }, [router]);
 
   const logout = useCallback(() => {

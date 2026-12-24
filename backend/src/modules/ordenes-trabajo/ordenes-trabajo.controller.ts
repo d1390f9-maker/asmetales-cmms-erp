@@ -12,8 +12,8 @@ export class OrdenesTrabajoController {
   constructor(private readonly service: OrdenesTrabajoService) {}
 
   @Get() @ApiOperation({ summary: 'Listar OTs' })
-  findAll(@CurrentUser('empresa_id') eid: string, @Query('activo_id') activoId?: string, @Query('cliente_id') clienteId?: string) {
-    return this.service.findAll(eid, { activo_id: activoId, cliente_id: clienteId });
+  findAll(@CurrentUser('empresa_id') eid: string, @CurrentUser('cliente_id') cid: string, @Query('activo_id') activoId?: string, @Query('cliente_id') clienteId?: string) {
+    return this.service.findAll(eid, { activo_id: activoId, cliente_id: cid || clienteId });
   }
 
   @Get(':id') @ApiOperation({ summary: 'Obtener OT' })

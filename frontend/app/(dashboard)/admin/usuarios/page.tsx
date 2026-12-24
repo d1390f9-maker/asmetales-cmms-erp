@@ -11,6 +11,12 @@ interface Rol {
   nombre: string;
 }
 
+interface Cliente {
+  id: string;
+  nombre: string;
+  nit: string;
+}
+
 interface Usuario {
   id: string;
   nombre: string;
@@ -22,15 +28,17 @@ interface Usuario {
   ultimo_acceso: string | null;
   rol_id: string | null;
   rol: Rol | null;
+  cliente_id: string | null;
   created_at: string;
 }
 
-const emptyForm = { nombre: '', email: '', password: '', rol_id: '', telefono: '', cargo: '' };
+const emptyForm = { nombre: '', email: '', password: '', rol_id: '', telefono: '', cargo: '', cliente_id: '' };
 
 export default function AdminUsuariosPage() {
   const { user } = useAuth();
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [roles, setRoles] = useState<Rol[]>([]);
+  const [clientes, setClientes] = useState<Cliente[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [showResetModal, setShowResetModal] = useState(false);
@@ -45,9 +53,10 @@ export default function AdminUsuariosPage() {
 
   const load = useCallback(async () => {
     try {
-      const [uRes, rRes] = await Promise.all([api.get('/usuarios'), api.get('/roles')]);
+      const [uRes, rRes, cRes] = await Promise.all([api.get('/usuarios'), api.get('/roles'), api.get('/clientes')]);
       setUsuarios(uRes.data);
       setRoles(rRes.data);
+      setClientes(cRes.data);
     } catch { /* ignore */ }
     setLoading(false);
   }, []);
@@ -70,6 +79,7 @@ export default function AdminUsuariosPage() {
       rol_id: u.rol_id || '',
       telefono: u.telefono || '',
       cargo: u.cargo || '',
+      cliente_id: u.cliente_id || '',
     });
     setError('');
     setShowModal(true);
@@ -80,12 +90,13 @@ export default function AdminUsuariosPage() {
     setError('');
     try {
       if (editingId) {
-        const payload: Record<string, string> = {
+        const payload: Record<string, any> = {
           nombre: form.nombre,
           email: form.email,
-          rol_id: form.rol_id || undefined as any,
+          rol_id: form.rol_id || undefined,
           telefono: form.telefono,
           cargo: form.cargo,
+          cliente_id: form.cliente_id || null,
         };
         if (form.password) payload.password = form.password;
         await api.put(`/usuarios/${editingId}`, payload);
@@ -158,6 +169,7 @@ export default function AdminUsuariosPage() {
               <th className="px-4 py-3">Email</th>
               <th className="px-4 py-3">Cargo</th>
               <th className="px-4 py-3">Rol</th>
+              <th className="px-4 py-3">Cliente</th>
               <th className="px-4 py-3">Estado</th>
               <th className="px-4 py-3">Super Admin</th>
               <th className="px-4 py-3">Último acceso</th>
@@ -174,6 +186,9 @@ export default function AdminUsuariosPage() {
                   <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-700">
                     {u.rol?.nombre || 'Sin rol'}
                   </span>
+                </td>
+                <td className="px-4 py-3 text-xs text-slate-600">
+                  {u.cliente_id ? clientes.find(c => c.id === u.cliente_id)?.nombre || 'Cliente' : '-'}
                 </td>
                 <td className="px-4 py-3">
                   <span
@@ -294,6 +309,20 @@ export default function AdminUsuariosPage() {
                     <option key={r.id} value={r.id}>{r.nombre}</option>
                   ))}
                 </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Cliente vinculado</label>
+                <select
+                  value={form.cliente_id}
+                  onChange={(e) => setForm({ ...form, cliente_id: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                >
+                  <option value="">Sin cliente (usuario interno)</option>
+                  {clientes.map((c) => (
+                    <option key={c.id} value={c.id}>{c.nombre} {c.nit ? `- ${c.nit}` : ''}</option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-slate-400">Si se vincula un cliente, el usuario solo ve datos de ese cliente</p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>

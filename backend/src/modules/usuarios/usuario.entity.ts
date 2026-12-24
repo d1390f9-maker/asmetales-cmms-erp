@@ -36,6 +36,9 @@ export class Usuario {
   @Column({ default: false })
   es_super_admin: boolean;
 
+  @Column('uuid', { nullable: true })
+  cliente_id: string;
+
   @Column({ type: 'timestamp', nullable: true })
   ultimo_acceso: Date;
 

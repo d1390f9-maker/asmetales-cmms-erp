@@ -8,6 +8,7 @@ export class CreateUsuarioDto {
   @ApiProperty({ required: false }) @IsUUID() @IsOptional() rol_id?: string;
   @ApiProperty({ required: false }) @IsString() @IsOptional() telefono?: string;
   @ApiProperty({ required: false }) @IsString() @IsOptional() cargo?: string;
+  @ApiProperty({ required: false }) @IsUUID() @IsOptional() cliente_id?: string;
   empresa_id?: string;
 }
 
@@ -19,4 +20,5 @@ export class UpdateUsuarioDto {
   @IsString() @IsOptional() telefono?: string;
   @IsString() @IsOptional() cargo?: string;
   @IsBoolean() @IsOptional() activo?: boolean;
+  @IsUUID() @IsOptional() cliente_id?: string;
 }

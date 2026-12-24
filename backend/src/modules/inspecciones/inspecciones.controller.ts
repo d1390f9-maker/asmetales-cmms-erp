@@ -16,8 +16,8 @@ export class InspeccionesController {
 
   @Get()
   @ApiOperation({ summary: 'Listar inspecciones' })
-  findAll(@CurrentUser('empresa_id') eid: string, @Query('activo_id') activoId?: string) {
-    return this.service.findAll(eid, activoId);
+  findAll(@CurrentUser('empresa_id') eid: string, @CurrentUser('cliente_id') cid: string, @Query('activo_id') activoId?: string) {
+    return this.service.findAll(eid, activoId, cid || undefined);
   }
 
   @Get('resumen')

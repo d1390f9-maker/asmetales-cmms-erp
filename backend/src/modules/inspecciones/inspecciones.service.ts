@@ -17,9 +17,10 @@ export class InspeccionesService {
     @InjectRepository(OrdenTrabajo) private otRepo: Repository<OrdenTrabajo>,
   ) {}
 
-  findAll(empresaId: string, activoId?: string) {
+  findAll(empresaId: string, activoId?: string, clienteId?: string) {
     const where: any = { empresa_id: empresaId };
     if (activoId) where.activo_id = activoId;
+    if (clienteId) where.cliente_id = clienteId;
     return this.repo.find({
       where,
       relations: ['activo', 'cliente'],

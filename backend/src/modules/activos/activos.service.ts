@@ -15,8 +15,10 @@ export class ActivosService {
     @InjectRepository(RegistroFalla) private readonly fallaRepo: Repository<RegistroFalla>,
   ) {}
 
-  findAll(empresaId: string) {
-    return this.repo.find({ where: { empresa_id: empresaId, activo: true }, relations: ['cliente'], order: { codigo: 'ASC' } });
+  findAll(empresaId: string, clienteId?: string) {
+    const where: any = { empresa_id: empresaId, activo: true };
+    if (clienteId) where.cliente_id = clienteId;
+    return this.repo.find({ where, relations: ['cliente'], order: { codigo: 'ASC' } });
   }
 
   async findOne(id: string, empresaId: string) {

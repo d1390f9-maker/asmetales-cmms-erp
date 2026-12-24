@@ -12,7 +12,7 @@ export class RemisionesController {
   constructor(private readonly service: RemisionesService) {}
 
   @Get() @ApiOperation({ summary: 'Listar remisiones' })
-  findAll(@CurrentUser('empresa_id') eid: string, @Query('tipo_documento') tipo?: string) { return this.service.findAll(eid, tipo); }
+  findAll(@CurrentUser('empresa_id') eid: string, @CurrentUser('cliente_id') cid: string, @Query('tipo_documento') tipo?: string) { return this.service.findAll(eid, tipo, cid || undefined); }
 
   @Get(':id') @ApiOperation({ summary: 'Obtener remisión' })
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }

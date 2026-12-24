@@ -12,7 +12,7 @@ export class ActivosController {
   constructor(private readonly service: ActivosService) {}
 
   @Get() @ApiOperation({ summary: 'Listar activos' })
-  findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
+  findAll(@CurrentUser('empresa_id') eid: string, @CurrentUser('cliente_id') cid: string) { return this.service.findAll(eid, cid || undefined); }
 
   @Get(':id') @ApiOperation({ summary: 'Obtener activo' })
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }

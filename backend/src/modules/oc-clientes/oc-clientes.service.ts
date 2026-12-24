@@ -11,8 +11,10 @@ export class OcClientesService {
     @InjectRepository(DetalleOcCliente) private readonly detRepo: Repository<DetalleOcCliente>,
   ) {}
 
-  findAll(empresaId: string) {
-    return this.repo.find({ where: { empresa_id: empresaId }, relations: ['cliente'], order: { fecha: 'DESC' } });
+  findAll(empresaId: string, clienteId?: string) {
+    const where: any = { empresa_id: empresaId };
+    if (clienteId) where.cliente_id = clienteId;
+    return this.repo.find({ where, relations: ['cliente'], order: { fecha: 'DESC' } });
   }
 
   async findOne(id: string, empresaId: string) {
