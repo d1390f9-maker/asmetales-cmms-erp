@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Propuesta Comercial — ASM·360° Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f8fa; --surface: #ffffff; --border: #dfe3ea;
+  --text: #1a1f36; --text-sec: #4f566b; --text-dim: #8792a2;
+  --navy: #0a2540; --accent: #1a73e8; --accent-soft: #e8f0fe;
+  --green: #0d7340; --green-bg: #e6f4ea;
+  --amber: #c17900; --amber-bg: #fef7e0;
+  --red: #c5221f; --red-bg: #fce8e6;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d;
+  --text: #e6edf3; --text-sec: #8b949e; --text-dim: #484f58;
+  --navy: #c9d1d9; --accent: #58a6ff; --accent-soft: #0d1d31;
+  --green: #3fb950; --green-bg: #0d2818;
+  --amber: #d29922; --amber-bg: #2d1b00;
+  --red: #f85149; --red-bg: #3d1114;
+  color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d;
+  --text: #e6edf3; --text-sec: #8b949e; --text-dim: #484f58;
+  --navy: #c9d1d9; --accent: #58a6ff; --accent-soft: #0d1d31;
+  --green: #3fb950; --green-bg: #0d2818;
+  --amber: #d29922; --amber-bg: #2d1b00;
+  --red: #f85149; --red-bg: #3d1114;
+  color-scheme: dark;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:var(--font-body); background:var(--bg); color:var(--text); line-height:1.6; font-size:0.92rem; }
+.page { max-width:820px; margin:0 auto; padding:32px 20px 48px; }
+.header { text-align:center; padding:40px 0 32px; border-bottom:3px solid var(--navy); margin-bottom:32px; }
+.header .logo { font-family:var(--font-display); font-size:2.2rem; color:var(--navy); letter-spacing:-0.01em; }
+.header .logo span { color:var(--accent); }
+.header .doc-type { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--accent); font-weight:700; margin-bottom:8px; }
+.header .subtitle { font-size:1rem; color:var(--text-sec); margin-top:8px; }
+.header .date { font-size:0.78rem; color:var(--text-dim); margin-top:12px; }
+.meta-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:32px; }
+.meta-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.meta-card h3 { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent); font-weight:700; margin-bottom:10px; }
+.meta-card p { font-size:0.85rem; color:var(--text-sec); margin:4px 0; }
+.meta-card strong { color:var(--text); font-weight:600; }
+.section { margin:36px 0; }
+.section-num { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--accent); font-weight:700; display:block; margin-bottom:4px; }
+.section h2 { font-family:var(--font-display); font-size:1.5rem; color:var(--navy); margin-bottom:14px; text-wrap:balance; }
+.section p { color:var(--text-sec); margin-bottom:10px; max-width:65ch; }
+.bullet-list { list-style:none; margin:12px 0; }
+.bullet-list li { padding:6px 0 6px 20px; position:relative; color:var(--text-sec); font-size:0.88rem; }
+.bullet-list li::before { content:''; position:absolute; left:0; top:14px; width:6px; height:6px; border-radius:50%; background:var(--accent); }
+.stat-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:12px; margin:16px 0; }
+.stat-box { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px; text-align:center; }
+.stat-box .num { font-size:1.6rem; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; }
+.stat-box .label { font-size:0.68rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.04em; margin-top:2px; }
+table { width:100%; border-collapse:collapse; margin:16px 0; font-size:0.84rem; }
+th { text-align:left; padding:10px 12px; background:var(--accent-soft); color:var(--accent); font-weight:600; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.04em; border-bottom:2px solid var(--accent); }
+td { padding:10px 12px; border-bottom:1px solid var(--border); color:var(--text-sec); vertical-align:top; }
+td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+tr:hover td { background:var(--accent-soft); }
+.phase { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px; margin:12px 0; border-left:4px solid var(--accent); }
+.phase.done { border-left-color:var(--green); }
+.phase.pending { border-left-color:var(--amber); }
+.phase h3 { font-size:0.95rem; font-weight:700; color:var(--text); margin-bottom:6px; }
+.phase .tag { display:inline-block; font-size:0.62rem; padding:2px 8px; border-radius:6px; font-weight:600; margin-left:8px; vertical-align:middle; }
+.tag-done { background:var(--green-bg); color:var(--green); }
+.tag-pend { background:var(--amber-bg); color:var(--amber); }
+.phase p { font-size:0.82rem; color:var(--text-sec); margin:4px 0; }
+.total-row { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; background:var(--navy); color:#fff; border-radius:10px; margin:16px 0; font-weight:700; font-size:1.05rem; }
+.total-row span:last-child { font-size:1.2rem; }
+.terms { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:20px; margin:16px 0; }
+.terms h3 { font-size:0.85rem; font-weight:700; margin-bottom:10px; }
+.terms li { font-size:0.82rem; color:var(--text-sec); margin:6px 0; }
+.sig-row { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:40px; padding-top:20px; }
+.sig-box { text-align:center; padding-top:60px; border-top:1px solid var(--border); }
+.sig-box .name { font-weight:700; color:var(--text); font-size:0.9rem; }
+.sig-box .role { font-size:0.78rem; color:var(--text-dim); }
+.footer { text-align:center; margin-top:40px; padding-top:16px; border-top:1px solid var(--border); font-size:0.68rem; color:var(--text-dim); }
+@media print {
+  body { font-size:11pt; background:#fff; color:#000; }
+  .page { max-width:100%; padding:20px; }
+  .phase, .meta-card, .terms, .stat-box { break-inside:avoid; page-break-inside:avoid; }
+  .total-row { background:#0a2540 !important; color:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  th { background:#e8f0fe !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@media (max-width:600px) { .meta-row, .sig-row { grid-template-columns:1fr; } .header .logo { font-size:1.6rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="doc-type">Propuesta Comercial</div>
+    <div class="logo">ASM·<span>360°</span> Suite</div>
+    <div class="subtitle">Sistema Empresarial Unificado CMMS + ERP</div>
+    <div class="date">24 de diciembre de 2026 &bull; Documento Confidencial &bull; Ref: PC-ASM360-2026-002</div>
+  </div>
+
+  <div class="meta-row">
+    <div class="meta-card">
+      <h3>Cliente</h3>
+      <p><strong>Asmetales Ingenier&iacute;a S.A.S.</strong></p>
+      <p>Servicios industriales y metalmecanicos</p>
+      <p>Mantenimiento de equipos Backhus (Eggersmann)</p>
+      <p>Colombia &bull; Panama &bull; Mexico</p>
+    </div>
+    <div class="meta-card">
+      <h3>Proveedor</h3>
+      <p><strong>[Nombre del Desarrollador / Empresa]</strong></p>
+      <p>Desarrollo de software empresarial</p>
+      <p>Sistemas CMMS + ERP personalizados</p>
+      <p>NIT: [__________]</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <span class="section-num">Secci&oacute;n 01</span>
+    <h2>Resumen Ejecutivo</h2>
+    <p>La presente propuesta contempla el desarrollo, implementaci&oacute;n, migraci&oacute;n de datos y soporte t&eacute;cnico de <strong>ASM&middot;360&deg; Suite</strong>, un sistema empresarial unificado que integra gesti&oacute;n de mantenimiento (CMMS) y planificaci&oacute;n de recursos empresariales (ERP) en una sola plataforma web, dise&ntilde;ada espec&iacute;ficamente para las operaciones de Asmetales Ingenier&iacute;a S.A.S.</p>
+    <p>El sistema reemplaza cuatro (4) aplicaciones Google AppSheet aisladas y el software contable SAI Open, eliminando la doble digitaci&oacute;n sistem&aacute;tica y centralizando toda la informaci&oacute;n operativa, comercial y financiera en un solo punto de verdad.</p>
+  </div>
+
+  <div class="section">
+    <span class="section-num">Secci&oacute;n 02</span>
+    <h2>Problema Identificado</h2>
+    <p>Asmetales opera actualmente con m&uacute;ltiples sistemas desconectados que generan:</p>
+    <ul class="bullet-list">
+      <li><strong>Reproceso sistem&aacute;tico:</strong> Cada cotizaci&oacute;n, orden de trabajo, factura y remisi&oacute;n se digita m&uacute;ltiples veces entre AppSheet y SAI Open.</li>
+      <li><strong>Informaci&oacute;n fragmentada:</strong> 73 tablas Excel como backend de 4 apps separadas, sin integraci&oacute;n con el ERP contable.</li>
+      <li><strong>Falta de trazabilidad:</strong> No existe un historial unificado por equipo, cliente o proyecto que vincule OTs, repuestos, cotizaciones y facturas.</li>
+      <li><strong>Limitaciones de escalabilidad:</strong> AppSheet no soporta flujos complejos de mantenimiento preventivo multi-equipo ni presupuestos integrados.</li>
+      <li><strong>Sin acceso para clientes:</strong> No existe un portal donde los clientes consulten el estado de sus equipos y documentos.</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <span class="section-num">Secci&oacute;n 03</span>
+    <h2>Soluci&oacute;n Propuesta</h2>
+    <p><strong>ASM&middot;360&deg; Suite</strong> es una plataforma web responsiva (escritorio, tablet y m&oacute;vil) que unifica todos los procesos operativos y administrativos en un solo sistema con:</p>
+    <div class="stat-row">
+      <div class="stat-box"><div class="num">20</div><div class="label">M&oacute;dulos CMMS</div></div>
+      <div class="stat-box"><div class="num">13</div><div class="label">M&oacute;dulos ERP</div></div>
+      <div class="stat-box"><div class="num">3</div><div class="label">Administraci&oacute;n</div></div>
+      <div class="stat-box"><div class="num">44</div><div class="label">P&aacute;ginas Web</div></div>
+      <div class="stat-box"><div class="num">232</div><div class="label">Endpoints API</div></div>
+    </div>
+    <table>
+      <thead><tr><th>&Aacute;rea</th><th>M&oacute;dulos</th></tr></thead>
+      <tbody>
+        <tr><td><strong>CMMS</strong></td><td>Dashboard, Activos, &Oacute;rdenes de Trabajo, Planes PM (Plan Maestro Backhus), Clientes, Inventario, Kardex, Cotizaciones, C&oacute;digos de Servicio, Presupuesto PM, Consumo Repuestos, Remisiones, OC Clientes, Registro de Horas, <strong>Inspecciones 360&deg;</strong>, <strong>Hor&oacute;metro</strong>, <strong>Matriz Programaci&oacute;n PM</strong>, Proveedores, Portal del Cliente, Caracterizaci&oacute;n Equipos</td></tr>
+        <tr><td><strong>ERP</strong></td><td>Contabilidad (PUC NIIF), Balance de Prueba, Facturaci&oacute;n Electr&oacute;nica (DIAN), Cartera, Compras, Tesorer&iacute;a, Conciliaci&oacute;n Bancaria, N&oacute;mina, Activos Fijos (NIIF), Producci&oacute;n/BOM, Punto de Venta, &Oacute;rdenes de Servicio, Proyectos</td></tr>
+        <tr><td><strong>Admin</strong></td><td>Usuarios, Roles y Permisos (RBAC granular), Configuraci&oacute;n DIAN</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <span class="section-num">Secci&oacute;n 04</span>
+    <h2>Stack Tecnol&oacute;gico</h2>
+    <table>
+      <thead><tr><th>Componente</th><th>Tecnolog&iacute;a</th></tr></thead>
+      <tbody>
+        <tr><td>Backend / API</td><td>NestJS 11 + TypeORM (Node.js)</td></tr>
+        <tr><td>Base de Datos</td><td>PostgreSQL 16</td></tr>
+        <tr><td>Frontend</td><td>Next.js 15 + Tailwind CSS + Recharts</td></tr>
+        <tr><td>Autenticaci&oacute;n</td><td>JWT + RBAC multi-tenant</td></tr>
+        <tr><td>Contenedores</td><td>Docker + Docker Compose + Nginx</td></tr>
+        <tr><td>CI/CD</td><td>GitHub Actions (typecheck + build + tests)</td></tr>
+        <tr><td>Hosting</td><td>Hetzner Cloud con SSL Let's Encrypt</td></tr>
+        <tr><td>Dominio</td><td>asm360.com.co (Cloudflare)</td></tr>
+        <tr><td>PWA</td><td>Instalable como aplicaci&oacute;n de escritorio</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <span class="section-num">Secci&oacute;n 05</span>
+    <h2>Alcance de la Implementaci&oacute;n</h2>
+    <p>El proyecto se ejecuta en dos grandes etapas:</p>
+
+    <h3 style="font-family:var(--font-display);font-size:1.1rem;color:var(--navy);margin:20px 0 12px;">Etapa A &mdash; Sistema Base + Migraci&oacute;n</h3>
+
+    <div class="phase done">
+      <h3>A.1 Arquitectura y M&oacute;dulos Core <span class="tag tag-done">Completado</span></h3>
+      <p>Dise&ntilde;o de arquitectura multi-tenant, 29 entidades TypeORM, 34 controladores REST, 232 endpoints, autenticaci&oacute;n JWT, RBAC con permisos granulares por m&oacute;dulo:acci&oacute;n, dashboard CMMS/ERP con KPIs y gr&aacute;ficos Recharts.</p>
+    </div>
+
+    <div class="phase done">
+      <h3>A.2 M&oacute;dulos CMMS (20 de 20) <span class="tag tag-done">Completado</span></h3>
+      <p>Dashboard, Activos, OTs, Planes PM (Plan Maestro Backhus v3 &mdash; 22 modelos, 72 activos, 466 planes), Clientes, Inventario/Kardex, Cotizaciones ($8,037M COP migrados), C&oacute;digos de Servicio, Presupuesto PM, Consumo Repuestos, Remisiones, OC Clientes, Registro de Horas, Proveedores, Portal del Cliente (acceso externo por token), Inspecciones 360&deg; (8 categor&iacute;as, ~44 puntos, PDF, conversi&oacute;n a cotizaci&oacute;n/OT), Hor&oacute;metro (validaciones autom&aacute;ticas), Matriz PM (proyecci&oacute;n por horizonte, KPIs de flota), Caracterizaci&oacute;n Equipos.</p>
+    </div>
+
+    <div class="phase done">
+      <h3>A.3 M&oacute;dulos ERP (13 de 13) <span class="tag tag-done">Completado</span></h3>
+      <p>Contabilidad NIIF, Balance de Prueba, Facturaci&oacute;n Electr&oacute;nica (CUFE SHA-384, XML UBL 2.1, DIAN modo pruebas), Cartera, Compras, Tesorer&iacute;a, Conciliaci&oacute;n Bancaria, N&oacute;mina (reglas colombianas), Activos Fijos (NIIF, depreciaci&oacute;n), Producci&oacute;n/BOM, POS, &Oacute;rdenes de Servicio, Proyectos.</p>
+    </div>
+
+    <div class="phase done">
+      <h3>A.4 Migraci&oacute;n de Datos (6 Fases + Fix Items) <span class="tag tag-done">Completado</span></h3>
+      <p>15,668 registros migrados desde 4 apps AppSheet: clientes (109), activos (72), productos (871), OTs (335), planes PM (466), cotizaciones (1,810 + 1,404 items con precios), facturas (1,601 + 2,683 detalles), remisiones (1,768), OC (1,370 + 2,109 detalles), horas (949), configuraciones (33), recargos (13), compensatorios (67). Documentos bidireccionales clientes &harr; proveedores habilitados.</p>
+    </div>
+
+    <div class="phase done">
+      <h3>A.5 Infraestructura + Deploy + UX <span class="tag tag-done">Completado</span></h3>
+      <p>Docker Compose (5 containers), CI/CD GitHub Actions (21 tests), dominio asm360.com.co + SSL (Cloudflare), Hetzner CPX11, dise&ntilde;o responsive (44 p&aacute;ginas), PermisoGate RBAC (40/41 p&aacute;ginas), sticky headers (38/41 tablas), PDF export (7 m&oacute;dulos), PWA instalable, 82 commits en repositorio.</p>
+    </div>
+
+    <h3 style="font-family:var(--font-display);font-size:1.1rem;color:var(--navy);margin:20px 0 12px;">Etapa B &mdash; Pendientes por Validar con el Cliente</h3>
+
+    <div class="phase pending">
+      <h3>B.1 Certificaci&oacute;n DIAN &mdash; Modo Producci&oacute;n <span class="tag tag-pend">Sujeto a validaci&oacute;n</span></h3>
+      <p>Facturaci&oacute;n electr&oacute;nica est&aacute; funcionalmente completa en modo pruebas (ProfileExecutionID=2). Pasar a producci&oacute;n requiere tr&aacute;mite formal de habilitaci&oacute;n ante la DIAN con certificado digital del cliente. El costo del tr&aacute;mite y el software de firma digital corren por cuenta del cliente.</p>
+    </div>
+
+    <div class="phase pending">
+      <h3>B.2 M&oacute;dulo de Aprendizaje para T&eacute;cnicos <span class="tag tag-pend">Fase futura</span></h3>
+      <p>Repositorio digital de documentaci&oacute;n t&eacute;cnica por equipo: cat&aacute;logos de partes, manuales de servicio, instructivos de mantenimiento, videos de procedimiento. Acceso segmentado por rol de t&eacute;cnico.</p>
+    </div>
+
+    <div class="phase pending">
+      <h3>B.3 Notificaciones y Alertas Autom&aacute;ticas <span class="tag tag-pend">Fase futura</span></h3>
+      <p>Sistema de alertas por email/WhatsApp: mantenimientos vencidos, OTs pendientes, facturas por vencer, inspecciones programadas, lecturas de hor&oacute;metro pendientes.</p>
+    </div>
+
+    <div class="phase pending">
+      <h3>B.4 Backups Autom&aacute;ticos + Import/Export <span class="tag tag-pend">Fase futura</span></h3>
+      <p>Respaldo autom&aacute;tico diario de PostgreSQL con retenci&oacute;n y restauraci&oacute;n. Carga y descarga masiva de datos en CSV/Excel para todos los m&oacute;dulos.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <span class="section-num">Secci&oacute;n 06</span>
+    <h2>Inversi&oacute;n</h2>
+    <p>El modelo de inversi&oacute;n contempla una <strong>licencia de uso perpetua</strong> del sistema base m&aacute;s un <strong>canon mensual</strong> de soporte, mantenimiento y hosting.</p>
+
+    <h3 style="font-size:0.95rem;font-weight:700;margin:20px 0 10px;">Sistema Entregado (Etapa A &mdash; Completada)</h3>
+
+    <table>
+      <thead><tr><th>Componente</th><th>Detalle</th><th style="text-align:right">Valor COP</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Desarrollo CMMS</strong></td>
+          <td>20 m&oacute;dulos: Dashboard, Activos, OTs, Planes PM, Clientes, Inventario, Kardex, Cotizaciones, C&oacute;digos Servicio, Presupuesto PM, Consumo Repuestos, Remisiones, OC Clientes, Registro Horas, Proveedores, Portal Cliente, Inspecciones 360&deg;, Hor&oacute;metro, Matriz PM, Caracterizaci&oacute;n</td>
+          <td style="text-align:right;font-weight:700">$105.000.000</td>
+        </tr>
+        <tr>
+          <td><strong>Desarrollo ERP</strong></td>
+          <td>13 m&oacute;dulos: Contabilidad NIIF, Balance, Facturaci&oacute;n Electr&oacute;nica DIAN, Cartera, Compras, Tesorer&iacute;a, Conciliaci&oacute;n, N&oacute;mina, Activos Fijos, Producci&oacute;n/BOM, POS, &Oacute;rdenes Servicio, Proyectos</td>
+          <td style="text-align:right;font-weight:700">$75.000.000</td>
+        </tr>
+        <tr>
+          <td><strong>Migraci&oacute;n de Datos</strong></td>
+          <td>15,668 registros desde 4 apps AppSheet (6 fases + fix items): clientes, activos, OTs, cotizaciones+items ($8,037M), facturas+detalles, remisiones, OC+detalles, horas, PM</td>
+          <td style="text-align:right;font-weight:700">$25.000.000</td>
+        </tr>
+        <tr>
+          <td><strong>Infraestructura</strong></td>
+          <td>Docker Compose (5 containers), CI/CD, SSL, responsive (44 p&aacute;gs), RBAC, sticky headers, PDF (7 m&oacute;dulos), PWA, 82 commits, 21 tests</td>
+          <td style="text-align:right;font-weight:700">$20.000.000</td>
+        </tr>
+        <tr>
+          <td><strong>Admin + Seguridad</strong></td>
+          <td>Usuarios, Roles/Permisos RBAC granular, Config DIAN, PermisoGate (40 p&aacute;ginas), multi-tenant JWT</td>
+          <td style="text-align:right;font-weight:700">$15.000.000</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="total-row">
+      <span>Inversi&oacute;n Total Sistema Entregado</span>
+      <span>$240.000.000 COP</span>
+    </div>
+
+    <h3 style="font-size:0.95rem;font-weight:700;margin:20px 0 10px;">Etapa B &mdash; Funcionalidades Futuras (Opcionales)</h3>
+
+    <table>
+      <thead><tr><th>Concepto</th><th>Descripci&oacute;n</th><th style="text-align:right">Valor Estimado COP</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>B.1 Certificaci&oacute;n DIAN</strong></td>
+          <td>Habilitaci&oacute;n en modo producci&oacute;n, firma digital, pruebas con DIAN. Certificado digital y tr&aacute;mite por cuenta del cliente.</td>
+          <td style="text-align:right">$8.000.000</td>
+        </tr>
+        <tr>
+          <td><strong>B.2 M&oacute;dulo Aprendizaje</strong></td>
+          <td>Repositorio digital: cat&aacute;logos, manuales, videos t&eacute;cnicos por equipo, acceso por rol de t&eacute;cnico</td>
+          <td style="text-align:right">$12.000.000</td>
+        </tr>
+        <tr>
+          <td><strong>B.3 Notificaciones</strong></td>
+          <td>Alertas autom&aacute;ticas email/WhatsApp: PM vencidos, OTs pendientes, facturas por vencer</td>
+          <td style="text-align:right">$8.000.000</td>
+        </tr>
+        <tr>
+          <td><strong>B.4 Backups + Import/Export</strong></td>
+          <td>Respaldo diario autom&aacute;tico, carga/descarga masiva CSV/Excel</td>
+          <td style="text-align:right">$5.000.000</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:0.82rem;color:var(--text-sec);margin:12px 0;"><em>Las funcionalidades de Etapa B se cotizan individualmente seg&uacute;n prioridad del cliente. No son requisito para la operaci&oacute;n del sistema.</em></p>
+
+    <h3 style="font-size:0.95rem;font-weight:700;margin:20px 0 10px;">Canon Mensual de Soporte y Hosting</h3>
+
+    <table>
+      <thead><tr><th>Concepto</th><th>Incluye</th><th style="text-align:right">Valor Mensual COP</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Hosting Cloud</strong></td>
+          <td>Servidor Hetzner CPX11 (2 vCPU, 2 GB RAM, 40 GB SSD), dominio asm360.com.co, SSL, backups manuales</td>
+          <td style="text-align:right">$450.000</td>
+        </tr>
+        <tr>
+          <td><strong>Soporte T&eacute;cnico</strong></td>
+          <td>Correcci&oacute;n de errores, actualizaciones de seguridad, monitoreo, hasta 20 horas/mes de soporte remoto</td>
+          <td style="text-align:right">$3.050.000</td>
+        </tr>
+        <tr>
+          <td><strong>Mejoras Evolutivas</strong></td>
+          <td>Desarrollo de nuevas funcionalidades bajo demanda (cotizaci&oacute;n por separado)</td>
+          <td>Seg&uacute;n alcance</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="total-row">
+      <span>Canon Mensual Total</span>
+      <span>$3.500.000 COP / mes</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <span class="section-num">Secci&oacute;n 07</span>
+    <h2>Entregables</h2>
+    <ul class="bullet-list">
+      <li><strong>Sistema web funcional</strong> desplegado en producci&oacute;n en https://asm360.com.co con SSL Let's Encrypt</li>
+      <li><strong>C&oacute;digo fuente</strong> en repositorio privado GitHub con historial completo de 82 commits</li>
+      <li><strong>Base de datos</strong> PostgreSQL 16 con 15,668 registros migrados y validados</li>
+      <li><strong>232 endpoints REST</strong> documentados v&iacute;a Swagger en /api/docs</li>
+      <li><strong>44 p&aacute;ginas web</strong> con dise&ntilde;o responsive (escritorio, tablet, m&oacute;vil)</li>
+      <li><strong>2 usuarios configurados:</strong> Super Admin (Diego Gonzalez) + Gerente (H&eacute;ctor Fabio Mu&ntilde;oz)</li>
+      <li><strong>RBAC completo:</strong> sistema de roles y permisos granulares con 40 p&aacute;ginas protegidas</li>
+      <li><strong>Exportaci&oacute;n PDF:</strong> OTs, Cotizaciones, Facturas, Remisiones, OC Clientes, Balance de Prueba, Activos Fijos (7 m&oacute;dulos)</li>
+      <li><strong>Portal del Cliente:</strong> acceso externo por token sin autenticaci&oacute;n, 7 tabs de documentos</li>
+      <li><strong>Documentos bidireccionales:</strong> cotizaciones, remisiones y facturas funcionan para clientes y proveedores</li>
+      <li><strong>PWA:</strong> instalable como aplicaci&oacute;n de escritorio</li>
+      <li><strong>CI/CD:</strong> GitHub Actions con 21 tests unitarios automatizados</li>
+      <li><strong>Docker Compose:</strong> despliegue reproducible con 5 contenedores (postgres, backend, frontend, nginx, certbot)</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <span class="section-num">Secci&oacute;n 08</span>
+    <h2>Modelo de Licenciamiento</h2>
+    <div class="terms">
+      <h3>Licencia de Uso + SaaS</h3>
+      <ul>
+        <li><strong>Licencia perpetua de uso:</strong> El cliente adquiere el derecho de uso del sistema ASM&middot;360&deg; Suite de forma indefinida para su operaci&oacute;n comercial.</li>
+        <li><strong>Propiedad intelectual:</strong> El desarrollador retiene la propiedad intelectual del c&oacute;digo fuente (core del sistema). El cliente es propietario de sus datos.</li>
+        <li><strong>Personalizaciones:</strong> Las adaptaciones espec&iacute;ficas desarrolladas para el cliente son de uso exclusivo del cliente.</li>
+        <li><strong>Usuarios ilimitados:</strong> Sin restricci&oacute;n en el n&uacute;mero de usuarios internos del sistema.</li>
+        <li><strong>Multi-empresa:</strong> Arquitectura preparada para m&uacute;ltiples empresas bajo la misma instancia.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <span class="section-num">Secci&oacute;n 09</span>
+    <h2>Soporte y Mantenimiento</h2>
+    <table>
+      <thead><tr><th>Nivel</th><th>Incluye</th><th style="text-align:right">SLA</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Cr&iacute;tico</strong></td><td>Sistema ca&iacute;do, p&eacute;rdida de datos, facturaci&oacute;n bloqueada</td><td>&lt; 4 horas</td></tr>
+        <tr><td><strong>Alto</strong></td><td>M&oacute;dulo inoperante, error en c&aacute;lculos, falla de login</td><td>&lt; 8 horas</td></tr>
+        <tr><td><strong>Medio</strong></td><td>Error visual, filtro no funciona, reporte incorrecto</td><td>&lt; 24 horas</td></tr>
+        <tr><td><strong>Bajo</strong></td><td>Mejora est&eacute;tica, ajuste de texto, nueva funcionalidad menor</td><td>&lt; 72 horas</td></tr>
+      </tbody>
+    </table>
+    <ul class="bullet-list">
+      <li>Canal de soporte: WhatsApp / Email / Sistema de tickets</li>
+      <li>Horario: Lunes a viernes 8:00 AM - 6:00 PM (hora Colombia)</li>
+      <li>Backups autom&aacute;ticos diarios de base de datos</li>
+      <li>Monitoreo de salud del servidor (health check endpoint)</li>
+      <li>Actualizaciones de seguridad de dependencias</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <span class="section-num">Secci&oacute;n 10</span>
+    <h2>Condiciones Generales</h2>
+    <div class="terms">
+      <ul>
+        <li><strong>Vigencia de la propuesta:</strong> 30 d&iacute;as calendario a partir de la fecha de emisi&oacute;n.</li>
+        <li><strong>Forma de pago Etapa A:</strong> 50% anticipo / 30% contra entrega / 20% a 30 d&iacute;as.</li>
+        <li><strong>Forma de pago canon mensual:</strong> Facturaci&oacute;n mensual anticipada, pago dentro de los primeros 5 d&iacute;as h&aacute;biles del mes.</li>
+        <li><strong>Garant&iacute;a:</strong> 90 d&iacute;as sobre errores del sistema despu&eacute;s de la entrega de cada etapa.</li>
+        <li><strong>Confidencialidad:</strong> Ambas partes se comprometen a mantener confidencial la informaci&oacute;n del proyecto.</li>
+        <li><strong>Cancelaci&oacute;n del servicio:</strong> Con preaviso de 30 d&iacute;as. Se entregan backups de base de datos al cliente.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sig-row">
+    <div class="sig-box">
+      <div class="name">[Nombre del Desarrollador]</div>
+      <div class="role">Desarrollador / Proveedor</div>
+      <div class="role">C.C. [__________]</div>
+    </div>
+    <div class="sig-box">
+      <div class="name">H&eacute;ctor Fabio Mu&ntilde;oz</div>
+      <div class="role">Gerente General</div>
+      <div class="role">Asmetales Ingenier&iacute;a S.A.S.</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    ASM&middot;360&deg; Suite &bull; Propuesta Comercial PC-ASM360-2026-002 &bull; Documento Confidencial<br>
+    Actualizado el 24 de diciembre de 2026
+  </div>
+
+</div>
+</body>
+</html>

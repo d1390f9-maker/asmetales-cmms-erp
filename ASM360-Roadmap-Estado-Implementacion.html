@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASM·360° Roadmap — Estado de Implementación</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --border: #e2e8f0;
+  --text: #0f172a; --text-muted: #64748b; --text-dim: #94a3b8;
+  --accent: #2563eb; --accent-light: #dbeafe;
+  --green: #16a34a; --green-bg: #dcfce7;
+  --amber: #d97706; --amber-bg: #fef3c7;
+  --red: #dc2626; --red-bg: #fee2e2;
+  --purple: #7c3aed; --purple-bg: #ede9fe;
+  --cyan: #0891b2; --cyan-bg: #cffafe;
+  --font: 'Inter', system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f172a; --surface: #1e293b; --border: #334155;
+  --text: #f1f5f9; --text-muted: #94a3b8; --text-dim: #475569;
+  --accent: #3b82f6; --accent-light: #1e3a5f;
+  --green: #22c55e; --green-bg: #14532d;
+  --amber: #f59e0b; --amber-bg: #78350f;
+  --red: #ef4444; --red-bg: #7f1d1d;
+  --purple: #a78bfa; --purple-bg: #3b1f7a;
+  --cyan: #22d3ee; --cyan-bg: #164e63;
+  color-scheme: dark;
+}}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:var(--font); background:var(--bg); color:var(--text); }
+.container { max-width:1280px; margin:0 auto; padding:24px 16px; }
+h1 { font-size:1.75rem; font-weight:800; letter-spacing:-0.02em; }
+h1 span { color:var(--accent); }
+.subtitle { color:var(--text-muted); font-size:0.875rem; margin-top:4px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:10px; margin:20px 0; }
+.stat { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; }
+.stat-label { font-size:0.65rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); font-weight:600; }
+.stat-value { font-size:1.6rem; font-weight:800; margin-top:4px; font-variant-numeric:tabular-nums; }
+.stat-sub { font-size:0.7rem; color:var(--text-dim); margin-top:2px; }
+.bar-track { height:7px; background:var(--border); border-radius:4px; margin-top:6px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:4px; transition:width 0.4s; }
+.tabs { display:flex; gap:4px; margin:20px 0 16px; flex-wrap:wrap; border-bottom:1px solid var(--border); }
+.tab { padding:8px 14px; font-size:0.78rem; font-weight:600; cursor:pointer; border:none; background:none; color:var(--text-muted); border-bottom:2px solid transparent; margin-bottom:-1px; }
+.tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+.tab:hover:not(.active) { color:var(--text); }
+.tab .count { background:var(--border); color:var(--text-muted); border-radius:10px; padding:1px 7px; font-size:0.65rem; margin-left:4px; font-weight:500; }
+.tab.active .count { background:var(--accent-light); color:var(--accent); }
+.module-grid { display:flex; flex-direction:column; gap:6px; }
+.module { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; display:flex; align-items:center; gap:10px; transition:border-color 0.15s; }
+.module:hover { border-color:var(--accent); }
+.status-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.dot-done { background:var(--green); }
+.dot-partial { background:var(--amber); }
+.dot-pending { background:var(--red); }
+.dot-info { background:var(--purple); }
+.module-info { flex:1; min-width:0; }
+.module-name { font-weight:600; font-size:0.85rem; }
+.module-desc { font-size:0.72rem; color:var(--text-muted); margin-top:2px; line-height:1.4; }
+.module-tags { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
+.tag { font-size:0.6rem; padding:2px 7px; border-radius:6px; font-weight:500; white-space:nowrap; }
+.tag-done { background:var(--green-bg); color:var(--green); }
+.tag-partial { background:var(--amber-bg); color:var(--amber); }
+.tag-pending { background:var(--red-bg); color:var(--red); }
+.tag-info { background:var(--purple-bg); color:var(--purple); }
+.tag-cyan { background:var(--cyan-bg); color:var(--cyan); }
+.module-status { font-size:0.72rem; font-weight:600; white-space:nowrap; }
+.phase-section { margin:16px 0 8px; }
+.phase-title { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); padding-bottom:4px; border-bottom:1px solid var(--border); }
+.legend { display:flex; gap:14px; flex-wrap:wrap; margin:14px 0; font-size:0.72rem; color:var(--text-muted); }
+.legend-item { display:flex; align-items:center; gap:4px; }
+.pending-box { margin:24px 0; background:var(--surface); border:2px solid var(--amber); border-radius:12px; padding:18px; }
+.pending-box h2 { font-size:1rem; font-weight:700; color:var(--amber); margin-bottom:12px; }
+.pending-list { list-style:none; }
+.pending-list li { padding:8px 0; border-bottom:1px solid var(--border); font-size:0.82rem; display:flex; gap:8px; align-items:flex-start; }
+.pending-list li:last-child { border-bottom:none; }
+.prio { font-size:0.6rem; padding:2px 8px; border-radius:6px; font-weight:600; white-space:nowrap; flex-shrink:0; margin-top:2px; }
+.prio-high { background:var(--red-bg); color:var(--red); }
+.prio-med { background:var(--amber-bg); color:var(--amber); }
+.prio-low { background:var(--cyan-bg); color:var(--cyan); }
+.footer { margin-top:24px; padding-top:12px; border-top:1px solid var(--border); font-size:0.65rem; color:var(--text-dim); text-align:center; }
+@media (max-width:600px) {
+  h1 { font-size:1.3rem; }
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .module { flex-wrap:wrap; }
+}
+@media print {
+  body { font-size:10pt; background:#fff; }
+  .container { max-width:100%; padding:10px; }
+  .tab { display:none; }
+  .module { break-inside:avoid; page-break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>ASM·<span>360°</span> Suite — Roadmap</h1>
+  <p class="subtitle">Estado de implementación completa &bull; 24 dic 2026 &bull; 82 commits &bull; Producción en asm360.com.co</p>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="status-dot dot-done"></div> Completado</div>
+    <div class="legend-item"><div class="status-dot dot-partial"></div> Parcial</div>
+    <div class="legend-item"><div class="status-dot dot-pending"></div> Pendiente</div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="module-grid" id="modules"></div>
+
+  <div class="pending-box">
+    <h2>Backlog — Pendientes por Desarrollar</h2>
+    <ul class="pending-list" id="pending"></ul>
+  </div>
+
+  <div class="footer">ASM·360° Suite v0.3 &bull; Asmetales Ingeniería S.A.S. &bull; NestJS 11 + Next.js 16 + PostgreSQL 16 &bull; Docker + Hetzner CPX11</div>
+</div>
+
+<script>
+const M = [
+  { n:'Dashboard CMMS/ERP', cat:'CMMS', s:'done', d:'KPIs consolidados (activos, OTs, PM, facturación, cartera, tesorería), gráficos Recharts, tabs CMMS/ERP', t:['Backend','Frontend','Responsive'] },
+  { n:'Activos', cat:'CMMS', s:'done', d:'CRUD completo, filtros avanzados (código, nombre, marca, modelo, tipo, estado), sticky header, detalle, 72 activos migrados', t:['Entity','API','Page','Filtros','Sticky','PermisoGate','Responsive'] },
+  { n:'Órdenes de Trabajo', cat:'CMMS', s:'done', d:'CRUD, filtros (No, activo, tipo, prioridad, estado, técnico), sticky, 335 OTs migradas, exportar PDF', t:['Entity','API','Page','Filtros','Sticky','PermisoGate','PDF','Migración'] },
+  { n:'Planes PM', cat:'CMMS', s:'done', d:'Plan Maestro Backhus v3 — 22 modelos + CARRETES HD, 72 activos, hasta 466 planes PM', t:['Entity','API','Page','Sticky','PermisoGate','Migración'] },
+  { n:'Clientes', cat:'CMMS', s:'done', d:'CRUD completo, filtros (NIT, nombre, contacto, email, teléfono, ciudad), sticky header, 109 clientes migrados', t:['Entity','API','Page','Filtros','Sticky','PermisoGate','Responsive'] },
+  { n:'Inventario', cat:'CMMS', s:'done', d:'Existencias + Catálogo (tabs), filtros avanzados, costo/valor, sticky, 871 productos migrados', t:['Entity','API','Page','Filtros','Sticky','PermisoGate','Responsive','Migración'] },
+  { n:'Kardex', cat:'CMMS', s:'done', d:'Movimientos por producto, costo promedio ponderado, valorización, sticky header', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Cotizaciones', cat:'CMMS', s:'done', d:'CRUD con detalle, 1,810 cotizaciones + 1,404 items migrados ($8,037M COP valor total), filtros, sticky, PDF', t:['Entity','API','Page','Filtros','Sticky','PermisoGate','PDF','Migración'] },
+  { n:'Códigos de Servicio', cat:'CMMS', s:'done', d:'Generados desde Plan Maestro PM, filtros, sticky header', t:['Entity','API','Page','Filtros','Sticky','PermisoGate'] },
+  { n:'Presupuesto PM', cat:'CMMS', s:'done', d:'Interacción con planes PM, cálculo de presupuestos, sticky header', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Consumo Repuestos', cat:'CMMS', s:'done', d:'Tracking de consumo de repuestos por OT, sticky header', t:['Page','Sticky','PermisoGate'] },
+  { n:'Remisiones', cat:'CMMS', s:'done', d:'1,768 remisiones migradas, filtros (consecutivo, cliente, guía, fechas), sticky, exportar PDF', t:['Entity','API','Page','Filtros','Sticky','PermisoGate','PDF','Migración'] },
+  { n:'OC Clientes', cat:'CMMS', s:'done', d:'1,370 OC + 2,109 detalles migrados, modal detalle, sticky header, exportar PDF', t:['Entity','API','Page','Filtros','Sticky','PermisoGate','PDF','Migración'] },
+  { n:'Registro de Horas', cat:'CMMS', s:'done', d:'949 registros + 67 compensatorios + 13 recargos, 3 tabs, 4 KPIs, sticky header', t:['Entity','API','Page','Filtros','Sticky','PermisoGate','Migración'] },
+  { n:'Proveedores', cat:'CMMS', s:'done', d:'CRUD completo + documentos bidireccionales: cotizaciones, remisiones, facturas funcionan tanto para clientes como proveedores (campo tipo_documento venta/compra)', t:['Entity','API','Page','Sticky','PermisoGate','Bidireccional'] },
+  { n:'Portal del Cliente', cat:'CMMS', s:'done', d:'Acceso externo por token: /portal público sin auth, 7 tabs (Resumen, OTs, Cotizaciones, Facturas, Remisiones, OC, Inspecciones), generación/revocación de tokens desde admin, responsive', t:['Entity','API','Page','PermisoGate','Responsive','Portal Público'] },
+  { n:'Horómetro', cat:'CMMS', s:'done', d:'Captura horas de funcionamiento: validación lectura >= anterior, promedio diario ≤20h, actualiza activo.horometro, histórico por equipo, flujo Cliente→Equipo→Lectura', t:['Entity','API','Page','Filtros','PermisoGate','Responsive'] },
+  { n:'Inspección 360°', cat:'CMMS', s:'done', d:'Formato inspección completa: 8 categorías, ~44 puntos, calificación automática, estados borrador→completada→reportada→cotizada→en_ot, conversión a cotización/OT, PDF export', t:['Entity','API','Page','PermisoGate','PDF','Responsive'] },
+  { n:'Matriz Programación PM', cat:'CMMS', s:'done', d:'Dashboard PM tipo APEIRON: KPIs, filtros horizonte (1sem→1año), tabla equipos con estado (OK/Programar/Parada Urgente/Vencido), promedio diario, próximo mantenimiento', t:['Entity','API','Page','Filtros','PermisoGate','Responsive'] },
+  { n:'Caracterización Equipos', cat:'CMMS', s:'done', d:'Ficha Técnica en detalle de Activo: specs por tipo equipo (volteadora, excavadora, etc.), JSONB editable, tabs OTs/PM/Horómetro/Inspecciones por equipo', t:['Entity','API','Page','PermisoGate','Responsive'] },
+  { n:'Contabilidad (PUC)', cat:'ERP', s:'done', d:'Plan de cuentas NIIF, asientos, auto-contabilización, balance, libro mayor, sticky header', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Balance de Prueba', cat:'ERP', s:'done', d:'Saldos por cuenta, verificación de cuadre, sticky header', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Facturación Electrónica', cat:'ERP', s:'done', d:'CUFE SHA-384, XML UBL 2.1, DIAN (modo pruebas), 1,601 facturas migradas, exportar PDF', t:['Entity','API','Page','Sticky','PermisoGate','PDF','Migración'] },
+  { n:'Cartera', cat:'ERP', s:'done', d:'CxC, edad de cartera, recaudos, auto-contabilización, sticky header', t:['Entity','API','Page','Filtros','Sticky','PermisoGate'] },
+  { n:'Compras', cat:'ERP', s:'done', d:'Órdenes de compra a proveedores, recepción, sticky header', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Tesorería', cat:'ERP', s:'done', d:'Cuentas bancarias (cards), movimientos, resumen, PermisoGate en crear cuenta', t:['Entity','API','Page','PermisoGate'] },
+  { n:'Conciliación Bancaria', cat:'ERP', s:'done', d:'Estado por cuenta, conciliación masiva, sticky header', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Nómina', cat:'ERP', s:'done', d:'Empleados, liquidación quincenal, reglas colombianas (salud 4%, pensión 4%), sticky en 3 tablas', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Activos Fijos (NIIF)', cat:'ERP', s:'done', d:'Categorías, depreciación línea recta, cuentas PUC, historial, sticky en 3 tablas', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Producción / BOM', cat:'ERP', s:'done', d:'Listas de materiales, costeo automático, órdenes de producción, sticky en 3 tablas', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Punto de Venta', cat:'ERP', s:'done', d:'Ventas POS, cálculo IVA 19%, resumen diario, anulación, sticky header', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Órdenes de Servicio', cat:'ERP', s:'done', d:'Consecutivo por cliente OS-CLI-XXXX, control horas/repuestos, historial, sticky', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Proyectos', cat:'ERP', s:'done', d:'Gestión con tareas, avance automático, presupuesto vs costo real, sticky', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Usuarios', cat:'Admin', s:'done', d:'CRUD usuarios, asignación de roles, PermisoGate en crear/editar, sticky', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Roles y Permisos', cat:'Admin', s:'done', d:'CRUD roles, permisos JSONB por módulo:acción, PermisoGate en crear/editar/eliminar', t:['Entity','API','Page','Sticky','PermisoGate'] },
+  { n:'Configuración DIAN', cat:'Admin', s:'done', d:'Resoluciones, certificado digital, ambiente pruebas/producción, PermisoGate', t:['Page','PermisoGate'] },
+  { n:'Phase 1 — Clientes + Activos + Partes', cat:'Migración', s:'done', d:'~1,060 registros: 109 clientes, 72 activos, 871 productos/repuestos', t:['Completada','commit 60daad9'] },
+  { n:'Phase 2 — Órdenes de Trabajo', cat:'Migración', s:'done', d:'335 OTs migradas desde AppSheet OT_MTO app', t:['Completada','commit 677df5e'] },
+  { n:'Phase 3 — Plan Maestro Backhus PM', cat:'Migración', s:'done', d:'~466 planes PM, 22 modelos Backhus, actualizado a v3 con CARRETES HD', t:['Completada','commits 7c19634, 104d85d'] },
+  { n:'Phase 4 — Cotizaciones + Facturas + Items', cat:'Migración', s:'done', d:'7,498 registros: 1,810 cotizaciones + 1,404 items cotización + 1,601 facturas + 2,683 detalles factura', t:['Completada','commits 153c599, a2b0c54'] },
+  { n:'Phase 5 — Remisiones + OC Clientes', cat:'Migración', s:'done', d:'5,247 registros: 1,768 remisiones + 1,370 OC + 2,109 detalles OC', t:['Completada','commit ed35654'] },
+  { n:'Phase 6 — Registro Horas + Config', cat:'Migración', s:'done', d:'1,062 registros: 949 horas + 33 configuraciones + 13 recargos + 67 compensatorios', t:['Completada','commits e5b69a7, fd25de5'] },
+  { n:'Docker + Docker Compose', cat:'Infra', s:'done', d:'Multi-stage builds, health checks, postgres, backend, frontend, nginx — 5/5 containers', t:['Producción'] },
+  { n:'CI/CD GitHub Actions', cat:'Infra', s:'done', d:'Typecheck + 21 tests unitarios + build en push/PR a main', t:['Producción','Tests'] },
+  { n:'Dominio + SSL', cat:'Infra', s:'done', d:'asm360.com.co en Cloudflare, HTTPS automático', t:['Producción'] },
+  { n:'Servidor Hetzner', cat:'Infra', s:'done', d:'CPX11, 2 vCPU, 2 GB RAM, 40 GB SSD, Ashburn VA', t:['Producción'] },
+  { n:'Diseño Responsive', cat:'Infra', s:'done', d:'41 páginas adaptadas para móvil y tablet', t:['Completado','41/41'] },
+  { n:'RBAC + PermisoGate', cat:'Infra', s:'done', d:'40 de 41 páginas protegidas (dashboard excluido por diseño). Soporta ver/crear/editar/eliminar.', t:['Completado','40/41'] },
+  { n:'Sticky Headers', cat:'Infra', s:'done', d:'38 de 41 páginas con tablas tienen headers fijos', t:['Completado','38/41'] },
+  { n:'PWA + Health Check', cat:'Infra', s:'done', d:'Manifest instalable, iconos SVG+PNG, GET /api/health', t:['Producción'] },
+];
+
+const PENDING = [
+  { p:'done', t:'Documentos Bidireccionales Clientes \u2194 Proveedores', d:'\u2705 COMPLETADO \u2014 proveedor_id + tipo_documento (venta/compra) en cotizaciones, remisiones y facturas. Frontend tabs Todos/Clientes/Proveedores. commit 831c3f1' },
+  { p:'done', t:'Portal del Cliente \u2014 Acceso Externo Real', d:'\u2705 COMPLETADO \u2014 Portal p\u00fablico en /portal con acceso por token \u00fanico. 7 tabs de documentos, responsive. commit 85f7f63' },
+  { p:'done', t:'Caracterizaci\u00f3n y Tipolog\u00eda de Equipos', d:'\u2705 COMPLETADO \u2014 Ficha T\u00e9cnica integrada en detalle de Activo, 6 tabs, specs por tipo equipo, filtros API. commit b030d4f' },
+  { p:'done', t:'Cotizaciones \u2014 Items y Valores Reales', d:'\u2705 COMPLETADO \u2014 1,404 items migrados con cantidades y precios originales del AppSheet. Rec\u00e1lculo autom\u00e1tico: 667 cotizaciones con valor > 0, $8,037M COP total. commit a2b0c54' },
+  { p:'done', t:'Tests Automatizados + CI', d:'\u2705 COMPLETADO \u2014 21 tests unitarios. Jest + ts-jest + GitHub Actions CI. commit 2ecb89b' },
+  { p:'done', t:'Filtros Avanzados + PDF Export + Sticky Headers', d:'\u2705 COMPLETADO \u2014 Filtros en 29/29 p\u00e1ginas, PDF en 7 m\u00f3dulos, sticky headers en 38/41 tablas, PermisoGate en 40/41 p\u00e1ginas.' },
+  { p:'done', t:'Fix Producci\u00f3n \u2014 Esquema DB', d:'\u2705 COMPLETADO \u2014 SQL migration para tablas y columnas faltantes (synchronize:false en prod). 8 verificaciones pasadas. commit 96400e5' },
+  { p:'high', t:'Certificaci\u00f3n DIAN \u2014 Modo Producci\u00f3n', d:'\u23f3 PENDIENTE \u2014 Facturaci\u00f3n electr\u00f3nica en modo pruebas (ProfileExecutionID=2). Requiere tr\u00e1mite formal de habilitaci\u00f3n ante la DIAN. Sujeto a validaci\u00f3n con el cliente.' },
+  { p:'med', t:'M\u00f3dulo de Aprendizaje para T\u00e9cnicos', d:'\u23f3 PENDIENTE \u2014 Documentaci\u00f3n t\u00e9cnica, cat\u00e1logos de partes, manuales de servicio por equipo. Requerimiento levantado en reuni\u00f3n inicial.' },
+  { p:'med', t:'Notificaciones y Alertas', d:'\u23f3 PENDIENTE \u2014 Alertas de PM vencido, OT pendiente, factura por vencer. Email/push notifications.' },
+  { p:'low', t:'Backups Autom\u00e1ticos Programados', d:'\u23f3 PENDIENTE \u2014 Estrategia de backup automatizado diario de PostgreSQL con retenci\u00f3n y restauraci\u00f3n.' },
+  { p:'low', t:'Import/Export Masivo CSV/Excel', d:'\u23f3 PENDIENTE \u2014 Carga y descarga masiva de datos en formatos CSV y Excel para todos los m\u00f3dulos.' },
+];
+
+const cats = ['Todo','CMMS','ERP','Admin','Migración','Infra'];
+let active = 'Todo';
+
+function render() {
+  const items = active === 'Todo' ? M : M.filter(m => m.cat === active);
+  const done = M.filter(m => m.s === 'done').length;
+  const partial = M.filter(m => m.s === 'partial').length;
+  const pending = M.filter(m => m.s === 'pending').length;
+  const total = M.length;
+  const pct = Math.round((done + partial * 0.5) / total * 100);
+
+  document.getElementById('stats').innerHTML = `
+    <div class="stat">
+      <div class="stat-label">Progreso</div>
+      <div class="stat-value" style="color:var(--accent)">${pct}%</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:var(--accent)"></div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Completados</div>
+      <div class="stat-value" style="color:var(--green)">${done}</div>
+      <div class="stat-sub">de ${total} módulos</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Parciales</div>
+      <div class="stat-value" style="color:var(--amber)">${partial}</div>
+      <div class="stat-sub">${partial} en progreso</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Pendientes</div>
+      <div class="stat-value" style="color:var(--red)">${pending}</div>
+      <div class="stat-sub">${pending} por iniciar</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Migrados</div>
+      <div class="stat-value" style="color:var(--purple)">15,668</div>
+      <div class="stat-sub">6/6 phases + fix items</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Entidades</div>
+      <div class="stat-value">31</div>
+      <div class="stat-sub">34 controllers</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Páginas</div>
+      <div class="stat-value">44</div>
+      <div class="stat-sub">36 en sidebar</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">PermisoGate</div>
+      <div class="stat-value" style="color:var(--green)">28</div>
+      <div class="stat-sub">de 29 páginas</div>
+    </div>
+  `;
+
+  document.getElementById('tabs').innerHTML = cats.map(c => {
+    const cnt = c === 'Todo' ? M.length : M.filter(m => m.cat === c).length;
+    return '<button class="tab '+(c===active?'active':'')+'" onclick="active=\''+c+'\';render()">'+c+'<span class="count">'+cnt+'</span></button>';
+  }).join('');
+
+  const groups = {};
+  items.forEach(m => { (groups[m.cat] = groups[m.cat] || []).push(m); });
+
+  let html = '';
+  for (const [cat, list] of Object.entries(groups)) {
+    if (active === 'Todo') html += '<div class="phase-section"><div class="phase-title">'+cat+' ('+list.length+')</div></div>';
+    list.forEach(m => {
+      const dot = m.s === 'done' ? 'dot-done' : m.s === 'partial' ? 'dot-partial' : 'dot-pending';
+      const statusText = m.s === 'done' ? '100%' : m.s === 'partial' ? '~50%' : '0%';
+      const statusColor = m.s === 'done' ? 'var(--green)' : m.s === 'partial' ? 'var(--amber)' : 'var(--red)';
+      html += '<div class="module"><div class="status-dot '+dot+'"></div><div class="module-info"><div class="module-name">'+m.n+'</div><div class="module-desc">'+m.d+'</div><div class="module-tags">'+m.t.map(function(tag) {
+        var cls = tag==='Migración'?'tag-cyan':tag==='PermisoGate'?'tag-info':m.s==='done'?'tag-done':m.s==='partial'?'tag-partial':'tag-pending';
+        return '<span class="tag '+cls+'">'+tag+'</span>';
+      }).join('')+'</div></div><div class="module-status" style="color:'+statusColor+'">'+statusText+'</div></div>';
+    });
+  }
+  document.getElementById('modules').innerHTML = html;
+
+  document.getElementById('pending').innerHTML = PENDING.map(function(p) {
+    var cls = p.p==='high'?'prio-high':p.p==='med'?'prio-med':p.p==='done'?'tag-done':'prio-low';
+    var label = p.p==='high'?'ALTA':p.p==='med'?'MEDIA':p.p==='done'?'HECHO':'BAJA';
+    return '<li><span class="prio '+cls+'">'+label+'</span><div><strong>'+p.t+'</strong><br><span style="color:var(--text-muted)">'+p.d+'</span></div></li>';
+  }).join('');
+}
+
+render();
+</script>
+</body>
+</html>
