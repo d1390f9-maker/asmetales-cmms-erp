@@ -11,7 +11,9 @@ export class DetalleLineaDto {
 }
 
 export class CreateCotizacionDto {
-  @ApiProperty() @IsUUID() cliente_id: string;
+  @ApiProperty({ required: false }) @IsUUID() @IsOptional() cliente_id?: string;
+  @ApiProperty({ required: false }) @IsUUID() @IsOptional() proveedor_id?: string;
+  @ApiProperty({ required: false, default: 'venta' }) @IsString() @IsOptional() tipo_documento?: string;
   @ApiProperty() @IsDateString() fecha: string;
   @ApiProperty({ required: false }) @IsDateString() @IsOptional() vigencia?: string;
   @ApiProperty({ required: false }) @IsString() @IsOptional() condiciones?: string;

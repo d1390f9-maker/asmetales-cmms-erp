@@ -1,5 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 import { Empresa } from '../empresas/empresa.entity';
+import { Proveedor } from '../proveedores/proveedor.entity';
 
 @Entity('facturas')
 export class Factura {
@@ -24,8 +25,14 @@ export class Factura {
   @Column({ type: 'date' })
   fecha_vencimiento: Date;
 
-  @Column('uuid')
+  @Column('uuid', { nullable: true })
   cliente_id: string;
+
+  @Column('uuid', { nullable: true })
+  proveedor_id: string;
+
+  @Column({ length: 20, default: 'venta' })
+  tipo_documento: string;
 
   @Column({ length: 300, nullable: true })
   descripcion: string;
@@ -90,6 +97,10 @@ export class Factura {
   @ManyToOne(() => Empresa, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'empresa_id' })
   empresa: Empresa;
+
+  @ManyToOne(() => Proveedor, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({ name: 'proveedor_id' })
+  proveedor: Proveedor;
 }
 
 @Entity('detalle_facturas')

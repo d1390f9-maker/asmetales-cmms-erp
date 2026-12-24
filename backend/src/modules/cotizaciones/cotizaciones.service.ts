@@ -11,12 +11,15 @@ export class CotizacionesService {
     @InjectRepository(DetalleCotizacion) private readonly detRepo: Repository<DetalleCotizacion>,
   ) {}
 
-  findAll(empresaId: string) {
-    return this.cotRepo.find({ where: { empresa_id: empresaId }, relations: ['cliente'], order: { created_at: 'DESC' } });
+  findAll(empresaId: string, tipoDocumento?: string, proveedorId?: string) {
+    const where: any = { empresa_id: empresaId };
+    if (tipoDocumento) where.tipo_documento = tipoDocumento;
+    if (proveedorId) where.proveedor_id = proveedorId;
+    return this.cotRepo.find({ where, relations: ['cliente', 'proveedor'], order: { created_at: 'DESC' } });
   }
 
   async findOne(id: string, empresaId: string) {
-    const c = await this.cotRepo.findOne({ where: { id, empresa_id: empresaId }, relations: ['cliente'] });
+    const c = await this.cotRepo.findOne({ where: { id, empresa_id: empresaId }, relations: ['cliente', 'proveedor'] });
     if (!c) throw new NotFoundException('Cotización no encontrada');
     return c;
   }

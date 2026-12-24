@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
 import { Empresa } from '../empresas/empresa.entity';
 import { Cliente } from '../clientes/cliente.entity';
+import { Proveedor } from '../proveedores/proveedor.entity';
 
 @Entity('remisiones')
 export class Remision {
@@ -13,8 +14,14 @@ export class Remision {
   @Column({ length: 50 })
   consecutivo: string;
 
-  @Column('uuid')
+  @Column('uuid', { nullable: true })
   cliente_id: string;
+
+  @Column('uuid', { nullable: true })
+  proveedor_id: string;
+
+  @Column({ length: 20, default: 'venta' })
+  tipo_documento: string;
 
   @Column({ type: 'date' })
   fecha: Date;
@@ -47,7 +54,11 @@ export class Remision {
   @JoinColumn({ name: 'empresa_id' })
   empresa: Empresa;
 
-  @ManyToOne(() => Cliente, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Cliente, { onDelete: 'CASCADE', nullable: true })
   @JoinColumn({ name: 'cliente_id' })
   cliente: Cliente;
+
+  @ManyToOne(() => Proveedor, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({ name: 'proveedor_id' })
+  proveedor: Proveedor;
 }

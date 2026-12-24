@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, Req, Res, UseGuards, Header } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Query, Req, Res, UseGuards, Header } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { FacturacionService } from './facturacion.service';
@@ -17,8 +17,8 @@ export class FacturacionController {
   ) {}
 
   @Get('facturas')
-  findAll(@Req() req: any) {
-    return this.service.findAllFacturas(req.user.empresa_id);
+  findAll(@Req() req: any, @Query('tipo_documento') tipo?: string) {
+    return this.service.findAllFacturas(req.user.empresa_id, tipo);
   }
 
   @Get('facturas/:id')

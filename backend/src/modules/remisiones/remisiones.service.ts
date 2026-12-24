@@ -8,12 +8,14 @@ import { CreateRemisionDto, UpdateRemisionDto } from './dto/create-remision.dto'
 export class RemisionesService {
   constructor(@InjectRepository(Remision) private readonly repo: Repository<Remision>) {}
 
-  findAll(empresaId: string) {
-    return this.repo.find({ where: { empresa_id: empresaId }, relations: ['cliente'], order: { fecha: 'DESC' } });
+  findAll(empresaId: string, tipoDocumento?: string) {
+    const where: any = { empresa_id: empresaId };
+    if (tipoDocumento) where.tipo_documento = tipoDocumento;
+    return this.repo.find({ where, relations: ['cliente', 'proveedor'], order: { fecha: 'DESC' } });
   }
 
   async findOne(id: string, empresaId: string) {
-    const r = await this.repo.findOne({ where: { id, empresa_id: empresaId }, relations: ['cliente'] });
+    const r = await this.repo.findOne({ where: { id, empresa_id: empresaId }, relations: ['cliente', 'proveedor'] });
     if (!r) throw new NotFoundException('Remisión no encontrada');
     return r;
   }

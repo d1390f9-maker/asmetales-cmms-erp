@@ -2,9 +2,20 @@ import { IsString, IsOptional, IsNumber, IsUUID, IsIn, IsInt, Min } from 'class-
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateFacturaDto {
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsUUID()
-  cliente_id: string;
+  cliente_id?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  proveedor_id?: string;
+
+  @ApiPropertyOptional({ default: 'venta' })
+  @IsOptional()
+  @IsString()
+  tipo_documento?: string;
 
   @ApiProperty({ enum: ['venta', 'exportacion'] })
   @IsIn(['venta', 'exportacion'])

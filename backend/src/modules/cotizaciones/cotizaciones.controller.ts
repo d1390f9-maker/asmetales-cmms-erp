@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Param, Body, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Put, Param, Body, Query, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
@@ -12,7 +12,7 @@ export class CotizacionesController {
   constructor(private readonly service: CotizacionesService) {}
 
   @Get() @ApiOperation({ summary: 'Listar cotizaciones' })
-  findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
+  findAll(@CurrentUser('empresa_id') eid: string, @Query('tipo_documento') tipo?: string, @Query('proveedor_id') provId?: string) { return this.service.findAll(eid, tipo, provId); }
 
   @Get(':id') @ApiOperation({ summary: 'Obtener cotización' })
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }

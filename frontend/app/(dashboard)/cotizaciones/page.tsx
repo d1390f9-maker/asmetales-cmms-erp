@@ -9,7 +9,10 @@ interface Cotizacion {
   id: string;
   consecutivo: string;
   cliente_id: string;
+  proveedor_id?: string;
+  tipo_documento: string;
   cliente?: { id: string; nombre: string; nit: string };
+  proveedor?: { id: string; nombre: string; nit: string };
   fecha: string;
   vigencia: string;
   estado: string;
@@ -20,6 +23,8 @@ interface Cotizacion {
   observaciones: string | null;
   vendedor: string | null;
 }
+
+interface Proveedor { id: string; nombre: string; nit: string }
 
 interface DetalleLine {
   id?: string;
@@ -50,9 +55,11 @@ function formatCOP(n: number) {
 export default function CotizacionesPage() {
   const [cotizaciones, setCotizaciones] = useState<Cotizacion[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [proveedores, setProveedores] = useState<Proveedor[]>([]);
   const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [tabTipo, setTabTipo] = useState<string>('');
   const [showModal, setShowModal] = useState(false);
   const [showDetalle, setShowDetalle] = useState<string | null>(null);
   const [detalleLineas, setDetalleLineas] = useState<DetalleLine[]>([]);
@@ -60,7 +67,7 @@ export default function CotizacionesPage() {
   const [error, setError] = useState('');
 
   const [form, setForm] = useState({
-    cliente_id: '', fecha: '', vigencia: '', condiciones: '', observaciones: '', vendedor: '',
+    cliente_id: '', proveedor_id: '', tipo_documento: 'venta', fecha: '', vigencia: '', condiciones: '', observaciones: '', vendedor: '',
   });
   const [lineas, setLineas] = useState<DetalleLine[]>([
     { descripcion: '', cantidad: 1, precio_unitario: 0, iva_pct: 19 },

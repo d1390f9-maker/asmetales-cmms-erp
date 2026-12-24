@@ -6,11 +6,12 @@ import { FacturacionController } from './facturacion.controller';
 import { DianElectronicaService } from './dian-electronica.service';
 import { Empresa } from '../empresas/empresa.entity';
 import { Cliente } from '../clientes/cliente.entity';
+import { Proveedor } from '../proveedores/proveedor.entity';
 import { ContabilidadModule } from '../contabilidad/contabilidad.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Factura, DetalleFactura, ResolucionDian, Empresa, Cliente]),
+    TypeOrmModule.forFeature([Factura, DetalleFactura, ResolucionDian, Empresa, Cliente, Proveedor]),
     ContabilidadModule,
   ],
   controllers: [FacturacionController],
