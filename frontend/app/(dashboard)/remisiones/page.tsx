@@ -9,7 +9,9 @@ const fdate = (d: string | null) => d ? new Date(d).toLocaleDateString('es-CO') 
 
 interface Remision {
   id: string; consecutivo: string; fecha: string; fecha_entrega: string | null;
-  cliente?: { id: string; nombre: string }; observaciones: string | null;
+  tipo_documento: string;
+  cliente?: { id: string; nombre: string }; proveedor?: { id: string; nombre: string };
+  observaciones: string | null;
   guia_transporte: string | null; proveedor_transporte: string | null;
 }
 
@@ -17,13 +19,19 @@ export default function RemisionesPage() {
   const [data, setData] = useState<Remision[]>([]);
   const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
+  const [tabTipo, setTabTipo] = useState<string>('');
   const [filters, setFilters] = useState({ consecutivo: '', cliente: '', guia: '', desde: '', hasta: '' });
 
-  useEffect(() => { api.get('/remisiones').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false)); }, []);
+  useEffect(() => {
+    setLoading(true);
+    const params = tabTipo ? `?tipo_documento=${tabTipo}` : '';
+    api.get(`/remisiones${params}`).then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
+  }, [tabTipo]);
 
   const filtered = useMemo(() => data.filter(r => {
     if (filters.consecutivo && !r.consecutivo.toLowerCase().includes(filters.consecutivo.toLowerCase())) return false;
-    if (filters.cliente && !r.cliente?.nombre.toLowerCase().includes(filters.cliente.toLowerCase())) return false;
+    const contraparte = r.tipo_documento === 'compra' ? r.proveedor?.nombre : r.cliente?.nombre;
+    if (filters.cliente && !(contraparte || '').toLowerCase().includes(filters.cliente.toLowerCase())) return false;
     if (filters.guia && !(r.guia_transporte || '').toLowerCase().includes(filters.guia.toLowerCase())) return false;
     if (filters.desde && r.fecha < filters.desde) return false;
     if (filters.hasta && r.fecha > filters.hasta) return false;
@@ -47,7 +55,7 @@ export default function RemisionesPage() {
     autoTable(doc, {
       startY: y, margin: { left: m, right: m },
       body: [
-        ['Consecutivo', rem.consecutivo], ['Cliente', rem.cliente?.nombre || '-'],
+        ['Consecutivo', rem.consecutivo], ['Tipo', rem.tipo_documento === 'compra' ? 'Compra (Proveedor)' : 'Venta (Cliente)'], [rem.tipo_documento === 'compra' ? 'Proveedor' : 'Cliente', rem.tipo_documento === 'compra' ? rem.proveedor?.nombre || '-' : rem.cliente?.nombre || '-'],
         ['Fecha', fdate(rem.fecha)], ['Fecha Entrega', fdate(rem.fecha_entrega)],
         ['Guía Transporte', rem.guia_transporte || '-'], ['Proveedor Transporte', rem.proveedor_transporte || '-'],
         ['Observaciones', rem.observaciones || '-'],
@@ -63,7 +71,16 @@ export default function RemisionesPage() {
   return (
     <div>
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Remisiones</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Remisiones</h1>
+          <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs">
+            {[{ label: 'Todos', value: '' }, { label: 'Clientes', value: 'venta' }, { label: 'Proveedores', value: 'compra' }].map(t => (
+              <button key={t.value} onClick={() => setTabTipo(t.value)} className={`px-3 py-1.5 font-medium transition-colors ${tabTipo === t.value ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="flex gap-2">
           <button onClick={() => setShowFilters(!showFilters)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50">
             {showFilters ? 'Ocultar filtros' : 'Filtros'}
@@ -87,7 +104,8 @@ export default function RemisionesPage() {
           <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
             <tr className="text-left text-slate-500 text-xs uppercase">
               <th className="px-4 py-3">Consecutivo</th>
-              <th className="px-4 py-3">Cliente</th>
+              <th className="px-4 py-3">Tipo</th>
+              <th className="px-4 py-3">Cliente / Proveedor</th>
               <th className="px-4 py-3">Fecha</th>
               <th className="px-4 py-3">Fecha Entrega</th>
               <th className="px-4 py-3">Guía Transporte</th>
@@ -96,13 +114,18 @@ export default function RemisionesPage() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {loading ? (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">Cargando...</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-slate-400">Cargando...</td></tr>
             ) : filtered.length === 0 ? (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">Sin remisiones</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-slate-400">Sin remisiones</td></tr>
             ) : filtered.map(r => (
               <tr key={r.id} className="hover:bg-slate-50">
                 <td className="px-4 py-2 font-medium text-blue-700">{r.consecutivo}</td>
-                <td className="px-4 py-2">{r.cliente?.nombre || '-'}</td>
+                <td className="px-4 py-2">
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${r.tipo_documento === 'compra' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                    {r.tipo_documento === 'compra' ? 'Compra' : 'Venta'}
+                  </span>
+                </td>
+                <td className="px-4 py-2">{r.tipo_documento === 'compra' ? r.proveedor?.nombre || '-' : r.cliente?.nombre || '-'}</td>
                 <td className="px-4 py-2">{fdate(r.fecha)}</td>
                 <td className="px-4 py-2">{fdate(r.fecha_entrega)}</td>
                 <td className="px-4 py-2">{r.guia_transporte || '-'}</td>

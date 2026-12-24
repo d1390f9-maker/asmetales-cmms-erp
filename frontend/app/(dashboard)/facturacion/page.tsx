@@ -8,6 +8,7 @@ interface Factura {
   id: string;
   consecutivo: string;
   tipo: string;
+  tipo_documento: string;
   fecha: string;
   fecha_vencimiento: string;
   subtotal: number;
@@ -19,11 +20,18 @@ interface Factura {
   estado_dian: string | null;
   cufe: string | null;
   descripcion?: string;
+  proveedor?: { id: string; nombre: string; nit: string };
 }
 
 interface Cliente {
   id: string;
   nombre: string;
+}
+
+interface Proveedor {
+  id: string;
+  nombre: string;
+  nit: string;
 }
 
 const estadoColor: Record<string, string> = {
@@ -43,13 +51,15 @@ const API = process.env.NEXT_PUBLIC_API_URL;
 export default function FacturacionPage() {
   const [facturas, setFacturas] = useState<Factura[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [proveedores, setProveedores] = useState<Proveedor[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [tabTipo, setTabTipo] = useState<string>('');
   const [form, setForm] = useState({
-    tipo: 'venta', fecha: '', dias_credito: 30,
-    cliente_id: '', descripcion: '', subtotal: 0, iva_pct: 19, retefuente_pct: 4,
+    tipo: 'venta', tipo_documento: 'venta', fecha: '', dias_credito: 30,
+    cliente_id: '', proveedor_id: '', descripcion: '', subtotal: 0, iva_pct: 19, retefuente_pct: 4,
     reteiva_pct: 15, reteica_pct: 0, forma_pago: 'crédito',
   });
 
@@ -63,14 +73,17 @@ export default function FacturacionPage() {
     if (!token) return;
     setLoading(true);
     const h = { Authorization: `Bearer ${token}` };
+    const tipoParam = tabTipo ? `?tipo_documento=${tabTipo}` : '';
     Promise.all([
-      fetch(`${API}/facturacion/facturas`, { headers: h }).then(r => r.json()),
+      fetch(`${API}/facturacion/facturas${tipoParam}`, { headers: h }).then(r => r.json()),
       fetch(`${API}/clientes`, { headers: h }).then(r => r.json()),
-    ]).then(([fData, cData]) => {
+      fetch(`${API}/proveedores`, { headers: h }).then(r => r.json()).catch(() => []),
+    ]).then(([fData, cData, pData]) => {
       setFacturas(Array.isArray(fData) ? fData : []);
       setClientes(Array.isArray(cData) ? cData : []);
+      setProveedores(Array.isArray(pData) ? pData : []);
     }).catch(() => {}).finally(() => setLoading(false));
-  }, [token]);
+  }, [token, tabTipo]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -92,8 +105,11 @@ export default function FacturacionPage() {
     setSaving(true);
     setError('');
     try {
+      const payload: any = { ...form };
+      if (form.tipo_documento === 'compra') { delete payload.cliente_id; }
+      else { delete payload.proveedor_id; }
       const body = {
-        ...form,
+        ...payload,
         fecha_vencimiento: fechaVencimiento,
         iva, retefuente, reteiva, reteica, total, saldo: total,
         consecutivo: `FV-${String(facturas.length + 1).padStart(3, '0')}`,
@@ -211,8 +227,17 @@ export default function FacturacionPage() {
       </div>
 
       <div className="rounded-xl border bg-white shadow-sm">
-        <div className="border-b px-6 py-4">
-          <h2 className="font-semibold text-slate-900">Facturas de Venta</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
+          <div className="flex items-center gap-3">
+            <h2 className="font-semibold text-slate-900">Facturas</h2>
+            <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs">
+              {[{ label: 'Todos', value: '' }, { label: 'Ventas', value: 'venta' }, { label: 'Compras', value: 'compra' }].map(t => (
+                <button key={t.value} onClick={() => setTabTipo(t.value)} className={`px-3 py-1.5 font-medium transition-colors ${tabTipo === t.value ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
         {loading ? (
           <div className="p-8 text-center text-slate-500">Cargando facturas...</div>
@@ -228,6 +253,7 @@ export default function FacturacionPage() {
               <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-6 py-3 bg-slate-50">No.</th>
+                  <th className="px-6 py-3 bg-slate-50">Dir.</th>
                   <th className="px-6 py-3 bg-slate-50">Tipo</th>
                   <th className="px-6 py-3 bg-slate-50">Fecha</th>
                   <th className="px-6 py-3 bg-slate-50">Vencimiento</th>
@@ -243,6 +269,11 @@ export default function FacturacionPage() {
                 {facturas.map((f) => (
                   <tr key={f.id} className="hover:bg-slate-50">
                     <td className="px-6 py-3 font-mono text-xs font-medium">{f.consecutivo}</td>
+                    <td className="px-6 py-3">
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${f.tipo_documento === 'compra' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                        {f.tipo_documento === 'compra' ? 'Compra' : 'Venta'}
+                      </span>
+                    </td>
                     <td className="px-6 py-3 capitalize">{f.tipo}</td>
                     <td className="px-6 py-3">{new Date(f.fecha).toLocaleDateString('es-CO')}</td>
                     <td className="px-6 py-3">{new Date(f.fecha_vencimiento).toLocaleDateString('es-CO')}</td>
@@ -297,14 +328,34 @@ export default function FacturacionPage() {
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
             </div>
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div className="mb-3">
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">Dirección del Documento</label>
+                <div className="flex rounded-lg border border-slate-200 overflow-hidden text-sm w-fit">
+                  <button type="button" onClick={() => setForm({...form, tipo_documento: 'venta', proveedor_id: ''})} className={`px-4 py-2 font-medium transition-colors ${form.tipo_documento === 'venta' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>Venta (Cliente)</button>
+                  <button type="button" onClick={() => setForm({...form, tipo_documento: 'compra', cliente_id: ''})} className={`px-4 py-2 font-medium transition-colors ${form.tipo_documento === 'compra' ? 'bg-purple-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>Compra (Proveedor)</button>
+                </div>
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Cliente</label>
-                  <select required value={form.cliente_id} onChange={e => setForm({...form, cliente_id: e.target.value})}
-                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                    <option value="">Seleccionar cliente...</option>
-                    {clientes.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-                  </select>
+                  {form.tipo_documento === 'venta' ? (
+                    <>
+                      <label className="mb-1 block text-xs font-medium text-slate-700">Cliente</label>
+                      <select required value={form.cliente_id} onChange={e => setForm({...form, cliente_id: e.target.value})}
+                        className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+                        <option value="">Seleccionar cliente...</option>
+                        {clientes.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                      </select>
+                    </>
+                  ) : (
+                    <>
+                      <label className="mb-1 block text-xs font-medium text-slate-700">Proveedor</label>
+                      <select required value={form.proveedor_id} onChange={e => setForm({...form, proveedor_id: e.target.value})}
+                        className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+                        <option value="">Seleccionar proveedor...</option>
+                        {proveedores.map(p => <option key={p.id} value={p.id}>{p.nombre} — {p.nit}</option>)}
+                      </select>
+                    </>
+                  )}
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-700">Tipo</label>

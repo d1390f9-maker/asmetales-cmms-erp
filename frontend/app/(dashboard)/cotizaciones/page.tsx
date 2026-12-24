@@ -196,7 +196,7 @@ export default function CotizacionesPage() {
     doc.text(`Estado: ${c.estado.toUpperCase()}`, pw - m, 23, { align: 'right' });
     let y = 40; doc.setTextColor(0);
     autoTable(doc, { startY: y, margin: { left: m, right: m },
-      body: [['Consecutivo', c.consecutivo], ['Cliente', c.cliente?.nombre || '-'],
+      body: [['Consecutivo', c.consecutivo], ['Tipo', c.tipo_documento === 'compra' ? 'Compra (Proveedor)' : 'Venta (Cliente)'], [c.tipo_documento === 'compra' ? 'Proveedor' : 'Cliente', c.tipo_documento === 'compra' ? c.proveedor?.nombre || '-' : c.cliente?.nombre || '-'],
         ['Fecha', new Date(c.fecha).toLocaleDateString('es-CO')], ['Vigencia', c.vigencia ? new Date(c.vigencia).toLocaleDateString('es-CO') : '-'],
         ['Vendedor', c.vendedor || '-'], ['Subtotal', formatCOP(Number(c.subtotal))], ['IVA', formatCOP(Number(c.iva))], ['Total', formatCOP(Number(c.total))],
         ['Condiciones', c.condiciones || '-'], ['Observaciones', c.observaciones || '-']],
@@ -483,7 +483,7 @@ export default function CotizacionesPage() {
             </div>
             <div className="flex justify-end gap-3 border-t px-6 py-4">
               <button onClick={() => setShowModal(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
-              <button onClick={handleSubmit} disabled={saving || !form.cliente_id}
+              <button onClick={handleSubmit} disabled={saving || (form.tipo_documento === 'compra' ? !form.proveedor_id : !form.cliente_id)}
                 className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors">
                 {saving ? 'Guardando...' : 'Crear Cotización'}
               </button>
