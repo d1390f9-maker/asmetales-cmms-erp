@@ -11,63 +11,77 @@ import {
   FileBox, ShoppingBasket, Clock, Gauge, Search, CalendarRange,
   GraduationCap, Bell, Database, Upload,
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
-const adminNav = [
-  { href: '/admin/usuarios', label: 'Usuarios', icon: Users },
-  { href: '/admin/roles', label: 'Roles y Permisos', icon: Shield },
-  { href: '/admin/configuracion-dian', label: 'Config. DIAN', icon: Settings },
-  { href: '/admin/backups', label: 'Backups', icon: Database },
-  { href: '/admin/import-export', label: 'Import/Export', icon: Upload },
+interface NavItem {
+  href: string;
+  label: string;
+  icon: any;
+  modulo: string;
+}
+
+const adminNav: NavItem[] = [
+  { href: '/admin/usuarios', label: 'Usuarios', icon: Users, modulo: 'usuarios' },
+  { href: '/admin/roles', label: 'Roles y Permisos', icon: Shield, modulo: 'roles' },
+  { href: '/admin/configuracion-dian', label: 'Config. DIAN', icon: Settings, modulo: 'config-dian' },
+  { href: '/admin/backups', label: 'Backups', icon: Database, modulo: 'backups' },
+  { href: '/admin/import-export', label: 'Import/Export', icon: Upload, modulo: 'import-export' },
 ];
 
-const cmmsNav = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/activos', label: 'Activos', icon: Cog },
-  { href: '/ordenes-trabajo', label: 'Órdenes de Trabajo', icon: Wrench },
-  { href: '/planes-pm', label: 'Planes PM', icon: CalendarClock },
-  { href: '/clientes', label: 'Clientes', icon: Users },
-  { href: '/inventario', label: 'Inventario', icon: Package },
-  { href: '/kardex', label: 'Kardex', icon: Archive },
-  { href: '/cotizaciones', label: 'Cotizaciones', icon: FileText },
-  { href: '/codigos-servicio', label: 'Códigos de Servicio', icon: Tag },
-  { href: '/presupuesto-pm', label: 'Presupuesto PM', icon: TrendingUp },
-  { href: '/consumo-repuestos', label: 'Consumo Repuestos', icon: History },
-  { href: '/remisiones', label: 'Remisiones', icon: FileBox },
-  { href: '/oc-clientes', label: 'OC Clientes', icon: ShoppingBasket },
-  { href: '/registro-horas', label: 'Registro Horas', icon: Clock },
-  { href: '/inspecciones', label: 'Inspecciones 360°', icon: Search },
-  { href: '/horometro', label: 'Horómetro', icon: Gauge },
-  { href: '/matriz-pm', label: 'Matriz Programación PM', icon: CalendarRange },
-  { href: '/proveedores', label: 'Proveedores', icon: Truck },
-  { href: '/portal-cliente', label: 'Portal Cliente', icon: Users },
-  { href: '/aprendizaje', label: 'Aprendizaje Técnico', icon: GraduationCap },
-  { href: '/notificaciones', label: 'Notificaciones', icon: Bell },
+const cmmsNav: NavItem[] = [
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, modulo: 'dashboard' },
+  { href: '/activos', label: 'Activos', icon: Cog, modulo: 'activos' },
+  { href: '/ordenes-trabajo', label: 'Órdenes de Trabajo', icon: Wrench, modulo: 'ot' },
+  { href: '/planes-pm', label: 'Planes PM', icon: CalendarClock, modulo: 'planes-pm' },
+  { href: '/clientes', label: 'Clientes', icon: Users, modulo: 'clientes' },
+  { href: '/inventario', label: 'Inventario', icon: Package, modulo: 'inventario' },
+  { href: '/kardex', label: 'Kardex', icon: Archive, modulo: 'kardex' },
+  { href: '/cotizaciones', label: 'Cotizaciones', icon: FileText, modulo: 'cotizaciones' },
+  { href: '/codigos-servicio', label: 'Códigos de Servicio', icon: Tag, modulo: 'codigos-servicio' },
+  { href: '/presupuesto-pm', label: 'Presupuesto PM', icon: TrendingUp, modulo: 'presupuesto-pm' },
+  { href: '/consumo-repuestos', label: 'Consumo Repuestos', icon: History, modulo: 'consumo-repuestos' },
+  { href: '/remisiones', label: 'Remisiones', icon: FileBox, modulo: 'remisiones' },
+  { href: '/oc-clientes', label: 'OC Clientes', icon: ShoppingBasket, modulo: 'oc-clientes' },
+  { href: '/registro-horas', label: 'Registro Horas', icon: Clock, modulo: 'registro-horas' },
+  { href: '/inspecciones', label: 'Inspecciones 360°', icon: Search, modulo: 'inspecciones' },
+  { href: '/horometro', label: 'Horómetro', icon: Gauge, modulo: 'horometro' },
+  { href: '/matriz-pm', label: 'Matriz Programación PM', icon: CalendarRange, modulo: 'matriz-pm' },
+  { href: '/proveedores', label: 'Proveedores', icon: Truck, modulo: 'proveedores' },
+  { href: '/portal-cliente', label: 'Portal Cliente', icon: Users, modulo: 'portal-cliente' },
+  { href: '/aprendizaje', label: 'Aprendizaje Técnico', icon: GraduationCap, modulo: 'aprendizaje' },
+  { href: '/notificaciones', label: 'Notificaciones', icon: Bell, modulo: 'notificaciones' },
 ];
 
-const erpNav = [
-  { href: '/contabilidad', label: 'Contabilidad', icon: BookOpen },
-  { href: '/balance-prueba', label: 'Balance de Prueba', icon: Scale },
-  { href: '/facturacion', label: 'Facturación', icon: Receipt },
-  { href: '/cartera', label: 'Cartera', icon: Wallet },
-  { href: '/compras', label: 'Compras', icon: ShoppingCart },
-  { href: '/tesoreria', label: 'Tesorería', icon: Landmark },
-  { href: '/conciliacion', label: 'Conciliación', icon: CheckSquare },
-  { href: '/nomina', label: 'Nómina', icon: UserCheck },
-  { href: '/activos-fijos', label: 'Activos Fijos', icon: Building2 },
-  { href: '/produccion', label: 'Producción/BOM', icon: Factory },
-  { href: '/pos', label: 'Punto de Venta', icon: ShoppingBag },
-  { href: '/ordenes-servicio', label: 'Órdenes de Servicio', icon: ClipboardCheck },
-  { href: '/proyectos', label: 'Proyectos', icon: FolderKanban },
+const erpNav: NavItem[] = [
+  { href: '/contabilidad', label: 'Contabilidad', icon: BookOpen, modulo: 'contabilidad' },
+  { href: '/balance-prueba', label: 'Balance de Prueba', icon: Scale, modulo: 'contabilidad' },
+  { href: '/facturacion', label: 'Facturación', icon: Receipt, modulo: 'facturacion' },
+  { href: '/cartera', label: 'Cartera', icon: Wallet, modulo: 'cartera' },
+  { href: '/compras', label: 'Compras', icon: ShoppingCart, modulo: 'compras' },
+  { href: '/tesoreria', label: 'Tesorería', icon: Landmark, modulo: 'tesoreria' },
+  { href: '/conciliacion', label: 'Conciliación', icon: CheckSquare, modulo: 'tesoreria' },
+  { href: '/nomina', label: 'Nómina', icon: UserCheck, modulo: 'nomina' },
+  { href: '/activos-fijos', label: 'Activos Fijos', icon: Building2, modulo: 'activos-fijos' },
+  { href: '/produccion', label: 'Producción/BOM', icon: Factory, modulo: 'produccion' },
+  { href: '/pos', label: 'Punto de Venta', icon: ShoppingBag, modulo: 'pos' },
+  { href: '/ordenes-servicio', label: 'Órdenes de Servicio', icon: ClipboardCheck, modulo: 'ordenes-servicio' },
+  { href: '/proyectos', label: 'Proyectos', icon: FolderKanban, modulo: 'proyectos' },
 ];
+
+function filterByPermisos(items: NavItem[], permisos: string[], isSuperAdmin: boolean): NavItem[] {
+  if (isSuperAdmin) return items;
+  if (permisos.length === 0) return items;
+  return items.filter(item => permisos.includes(`${item.modulo}:ver`));
+}
 
 function NavSection({ title, items, pathname, onNavigate, collapsed }: {
   title: string;
-  items: typeof cmmsNav;
+  items: NavItem[];
   pathname: string;
   onNavigate: () => void;
   collapsed: boolean;
 }) {
+  if (items.length === 0) return null;
   return (
     <div>
       <div className={`mb-1 pt-4 text-[10px] font-semibold uppercase tracking-widest text-slate-500 ${collapsed ? 'px-1 text-center' : 'px-3'}`}>
@@ -106,7 +120,11 @@ function NavSection({ title, items, pathname, onNavigate, collapsed }: {
 export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: boolean; onToggleCollapse?: () => void }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [userInfo, setUserInfo] = useState<{ es_super_admin: boolean; permisos: string[]; cliente_id?: string | null; rol?: string }>({
+    es_super_admin: false,
+    permisos: [],
+    cliente_id: null,
+  });
   const isCollapsed = collapsed ?? false;
 
   useEffect(() => {
@@ -114,10 +132,33 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
       const raw = localStorage.getItem('user');
       if (raw) {
         const u = JSON.parse(raw);
-        setIsAdmin(u.es_super_admin === true || u.rol === 'administrador');
+        setUserInfo({
+          es_super_admin: u.es_super_admin === true,
+          permisos: u.permisos || [],
+          cliente_id: u.cliente_id || null,
+          rol: u.rol,
+        });
       }
     } catch {}
   }, []);
+
+  const isAdmin = userInfo.es_super_admin || userInfo.rol === 'administrador';
+  const isCliente = !!userInfo.cliente_id;
+
+  const filteredCmms = useMemo(() =>
+    filterByPermisos(cmmsNav, userInfo.permisos, userInfo.es_super_admin),
+    [userInfo.permisos, userInfo.es_super_admin]
+  );
+
+  const filteredErp = useMemo(() =>
+    filterByPermisos(erpNav, userInfo.permisos, userInfo.es_super_admin),
+    [userInfo.permisos, userInfo.es_super_admin]
+  );
+
+  const filteredAdmin = useMemo(() =>
+    filterByPermisos(adminNav, userInfo.permisos, userInfo.es_super_admin),
+    [userInfo.permisos, userInfo.es_super_admin]
+  );
 
   return (
     <>
@@ -145,19 +186,25 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
           {!isCollapsed && (
             <div className="flex flex-col">
               <span className="text-sm font-bold leading-tight">ASM·360° Suite</span>
-              <span className="text-[10px] text-slate-400">CMMS + ERP</span>
+              <span className="text-[10px] text-slate-400">{isCliente ? 'Portal Cliente' : 'CMMS + ERP'}</span>
             </div>
           )}
         </div>
 
         <nav className={`flex-1 space-y-1 overflow-y-auto py-2 ${isCollapsed ? 'px-1' : 'px-3'}`}>
-          <NavSection title="CMMS" items={cmmsNav} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
-          <div className="my-2 border-t border-slate-700/50" />
-          <NavSection title="ERP" items={erpNav} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
-          {isAdmin && (
+          {filteredCmms.length > 0 && (
+            <NavSection title={isCliente ? 'MI PORTAL' : 'CMMS'} items={filteredCmms} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
+          )}
+          {filteredErp.length > 0 && !isCliente && (
             <>
               <div className="my-2 border-t border-slate-700/50" />
-              <NavSection title="ADMINISTRACIÓN" items={adminNav} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
+              <NavSection title="ERP" items={filteredErp} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
+            </>
+          )}
+          {isAdmin && filteredAdmin.length > 0 && (
+            <>
+              <div className="my-2 border-t border-slate-700/50" />
+              <NavSection title="ADMINISTRACIÓN" items={filteredAdmin} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
             </>
           )}
         </nav>
