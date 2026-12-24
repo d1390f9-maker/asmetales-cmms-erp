@@ -57,6 +57,9 @@ export class Cliente {
   @Column({ type: 'text', nullable: true })
   observaciones: string;
 
+  @Column({ length: 100, nullable: true, unique: true })
+  token_acceso: string;
+
   @Column({ default: true })
   activo: boolean;
 

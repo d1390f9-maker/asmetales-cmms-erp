@@ -25,4 +25,10 @@ export class ClientesController {
 
   @Delete(':id') @ApiOperation({ summary: 'Desactivar cliente' })
   remove(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.remove(id, eid); }
+
+  @Post(':id/generar-token') @ApiOperation({ summary: 'Generar token de acceso portal' })
+  generarToken(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.generarToken(id, eid); }
+
+  @Post(':id/revocar-token') @ApiOperation({ summary: 'Revocar token de acceso portal' })
+  revocarToken(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.revocarToken(id, eid); }
 }

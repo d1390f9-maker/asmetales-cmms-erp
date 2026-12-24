@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { randomBytes } from 'crypto';
 import { Cliente } from './cliente.entity';
 import { CreateClienteDto, UpdateClienteDto } from './dto/create-cliente.dto';
 
@@ -30,5 +31,18 @@ export class ClientesService {
     await this.findOne(id, empresaId);
     await this.repo.update(id, { activo: false });
     return { deleted: true };
+  }
+
+  async generarToken(id: string, empresaId: string) {
+    const cliente = await this.findOne(id, empresaId);
+    const token = randomBytes(32).toString('hex');
+    await this.repo.update(id, { token_acceso: token });
+    return { id: cliente.id, nombre: cliente.nombre, token_acceso: token };
+  }
+
+  async revocarToken(id: string, empresaId: string) {
+    await this.findOne(id, empresaId);
+    await this.repo.update(id, { token_acceso: null as any });
+    return { revocado: true };
   }
 }

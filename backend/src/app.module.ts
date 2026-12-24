@@ -35,6 +35,7 @@ import { HealthModule } from './modules/health/health.module';
 import { HorometroModule } from './modules/horometro/horometro.module';
 import { InspeccionesModule } from './modules/inspecciones/inspecciones.module';
 import { CaracterizacionModule } from './modules/caracterizacion/caracterizacion.module';
+import { PortalClienteModule } from './modules/portal-cliente/portal-cliente.module';
 
 @Module({
   imports: [
@@ -76,6 +77,7 @@ import { CaracterizacionModule } from './modules/caracterizacion/caracterizacion
     OrdenesServicioModule,
     ProyectosModule,
     HealthModule,
+    PortalClienteModule,
   ],
 })
 export class AppModule {}
