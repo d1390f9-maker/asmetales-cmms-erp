@@ -27,7 +27,7 @@ export class NotificacionesService {
     });
   }
 
-  async findAll(empresaId: number, query?: { tipo?: string; leida?: string; limite?: number }) {
+  async findAll(empresaId: string, query?: { tipo?: string; leida?: string; limite?: number }) {
     const where: any = { empresa_id: empresaId };
     if (query?.tipo) where.tipo = query.tipo;
     if (query?.leida === 'true') where.leida = true;
@@ -40,7 +40,7 @@ export class NotificacionesService {
     });
   }
 
-  async getNoLeidas(empresaId: number, usuarioId?: number) {
+  async getNoLeidas(empresaId: string, usuarioId?: number) {
     const where: any = { empresa_id: empresaId, leida: false };
     if (usuarioId) where.usuario_id = usuarioId;
     const count = await this.notiRepo.count({ where });
@@ -52,7 +52,7 @@ export class NotificacionesService {
     return { no_leidas: count, recientes };
   }
 
-  async marcarLeida(id: number, empresaId: number) {
+  async marcarLeida(id: number, empresaId: string) {
     await this.notiRepo.update(
       { id, empresa_id: empresaId },
       { leida: true, leida_en: new Date() },
@@ -60,7 +60,7 @@ export class NotificacionesService {
     return { marcada: true };
   }
 
-  async marcarTodasLeidas(empresaId: number, usuarioId?: number) {
+  async marcarTodasLeidas(empresaId: string, usuarioId?: number) {
     const where: any = { empresa_id: empresaId, leida: false };
     if (usuarioId) where.usuario_id = usuarioId;
     const result = await this.notiRepo.update(where, { leida: true, leida_en: new Date() });
@@ -78,11 +78,11 @@ export class NotificacionesService {
     return saved;
   }
 
-  async getAlertasConfig(empresaId: number) {
+  async getAlertasConfig(empresaId: string) {
     return this.alertaRepo.find({ where: { empresa_id: empresaId } });
   }
 
-  async upsertAlertaConfig(empresaId: number, data: Partial<AlertaConfig>) {
+  async upsertAlertaConfig(empresaId: string, data: Partial<AlertaConfig>) {
     const existing = await this.alertaRepo.findOne({
       where: { empresa_id: empresaId, tipo_alerta: data.tipo_alerta },
     });

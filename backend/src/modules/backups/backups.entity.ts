@@ -6,8 +6,8 @@ export class Backup {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ nullable: true })
-  empresa_id: number;
+  @Column({ type: 'uuid', nullable: true })
+  empresa_id: string;
 
   @Column({ length: 200 })
   nombre: string;
@@ -49,8 +49,8 @@ export class BackupConfig {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ unique: true, nullable: true })
-  empresa_id: number;
+  @Column({ type: 'uuid', unique: true, nullable: true })
+  empresa_id: string;
 
   @Column({ default: true })
   activo: boolean;

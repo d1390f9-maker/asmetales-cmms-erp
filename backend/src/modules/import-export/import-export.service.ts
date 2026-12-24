@@ -111,7 +111,7 @@ export class ImportExportService {
     }));
   }
 
-  async exportarExcel(modulo: string, empresaId: number, res: Response) {
+  async exportarExcel(modulo: string, empresaId: string, res: Response) {
     const config = MODULE_CONFIGS[modulo];
     if (!config) throw new BadRequestException(`Módulo '${modulo}' no soportado para exportación`);
 
@@ -157,7 +157,7 @@ export class ImportExportService {
     res.end();
   }
 
-  async exportarCSV(modulo: string, empresaId: number, res: Response) {
+  async exportarCSV(modulo: string, empresaId: string, res: Response) {
     const config = MODULE_CONFIGS[modulo];
     if (!config) throw new BadRequestException(`Módulo '${modulo}' no soportado`);
 
@@ -184,7 +184,7 @@ export class ImportExportService {
     res.send('\ufeff' + csv);
   }
 
-  async importarExcel(modulo: string, empresaId: number, buffer: any) {
+  async importarExcel(modulo: string, empresaId: string, buffer: any) {
     const config = MODULE_CONFIGS[modulo];
     if (!config) throw new BadRequestException(`Módulo '${modulo}' no soportado`);
 

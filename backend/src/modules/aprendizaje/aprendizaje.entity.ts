@@ -6,8 +6,8 @@ export class DocumentoTecnico {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
-  empresa_id: number;
+  @Column('uuid')
+  empresa_id: string;
 
   @Column({ length: 200 })
   titulo: string;

@@ -21,13 +21,13 @@ export class ImportExportController {
 
   @Get('exportar/:modulo/excel')
   @ApiOperation({ summary: 'Exportar módulo a Excel' })
-  exportarExcel(@Param('modulo') modulo: string, @CurrentUser('empresa_id') eid: number, @Res() res: Response) {
+  exportarExcel(@Param('modulo') modulo: string, @CurrentUser('empresa_id') eid: string, @Res() res: Response) {
     return this.service.exportarExcel(modulo, eid, res);
   }
 
   @Get('exportar/:modulo/csv')
   @ApiOperation({ summary: 'Exportar módulo a CSV' })
-  exportarCSV(@Param('modulo') modulo: string, @CurrentUser('empresa_id') eid: number, @Res() res: Response) {
+  exportarCSV(@Param('modulo') modulo: string, @CurrentUser('empresa_id') eid: string, @Res() res: Response) {
     return this.service.exportarCSV(modulo, eid, res);
   }
 
@@ -45,7 +45,7 @@ export class ImportExportController {
   async importar(
     @Param('modulo') modulo: string,
     @UploadedFile() file: Express.Multer.File,
-    @CurrentUser('empresa_id') eid: number,
+    @CurrentUser('empresa_id') eid: string,
   ) {
     if (!file) throw new BadRequestException('Archivo requerido');
     if (!file.originalname.match(/\.(xlsx|xls)$/i)) {

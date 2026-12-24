@@ -6,8 +6,8 @@ export class Notificacion {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
-  empresa_id: number;
+  @Column('uuid')
+  empresa_id: string;
 
   @Column({ nullable: true })
   usuario_id: number;
@@ -58,8 +58,8 @@ export class AlertaConfig {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
-  empresa_id: number;
+  @Column('uuid')
+  empresa_id: string;
 
   @Column({ length: 50 })
   tipo_alerta: string; // pm_vencido, ot_pendiente, factura_vencer, inventario_bajo

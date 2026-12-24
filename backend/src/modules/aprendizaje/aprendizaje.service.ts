@@ -10,7 +10,7 @@ export class AprendizajeService {
     private repo: Repository<DocumentoTecnico>,
   ) {}
 
-  async findAll(empresaId: number, query?: { tipo?: string; modelo?: string; categoria?: string; buscar?: string }) {
+  async findAll(empresaId: string, query?: { tipo?: string; modelo?: string; categoria?: string; buscar?: string }) {
     const where: FindOptionsWhere<DocumentoTecnico> = { empresa_id: empresaId, activo: true };
     if (query?.tipo) where.tipo = query.tipo;
     if (query?.modelo) where.modelo_equipo = query.modelo;
@@ -29,7 +29,7 @@ export class AprendizajeService {
     return docs;
   }
 
-  async findOne(id: number, empresaId: number) {
+  async findOne(id: number, empresaId: string) {
     return this.repo.findOne({ where: { id, empresa_id: empresaId } });
   }
 
@@ -38,17 +38,17 @@ export class AprendizajeService {
     return this.repo.save(doc);
   }
 
-  async update(id: number, empresaId: number, data: Partial<DocumentoTecnico>) {
+  async update(id: number, empresaId: string, data: Partial<DocumentoTecnico>) {
     await this.repo.update({ id, empresa_id: empresaId }, data);
     return this.findOne(id, empresaId);
   }
 
-  async remove(id: number, empresaId: number) {
+  async remove(id: number, empresaId: string) {
     await this.repo.update({ id, empresa_id: empresaId }, { activo: false });
     return { deleted: true };
   }
 
-  async getStats(empresaId: number) {
+  async getStats(empresaId: string) {
     const total = await this.repo.count({ where: { empresa_id: empresaId, activo: true } });
     const byTipo = await this.repo.createQueryBuilder('d')
       .select('d.tipo', 'tipo')
