@@ -8,7 +8,7 @@ on:
 
 jobs:
   backend:
-    name: Backend Build & Typecheck
+    name: Backend Build, Test & Typecheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +20,8 @@ jobs:
       - run: npm ci
         working-directory: backend
       - run: npx tsc --noEmit
+        working-directory: backend
+      - run: npm test -- --no-cache
         working-directory: backend
       - run: npm run build
         working-directory: backend
