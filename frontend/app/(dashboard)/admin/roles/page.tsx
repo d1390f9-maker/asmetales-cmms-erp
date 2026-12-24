@@ -23,6 +23,7 @@ const CATEGORIAS = [
     color: 'slate',
     modulos: [
       { modulo: 'dashboard', label: 'Dashboard' },
+      { modulo: 'portal-cliente', label: 'Portal Cliente' },
     ],
   },
   {
@@ -32,6 +33,9 @@ const CATEGORIAS = [
       { modulo: 'activos', label: 'Activos' },
       { modulo: 'ot', label: 'Órdenes de Trabajo' },
       { modulo: 'planes-pm', label: 'Planes PM' },
+      { modulo: 'inspecciones', label: 'Inspecciones 360°' },
+      { modulo: 'horometro', label: 'Horómetro' },
+      { modulo: 'matriz-pm', label: 'Matriz Programación PM' },
       { modulo: 'fallas', label: 'Fallas' },
       { modulo: 'codigos-servicio', label: 'Códigos de Servicio' },
     ],
@@ -42,9 +46,11 @@ const CATEGORIAS = [
     modulos: [
       { modulo: 'facturacion', label: 'Facturación' },
       { modulo: 'cotizaciones', label: 'Cotizaciones' },
+      { modulo: 'remisiones', label: 'Remisiones' },
       { modulo: 'pos', label: 'Punto de Venta' },
       { modulo: 'clientes', label: 'Clientes' },
       { modulo: 'ordenes-servicio', label: 'Órdenes de Servicio' },
+      { modulo: 'oc-clientes', label: 'OC Clientes' },
     ],
   },
   {
@@ -55,8 +61,12 @@ const CATEGORIAS = [
       { modulo: 'inventario', label: 'Inventario' },
       { modulo: 'kardex', label: 'Kardex' },
       { modulo: 'compras', label: 'Compras' },
+      { modulo: 'proveedores', label: 'Proveedores' },
       { modulo: 'nomina', label: 'Nómina' },
       { modulo: 'produccion', label: 'Producción/BOM' },
+      { modulo: 'registro-horas', label: 'Registro Horas' },
+      { modulo: 'consumo-repuestos', label: 'Consumo Repuestos' },
+      { modulo: 'presupuesto-pm', label: 'Presupuesto PM' },
     ],
   },
   {
@@ -70,6 +80,16 @@ const CATEGORIAS = [
       { modulo: 'proyectos', label: 'Proyectos' },
     ],
   },
+  {
+    nombre: 'ADMIN',
+    color: 'rose',
+    modulos: [
+      { modulo: 'usuarios', label: 'Usuarios' },
+      { modulo: 'roles', label: 'Roles' },
+      { modulo: 'config-dian', label: 'Configuración DIAN' },
+      { modulo: 'backups', label: 'Backups' },
+    ],
+  },
 ];
 
 const ACCIONES = ['ver', 'crear', 'editar', 'eliminar'] as const;
@@ -81,6 +101,7 @@ const CAT_COLORS: Record<string, { bg: string; text: string; border: string }> =
   orange: { bg: 'bg-orange-50', text: 'text-orange-700', border: 'border-orange-200' },
   emerald: { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' },
   violet: { bg: 'bg-violet-50', text: 'text-violet-700', border: 'border-violet-200' },
+  rose: { bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' },
 };
 
 const COLORS = ['#3b82f6','#06b6d4','#f59e0b','#10b981','#8b5cf6','#f97316','#ec4899','#14b8a6','#6366f1','#ef4444'];
