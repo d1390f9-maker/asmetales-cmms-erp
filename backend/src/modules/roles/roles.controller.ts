@@ -23,7 +23,7 @@ export class RolesController {
   }
 
   @Post() @ApiOperation({ summary: 'Crear rol personalizado' })
-  create(@Body() dto: CreateRolDto) { return this.service.create(dto); }
+  create(@Body() dto: CreateRolDto, @CurrentUser('empresa_id') eid: string) { dto.empresa_id = eid; return this.service.create(dto); }
 
   @Put(':id') @ApiOperation({ summary: 'Actualizar rol (solo personalizados)' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateRolDto, @CurrentUser('empresa_id') eid: string) {

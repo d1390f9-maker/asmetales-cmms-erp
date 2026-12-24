@@ -29,8 +29,8 @@ export class InventarioController {
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
 
   @Post() @ApiOperation({ summary: 'Crear registro inventario' })
-  create(@Body() dto: CreateInventarioDto) { return this.service.create(dto); }
+  create(@Body() dto: CreateInventarioDto, @CurrentUser('empresa_id') eid: string) { dto.empresa_id = eid; return this.service.create(dto); }
 
   @Post('movimiento') @ApiOperation({ summary: 'Registrar movimiento (entrada/salida)' })
-  movimiento(@Body() dto: CreateMovimientoDto) { return this.service.registrarMovimiento(dto); }
+  movimiento(@Body() dto: CreateMovimientoDto, @CurrentUser('empresa_id') eid: string) { dto.empresa_id = eid; return this.service.registrarMovimiento(dto); }
 }

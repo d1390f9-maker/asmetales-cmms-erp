@@ -12,6 +12,6 @@ export class ProductosController {
   constructor(private readonly service: ProductosService) {}
   @Get() @ApiOperation({ summary: 'Listar productos' }) findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
   @Get(':id') @ApiOperation({ summary: 'Obtener producto' }) findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
-  @Post() @ApiOperation({ summary: 'Crear producto' }) create(@Body() dto: CreateProductoDto) { return this.service.create(dto); }
+  @Post() @ApiOperation({ summary: 'Crear producto' }) create(@Body() dto: CreateProductoDto, @CurrentUser('empresa_id') eid: string) { dto.empresa_id = eid; return this.service.create(dto); }
   @Put(':id') @ApiOperation({ summary: 'Actualizar producto' }) update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProductoDto, @CurrentUser('empresa_id') eid: string) { return this.service.update(id, eid, dto); }
 }

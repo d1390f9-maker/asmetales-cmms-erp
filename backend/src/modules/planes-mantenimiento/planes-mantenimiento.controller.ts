@@ -26,7 +26,7 @@ export class PlanesMantenimientoController {
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
 
   @Post() @ApiOperation({ summary: 'Crear plan PM' })
-  create(@Body() dto: CreatePmDto) { return this.service.create(dto); }
+  create(@Body() dto: CreatePmDto, @CurrentUser('empresa_id') eid: string) { dto.empresa_id = eid; return this.service.create(dto); }
 
   @Put(':id') @ApiOperation({ summary: 'Actualizar plan PM' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePmDto, @CurrentUser('empresa_id') eid: string) { return this.service.update(id, eid, dto); }

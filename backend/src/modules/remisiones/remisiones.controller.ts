@@ -18,7 +18,7 @@ export class RemisionesController {
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
 
   @Post() @ApiOperation({ summary: 'Crear remisión' })
-  create(@Body() dto: CreateRemisionDto) { return this.service.create(dto); }
+  create(@Body() dto: CreateRemisionDto, @CurrentUser('empresa_id') eid: string) { dto.empresa_id = eid; return this.service.create(dto); }
 
   @Put(':id') @ApiOperation({ summary: 'Actualizar remisión' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateRemisionDto, @CurrentUser('empresa_id') eid: string) { return this.service.update(id, eid, dto); }

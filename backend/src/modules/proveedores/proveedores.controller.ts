@@ -12,7 +12,7 @@ export class ProveedoresController {
   constructor(private readonly service: ProveedoresService) {}
   @Get() @ApiOperation({ summary: 'Listar proveedores' }) findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
   @Get(':id') @ApiOperation({ summary: 'Obtener proveedor' }) findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
-  @Post() @ApiOperation({ summary: 'Crear proveedor' }) create(@Body() dto: CreateProveedorDto) { return this.service.create(dto); }
+  @Post() @ApiOperation({ summary: 'Crear proveedor' }) create(@Body() dto: CreateProveedorDto, @CurrentUser('empresa_id') eid: string) { dto.empresa_id = eid; return this.service.create(dto); }
   @Put(':id') @ApiOperation({ summary: 'Actualizar proveedor' }) update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateProveedorDto, @CurrentUser('empresa_id') eid: string) { return this.service.update(id, eid, dto); }
   @Delete(':id') @ApiOperation({ summary: 'Desactivar proveedor' }) remove(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.remove(id, eid); }
 }

@@ -29,7 +29,8 @@ export class UsuariosController {
 
   @Post()
   @ApiOperation({ summary: 'Crear usuario' })
-  create(@Body() dto: CreateUsuarioDto) {
+  create(@Body() dto: CreateUsuarioDto, @CurrentUser('empresa_id') eid: string) {
+    dto.empresa_id = eid;
     return this.service.create(dto);
   }
 

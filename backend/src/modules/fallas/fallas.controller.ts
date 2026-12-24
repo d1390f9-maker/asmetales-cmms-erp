@@ -21,5 +21,5 @@ export class FallasController {
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
 
   @Post() @ApiOperation({ summary: 'Registrar falla' })
-  create(@Body() dto: CreateFallaDto) { return this.service.create(dto); }
+  create(@Body() dto: CreateFallaDto, @CurrentUser('empresa_id') eid: string) { dto.empresa_id = eid; return this.service.create(dto); }
 }

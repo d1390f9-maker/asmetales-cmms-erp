@@ -20,7 +20,7 @@ export class OrdenesTrabajoController {
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
 
   @Post() @ApiOperation({ summary: 'Crear OT' })
-  create(@Body() dto: CreateOtDto) { return this.service.create(dto); }
+  create(@Body() dto: CreateOtDto, @CurrentUser('empresa_id') eid: string) { dto.empresa_id = eid; return this.service.create(dto); }
 
   @Put(':id') @ApiOperation({ summary: 'Actualizar OT' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateOtDto, @CurrentUser('empresa_id') eid: string) { return this.service.update(id, eid, dto); }

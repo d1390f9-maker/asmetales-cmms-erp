@@ -25,7 +25,7 @@ export class CodigosServicioController {
   }
 
   @Post() @ApiOperation({ summary: 'Crear código de servicio' })
-  create(@Body() dto: CreateCodigoServicioDto) { return this.service.create(dto); }
+  create(@Body() dto: CreateCodigoServicioDto, @CurrentUser('empresa_id') eid: string) { dto.empresa_id = eid; return this.service.create(dto); }
 
   @Put(':id') @ApiOperation({ summary: 'Actualizar código de servicio' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateCodigoServicioDto, @CurrentUser('empresa_id') eid: string) {

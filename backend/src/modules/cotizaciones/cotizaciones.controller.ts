@@ -18,7 +18,7 @@ export class CotizacionesController {
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
 
   @Post() @ApiOperation({ summary: 'Crear cotización con detalle' })
-  create(@Body() dto: CreateCotizacionDto) { return this.service.create(dto); }
+  create(@Body() dto: CreateCotizacionDto, @CurrentUser('empresa_id') eid: string) { dto.empresa_id = eid; return this.service.create(dto); }
 
   @Put(':id') @ApiOperation({ summary: 'Actualizar cotización' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateCotizacionDto, @CurrentUser('empresa_id') eid: string) { return this.service.update(id, eid, dto); }
