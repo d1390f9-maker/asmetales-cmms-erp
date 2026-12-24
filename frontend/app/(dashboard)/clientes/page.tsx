@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
-import { Users, Globe, MapPin, Plus, Pencil, Trash2, X, Search, Building2, Filter, ChevronDown, ChevronUp } from 'lucide-react';
+import { Users, Globe, MapPin, Plus, Pencil, Trash2, X, Building2, Filter, RotateCcw } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface Cliente {
@@ -29,17 +29,17 @@ const EMPTY_FORM = {
   regimen_tributario: '', responsabilidades_dian: '', actividad_economica: '', observaciones: '',
 };
 
+const EMPTY_FILTERS = { nit: '', nombre: '', contacto: '', email: '', telefono: '', ciudad: 'todas', pais: 'todos' };
+
 export default function ClientesPage() {
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState({ nit: '', nombre: '', contacto: '', email: '', telefono: '', ciudad: 'todas', pais: 'todos' });
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
 
   const load = useCallback(async () => {
     try {
@@ -71,18 +71,11 @@ export default function ClientesPage() {
     filters.pais !== 'todos' ? filters.pais : '',
   ].filter(Boolean).length;
 
-  const clearFilters = () => setFilters({ nit: '', nombre: '', contacto: '', email: '', telefono: '', ciudad: 'todas', pais: 'todos' });
-
   const nacionales = clientes.filter((c) => c.pais?.toLowerCase() === 'colombia').length;
   const internacionales = clientes.length - nacionales;
   const ciudades = new Set(clientes.map((c) => c.ciudad).filter(Boolean)).size;
 
-  const openCreate = () => {
-    setEditingId(null);
-    setForm(EMPTY_FORM);
-    setError('');
-    setShowModal(true);
-  };
+  const openCreate = () => { setEditingId(null); setForm(EMPTY_FORM); setError(''); setShowModal(true); };
 
   const openEdit = (c: Cliente) => {
     setEditingId(c.id);
@@ -129,6 +122,7 @@ export default function ClientesPage() {
   };
 
   const set = (key: string, value: string) => setForm((f) => ({ ...f, [key]: value }));
+  const setF = (key: string, value: string) => setFilters((f) => ({ ...f, [key]: value }));
 
   if (loading) {
     return (
@@ -139,171 +133,155 @@ export default function ClientesPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Building2 size={28} className="text-blue-600" />
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Clientes</h1>
-            <p className="text-sm text-slate-500">Gestión de clientes y datos tributarios</p>
-          </div>
-        </div>
-        <PermisoGate modulo="clientes" accion="crear">
-          <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-            <Plus size={16} />
-            Nuevo Cliente
-          </button>
-        </PermisoGate>
-      </div>
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-        {[
-          { label: 'Total Clientes', value: clientes.length, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'Nacionales', value: nacionales, icon: MapPin, color: 'text-green-600', bg: 'bg-green-50' },
-          { label: 'Internacionales', value: internacionales, icon: Globe, color: 'text-purple-600', bg: 'bg-purple-50' },
-          { label: 'Ciudades', value: ciudades, icon: MapPin, color: 'text-orange-600', bg: 'bg-orange-50' },
-        ].map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className={`rounded-lg ${s.bg} p-2`}>
-                <s.icon size={20} className={s.color} />
-              </div>
-              <div>
-                <p className="text-xs text-slate-500">{s.label}</p>
-                <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
-              </div>
+    <div className="flex flex-col h-[calc(100vh-80px)]">
+      <div className="flex-shrink-0 space-y-4 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Building2 size={28} className="text-blue-600" />
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Clientes</h1>
+              <p className="text-sm text-slate-500">Gestión de clientes y datos tributarios</p>
             </div>
           </div>
-        ))}
-      </div>
-
-      {/* Search + Table */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <h2 className="font-semibold text-slate-900">
-            Directorio de Clientes
-            {activeFilterCount > 0 && <span className="ml-2 text-xs font-normal text-slate-500">({filtered.length} de {clientes.length})</span>}
-          </h2>
-          <div className="flex items-center gap-2">
-            <button onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
-                activeFilterCount > 0 ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}>
-              <Filter size={14} /> Filtros
-              {activeFilterCount > 0 && <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">{activeFilterCount}</span>}
-              {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          <PermisoGate modulo="clientes" accion="crear">
+            <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+              <Plus size={16} />
+              Nuevo Cliente
             </button>
-            {activeFilterCount > 0 && <button onClick={clearFilters} className="text-xs text-slate-500 hover:text-red-600">Limpiar</button>}
-          </div>
+          </PermisoGate>
         </div>
 
-        {showFilters && (
-          <div className="border-b bg-slate-50/50 px-6 py-4">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-              <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">NIT</label>
-                <input value={filters.nit} onChange={e => setFilters({...filters, nit: e.target.value})}
-                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
-              </div>
-              <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Nombre</label>
-                <input value={filters.nombre} onChange={e => setFilters({...filters, nombre: e.target.value})}
-                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
-              </div>
-              <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Contacto</label>
-                <input value={filters.contacto} onChange={e => setFilters({...filters, contacto: e.target.value})}
-                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
-              </div>
-              <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Email</label>
-                <input value={filters.email} onChange={e => setFilters({...filters, email: e.target.value})}
-                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
-              </div>
-              <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Teléfono</label>
-                <input value={filters.telefono} onChange={e => setFilters({...filters, telefono: e.target.value})}
-                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
-              </div>
-              <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Ciudad</label>
-                <select value={filters.ciudad} onChange={e => setFilters({...filters, ciudad: e.target.value})}
-                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
-                  <option value="todas">Todas</option>
-                  {ciudades_list.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">País</label>
-                <select value={filters.pais} onChange={e => setFilters({...filters, pais: e.target.value})}
-                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
-                  <option value="todos">Todos</option>
-                  {paises_list.map(p => <option key={p} value={p}>{p}</option>)}
-                </select>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { label: 'Total Clientes', value: clientes.length, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+            { label: 'Nacionales', value: nacionales, icon: MapPin, color: 'text-green-600', bg: 'bg-green-50' },
+            { label: 'Internacionales', value: internacionales, icon: Globe, color: 'text-purple-600', bg: 'bg-purple-50' },
+            { label: 'Ciudades', value: ciudades, icon: MapPin, color: 'text-orange-600', bg: 'bg-orange-50' },
+          ].map((s) => (
+            <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+              <div className="flex items-center gap-2.5">
+                <div className={`rounded-lg ${s.bg} p-2`}>
+                  <s.icon size={18} className={s.color} />
+                </div>
+                <div>
+                  <p className="text-[10px] text-slate-500">{s.label}</p>
+                  <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          ))}
+        </div>
+      </div>
 
-        {filtered.length === 0 ? (
-          <div className="p-12 text-center">
-            <Building2 size={48} className="mx-auto mb-3 text-slate-300" />
-            <p className="text-sm text-slate-500">{search ? 'Sin resultados para la búsqueda' : 'No hay clientes registrados'}</p>
-          </div>
-        ) : (
-          <div className="overflow-auto max-h-[calc(100vh-420px)]">
-            <table className="w-full text-sm min-w-[640px]">
-              <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
+      <div className="flex-1 min-h-0 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col">
+        <div className="flex-shrink-0 flex items-center justify-between border-b border-slate-100 px-4 py-3">
+          <h2 className="font-semibold text-slate-900 flex items-center gap-2">
+            <Filter size={16} className="text-slate-400" />
+            Directorio de Clientes
+            {activeFilterCount > 0 && <span className="text-xs font-normal text-slate-500">({filtered.length} de {clientes.length})</span>}
+          </h2>
+          {activeFilterCount > 0 && (
+            <button onClick={() => setFilters(EMPTY_FILTERS)} className="flex items-center gap-1 text-xs text-slate-500 hover:text-red-600 transition-colors">
+              <RotateCcw size={12} /> Limpiar filtros
+            </button>
+          )}
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-auto">
+          <table className="w-full text-sm min-w-[900px]">
+            <thead className="sticky top-0 z-10">
+              <tr className="border-b bg-slate-50 text-left text-[11px] font-semibold uppercase text-slate-500">
+                <th className="px-3 py-2.5 bg-slate-50 w-[120px]">NIT</th>
+                <th className="px-3 py-2.5 bg-slate-50">Nombre</th>
+                <th className="px-3 py-2.5 bg-slate-50 w-[130px]">Contacto</th>
+                <th className="px-3 py-2.5 bg-slate-50 w-[150px]">Email</th>
+                <th className="px-3 py-2.5 bg-slate-50 w-[120px]">Teléfono</th>
+                <th className="px-3 py-2.5 bg-slate-50 w-[120px]">Ciudad</th>
+                <th className="px-3 py-2.5 bg-slate-50 w-[100px]">País</th>
+                <th className="px-3 py-2.5 bg-slate-50 w-[80px] text-right">Acciones</th>
+              </tr>
+              <tr className="border-b bg-slate-50/80">
+                <th className="px-3 py-1.5 bg-slate-50/80">
+                  <input value={filters.nit} onChange={e => setF('nit', e.target.value)} placeholder="Filtrar..."
+                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-normal outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400/30" />
+                </th>
+                <th className="px-3 py-1.5 bg-slate-50/80">
+                  <input value={filters.nombre} onChange={e => setF('nombre', e.target.value)} placeholder="Filtrar..."
+                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-normal outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400/30" />
+                </th>
+                <th className="px-3 py-1.5 bg-slate-50/80">
+                  <input value={filters.contacto} onChange={e => setF('contacto', e.target.value)} placeholder="Filtrar..."
+                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-normal outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400/30" />
+                </th>
+                <th className="px-3 py-1.5 bg-slate-50/80">
+                  <input value={filters.email} onChange={e => setF('email', e.target.value)} placeholder="Filtrar..."
+                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-normal outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400/30" />
+                </th>
+                <th className="px-3 py-1.5 bg-slate-50/80">
+                  <input value={filters.telefono} onChange={e => setF('telefono', e.target.value)} placeholder="Filtrar..."
+                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-normal outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400/30" />
+                </th>
+                <th className="px-3 py-1.5 bg-slate-50/80">
+                  <select value={filters.ciudad} onChange={e => setF('ciudad', e.target.value)}
+                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-normal outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400/30">
+                    <option value="todas">Todas</option>
+                    {ciudades_list.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </th>
+                <th className="px-3 py-1.5 bg-slate-50/80">
+                  <select value={filters.pais} onChange={e => setF('pais', e.target.value)}
+                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-normal outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400/30">
+                    <option value="todos">Todos</option>
+                    {paises_list.map(p => <option key={p} value={p}>{p}</option>)}
+                  </select>
+                </th>
+                <th className="px-3 py-1.5 bg-slate-50/80"></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filtered.length === 0 ? (
                 <tr>
-                  <th className="px-4 py-3 bg-slate-50">NIT</th>
-                  <th className="px-4 py-3 bg-slate-50">Nombre</th>
-                  <th className="px-4 py-3 bg-slate-50">Contacto</th>
-                  <th className="px-4 py-3 bg-slate-50">Email</th>
-                  <th className="px-4 py-3 bg-slate-50">Teléfono</th>
-                  <th className="px-4 py-3 bg-slate-50">Ciudad</th>
-                  <th className="px-4 py-3 bg-slate-50">País</th>
-                  <th className="px-4 py-3 bg-slate-50 text-right">Acciones</th>
+                  <td colSpan={8} className="py-16 text-center">
+                    <Building2 size={40} className="mx-auto mb-2 text-slate-300" />
+                    <p className="text-sm text-slate-500">No hay clientes que coincidan con los filtros</p>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtered.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50/50">
-                    <td className="px-4 py-3 font-mono text-xs">{c.nit || '-'}</td>
-                    <td className="px-4 py-3 font-medium text-slate-900">{c.nombre}</td>
-                    <td className="px-4 py-3 text-slate-600">{c.contacto || '-'}</td>
-                    <td className="px-4 py-3 text-slate-600">{c.email || '-'}</td>
-                    <td className="px-4 py-3 text-slate-600">{c.telefono || '-'}</td>
-                    <td className="px-4 py-3 text-slate-600">{c.ciudad || '-'}</td>
-                    <td className="px-4 py-3">
-                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                        c.pais?.toLowerCase() === 'colombia' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
-                      }`}>
-                        {c.pais || '-'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex justify-end gap-1">
-                        <button onClick={() => openEdit(c)} className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-blue-600">
-                          <Pencil size={14} />
-                        </button>
-                        <button onClick={() => handleDelete(c)} className="rounded p-1.5 text-slate-400 hover:bg-slate-200 hover:text-red-600">
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <div className="border-t border-slate-100 px-4 py-2.5">
+              ) : filtered.map((c) => (
+                <tr key={c.id} className="hover:bg-blue-50/30 transition-colors">
+                  <td className="px-3 py-2.5 font-mono text-xs text-slate-600">{c.nit || '-'}</td>
+                  <td className="px-3 py-2.5 font-medium text-slate-900">{c.nombre}</td>
+                  <td className="px-3 py-2.5 text-slate-600 text-xs">{c.contacto || '-'}</td>
+                  <td className="px-3 py-2.5 text-slate-600 text-xs">{c.email || '-'}</td>
+                  <td className="px-3 py-2.5 text-slate-600 text-xs">{c.telefono || '-'}</td>
+                  <td className="px-3 py-2.5 text-slate-600 text-xs">{c.ciudad || '-'}</td>
+                  <td className="px-3 py-2.5">
+                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                      c.pais?.toLowerCase() === 'colombia' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
+                    }`}>
+                      {c.pais || '-'}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2.5 text-right">
+                    <div className="flex justify-end gap-0.5">
+                      <button onClick={() => openEdit(c)} className="rounded p-1.5 text-slate-400 hover:bg-blue-100 hover:text-blue-600 transition-colors">
+                        <Pencil size={14} />
+                      </button>
+                      <button onClick={() => handleDelete(c)} className="rounded p-1.5 text-slate-400 hover:bg-red-100 hover:text-red-600 transition-colors">
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="flex-shrink-0 border-t border-slate-100 px-4 py-2">
           <p className="text-[11px] text-slate-400">{filtered.length} de {clientes.length} clientes</p>
         </div>
       </div>
 
-      {/* Create/Edit Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
           <div className="w-full max-w-2xl rounded-xl bg-white shadow-xl">
