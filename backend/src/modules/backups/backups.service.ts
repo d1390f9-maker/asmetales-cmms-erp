@@ -73,17 +73,17 @@ export class BackupsService {
       const dbName = process.env.DB_NAME || 'asmetales_db';
       const dbUser = process.env.DB_USER || 'asmetales';
 
-      const pgPassEnv = process.env.DB_PASSWORD ? `PGPASSWORD="${process.env.DB_PASSWORD}"` : '';
-      const cmd = `${pgPassEnv} pg_dump -h ${dbHost} -p ${dbPort} -U ${dbUser} -d ${dbName} --no-owner --no-privileges | gzip > ${filePath}`;
+      const execOpts: any = { shell: '/bin/sh', timeout: 300000, env: { ...process.env, PGPASSWORD: process.env.DB_PASSWORD || '' } };
+      const cmd = `pg_dump -h ${dbHost} -p ${dbPort} -U ${dbUser} -d ${dbName} --no-owner --no-privileges | gzip > ${filePath}`;
 
-      execSync(cmd, { shell: '/bin/bash', timeout: 300000 });
+      execSync(cmd, execOpts);
 
       const stats = fs.statSync(filePath);
       const tamanoMb = stats.size / (1024 * 1024);
 
       const countResult = execSync(
-        `${pgPassEnv} psql -h ${dbHost} -p ${dbPort} -U ${dbUser} -d ${dbName} -t -c "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public'"`,
-        { shell: '/bin/bash' },
+        `psql -h ${dbHost} -p ${dbPort} -U ${dbUser} -d ${dbName} -t -c "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public'"`,
+        execOpts,
       ).toString().trim();
 
       const duracion = Math.round((Date.now() - startTime) / 1000);
