@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { OrdenTrabajo, OtRepuesto } from './orden-trabajo.entity';
 import { CreateOtDto, UpdateOtDto, CreateOtRepuestoDto } from './dto/create-ot.dto';
 import { Inventario, MovimientoInventario } from '../inventario/inventario.entity';
+import { Activo } from '../activos/activo.entity';
 
 @Injectable()
 export class OrdenesTrabajoService {
@@ -12,6 +13,7 @@ export class OrdenesTrabajoService {
     @InjectRepository(OtRepuesto) private readonly repRepo: Repository<OtRepuesto>,
     @InjectRepository(Inventario) private readonly invRepo: Repository<Inventario>,
     @InjectRepository(MovimientoInventario) private readonly movRepo: Repository<MovimientoInventario>,
+    @InjectRepository(Activo) private readonly activoRepo: Repository<Activo>,
   ) {}
 
   findAll(empresaId: string, filters?: { activo_id?: string; cliente_id?: string }) {
@@ -28,6 +30,10 @@ export class OrdenesTrabajoService {
   }
 
   async create(dto: CreateOtDto) {
+    if (dto.activo_id && !dto.cliente_id) {
+      const activo = await this.activoRepo.findOne({ where: { id: dto.activo_id } });
+      if (activo?.cliente_id) dto.cliente_id = activo.cliente_id;
+    }
     const count = await this.otRepo.count({ where: { empresa_id: dto.empresa_id } });
     const consecutivo = `OT-${String(count + 1).padStart(5, '0')}`;
     return this.otRepo.save(this.otRepo.create({ ...dto, consecutivo }));

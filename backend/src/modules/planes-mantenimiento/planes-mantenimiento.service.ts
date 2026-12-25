@@ -2,20 +2,21 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, LessThanOrEqual } from 'typeorm';
 import { PlanMantenimiento } from './plan-mantenimiento.entity';
+import { Activo } from '../activos/activo.entity';
 import { CreatePmDto, UpdatePmDto } from './dto/create-pm.dto';
 
 @Injectable()
 export class PlanesMantenimientoService {
-  constructor(@InjectRepository(PlanMantenimiento) private readonly repo: Repository<PlanMantenimiento>) {}
+  constructor(
+    @InjectRepository(PlanMantenimiento) private readonly repo: Repository<PlanMantenimiento>,
+    @InjectRepository(Activo) private readonly activoRepo: Repository<Activo>,
+  ) {}
 
   async findAll(empresaId: string, activoId?: string, clienteId?: string) {
-    const qb = this.repo.createQueryBuilder('pm')
-      .leftJoinAndSelect('pm.activo', 'activo')
-      .where('pm.empresa_id = :eid', { eid: empresaId });
-    if (activoId) qb.andWhere('pm.activo_id = :aid', { aid: activoId });
-    if (clienteId) qb.andWhere('activo.cliente_id = :cid', { cid: clienteId });
-    qb.orderBy('pm.proxima_ejecucion', 'ASC');
-    return qb.getMany();
+    const where: any = { empresa_id: empresaId };
+    if (activoId) where.activo_id = activoId;
+    if (clienteId) where.cliente_id = clienteId;
+    return this.repo.find({ where, relations: ['activo'], order: { proxima_ejecucion: 'ASC' } });
   }
 
   async findOne(id: string, empresaId: string) {
@@ -24,7 +25,11 @@ export class PlanesMantenimientoService {
     return pm;
   }
 
-  create(dto: CreatePmDto) {
+  async create(dto: CreatePmDto) {
+    if (dto.activo_id && !dto.cliente_id) {
+      const activo = await this.activoRepo.findOne({ where: { id: dto.activo_id } });
+      if (activo?.cliente_id) dto.cliente_id = activo.cliente_id;
+    }
     const plan = this.repo.create(dto);
     const hoy = new Date();
     if (dto.frecuencia_unidad === 'dias') {
@@ -38,22 +43,15 @@ export class PlanesMantenimientoService {
   }
 
   async vencidos(empresaId: string, clienteId?: string) {
-    const qb = this.repo.createQueryBuilder('pm')
-      .leftJoinAndSelect('pm.activo', 'activo')
-      .where('pm.empresa_id = :eid', { eid: empresaId })
-      .andWhere('pm.estado = :estado', { estado: 'activo' })
-      .andWhere('pm.proxima_ejecucion <= :now', { now: new Date() });
-    if (clienteId) qb.andWhere('activo.cliente_id = :cid', { cid: clienteId });
-    return qb.getMany();
+    const where: any = { empresa_id: empresaId, estado: 'activo', proxima_ejecucion: LessThanOrEqual(new Date()) };
+    if (clienteId) where.cliente_id = clienteId;
+    return this.repo.find({ where, relations: ['activo'] });
   }
 
   async presupuesto(empresaId: string, meses: number = 12, clienteId?: string) {
-    const qb = this.repo.createQueryBuilder('pm')
-      .leftJoinAndSelect('pm.activo', 'activo')
-      .where('pm.empresa_id = :eid', { eid: empresaId })
-      .andWhere('pm.estado = :estado', { estado: 'activo' });
-    if (clienteId) qb.andWhere('activo.cliente_id = :cid', { cid: clienteId });
-    const planes = await qb.getMany();
+    const where: any = { empresa_id: empresaId, estado: 'activo' };
+    if (clienteId) where.cliente_id = clienteId;
+    const planes = await this.repo.find({ where, relations: ['activo'] });
 
     const hoy = new Date();
     const fin = new Date(hoy);

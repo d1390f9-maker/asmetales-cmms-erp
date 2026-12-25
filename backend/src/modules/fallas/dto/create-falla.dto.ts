@@ -12,5 +12,6 @@ export class CreateFallaDto {
   @ApiProperty({ required: false }) @IsString() @IsOptional() causa_raiz?: string;
   @ApiProperty({ required: false }) @IsString() @IsOptional() accion_correctiva?: string;
   @ApiProperty({ required: false }) @IsString() @IsOptional() reportado_por?: string;
+  @IsUUID() @IsOptional() cliente_id?: string;
   empresa_id?: string;
 }

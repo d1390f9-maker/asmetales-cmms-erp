@@ -10,6 +10,7 @@ export class CreatePmDto {
   @ApiProperty({ required: false }) @IsNumber() @IsOptional() frecuencia_horas?: number;
   @ApiProperty({ required: false }) @IsNumber() @IsOptional() costo_estimado?: number;
   @ApiProperty({ required: false }) @IsString() @IsOptional() procedimiento?: string;
+  @IsUUID() @IsOptional() cliente_id?: string;
   empresa_id?: string;
 }
 export class UpdatePmDto {

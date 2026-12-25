@@ -2,22 +2,20 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { RegistroFalla } from './falla.entity';
+import { Activo } from '../activos/activo.entity';
 import { CreateFallaDto } from './dto/create-falla.dto';
 
 @Injectable()
 export class FallasService {
-  constructor(@InjectRepository(RegistroFalla) private readonly repo: Repository<RegistroFalla>) {}
+  constructor(
+    @InjectRepository(RegistroFalla) private readonly repo: Repository<RegistroFalla>,
+    @InjectRepository(Activo) private readonly activoRepo: Repository<Activo>,
+  ) {}
 
   async findAll(empresaId: string, clienteId?: string) {
-    if (!clienteId) {
-      return this.repo.find({ where: { empresa_id: empresaId }, relations: ['activo'], order: { fecha: 'DESC' } });
-    }
-    return this.repo.createQueryBuilder('f')
-      .leftJoinAndSelect('f.activo', 'a')
-      .where('f.empresa_id = :eid', { eid: empresaId })
-      .andWhere('a.cliente_id = :cid', { cid: clienteId })
-      .orderBy('f.fecha', 'DESC')
-      .getMany();
+    const where: any = { empresa_id: empresaId };
+    if (clienteId) where.cliente_id = clienteId;
+    return this.repo.find({ where, relations: ['activo'], order: { fecha: 'DESC' } });
   }
 
   async findOne(id: string, empresaId: string) {
@@ -26,7 +24,13 @@ export class FallasService {
     return f;
   }
 
-  create(dto: CreateFallaDto) { return this.repo.save(this.repo.create(dto)); }
+  async create(dto: CreateFallaDto) {
+    if (dto.activo_id && !(dto as any).cliente_id) {
+      const activo = await this.activoRepo.findOne({ where: { id: dto.activo_id } });
+      if (activo?.cliente_id) (dto as any).cliente_id = activo.cliente_id;
+    }
+    return this.repo.save(this.repo.create(dto));
+  }
 
   porActivo(activoId: string, empresaId: string) {
     return this.repo.find({ where: { activo_id: activoId, empresa_id: empresaId }, order: { fecha: 'DESC' } });

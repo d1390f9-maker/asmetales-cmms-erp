@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn } from 'typeorm';
 import { Empresa } from '../empresas/empresa.entity';
 import { Activo } from '../activos/activo.entity';
+import { Cliente } from '../clientes/cliente.entity';
 
 @Entity('registros_falla')
 export class RegistroFalla {
@@ -12,6 +13,9 @@ export class RegistroFalla {
 
   @Column('uuid')
   activo_id: string;
+
+  @Column('uuid', { nullable: true })
+  cliente_id: string;
 
   @Column({ type: 'timestamp' })
   fecha: Date;
@@ -50,4 +54,8 @@ export class RegistroFalla {
   @ManyToOne(() => Activo, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'activo_id' })
   activo: Activo;
+
+  @ManyToOne(() => Cliente, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'cliente_id' })
+  cliente: Cliente;
 }
