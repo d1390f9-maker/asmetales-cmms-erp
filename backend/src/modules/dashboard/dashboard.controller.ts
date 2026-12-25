@@ -10,5 +10,5 @@ export class DashboardController {
   constructor(private readonly service: DashboardService) {}
 
   @Get() @ApiOperation({ summary: 'KPIs del dashboard principal' })
-  getKpis(@CurrentUser('empresa_id') eid: string) { return this.service.getKpis(eid); }
+  getKpis(@CurrentUser('empresa_id') eid: string, @CurrentUser('cliente_id') cid: string) { return this.service.getKpis(eid, cid || undefined); }
 }

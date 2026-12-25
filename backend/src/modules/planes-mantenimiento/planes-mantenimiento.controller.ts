@@ -12,14 +12,14 @@ export class PlanesMantenimientoController {
   constructor(private readonly service: PlanesMantenimientoService) {}
 
   @Get() @ApiOperation({ summary: 'Listar planes PM' })
-  findAll(@CurrentUser('empresa_id') eid: string, @Query('activo_id') activoId?: string) { return this.service.findAll(eid, activoId); }
+  findAll(@CurrentUser('empresa_id') eid: string, @CurrentUser('cliente_id') cid: string, @Query('activo_id') activoId?: string) { return this.service.findAll(eid, activoId, cid || undefined); }
 
   @Get('vencidos') @ApiOperation({ summary: 'PM vencidos' })
-  vencidos(@CurrentUser('empresa_id') eid: string) { return this.service.vencidos(eid); }
+  vencidos(@CurrentUser('empresa_id') eid: string, @CurrentUser('cliente_id') cid: string) { return this.service.vencidos(eid, cid || undefined); }
 
   @Get('presupuesto') @ApiOperation({ summary: 'Proyección presupuesto PM' })
-  presupuesto(@CurrentUser('empresa_id') eid: string, @Query('meses') meses?: string) {
-    return this.service.presupuesto(eid, meses ? parseInt(meses) : 12);
+  presupuesto(@CurrentUser('empresa_id') eid: string, @CurrentUser('cliente_id') cid: string, @Query('meses') meses?: string) {
+    return this.service.presupuesto(eid, meses ? parseInt(meses) : 12, cid || undefined);
   }
 
   @Get(':id') @ApiOperation({ summary: 'Obtener plan PM' })

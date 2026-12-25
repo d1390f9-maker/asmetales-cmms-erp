@@ -23,63 +23,92 @@ export class DashboardService {
     @InjectRepository(CuentaBancaria) private readonly cuentaBancariaRepo: Repository<CuentaBancaria>,
   ) {}
 
-  async getKpis(empresaId: string) {
-    const [totalActivos, totalOt, otAbiertas, totalPm, pmVencidos, totalFallas, totalClientes, itemsBajoStock] = await Promise.all([
-      this.activoRepo.count({ where: { empresa_id: empresaId, activo: true } }),
-      this.otRepo.count({ where: { empresa_id: empresaId } }),
-      this.otRepo.count({ where: { empresa_id: empresaId, estado: 'abierta' } }),
-      this.pmRepo.count({ where: { empresa_id: empresaId, estado: 'activo' } }),
-      this.pmRepo.count({ where: { empresa_id: empresaId, estado: 'activo', proxima_ejecucion: LessThanOrEqual(new Date()) } }),
-      this.fallaRepo.count({ where: { empresa_id: empresaId } }),
-      this.clienteRepo.count({ where: { empresa_id: empresaId, activo: true } }),
-      this.invRepo.createQueryBuilder('i')
-        .where('i.empresa_id = :eid', { eid: empresaId })
-        .andWhere('i.cantidad <= i.stock_minimo')
-        .getCount(),
+  async getKpis(empresaId: string, clienteId?: string) {
+    const activoWhere: any = { empresa_id: empresaId, activo: true };
+    if (clienteId) activoWhere.cliente_id = clienteId;
+
+    const otWhere: any = { empresa_id: empresaId };
+    if (clienteId) otWhere.cliente_id = clienteId;
+
+    const otAbiertaWhere: any = { empresa_id: empresaId, estado: 'abierta' };
+    if (clienteId) otAbiertaWhere.cliente_id = clienteId;
+
+    const [totalActivos, totalOt, otAbiertas] = await Promise.all([
+      this.activoRepo.count({ where: activoWhere }),
+      this.otRepo.count({ where: otWhere }),
+      this.otRepo.count({ where: otAbiertaWhere }),
     ]);
 
-    const otPorTipo = await this.otRepo.createQueryBuilder('ot')
+    let totalPm: number;
+    let pmVencidos: number;
+    if (clienteId) {
+      totalPm = await this.pmRepo.createQueryBuilder('pm')
+        .innerJoin('pm.activo', 'a')
+        .where('pm.empresa_id = :eid', { eid: empresaId })
+        .andWhere('pm.estado = :estado', { estado: 'activo' })
+        .andWhere('a.cliente_id = :cid', { cid: clienteId })
+        .getCount();
+      pmVencidos = await this.pmRepo.createQueryBuilder('pm')
+        .innerJoin('pm.activo', 'a')
+        .where('pm.empresa_id = :eid', { eid: empresaId })
+        .andWhere('pm.estado = :estado', { estado: 'activo' })
+        .andWhere('pm.proxima_ejecucion <= :now', { now: new Date() })
+        .andWhere('a.cliente_id = :cid', { cid: clienteId })
+        .getCount();
+    } else {
+      totalPm = await this.pmRepo.count({ where: { empresa_id: empresaId, estado: 'activo' } });
+      pmVencidos = await this.pmRepo.count({ where: { empresa_id: empresaId, estado: 'activo', proxima_ejecucion: LessThanOrEqual(new Date()) } });
+    }
+
+    const totalFallas = clienteId ? 0 : await this.fallaRepo.count({ where: { empresa_id: empresaId } });
+    const totalClientes = clienteId ? 1 : await this.clienteRepo.count({ where: { empresa_id: empresaId, activo: true } });
+
+    const itemsBajoStock = clienteId ? 0 : await this.invRepo.createQueryBuilder('i')
+      .where('i.empresa_id = :eid', { eid: empresaId })
+      .andWhere('i.cantidad <= i.stock_minimo')
+      .getCount();
+
+    const otTipoQb = this.otRepo.createQueryBuilder('ot')
       .select('ot.tipo', 'tipo')
       .addSelect('COUNT(*)', 'total')
-      .where('ot.empresa_id = :eid', { eid: empresaId })
-      .groupBy('ot.tipo')
-      .getRawMany();
+      .where('ot.empresa_id = :eid', { eid: empresaId });
+    if (clienteId) otTipoQb.andWhere('ot.cliente_id = :cid', { cid: clienteId });
+    const otPorTipo = await otTipoQb.groupBy('ot.tipo').getRawMany();
 
-    const otPorEstado = await this.otRepo.createQueryBuilder('ot')
+    const otEstadoQb = this.otRepo.createQueryBuilder('ot')
       .select('ot.estado', 'estado')
       .addSelect('COUNT(*)', 'total')
-      .where('ot.empresa_id = :eid', { eid: empresaId })
-      .groupBy('ot.estado')
-      .getRawMany();
+      .where('ot.empresa_id = :eid', { eid: empresaId });
+    if (clienteId) otEstadoQb.andWhere('ot.cliente_id = :cid', { cid: clienteId });
+    const otPorEstado = await otEstadoQb.groupBy('ot.estado').getRawMany();
 
-    const [facturacion, cartera, tesoreriaData] = await Promise.all([
-      this.facturaRepo.createQueryBuilder('f')
-        .select([
-          'COUNT(*) as total_facturas',
-          'COALESCE(SUM(f.total), 0) as total_facturado',
-          "COALESCE(SUM(CASE WHEN f.estado = 'emitida' THEN f.total ELSE 0 END), 0) as facturado_pendiente",
-          "COALESCE(SUM(CASE WHEN f.estado = 'pagada' THEN f.total ELSE 0 END), 0) as facturado_pagado",
-          'COUNT(CASE WHEN f.cufe IS NOT NULL THEN 1 END) as facturas_dian',
-        ])
-        .where('f.empresa_id = :eid', { eid: empresaId })
-        .andWhere("f.estado != 'anulada'")
-        .getRawOne(),
+    const factQb = this.facturaRepo.createQueryBuilder('f')
+      .select([
+        'COUNT(*) as total_facturas',
+        'COALESCE(SUM(f.total), 0) as total_facturado',
+        "COALESCE(SUM(CASE WHEN f.estado = 'emitida' THEN f.total ELSE 0 END), 0) as facturado_pendiente",
+        "COALESCE(SUM(CASE WHEN f.estado = 'pagada' THEN f.total ELSE 0 END), 0) as facturado_pagado",
+        'COUNT(CASE WHEN f.cufe IS NOT NULL THEN 1 END) as facturas_dian',
+      ])
+      .where('f.empresa_id = :eid', { eid: empresaId })
+      .andWhere("f.estado != 'anulada'");
+    if (clienteId) factQb.andWhere('f.cliente_id = :cid', { cid: clienteId });
+    const facturacion = await factQb.getRawOne();
 
-      this.facturaRepo.createQueryBuilder('f')
-        .select([
-          'COALESCE(SUM(f.saldo), 0) as saldo_cartera',
-          'COUNT(CASE WHEN f.saldo > 0 AND f.fecha_vencimiento < CURRENT_DATE THEN 1 END) as facturas_vencidas',
-          'COALESCE(SUM(CASE WHEN f.saldo > 0 AND f.fecha_vencimiento < CURRENT_DATE THEN f.saldo ELSE 0 END), 0) as cartera_vencida',
-        ])
-        .where('f.empresa_id = :eid', { eid: empresaId })
-        .andWhere("f.estado != 'anulada'")
-        .getRawOne(),
+    const cartQb = this.facturaRepo.createQueryBuilder('f')
+      .select([
+        'COALESCE(SUM(f.saldo), 0) as saldo_cartera',
+        'COUNT(CASE WHEN f.saldo > 0 AND f.fecha_vencimiento < CURRENT_DATE THEN 1 END) as facturas_vencidas',
+        'COALESCE(SUM(CASE WHEN f.saldo > 0 AND f.fecha_vencimiento < CURRENT_DATE THEN f.saldo ELSE 0 END), 0) as cartera_vencida',
+      ])
+      .where('f.empresa_id = :eid', { eid: empresaId })
+      .andWhere("f.estado != 'anulada'");
+    if (clienteId) cartQb.andWhere('f.cliente_id = :cid', { cid: clienteId });
+    const cartera = await cartQb.getRawOne();
 
-      this.cuentaBancariaRepo.find({
-        where: { empresa_id: empresaId, activo: true },
-      }),
-    ]);
-
+    const tesoreriaData = clienteId ? [] : await this.cuentaBancariaRepo.find({
+      where: { empresa_id: empresaId, activo: true },
+    });
     const totalDisponible = tesoreriaData.reduce((s, c) => s + Number(c.saldo), 0);
 
     return {

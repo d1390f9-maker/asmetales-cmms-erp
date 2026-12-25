@@ -12,7 +12,7 @@ export class FallasController {
   constructor(private readonly service: FallasService) {}
 
   @Get() @ApiOperation({ summary: 'Listar fallas' })
-  findAll(@CurrentUser('empresa_id') eid: string) { return this.service.findAll(eid); }
+  findAll(@CurrentUser('empresa_id') eid: string, @CurrentUser('cliente_id') cid: string) { return this.service.findAll(eid, cid || undefined); }
 
   @Get('activo/:activoId') @ApiOperation({ summary: 'Fallas por activo' })
   porActivo(@Param('activoId', ParseUUIDPipe) activoId: string, @CurrentUser('empresa_id') eid: string) { return this.service.porActivo(activoId, eid); }

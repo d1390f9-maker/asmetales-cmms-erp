@@ -13,7 +13,7 @@ export class CarteraController {
 
   @Get('recaudos')
   findRecaudos(@Req() req: any) {
-    return this.service.findAllRecaudos(req.user.empresa_id);
+    return this.service.findAllRecaudos(req.user.empresa_id, req.user.cliente_id || undefined);
   }
 
   @Post('recaudos')
@@ -28,7 +28,7 @@ export class CarteraController {
 
   @Get('notas-credito')
   findNotas(@Req() req: any) {
-    return this.service.findAllNotas(req.user.empresa_id);
+    return this.service.findAllNotas(req.user.empresa_id, req.user.cliente_id || undefined);
   }
 
   @Post('notas-credito')
@@ -43,6 +43,6 @@ export class CarteraController {
 
   @Get('edad')
   getEdadCartera(@Req() req: any) {
-    return this.service.getEdadCartera(req.user.empresa_id);
+    return this.service.getEdadCartera(req.user.empresa_id, req.user.cliente_id || undefined);
   }
 }

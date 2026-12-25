@@ -8,8 +8,16 @@ import { CreateFallaDto } from './dto/create-falla.dto';
 export class FallasService {
   constructor(@InjectRepository(RegistroFalla) private readonly repo: Repository<RegistroFalla>) {}
 
-  findAll(empresaId: string) {
-    return this.repo.find({ where: { empresa_id: empresaId }, relations: ['activo'], order: { fecha: 'DESC' } });
+  async findAll(empresaId: string, clienteId?: string) {
+    if (!clienteId) {
+      return this.repo.find({ where: { empresa_id: empresaId }, relations: ['activo'], order: { fecha: 'DESC' } });
+    }
+    return this.repo.createQueryBuilder('f')
+      .leftJoinAndSelect('f.activo', 'a')
+      .where('f.empresa_id = :eid', { eid: empresaId })
+      .andWhere('a.cliente_id = :cid', { cid: clienteId })
+      .orderBy('f.fecha', 'DESC')
+      .getMany();
   }
 
   async findOne(id: string, empresaId: string) {

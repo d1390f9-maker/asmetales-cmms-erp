@@ -16,14 +16,14 @@ export class HorometroController {
 
   @Get()
   @ApiOperation({ summary: 'Listar todas las lecturas' })
-  findAll(@CurrentUser('empresa_id') eid: string) {
-    return this.service.findAll(eid);
+  findAll(@CurrentUser('empresa_id') eid: string, @CurrentUser('cliente_id') cid: string) {
+    return this.service.findAll(eid, cid || undefined);
   }
 
   @Get('resumen')
   @ApiOperation({ summary: 'Resumen de horómetro por equipo' })
-  getResumen(@CurrentUser('empresa_id') eid: string) {
-    return this.service.getResumen(eid);
+  getResumen(@CurrentUser('empresa_id') eid: string, @CurrentUser('cliente_id') cid: string) {
+    return this.service.getResumen(eid, cid || undefined);
   }
 
   @Get('activo/:activoId')

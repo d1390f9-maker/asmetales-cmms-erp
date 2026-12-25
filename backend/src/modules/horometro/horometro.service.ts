@@ -12,9 +12,11 @@ export class HorometroService {
     @InjectRepository(Activo) private activoRepo: Repository<Activo>,
   ) {}
 
-  findAll(empresaId: string) {
+  findAll(empresaId: string, clienteId?: string) {
+    const where: any = { empresa_id: empresaId };
+    if (clienteId) where.cliente_id = clienteId;
     return this.repo.find({
-      where: { empresa_id: empresaId },
+      where,
       relations: ['activo', 'cliente'],
       order: { fecha_lectura: 'DESC' },
     });
@@ -84,8 +86,8 @@ export class HorometroService {
     return saved;
   }
 
-  async getResumen(empresaId: string) {
-    const result = await this.repo
+  async getResumen(empresaId: string, clienteId?: string) {
+    const qb = this.repo
       .createQueryBuilder('l')
       .select('l.activo_id', 'activo_id')
       .addSelect('a.nombre', 'equipo')
@@ -96,12 +98,12 @@ export class HorometroService {
       .addSelect('COUNT(l.id)', 'total_lecturas')
       .innerJoin('l.activo', 'a')
       .leftJoin('l.cliente', 'c')
-      .where('l.empresa_id = :empresaId', { empresaId })
-      .groupBy('l.activo_id')
+      .where('l.empresa_id = :empresaId', { empresaId });
+    if (clienteId) qb.andWhere('l.cliente_id = :clienteId', { clienteId });
+    qb.groupBy('l.activo_id')
       .addGroupBy('a.nombre')
       .addGroupBy('c.nombre')
-      .orderBy('MAX(l.fecha_lectura)', 'DESC')
-      .getRawMany();
-    return result;
+      .orderBy('MAX(l.fecha_lectura)', 'DESC');
+    return qb.getRawMany();
   }
 }

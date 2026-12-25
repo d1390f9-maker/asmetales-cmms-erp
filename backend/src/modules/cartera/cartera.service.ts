@@ -14,11 +14,10 @@ export class CarteraService {
     private readonly autoContabilizacion: AutoContabilizacionService,
   ) {}
 
-  async findAllRecaudos(empresaId: string) {
-    return this.recaudosRepo.find({
-      where: { empresa_id: empresaId },
-      order: { fecha: 'DESC' },
-    });
+  async findAllRecaudos(empresaId: string, clienteId?: string) {
+    const where: any = { empresa_id: empresaId };
+    if (clienteId) where.cliente_id = clienteId;
+    return this.recaudosRepo.find({ where, order: { fecha: 'DESC' } });
   }
 
   async createRecaudo(empresaId: string, data: Record<string, any>) {
@@ -51,11 +50,10 @@ export class CarteraService {
     return saved;
   }
 
-  async findAllNotas(empresaId: string) {
-    return this.notasRepo.find({
-      where: { empresa_id: empresaId },
-      order: { fecha: 'DESC' },
-    });
+  async findAllNotas(empresaId: string, clienteId?: string) {
+    const where: any = { empresa_id: empresaId };
+    if (clienteId) where.cliente_id = clienteId;
+    return this.notasRepo.find({ where, order: { fecha: 'DESC' } });
   }
 
   async createNotaCredito(empresaId: string, data: Record<string, any>) {
@@ -71,8 +69,8 @@ export class CarteraService {
     return this.notasRepo.delete({ id, empresa_id: empresaId });
   }
 
-  async getEdadCartera(empresaId: string) {
-    const result = await this.recaudosRepo.manager.query(`
+  async getEdadCartera(empresaId: string, clienteId?: string) {
+    let query = `
       SELECT
         c.nombre AS cliente,
         f.consecutivo,
@@ -89,9 +87,13 @@ export class CarteraService {
         END AS rango_vencimiento
       FROM facturas f
       INNER JOIN clientes c ON c.id = f.cliente_id
-      WHERE f.empresa_id = $1 AND f.saldo > 0 AND f.estado != 'anulada'
-      ORDER BY f.fecha_vencimiento ASC
-    `, [empresaId]);
-    return result;
+      WHERE f.empresa_id = $1 AND f.saldo > 0 AND f.estado != 'anulada'`;
+    const params: any[] = [empresaId];
+    if (clienteId) {
+      query += ` AND f.cliente_id = $2`;
+      params.push(clienteId);
+    }
+    query += ` ORDER BY f.fecha_vencimiento ASC`;
+    return this.recaudosRepo.manager.query(query, params);
   }
 }
