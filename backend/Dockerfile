@@ -8,7 +8,7 @@ RUN npm run build
 
 # -- Production stage --
 FROM node:22-alpine
-RUN apk add --no-cache postgresql16-client
+RUN apk add --no-cache postgresql-client
 WORKDIR /app
 ENV NODE_ENV=production
 
