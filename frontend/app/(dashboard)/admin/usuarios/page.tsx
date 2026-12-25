@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import PermisoGate from '@/components/permiso-gate';
-import { Shield, UserPlus, Pencil, KeyRound, ToggleLeft, ToggleRight, X } from 'lucide-react';
+import { Shield, UserPlus, Pencil, KeyRound, ToggleLeft, ToggleRight, X, Search } from 'lucide-react';
 
 interface Rol {
   id: string;
@@ -50,6 +50,12 @@ export default function AdminUsuariosPage() {
   const [error, setError] = useState('');
 
   const isSuperAdmin = user?.es_super_admin === true;
+
+  const [filtroNombre, setFiltroNombre] = useState('');
+  const [filtroEmail, setFiltroEmail] = useState('');
+  const [filtroRol, setFiltroRol] = useState('');
+  const [filtroEstado, setFiltroEstado] = useState('');
+  const [filtroCargo, setFiltroCargo] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -146,9 +152,22 @@ export default function AdminUsuariosPage() {
     );
   }
 
+  const filteredUsuarios = usuarios.filter((u) => {
+    if (filtroNombre && !u.nombre.toLowerCase().includes(filtroNombre.toLowerCase())) return false;
+    if (filtroEmail && !u.email.toLowerCase().includes(filtroEmail.toLowerCase())) return false;
+    if (filtroCargo && !u.cargo?.toLowerCase().includes(filtroCargo.toLowerCase())) return false;
+    if (filtroRol && (u.rol?.nombre || 'Sin rol') !== filtroRol) return false;
+    if (filtroEstado === 'activo' && !u.activo) return false;
+    if (filtroEstado === 'inactivo' && u.activo) return false;
+    if (filtroEstado === 'super_admin' && !u.es_super_admin) return false;
+    return true;
+  });
+
+  const rolesUnicos = [...new Set(usuarios.map((u) => u.rol?.nombre || 'Sin rol'))];
+
   return (
-    <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-col h-[calc(100vh-4rem)]">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Gestión de Usuarios</h1>
         <PermisoGate modulo="usuarios" accion="crear">
         <button
@@ -161,8 +180,36 @@ export default function AdminUsuariosPage() {
         </PermisoGate>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200">
-        <table className="w-full text-sm min-w-[640px]">
+      <div className="mb-3 flex flex-wrap gap-2 flex-shrink-0">
+        <div className="relative">
+          <Search size={14} className="absolute left-2.5 top-2.5 text-slate-400" />
+          <input placeholder="Nombre" value={filtroNombre} onChange={(e) => setFiltroNombre(e.target.value)} className="rounded-lg border border-slate-300 py-2 pl-8 pr-3 text-xs outline-none focus:border-blue-500 w-36" />
+        </div>
+        <div className="relative">
+          <Search size={14} className="absolute left-2.5 top-2.5 text-slate-400" />
+          <input placeholder="Email" value={filtroEmail} onChange={(e) => setFiltroEmail(e.target.value)} className="rounded-lg border border-slate-300 py-2 pl-8 pr-3 text-xs outline-none focus:border-blue-500 w-40" />
+        </div>
+        <div className="relative">
+          <Search size={14} className="absolute left-2.5 top-2.5 text-slate-400" />
+          <input placeholder="Cargo" value={filtroCargo} onChange={(e) => setFiltroCargo(e.target.value)} className="rounded-lg border border-slate-300 py-2 pl-8 pr-3 text-xs outline-none focus:border-blue-500 w-36" />
+        </div>
+        <select value={filtroRol} onChange={(e) => setFiltroRol(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-blue-500">
+          <option value="">Todos los roles</option>
+          {rolesUnicos.map((r) => <option key={r} value={r}>{r}</option>)}
+        </select>
+        <select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-blue-500">
+          <option value="">Todos los estados</option>
+          <option value="activo">Activo</option>
+          <option value="inactivo">Inactivo</option>
+          <option value="super_admin">Super Admin</option>
+        </select>
+        {(filtroNombre || filtroEmail || filtroCargo || filtroRol || filtroEstado) && (
+          <button onClick={() => { setFiltroNombre(''); setFiltroEmail(''); setFiltroCargo(''); setFiltroRol(''); setFiltroEstado(''); }} className="rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50">Limpiar</button>
+        )}
+      </div>
+
+      <div className="overflow-auto rounded-lg border border-slate-200 flex-1">
+        <table className="w-full text-sm min-w-[900px]">
           <thead className="sticky top-0 z-10 border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
             <tr>
               <th className="px-4 py-3">Nombre</th>
@@ -177,7 +224,7 @@ export default function AdminUsuariosPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {usuarios.map((u) => (
+            {filteredUsuarios.map((u) => (
               <tr key={u.id} className="bg-white hover:bg-slate-50">
                 <td className="px-4 py-3 font-medium text-slate-900">{u.nombre}</td>
                 <td className="px-4 py-3 text-slate-600">{u.email}</td>
@@ -253,7 +300,7 @@ export default function AdminUsuariosPage() {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-400">{usuarios.length} usuarios</p>
+      <p className="mt-2 text-xs text-slate-400 flex-shrink-0">{filteredUsuarios.length} de {usuarios.length} usuarios</p>
 
       {/* Modal crear/editar */}
       {showModal && (
