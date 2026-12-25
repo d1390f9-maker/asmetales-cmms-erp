@@ -8,8 +8,11 @@ RUN npm run build
 
 # -- Production stage --
 FROM node:22-alpine
+RUN apk add --no-cache postgresql16-client
 WORKDIR /app
 ENV NODE_ENV=production
+
+RUN mkdir -p /var/backups/asm360
 
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules ./node_modules

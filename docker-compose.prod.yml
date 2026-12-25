@@ -29,6 +29,9 @@ services:
       DB_NAME: ${DB_NAME}
       JWT_SECRET: ${JWT_SECRET}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
+      BACKUP_DIR: /var/backups/asm360
+    volumes:
+      - backups:/var/backups/asm360
     depends_on:
       postgres:
         condition: service_healthy
@@ -65,3 +68,4 @@ services:
 
 volumes:
   pgdata:
+  backups:
