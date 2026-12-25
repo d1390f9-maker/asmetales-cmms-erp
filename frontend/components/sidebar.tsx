@@ -68,10 +68,24 @@ const erpNav: NavItem[] = [
   { href: '/proyectos', label: 'Proyectos', icon: FolderKanban, modulo: 'proyectos' },
 ];
 
+const CLIENTE_CMMS_ALLOWED = new Set([
+  'dashboard', 'activos', 'ot', 'planes-pm', 'cotizaciones',
+  'presupuesto-pm', 'consumo-repuestos', 'remisiones', 'oc-clientes',
+  'inspecciones', 'horometro', 'matriz-pm',
+]);
+
+const CLIENTE_ERP_ALLOWED = new Set([
+  'facturacion', 'cartera', 'ordenes-servicio',
+]);
+
 function filterByPermisos(items: NavItem[], permisos: string[], isSuperAdmin: boolean): NavItem[] {
   if (isSuperAdmin) return items;
   if (permisos.length === 0) return items;
   return items.filter(item => permisos.includes(`${item.modulo}:ver`));
+}
+
+function filterForCliente(items: NavItem[], allowed: Set<string>): NavItem[] {
+  return items.filter(item => allowed.has(item.modulo));
 }
 
 function NavSection({ title, items, pathname, onNavigate, collapsed }: {
@@ -145,15 +159,17 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
   const isAdmin = userInfo.es_super_admin || userInfo.rol === 'administrador';
   const isCliente = !!userInfo.cliente_id;
 
-  const filteredCmms = useMemo(() =>
-    filterByPermisos(cmmsNav, userInfo.permisos, userInfo.es_super_admin),
-    [userInfo.permisos, userInfo.es_super_admin]
-  );
+  const filteredCmms = useMemo(() => {
+    let items = filterByPermisos(cmmsNav, userInfo.permisos, userInfo.es_super_admin);
+    if (isCliente) items = filterForCliente(items, CLIENTE_CMMS_ALLOWED);
+    return items;
+  }, [userInfo.permisos, userInfo.es_super_admin, isCliente]);
 
-  const filteredErp = useMemo(() =>
-    filterByPermisos(erpNav, userInfo.permisos, userInfo.es_super_admin),
-    [userInfo.permisos, userInfo.es_super_admin]
-  );
+  const filteredErp = useMemo(() => {
+    let items = filterByPermisos(erpNav, userInfo.permisos, userInfo.es_super_admin);
+    if (isCliente) items = filterForCliente(items, CLIENTE_ERP_ALLOWED);
+    return items;
+  }, [userInfo.permisos, userInfo.es_super_admin, isCliente]);
 
   const filteredAdmin = useMemo(() =>
     filterByPermisos(adminNav, userInfo.permisos, userInfo.es_super_admin),
@@ -195,10 +211,10 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
           {filteredCmms.length > 0 && (
             <NavSection title={isCliente ? 'MI PORTAL' : 'CMMS'} items={filteredCmms} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
           )}
-          {filteredErp.length > 0 && !isCliente && (
+          {filteredErp.length > 0 && (
             <>
               <div className="my-2 border-t border-slate-700/50" />
-              <NavSection title="ERP" items={filteredErp} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
+              <NavSection title={isCliente ? 'SEGUIMIENTO' : 'ERP'} items={filteredErp} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
             </>
           )}
           {isAdmin && filteredAdmin.length > 0 && (
