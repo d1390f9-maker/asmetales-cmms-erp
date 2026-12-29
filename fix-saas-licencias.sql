@@ -109,7 +109,9 @@ INSERT INTO modulos_catalogo (clave, nombre, categoria, ruta_frontend, orden) VA
   ('roles', 'Roles y Permisos', 'admin', '/admin/roles', 31),
   ('config-dian', 'Configuración DIAN', 'admin', '/admin/configuracion-dian', 32),
   ('backups', 'Backups', 'admin', '/admin/backups', 33),
-  ('import-export', 'Import/Export', 'admin', '/admin/import-export', 34)
+  ('import-export', 'Import/Export', 'admin', '/admin/import-export', 34),
+  ('audit-log', 'Auditoría', 'admin', '/admin/audit-log', 35),
+  ('licencias', 'Licencias', 'admin', '/admin/licencias', 36)
 ON CONFLICT (clave) DO NOTHING;
 
 -- 7. Seed: Planes comerciales

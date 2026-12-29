@@ -36,6 +36,8 @@ const MODULOS = [
   { clave: 'config-dian', nombre: 'Configuración DIAN', categoria: 'admin', ruta_frontend: '/admin/configuracion-dian', orden: 32 },
   { clave: 'backups', nombre: 'Backups', categoria: 'admin', ruta_frontend: '/admin/backups', orden: 33 },
   { clave: 'import-export', nombre: 'Import/Export', categoria: 'admin', ruta_frontend: '/admin/import-export', orden: 34 },
+  { clave: 'audit-log', nombre: 'Auditoría', categoria: 'admin', ruta_frontend: '/admin/audit-log', orden: 35 },
+  { clave: 'licencias', nombre: 'Licencias', categoria: 'admin', ruta_frontend: '/admin/licencias', orden: 36 },
 ];
 
 const CMMS_MODULOS = MODULOS.filter((m) => m.categoria === 'cmms').map((m) => m.clave);
