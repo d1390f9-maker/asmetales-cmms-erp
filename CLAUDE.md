@@ -1,6 +1,6 @@
-# ASM·360° Suite
+# Apeiron Suite
 
-Sistema unificado CMMS+ERP para Asmetales Ingeniería S.A.S.
+Sistema unificado CMMS+ERP multi-tenant — SaaS industrial.
 
 ## Stack
 - **Backend**: NestJS 11 + TypeORM + PostgreSQL 16
@@ -46,7 +46,16 @@ Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas e
 ### Admin (5)
 Usuarios, Roles y Permisos, Configuración DIAN, Backups Automáticos, Import/Export Masivo
 
-### Total: 250+ endpoints REST
+### SaaS / Multi-tenant (1)
+Licencias (Planes, Suscripciones, Catálogo de Módulos, Audit Log, Feature Flags por tenant)
+
+### Seguridad
+- helmet.js: headers de seguridad HTTP
+- @nestjs/throttler: rate limiting global (30/min) + login (5/min)
+- JWT_SECRET obligatorio por env var (sin fallback)
+- Token expira en 8h
+
+### Total: 270+ endpoints REST
 - Todos los módulos ERP tienen DTOs con class-validator
 - Endpoints CRUD completos: GET, POST, PUT, DELETE
 

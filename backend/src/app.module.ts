@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { databaseConfig } from './config/database.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { EmpresasModule } from './modules/empresas/empresas.module';
@@ -41,11 +42,13 @@ import { AprendizajeModule } from './modules/aprendizaje/aprendizaje.module';
 import { NotificacionesModule } from './modules/notificaciones/notificaciones.module';
 import { BackupsModule } from './modules/backups/backups.module';
 import { ImportExportModule } from './modules/import-export/import-export.module';
+import { LicenciasModule } from './modules/licencias/licencias.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     ScheduleModule.forRoot(),
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 30 }]),
     TypeOrmModule.forRoot(databaseConfig()),
     // Auth & Base
     AuthModule,
@@ -89,6 +92,8 @@ import { ImportExportModule } from './modules/import-export/import-export.module
     NotificacionesModule,
     BackupsModule,
     ImportExportModule,
+    // SaaS / Multi-tenant
+    LicenciasModule,
   ],
 })
 export class AppModule {}

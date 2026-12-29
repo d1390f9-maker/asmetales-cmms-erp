@@ -10,9 +10,16 @@ import { Usuario } from '../usuarios/usuario.entity';
 @Module({
   imports: [
     PassportModule.register({ defaultStrategy: 'jwt' }),
-    JwtModule.register({
-      secret: process.env.JWT_SECRET || 'asmetales-dev-secret-2026',
-      signOptions: { expiresIn: '24h' },
+    JwtModule.registerAsync({
+      useFactory: () => {
+        const secret = process.env.JWT_SECRET;
+        if (!secret) {
+          throw new Error(
+            'JWT_SECRET env var is required. Set it in .env before starting the app.',
+          );
+        }
+        return { secret, signOptions: { expiresIn: '8h' } };
+      },
     }),
     TypeOrmModule.forFeature([Usuario]),
   ],

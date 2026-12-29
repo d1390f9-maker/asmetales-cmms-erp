@@ -78,6 +78,12 @@ export class Empresa {
   @Column({ default: true })
   activa: boolean;
 
+  @Column({ length: 20, default: 'trial' })
+  estado_licencia: string;
+
+  @Column({ type: 'date', nullable: true })
+  licencia_vence: Date;
+
   @Column({ type: 'jsonb', nullable: true })
   configuracion: Record<string, any>;
 

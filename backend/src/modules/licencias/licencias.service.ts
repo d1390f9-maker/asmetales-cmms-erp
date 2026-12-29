@@ -1,0 +1,117 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Plan, Suscripcion, ModuloCatalogo, AuditLog } from './licencia.entity';
+import {
+  CreatePlanDto,
+  UpdatePlanDto,
+  CreateSuscripcionDto,
+  UpdateSuscripcionDto,
+} from './dto/licencias.dto';
+
+@Injectable()
+export class LicenciasService {
+  constructor(
+    @InjectRepository(Plan)
+    private readonly planRepo: Repository<Plan>,
+    @InjectRepository(Suscripcion)
+    private readonly suscripcionRepo: Repository<Suscripcion>,
+    @InjectRepository(ModuloCatalogo)
+    private readonly moduloRepo: Repository<ModuloCatalogo>,
+    @InjectRepository(AuditLog)
+    private readonly auditRepo: Repository<AuditLog>,
+  ) {}
+
+  // ── Plans ────────────────────────────────────────────
+
+  async findAllPlanes() {
+    return this.planRepo.find({ where: { activo: true }, order: { orden: 'ASC' } });
+  }
+
+  async findPlan(id: string) {
+    const plan = await this.planRepo.findOne({ where: { id } });
+    if (!plan) throw new NotFoundException('Plan no encontrado');
+    return plan;
+  }
+
+  async createPlan(dto: CreatePlanDto) {
+    return this.planRepo.save(this.planRepo.create(dto));
+  }
+
+  async updatePlan(id: string, dto: UpdatePlanDto) {
+    const plan = await this.findPlan(id);
+    Object.assign(plan, dto);
+    return this.planRepo.save(plan);
+  }
+
+  // ── Suscripciones ────────────────────────────────────
+
+  async findSuscripcionesByEmpresa(empresaId: string) {
+    return this.suscripcionRepo.find({
+      where: { empresa_id: empresaId },
+      relations: ['plan'],
+      order: { created_at: 'DESC' },
+    });
+  }
+
+  async findSuscripcionActiva(empresaId: string) {
+    return this.suscripcionRepo.findOne({
+      where: { empresa_id: empresaId, estado: 'activa' },
+      relations: ['plan'],
+    });
+  }
+
+  async createSuscripcion(dto: CreateSuscripcionDto) {
+    const plan = await this.findPlan(dto.plan_id);
+    const suscripcion = this.suscripcionRepo.create({
+      ...dto,
+      monto_mensual: dto.monto_mensual ?? plan.precio_suscripcion_mensual,
+    });
+    return this.suscripcionRepo.save(suscripcion);
+  }
+
+  async updateSuscripcion(id: string, dto: UpdateSuscripcionDto) {
+    const sub = await this.suscripcionRepo.findOne({ where: { id } });
+    if (!sub) throw new NotFoundException('Suscripción no encontrada');
+    Object.assign(sub, dto);
+    return this.suscripcionRepo.save(sub);
+  }
+
+  // ── Módulos catálogo ─────────────────────────────────
+
+  async findAllModulos() {
+    return this.moduloRepo.find({ where: { activo: true }, order: { orden: 'ASC' } });
+  }
+
+  async getModulosHabilitados(empresaId: string): Promise<string[]> {
+    const sub = await this.findSuscripcionActiva(empresaId);
+    if (!sub) return [];
+    const planModulos = sub.plan?.modulos_incluidos || [];
+    const adicionales = sub.modulos_adicionales || [];
+    return [...new Set([...planModulos, ...adicionales])];
+  }
+
+  // ── Audit Log ────────────────────────────────────────
+
+  async registrar(params: {
+    empresa_id?: string;
+    usuario_id?: string;
+    accion: string;
+    entidad: string;
+    entidad_id?: string;
+    datos_anteriores?: Record<string, any>;
+    datos_nuevos?: Record<string, any>;
+    ip?: string;
+    user_agent?: string;
+  }) {
+    return this.auditRepo.save(this.auditRepo.create(params));
+  }
+
+  async findAuditByEmpresa(empresaId: string, limit = 100) {
+    return this.auditRepo.find({
+      where: { empresa_id: empresaId },
+      order: { created_at: 'DESC' },
+      take: limit,
+    });
+  }
+}
