@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
+import { FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -153,6 +154,73 @@ export default function InspeccionesPage() {
     return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${map[e] || 'bg-slate-100 text-slate-600'}`}>{e}</span>;
   };
 
+  const exportInspeccionPdf = async (insp: Inspeccion) => {
+    const { default: jsPDF } = await import('jspdf');
+    const { default: autoTable } = await import('jspdf-autotable');
+    const doc = new jsPDF('p', 'mm', 'letter');
+    const pw = doc.internal.pageSize.getWidth();
+    const m = 15;
+    doc.setFillColor(15, 23, 42); doc.rect(0, 0, pw, 36, 'F');
+    doc.setTextColor(255); doc.setFontSize(18); doc.setFont('helvetica', 'bold');
+    doc.text('INSPECCIÓN 360°', m, 16);
+    doc.setFontSize(11); doc.setFont('helvetica', 'normal');
+    doc.text('Apeiron Suite', m, 24);
+    doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+    doc.text(insp.consecutivo, pw - m, 16, { align: 'right' });
+    doc.setFontSize(10); doc.setFont('helvetica', 'normal');
+    doc.text(new Date(insp.fecha_inspeccion).toLocaleDateString('es-CO'), pw - m, 24, { align: 'right' });
+    if (insp.estado_general) {
+      doc.setFontSize(12); doc.setFont('helvetica', 'bold');
+      doc.text(`Estado: ${insp.estado_general}`, pw - m, 32, { align: 'right' });
+    }
+    let y = 44; doc.setTextColor(0);
+    autoTable(doc, {
+      startY: y, margin: { left: m, right: m },
+      body: [
+        ['Equipo', insp.activo?.nombre || '-'],
+        ['Cliente', insp.cliente?.nombre || '-'],
+        ['Inspector', insp.inspector || '-'],
+        ['Horas Equipo', `${Number(insp.horas_equipo).toLocaleString()} h`],
+        ['Calificación', insp.calificacion_global != null ? `${insp.calificacion_global}/10` : '-'],
+        ['Observaciones', insp.observaciones_generales || '-'],
+      ],
+      theme: 'plain', styles: { fontSize: 9, cellPadding: 2 },
+      columnStyles: { 0: { fontStyle: 'bold', cellWidth: 40, textColor: [100, 116, 139] }, 1: { textColor: [15, 23, 42] } },
+    });
+    y = (doc as any).lastAutoTable.finalY + 8;
+    const detalles = insp.detalles || [];
+    const categorias = [...new Set(detalles.map(d => d.categoria))];
+    for (const cat of categorias) {
+      const items = detalles.filter(d => d.categoria === cat);
+      doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.setTextColor(15, 23, 42);
+      doc.text(cat.toUpperCase(), m, y); y += 2;
+      autoTable(doc, {
+        startY: y, margin: { left: m, right: m },
+        head: [['Punto', 'Estado', 'Observación', 'Acción']],
+        body: items.map(d => [d.punto_inspeccion, ESTADOS_PUNTO.find(e => e.value === d.estado)?.label || d.estado, d.observacion || '-', d.requiere_accion ? 'REQUIERE' : '-']),
+        theme: 'striped', styles: { fontSize: 8, cellPadding: 2 },
+        headStyles: { fillColor: [30, 64, 175], textColor: 255, fontSize: 7 },
+        columnStyles: { 0: { cellWidth: 50 }, 1: { cellWidth: 20, halign: 'center' }, 3: { cellWidth: 22, halign: 'center' } },
+        didParseCell: (data: any) => {
+          if (data.section === 'body' && data.column.index === 1) {
+            const val = items[data.row.index]?.estado;
+            if (val === 'malo') data.cell.styles.textColor = [220, 38, 38];
+            else if (val === 'regular') data.cell.styles.textColor = [217, 119, 6];
+            else if (val === 'bueno') data.cell.styles.textColor = [22, 163, 74];
+          }
+          if (data.section === 'body' && data.column.index === 3 && data.cell.text[0] === 'REQUIERE') {
+            data.cell.styles.textColor = [220, 38, 38]; data.cell.styles.fontStyle = 'bold';
+          }
+        },
+      });
+      y = (doc as any).lastAutoTable.finalY + 6;
+      if (y > doc.internal.pageSize.getHeight() - 30) { doc.addPage(); y = 20; }
+    }
+    doc.setFontSize(7); doc.setTextColor(148, 163, 184);
+    doc.text(`Generado por Apeiron Suite  |  ${new Date().toLocaleDateString('es-CO')}`, m, doc.internal.pageSize.getHeight() - 10);
+    doc.save(`INSP_${insp.consecutivo}.pdf`);
+  };
+
   if (view === 'detail' && selected) {
     return (
       <PermisoGate permiso="inspecciones:ver">
@@ -164,6 +232,7 @@ export default function InspeccionesPage() {
             <p className="text-sm text-slate-500">{selected.activo?.nombre} — {new Date(selected.fecha_inspeccion).toLocaleDateString('es-CO')}</p>
           </div>
           <div className="flex gap-2 items-center">
+            <button onClick={() => exportInspeccionPdf(selected)} className="flex items-center gap-1 rounded-lg bg-slate-700 px-3 py-1.5 text-sm text-white hover:bg-slate-800"><FileDown size={14} /> PDF</button>
             {estadoBadge(selected.estado)} {estadoGralBadge(selected.estado_general)}
             {selected.calificacion_global != null && <span className="text-sm font-bold text-blue-700">{selected.calificacion_global}/10</span>}
           </div>

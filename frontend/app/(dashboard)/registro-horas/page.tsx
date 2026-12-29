@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
+import { FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -50,6 +51,22 @@ export default function RegistroHorasPage() {
 
   const totalHoras = useMemo(() => filtered.reduce((s, r) => s + Number(r.horas_trabajadas), 0), [filtered]);
 
+  const exportCsv = () => {
+    const header = 'Empleado,Centro Costo,Inicio,Final,Horas,Ext.Noct.Temp,Ext.Diur.Temp,Ext.Diur.Tard,Ext.Noct.Tard,Festivas,Hospedaje\n';
+    const rows = filtered.map(r => [
+      `"${r.empleado_ref || ''}"`, `"${r.centro_costo_ref || ''}"`,
+      r.fecha_hora_inicio || '', r.fecha_hora_final || '',
+      r.horas_trabajadas, r.horas_extras_nocturnas_tempranas, r.horas_extras_diurnas_tempranas,
+      r.horas_extras_diurnas_tardias, r.horas_extras_nocturnas_tardias, r.horas_trabajadas_festivo,
+      r.hospedaje ? 'Sí' : 'No',
+    ].join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url;
+    a.download = `Registro_Horas_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+  };
+
   return (
     <PermisoGate permiso="registro-horas:ver">
     <div>
@@ -57,6 +74,7 @@ export default function RegistroHorasPage() {
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Registro de Horas</h1>
         <div className="flex gap-2">
           <button onClick={() => setShowFilters(!showFilters)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50">{showFilters ? 'Ocultar filtros' : 'Filtros'}</button>
+          <button onClick={exportCsv} className="flex items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-sm text-white hover:bg-green-700"><FileDown size={14} /> Exportar CSV</button>
         </div>
       </div>
 
