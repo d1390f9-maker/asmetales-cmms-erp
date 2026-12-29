@@ -6,6 +6,7 @@ import { AuthProvider } from '@/lib/auth';
 import Sidebar from '@/components/sidebar';
 import Header from '@/components/header';
 import Breadcrumbs from '@/components/breadcrumbs';
+import Footer from '@/components/footer';
 
 function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -33,6 +34,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           <Breadcrumbs />
           {children}
         </main>
+        <Footer />
       </div>
     </div>
   );
