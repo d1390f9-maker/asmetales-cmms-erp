@@ -1,12 +1,14 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { TesoreriaService } from './tesoreria.service';
 import { CreateCuentaBancariaDto, CreateMovimientoBancarioDto } from './dto/create-tesoreria.dto';
 
 @ApiTags('Tesorería')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@RequiereModulo('tesoreria')
 @Controller('tesoreria')
 export class TesoreriaController {
   constructor(private readonly service: TesoreriaService) {}

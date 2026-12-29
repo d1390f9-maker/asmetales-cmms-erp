@@ -55,7 +55,7 @@ export function exportOTPdf(ot: OTData, repuestos: Repuesto[]) {
   doc.text('ORDEN DE TRABAJO', margin, 15);
   doc.setFontSize(11);
   doc.setFont('helvetica', 'normal');
-  doc.text('ASM\u00b7360\u00b0 Suite  |  Asmetales Ingenier\u00eda S.A.S.', margin, 23);
+  doc.text('Apeiron Suite', margin, 23);
 
   // OT number badge (right side)
   doc.setFontSize(14);
@@ -252,7 +252,7 @@ export function exportOTPdf(ot: OTData, repuestos: Repuesto[]) {
     doc.setTextColor(148, 163, 184);
     doc.setFont('helvetica', 'normal');
     doc.text(
-      `Generado por ASM\u00b7360\u00b0 Suite  |  ${new Date().toLocaleDateString('es-CO')} ${new Date().toLocaleTimeString('es-CO')}`,
+      `Generado por Apeiron Suite  |  ${new Date().toLocaleDateString('es-CO')} ${new Date().toLocaleTimeString('es-CO')}`,
       margin, pageHeight - 10,
     );
     doc.text(`P\u00e1gina ${i} de ${totalPages}`, pageWidth - margin, pageHeight - 10, { align: 'right' });

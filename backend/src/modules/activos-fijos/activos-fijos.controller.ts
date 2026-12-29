@@ -1,8 +1,10 @@
 import { Controller, Get, Post, Put, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { ActivosFijosService } from './activos-fijos.service';
 import { CreateActivoFijoDto, DepreciarDto, BajaActivoDto } from './dto/create-activo-fijo.dto';
 
+@RequiereModulo('activos-fijos')
 @Controller('activos-fijos')
 @UseGuards(JwtAuthGuard)
 export class ActivosFijosController {

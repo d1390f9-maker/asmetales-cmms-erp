@@ -1,8 +1,10 @@
 import { Controller, Get, Post, Param, Body, Req, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { POSService } from './pos.service';
 import { CreateVentaPOSDto } from './dto/create-pos.dto';
 
+@RequiereModulo('pos')
 @Controller('pos')
 @UseGuards(JwtAuthGuard)
 export class POSController {

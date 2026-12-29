@@ -12,6 +12,7 @@ import {
   GraduationCap, Bell, Database, Upload,
 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
+import { useModulosHabilitados } from '@/lib/use-modulos';
 
 interface NavItem {
   href: string;
@@ -158,18 +159,25 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
 
   const isAdmin = userInfo.es_super_admin || userInfo.rol === 'administrador';
   const isCliente = !!userInfo.cliente_id;
+  const { modulos: modulosHabilitados } = useModulosHabilitados();
 
   const filteredCmms = useMemo(() => {
     let items = filterByPermisos(cmmsNav, userInfo.permisos, userInfo.es_super_admin);
     if (isCliente) items = filterForCliente(items, CLIENTE_CMMS_ALLOWED);
+    if (modulosHabilitados.length > 0 && !userInfo.es_super_admin) {
+      items = items.filter(i => modulosHabilitados.includes(i.modulo));
+    }
     return items;
-  }, [userInfo.permisos, userInfo.es_super_admin, isCliente]);
+  }, [userInfo.permisos, userInfo.es_super_admin, isCliente, modulosHabilitados]);
 
   const filteredErp = useMemo(() => {
     let items = filterByPermisos(erpNav, userInfo.permisos, userInfo.es_super_admin);
     if (isCliente) items = filterForCliente(items, CLIENTE_ERP_ALLOWED);
+    if (modulosHabilitados.length > 0 && !userInfo.es_super_admin) {
+      items = items.filter(i => modulosHabilitados.includes(i.modulo));
+    }
     return items;
-  }, [userInfo.permisos, userInfo.es_super_admin, isCliente]);
+  }, [userInfo.permisos, userInfo.es_super_admin, isCliente, modulosHabilitados]);
 
   const filteredAdmin = useMemo(() =>
     filterByPermisos(adminNav, userInfo.permisos, userInfo.es_super_admin),
@@ -201,7 +209,7 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
           <ClipboardList size={24} className="text-blue-400 shrink-0" />
           {!isCollapsed && (
             <div className="flex flex-col">
-              <span className="text-sm font-bold leading-tight">ASM·360° Suite</span>
+              <span className="text-sm font-bold leading-tight">Apeiron Suite</span>
               <span className="text-[10px] text-slate-400">{isCliente ? 'Portal Cliente' : 'CMMS + ERP'}</span>
             </div>
           )}
@@ -239,7 +247,7 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
           )}
           {!isCollapsed && (
             <div className="px-6 py-3 text-xs text-slate-500">
-              ASM·360° Suite v0.2
+              Apeiron Suite v1.0
             </div>
           )}
         </div>

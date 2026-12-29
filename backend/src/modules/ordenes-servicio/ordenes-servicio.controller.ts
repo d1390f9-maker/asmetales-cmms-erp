@@ -1,8 +1,10 @@
 import { Controller, Get, Post, Put, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { OrdenesServicioService } from './ordenes-servicio.service';
 import { CreateOrdenServicioDto, RegistrarHorasDto, RegistrarRepuestoDto } from './dto/create-orden-servicio.dto';
 
+@RequiereModulo('ordenes-servicio')
 @Controller('ordenes-servicio')
 @UseGuards(JwtAuthGuard)
 export class OrdenesServicioController {

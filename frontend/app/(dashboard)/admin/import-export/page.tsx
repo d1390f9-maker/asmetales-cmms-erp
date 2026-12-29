@@ -43,7 +43,7 @@ export default function ImportExportPage() {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ASM360_${modulo}_${new Date().toISOString().slice(0, 10)}.${ext}`;
+      a.download = `Apeiron_${modulo}_${new Date().toISOString().slice(0, 10)}.${ext}`;
       a.click();
       window.URL.revokeObjectURL(url);
     } catch (e) { console.error(e); alert('Error al exportar'); }

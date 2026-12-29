@@ -48,7 +48,7 @@ export default function RemisionesPage() {
     doc.setTextColor(255, 255, 255); doc.setFontSize(18); doc.setFont('helvetica', 'bold');
     doc.text('REMISIÓN', m, 15);
     doc.setFontSize(11); doc.setFont('helvetica', 'normal');
-    doc.text('ASM·360° Suite  |  Asmetales Ingeniería S.A.S.', m, 23);
+    doc.text('Apeiron Suite', m, 23);
     doc.setFontSize(14); doc.setFont('helvetica', 'bold');
     doc.text(rem.consecutivo, pw - m, 15, { align: 'right' });
     let y = 40; doc.setTextColor(0, 0, 0);
@@ -64,7 +64,7 @@ export default function RemisionesPage() {
       columnStyles: { 0: { fontStyle: 'bold', cellWidth: 45, textColor: [100, 116, 139] }, 1: { textColor: [15, 23, 42] } },
     });
     doc.setFontSize(7); doc.setTextColor(148, 163, 184);
-    doc.text(`Generado por ASM·360° Suite  |  ${new Date().toLocaleDateString('es-CO')}`, m, doc.internal.pageSize.getHeight() - 10);
+    doc.text(`Generado por Apeiron Suite  |  ${new Date().toLocaleDateString('es-CO')}`, m, doc.internal.pageSize.getHeight() - 10);
     doc.save(`REM_${rem.consecutivo}.pdf`);
   };
 

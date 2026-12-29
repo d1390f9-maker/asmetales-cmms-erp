@@ -1,12 +1,14 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { ComprasService } from './compras.service';
 import { CreateOrdenCompraDto, CreateDetalleOrdenCompraDto } from './dto/create-compra.dto';
 
 @ApiTags('Compras')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@RequiereModulo('compras')
 @Controller('compras')
 export class ComprasController {
   constructor(private readonly service: ComprasService) {}

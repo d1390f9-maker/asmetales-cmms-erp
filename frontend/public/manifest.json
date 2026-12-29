@@ -1,7 +1,7 @@
 {
-  "name": "ASM·360° Suite",
-  "short_name": "ASM·360°",
-  "description": "Sistema unificado CMMS+ERP — Asmetales Ingeniería S.A.S.",
+  "name": "Apeiron Suite",
+  "short_name": "Apeiron",
+  "description": "Suite CMMS+ERP Industrial — Apeiron",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#f8fafc",

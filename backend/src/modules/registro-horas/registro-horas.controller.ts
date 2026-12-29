@@ -1,11 +1,13 @@
 import { Controller, Get, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RegistroHorasService } from './registro-horas.service';
 
 @ApiTags('Registro de Horas') @ApiBearerAuth() @UseGuards(JwtAuthGuard) @UseInterceptors(EmpresaInterceptor)
+@RequiereModulo('registro-horas')
 @Controller('registro-horas')
 export class RegistroHorasController {
   constructor(private readonly service: RegistroHorasService) {}

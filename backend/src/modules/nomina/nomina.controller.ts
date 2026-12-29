@@ -1,12 +1,14 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { NominaService } from './nomina.service';
 import { CreateEmpleadoDto, CreateNominaDto, UpdateDetalleNominaDto } from './dto/create-nomina.dto';
 
 @ApiTags('Nómina')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@RequiereModulo('nomina')
 @Controller('nomina')
 export class NominaController {
   constructor(private readonly service: NominaService) {}

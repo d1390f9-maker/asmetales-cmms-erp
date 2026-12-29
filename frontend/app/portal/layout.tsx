@@ -8,7 +8,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
               A
             </div>
             <div>
-              <h1 className="text-lg font-bold text-gray-900">ASM·360°</h1>
+              <h1 className="text-lg font-bold text-gray-900">Apeiron</h1>
               <p className="text-xs text-gray-500">Portal del Cliente</p>
             </div>
           </div>
@@ -22,7 +22,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</main>
       <footer className="border-t bg-white py-4 text-center text-xs text-gray-400">
-        ASM·360° Suite &mdash; Asmetales Ingeniería S.A.S.
+        Apeiron Suite &mdash; Portal del Cliente
       </footer>
     </div>
   );

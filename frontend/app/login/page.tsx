@@ -38,8 +38,8 @@ export default function LoginPage() {
           <div className="rounded-xl bg-blue-600 p-3">
             <ClipboardList size={32} className="text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-white">Asmetales</h1>
-          <p className="text-sm text-slate-400">Sistema CMMS+ERP</p>
+          <h1 className="text-2xl font-bold text-white">Apeiron</h1>
+          <p className="text-sm text-slate-400">Suite CMMS+ERP Industrial</p>
         </div>
 
         <form onSubmit={handleSubmit} className="rounded-xl bg-white p-6 shadow-xl" autoComplete="off">
@@ -77,7 +77,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-4 text-center text-xs text-slate-500">
-          ASM&middot;360&deg; Suite v1.0
+          Apeiron Suite v1.0
         </p>
       </div>
     </div>
