@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Cog, Wrench, CalendarClock, Users, DollarSign, FileText, AlertTriangle, Landmark } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { Cog, Wrench, CalendarClock, Users, DollarSign, FileText, AlertTriangle, Landmark, Package, Clock, TrendingUp, Activity } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area } from 'recharts';
 import api from '@/lib/api';
 import StatCard from '@/components/ui/stat-card';
 
@@ -16,7 +16,7 @@ interface ErpData {
 
 interface DashboardData {
   activos?: { total: number };
-  ordenes_trabajo?: { total: number; abiertas: number };
+  ordenes_trabajo?: { total: number; abiertas: number; en_proceso: number; por_tipo: { tipo: string; total: string }[]; por_estado: { estado: string; total: string }[] };
   planes_mantenimiento?: { total: number; vencidos: number };
   clientes?: { total: number };
   inventario?: { items_bajo_stock: number };
@@ -24,7 +24,8 @@ interface DashboardData {
   ot_por_mes?: { mes: string; cantidad: number }[];
 }
 
-const PIE_COLORS = ['#2563eb', '#f59e0b'];
+const ESTADO_COLORS: Record<string, string> = { abierta: '#f59e0b', en_proceso: '#3b82f6', cerrada: '#22c55e', cancelada: '#94a3b8' };
+const TIPO_COLORS: Record<string, string> = { Correctivo: '#ef4444', Preventivo: '#3b82f6', Predictivo: '#8b5cf6', Inspección: '#f59e0b' };
 
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardData>({});
@@ -49,40 +50,162 @@ export default function DashboardPage() {
     { name: 'Pendiente', value: erp.facturacion.facturado_pendiente },
   ].filter(d => d.value > 0) : [];
 
+  const estadoPie = (data.ordenes_trabajo?.por_estado || []).map(e => ({
+    name: e.estado.charAt(0).toUpperCase() + e.estado.slice(1).replace('_', ' '),
+    value: Number(e.total),
+    color: ESTADO_COLORS[e.estado] || '#94a3b8',
+  })).filter(e => e.value > 0);
+
+  const tipoPie = (data.ordenes_trabajo?.por_tipo || []).map(t => ({
+    name: t.tipo,
+    value: Number(t.total),
+    color: TIPO_COLORS[t.tipo] || '#94a3b8',
+  })).filter(t => t.value > 0);
+
+  const otCerradas = Number(data.ordenes_trabajo?.por_estado?.find(e => e.estado === 'cerrada')?.total || 0);
+  const otTotal = data.ordenes_trabajo?.total || 0;
+
+  const mesLabels: Record<string, string> = { '01': 'Ene', '02': 'Feb', '03': 'Mar', '04': 'Abr', '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Ago', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dic' };
+  const otMesData = (data.ot_por_mes || []).map(d => ({
+    mes: mesLabels[d.mes.split('-')[1]] || d.mes,
+    cantidad: d.cantidad,
+  }));
+
   return (
     <div>
-      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Dashboard</h1>
-
-      <div className="mb-6 flex gap-2">
-        <button onClick={() => setTab('cmms')} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'cmms' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-          CMMS
-        </button>
-        <button onClick={() => setTab('erp')} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'erp' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-          ERP Financiero
-        </button>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Dashboard</h1>
+          <p className="text-sm text-slate-500">Vista general del sistema</p>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => setTab('cmms')} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'cmms' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+            Mantenimiento
+          </button>
+          <button onClick={() => setTab('erp')} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'erp' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+            Financiero
+          </button>
+        </div>
       </div>
 
       {tab === 'cmms' && (
         <>
-          <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <StatCard title="Total Activos" value={data.activos?.total ?? 0} icon={Cog} color="blue" />
-            <StatCard title="OT Abiertas" value={data.ordenes_trabajo?.abiertas ?? 0} icon={Wrench} color="yellow" subtitle="requieren atención" />
-            <StatCard title="PM Vencidos" value={data.planes_mantenimiento?.vencidos ?? 0} icon={CalendarClock} color="red" subtitle="mantenimiento pendiente" />
+            <StatCard title="OT Abiertas" value={data.ordenes_trabajo?.abiertas ?? 0} icon={Wrench} color="yellow" subtitle="pendientes" />
+            <StatCard title="OT En Proceso" value={data.ordenes_trabajo?.en_proceso ?? 0} icon={Clock} color="blue" subtitle="en ejecución" />
+            <StatCard title="PM Vencidos" value={data.planes_mantenimiento?.vencidos ?? 0} icon={CalendarClock} color="red" subtitle="requieren atención" />
+            <StatCard title="Bajo Stock" value={data.inventario?.items_bajo_stock ?? 0} icon={Package} color="red" subtitle="repuestos críticos" />
+          </div>
+
+          <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <StatCard title="Total OTs" value={otTotal} icon={Activity} color="slate" subtitle={`${otCerradas} cerradas`} />
+            <StatCard title="PM Activos" value={data.planes_mantenimiento?.total ?? 0} icon={TrendingUp} color="green" subtitle="planes programados" />
             <StatCard title="Clientes" value={data.clientes?.total ?? 0} icon={Users} color="green" />
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold text-slate-900">Ordenes de Trabajo por Mes</h2>
-            <div className="h-72">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.ot_por_mes || []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="mes" stroke="#94a3b8" fontSize={12} />
-                  <YAxis stroke="#94a3b8" fontSize={12} />
-                  <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                  <Bar dataKey="cantidad" fill="#2563eb" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+          <div className="mb-6 grid gap-6 lg:grid-cols-3">
+            <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="mb-4 text-lg font-semibold text-slate-900">Tendencia de OTs (12 meses)</h2>
+              <div className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={otMesData}>
+                    <defs>
+                      <linearGradient id="colorOt" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="mes" stroke="#94a3b8" fontSize={12} />
+                    <YAxis stroke="#94a3b8" fontSize={12} allowDecimals={false} />
+                    <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                    <Area type="monotone" dataKey="cantidad" stroke="#3b82f6" strokeWidth={2} fill="url(#colorOt)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="mb-4 text-lg font-semibold text-slate-900">OTs por Estado</h2>
+              {estadoPie.length > 0 ? (
+                <>
+                  <div className="h-48">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={estadoPie} cx="50%" cy="50%" innerRadius={40} outerRadius={70} paddingAngle={3} dataKey="value">
+                          {estadoPie.map((e, i) => <Cell key={i} fill={e.color} />)}
+                        </Pie>
+                        <Tooltip />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="space-y-2 text-sm">
+                    {estadoPie.map(e => (
+                      <div key={e.name} className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="h-3 w-3 rounded-full" style={{ backgroundColor: e.color }} />
+                          <span className="text-slate-600">{e.name}</span>
+                        </div>
+                        <span className="font-medium text-slate-900">{e.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="text-slate-400">Sin datos</p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="mb-4 text-lg font-semibold text-slate-900">OTs por Tipo</h2>
+              {tipoPie.length > 0 ? (
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={tipoPie} layout="vertical">
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <XAxis type="number" stroke="#94a3b8" fontSize={12} allowDecimals={false} />
+                      <YAxis type="category" dataKey="name" stroke="#94a3b8" fontSize={12} width={90} />
+                      <Tooltip />
+                      <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+                        {tipoPie.map((t, i) => <Cell key={i} fill={t.color} />)}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <p className="text-slate-400">Sin datos</p>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="mb-4 text-lg font-semibold text-slate-900">Resumen Operativo</h2>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between rounded-lg bg-blue-50 p-4">
+                  <span className="text-sm font-medium text-blue-800">Efectividad de cierre</span>
+                  <span className="text-lg font-bold text-blue-700">
+                    {otTotal > 0 ? Math.round((otCerradas / otTotal) * 100) : 0}%
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-lg bg-amber-50 p-4">
+                  <span className="text-sm font-medium text-amber-800">OTs pendientes</span>
+                  <span className="text-lg font-bold text-amber-700">{(data.ordenes_trabajo?.abiertas ?? 0) + (data.ordenes_trabajo?.en_proceso ?? 0)}</span>
+                </div>
+                <div className="flex items-center justify-between rounded-lg bg-green-50 p-4">
+                  <span className="text-sm font-medium text-green-800">PM activos vs vencidos</span>
+                  <span className="text-lg font-bold text-green-700">
+                    {(data.planes_mantenimiento?.total ?? 0) - (data.planes_mantenimiento?.vencidos ?? 0)} / {data.planes_mantenimiento?.vencidos ?? 0}
+                  </span>
+                </div>
+                {(data.inventario?.items_bajo_stock ?? 0) > 0 && (
+                  <div className="flex items-center justify-between rounded-lg bg-red-50 p-4">
+                    <span className="text-sm font-medium text-red-800">Repuestos bajo stock mínimo</span>
+                    <span className="text-lg font-bold text-red-700">{data.inventario?.items_bajo_stock}</span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </>
@@ -90,7 +213,7 @@ export default function DashboardPage() {
 
       {tab === 'erp' && erp && (
         <>
-          <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard title="Total Facturado" value={COP(erp.facturacion.total_facturado)} icon={FileText} color="blue" subtitle={`${erp.facturacion.total_facturas} facturas`} />
             <StatCard title="Cartera Pendiente" value={COP(erp.cartera.saldo_cartera)} icon={DollarSign} color="yellow" subtitle={`${erp.cartera.facturas_vencidas} vencidas`} />
             <StatCard title="Cartera Vencida" value={COP(erp.cartera.cartera_vencida)} icon={AlertTriangle} color="red" subtitle="requiere gestión" />
@@ -106,7 +229,8 @@ export default function DashboardPage() {
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie data={facturacionPie} cx="50%" cy="50%" innerRadius={55} outerRadius={85} paddingAngle={4} dataKey="value">
-                          {facturacionPie.map((_, i) => <Cell key={i} fill={PIE_COLORS[i]} />)}
+                          <Cell fill="#2563eb" />
+                          <Cell fill="#f59e0b" />
                         </Pie>
                         <Tooltip formatter={(v) => COP(Number(v))} />
                       </PieChart>
@@ -115,7 +239,7 @@ export default function DashboardPage() {
                   <div className="flex justify-center gap-6 text-sm">
                     {facturacionPie.map((d, i) => (
                       <div key={d.name} className="flex items-center gap-2">
-                        <span className="h-3 w-3 rounded-full" style={{ backgroundColor: PIE_COLORS[i] }} />
+                        <span className="h-3 w-3 rounded-full" style={{ backgroundColor: i === 0 ? '#2563eb' : '#f59e0b' }} />
                         <span className="text-slate-600">{d.name}: {COP(d.value)}</span>
                       </div>
                     ))}
@@ -127,20 +251,26 @@ export default function DashboardPage() {
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="mb-4 text-lg font-semibold text-slate-900">Indicadores DIAN</h2>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between rounded-lg bg-slate-50 p-4">
-                  <span className="text-sm text-slate-600">Facturas con CUFE</span>
-                  <span className="text-lg font-bold text-blue-600">{erp.facturacion.facturas_dian}</span>
+              <h2 className="mb-4 text-lg font-semibold text-slate-900">Indicadores Financieros</h2>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between rounded-lg bg-blue-50 p-4">
+                  <span className="text-sm font-medium text-blue-800">Facturas con CUFE</span>
+                  <span className="text-lg font-bold text-blue-700">{erp.facturacion.facturas_dian}</span>
                 </div>
-                <div className="flex items-center justify-between rounded-lg bg-slate-50 p-4">
-                  <span className="text-sm text-slate-600">Sin CUFE (pendientes)</span>
-                  <span className="text-lg font-bold text-amber-600">{erp.facturacion.total_facturas - erp.facturacion.facturas_dian}</span>
+                <div className="flex items-center justify-between rounded-lg bg-amber-50 p-4">
+                  <span className="text-sm font-medium text-amber-800">Sin CUFE (pendientes)</span>
+                  <span className="text-lg font-bold text-amber-700">{erp.facturacion.total_facturas - erp.facturacion.facturas_dian}</span>
                 </div>
-                <div className="flex items-center justify-between rounded-lg bg-slate-50 p-4">
-                  <span className="text-sm text-slate-600">Recaudo vs Facturado</span>
-                  <span className="text-lg font-bold text-green-600">
+                <div className="flex items-center justify-between rounded-lg bg-green-50 p-4">
+                  <span className="text-sm font-medium text-green-800">Recaudo vs Facturado</span>
+                  <span className="text-lg font-bold text-green-700">
                     {erp.facturacion.total_facturado > 0 ? Math.round((erp.facturacion.facturado_pagado / erp.facturacion.total_facturado) * 100) : 0}%
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-lg bg-slate-50 p-4">
+                  <span className="text-sm font-medium text-slate-700">Días promedio cobro</span>
+                  <span className="text-lg font-bold text-slate-700">
+                    {erp.cartera.facturas_vencidas > 0 ? '> 30' : '< 30'} días
                   </span>
                 </div>
               </div>

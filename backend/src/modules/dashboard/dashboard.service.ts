@@ -111,13 +111,26 @@ export class DashboardService {
     });
     const totalDisponible = tesoreriaData.reduce((s, c) => s + Number(c.saldo), 0);
 
+    const otMesQb = this.otRepo.createQueryBuilder('ot')
+      .select("TO_CHAR(ot.created_at, 'YYYY-MM')", 'mes')
+      .addSelect('COUNT(*)', 'cantidad')
+      .where('ot.empresa_id = :eid', { eid: empresaId })
+      .andWhere('ot.created_at >= NOW() - INTERVAL \'12 months\'');
+    if (clienteId) otMesQb.andWhere('ot.cliente_id = :cid', { cid: clienteId });
+    const otPorMes = await otMesQb.groupBy('mes').orderBy('mes', 'ASC').getRawMany();
+
+    const otEnProceso = clienteId
+      ? await this.otRepo.count({ where: { empresa_id: empresaId, estado: 'en_proceso', cliente_id: clienteId } })
+      : await this.otRepo.count({ where: { empresa_id: empresaId, estado: 'en_proceso' } });
+
     return {
       activos: { total: totalActivos },
-      ordenes_trabajo: { total: totalOt, abiertas: otAbiertas, por_tipo: otPorTipo, por_estado: otPorEstado },
+      ordenes_trabajo: { total: totalOt, abiertas: otAbiertas, en_proceso: otEnProceso, por_tipo: otPorTipo, por_estado: otPorEstado },
       planes_mantenimiento: { total: totalPm, vencidos: pmVencidos },
       fallas: { total: totalFallas },
       clientes: { total: totalClientes },
       inventario: { items_bajo_stock: itemsBajoStock },
+      ot_por_mes: otPorMes.map(r => ({ mes: r.mes, cantidad: Number(r.cantidad) })),
       erp: {
         facturacion: {
           total_facturas: Number(facturacion.total_facturas),
