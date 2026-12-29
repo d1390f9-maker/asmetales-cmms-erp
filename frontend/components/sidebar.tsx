@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { useModulosHabilitados } from '@/lib/use-modulos';
+import { useSidebarCounts } from '@/lib/use-sidebar-counts';
 
 interface NavItem {
   href: string;
@@ -91,12 +92,13 @@ function filterForCliente(items: NavItem[], allowed: Set<string>): NavItem[] {
   return items.filter(item => allowed.has(item.modulo));
 }
 
-function NavSection({ title, items, pathname, onNavigate, collapsed }: {
+function NavSection({ title, items, pathname, onNavigate, collapsed, badges }: {
   title: string;
   items: NavItem[];
   pathname: string;
   onNavigate: () => void;
   collapsed: boolean;
+  badges?: Record<string, number>;
 }) {
   if (items.length === 0) return null;
   return (
@@ -121,7 +123,17 @@ function NavSection({ title, items, pathname, onNavigate, collapsed }: {
             }`}
           >
             <item.icon size={18} />
-            {!collapsed && item.label}
+            {!collapsed && <span className="flex-1">{item.label}</span>}
+            {!collapsed && badges && badges[item.href] > 0 && (
+              <span className="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">
+                {badges[item.href] > 99 ? '99+' : badges[item.href]}
+              </span>
+            )}
+            {collapsed && badges && badges[item.href] > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+                {badges[item.href] > 99 ? '99+' : badges[item.href]}
+              </span>
+            )}
             {collapsed && (
               <span className="pointer-events-none absolute left-full ml-2 hidden whitespace-nowrap rounded-md bg-slate-800 px-2.5 py-1.5 text-xs text-white shadow-lg group-hover:block z-50">
                 {item.label}
@@ -186,6 +198,14 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
     [userInfo.permisos, userInfo.es_super_admin]
   );
 
+  const counts = useSidebarCounts();
+  const badges = useMemo<Record<string, number>>(() => ({
+    '/ordenes-trabajo': counts.ot_abiertas,
+    '/planes-pm': counts.pm_vencidos,
+    '/inventario': counts.stock_bajo,
+    '/cartera': counts.cartera_vencida,
+  }), [counts]);
+
   return (
     <>
       <button
@@ -219,12 +239,12 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
 
         <nav className={`flex-1 space-y-1 overflow-y-auto py-2 ${isCollapsed ? 'px-1' : 'px-3'}`}>
           {filteredCmms.length > 0 && (
-            <NavSection title={isCliente ? 'MI PORTAL' : 'CMMS'} items={filteredCmms} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
+            <NavSection title={isCliente ? 'MI PORTAL' : 'CMMS'} items={filteredCmms} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} badges={badges} />
           )}
           {filteredErp.length > 0 && (
             <>
               <div className="my-2 border-t border-slate-700/50" />
-              <NavSection title={isCliente ? 'SEGUIMIENTO' : 'ERP'} items={filteredErp} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
+              <NavSection title={isCliente ? 'SEGUIMIENTO' : 'ERP'} items={filteredErp} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} badges={badges} />
             </>
           )}
           {isAdmin && filteredAdmin.length > 0 && (
