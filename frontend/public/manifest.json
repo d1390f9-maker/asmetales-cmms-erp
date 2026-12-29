@@ -1,7 +1,7 @@
 {
   "name": "Apeiron Suite",
   "short_name": "Apeiron",
-  "description": "Suite CMMS+ERP Industrial — Apeiron",
+  "description": "Apeiron Suite — Plataforma industrial integrada",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#f8fafc",

@@ -212,7 +212,7 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
           {!isCollapsed && (
             <div className="flex flex-col">
               <span className="text-sm font-bold leading-tight">Apeiron Suite</span>
-              <span className="text-[10px] text-slate-400">{isCliente ? 'Portal Cliente' : 'CMMS + ERP'}</span>
+              <span className="text-[10px] text-slate-400">{isCliente ? 'Portal Cliente' : 'Industrial Suite'}</span>
             </div>
           )}
         </div>

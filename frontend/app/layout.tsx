@@ -6,7 +6,7 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
   title: 'Apeiron Suite',
-  description: 'Sistema unificado CMMS+ERP industrial — Apeiron Suite',
+  description: 'Apeiron Suite — Plataforma industrial integrada',
   manifest: '/manifest.json',
   icons: { icon: '/icon.svg', apple: '/icon-192.png' },
   themeColor: '#1e40af',

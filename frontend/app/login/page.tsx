@@ -39,7 +39,7 @@ export default function LoginPage() {
             <ClipboardList size={32} className="text-white" />
           </div>
           <h1 className="text-2xl font-bold text-white">Apeiron</h1>
-          <p className="text-sm text-slate-400">Suite CMMS+ERP Industrial</p>
+          <p className="text-sm text-slate-400">Industrial Suite</p>
         </div>
 
         <form onSubmit={handleSubmit} className="rounded-xl bg-white p-6 shadow-xl" autoComplete="off">
