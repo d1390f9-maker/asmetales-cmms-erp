@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 import { Search, Download, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -196,6 +197,40 @@ export default function OrdenesServicioPage() {
           </PermisoGate>
         </div>
       </div>
+
+      {ordenes.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Total Órdenes</p>
+            <p className="text-2xl font-bold text-blue-600">{ordenes.length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Costo Total</p>
+            <p className="text-2xl font-bold text-slate-700">{COP(ordenes.reduce((s, o) => s + Number(o.costo_total), 0))}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Horas Reales</p>
+            <p className="text-2xl font-bold text-emerald-600">{ordenes.reduce((s, o) => s + Number(o.horas_reales || 0), 0).toFixed(1)}h</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <h3 className="mb-1 text-xs text-slate-500">Por Estado</h3>
+            {(() => {
+              const statusData = Object.entries(ordenes.reduce((acc, o) => { acc[o.estado] = (acc[o.estado] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
+              const COLORS: Record<string, string> = { programada: '#94a3b8', en_ejecucion: '#3b82f6', completada: '#10b981', facturada: '#8b5cf6', cancelada: '#ef4444' };
+              return (
+                <ResponsiveContainer width="100%" height={70}>
+                  <PieChart>
+                    <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={30} innerRadius={15}>
+                      {statusData.map((d, i) => <Cell key={i} fill={COLORS[d.name] || '#6b7280'} />)}
+                    </Pie>
+                    <Tooltip formatter={(v) => [Number(v), 'Cantidad']} />
+                  </PieChart>
+                </ResponsiveContainer>
+              );
+            })()}
+          </div>
+        </div>
+      )}
 
       {showFilters && (
         <div className="mb-4 rounded-xl border bg-slate-50/50 p-4">
