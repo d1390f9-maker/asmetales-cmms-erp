@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
-import { Landmark, Plus, Building2, X, Search } from 'lucide-react';
+import { Landmark, Plus, Building2, X, Search, FileDown } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface CuentaBancaria {
@@ -68,12 +68,24 @@ export default function TesoreriaPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Tesoreria</h1>
           <p className="text-sm text-slate-500">Cuentas bancarias, movimientos y conciliacion</p>
         </div>
-        <PermisoGate permiso="tesoreria:crear">
-          <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-            <Plus size={16} />
-            Nueva Cuenta Bancaria
-          </button>
-        </PermisoGate>
+        <div className="flex items-center gap-2">
+          {resumen && resumen.cuentas.length > 0 && (
+            <button onClick={() => {
+              const header = 'Banco,Tipo Cuenta,Número,Saldo\n';
+              const rows = resumen.cuentas.map(c => `"${c.banco}","${c.tipo_cuenta}","${c.numero_cuenta}",${Number(c.saldo)}`).join('\n');
+              const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+              const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tesoreria-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+            }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
+              <FileDown size={14} /> CSV
+            </button>
+          )}
+          <PermisoGate permiso="tesoreria:crear">
+            <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+              <Plus size={16} />
+              Nueva Cuenta Bancaria
+            </button>
+          </PermisoGate>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

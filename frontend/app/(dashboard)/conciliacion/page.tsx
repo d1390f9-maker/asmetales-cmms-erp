@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, FileDown } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 import api from '@/lib/api';
 
@@ -67,7 +67,19 @@ export default function ConciliacionPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-xl sm:text-2xl font-bold text-slate-900">Conciliación Bancaria</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Conciliación Bancaria</h1>
+        {conciliacion && conciliacion.pendientes.detalle.length > 0 && (
+          <button onClick={() => {
+            const header = 'Fecha,Tipo,Descripción,Débito,Crédito,Referencia,Estado\n';
+            const rows = conciliacion.pendientes.detalle.map(m => `"${new Date(m.fecha).toLocaleDateString('es-CO')}","${m.tipo}","${(m.descripcion || '').replace(/"/g, '""')}",${Number(m.debito)},${Number(m.credito)},"${m.referencia || ''}","${m.conciliado ? 'Conciliado' : 'Pendiente'}"`).join('\n');
+            const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `conciliacion-pendientes-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+          }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
+            <FileDown size={14} /> CSV Pendientes
+          </button>
+        )}
+      </div>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
         <div>

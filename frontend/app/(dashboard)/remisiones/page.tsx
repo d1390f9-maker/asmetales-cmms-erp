@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
+import { FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -85,6 +86,16 @@ export default function RemisionesPage() {
           <button onClick={() => setShowFilters(!showFilters)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50">
             {showFilters ? 'Ocultar filtros' : 'Filtros'}
           </button>
+          {filtered.length > 0 && (
+            <button onClick={() => {
+              const header = 'Consecutivo,Tipo,Fecha,Entrega,Cliente/Proveedor,Guía,Transportista\n';
+              const rows = filtered.map(r => `"${r.consecutivo}","${r.tipo_documento}","${fdate(r.fecha)}","${fdate(r.fecha_entrega)}","${r.cliente?.nombre || r.proveedor?.nombre || ''}","${r.guia_transporte || ''}","${r.proveedor_transporte || ''}"`).join('\n');
+              const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+              const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `remisiones-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+            }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-1.5 text-sm font-medium text-green-700 hover:bg-green-100">
+              <FileDown size={14} /> CSV
+            </button>
+          )}
           <span className="rounded-lg bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700">{filtered.length} remisiones</span>
         </div>
       </div>
