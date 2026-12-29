@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import api from '@/lib/api';
 import { Scale, ChevronRight, CheckCircle, AlertTriangle, Download } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -36,8 +37,6 @@ const tipoColor: Record<string, string> = {
   costo: 'bg-yellow-100 text-yellow-800',
 };
 
-const API = process.env.NEXT_PUBLIC_API_URL;
-
 function fmt(n: number) {
   return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 }
@@ -51,21 +50,16 @@ export default function BalancePruebaPage() {
   const [libroMayor, setLibroMayor] = useState<{ cuenta: any; lineas: LibroMayorLinea[] } | null>(null);
   const [loadingLibro, setLoadingLibro] = useState(false);
 
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-
-  const loadBalance = useCallback(() => {
-    if (!token) return;
+  const loadBalance = useCallback(async () => {
     setLoading(true);
-    fetch(`${API}/contabilidad/balance-prueba`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.json())
-      .then(data => {
-        setFilas(data.filas || []);
-        setTotales(data.totales || { debito: 0, credito: 0 });
-        setCuadre(data.cuadre ?? true);
-      })
-      .catch(() => setFilas([]))
-      .finally(() => setLoading(false));
-  }, [token]);
+    try {
+      const r = await api.get('/contabilidad/balance-prueba');
+      setFilas(r.data.filas || []);
+      setTotales(r.data.totales || { debito: 0, credito: 0 });
+      setCuadre(r.data.cuadre ?? true);
+    } catch { setFilas([]); }
+    setLoading(false);
+  }, []);
 
   useEffect(() => { loadBalance(); }, [loadBalance]);
 
@@ -73,11 +67,8 @@ export default function BalancePruebaPage() {
     setLoadingLibro(true);
     setTab('libro');
     try {
-      const res = await fetch(`${API}/contabilidad/libro-mayor/${cuentaId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json();
-      setLibroMayor(data);
+      const r = await api.get(`/contabilidad/libro-mayor/${cuentaId}`);
+      setLibroMayor(r.data);
     } catch { setLibroMayor(null); }
     finally { setLoadingLibro(false); }
   }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import api from '@/lib/api';
 import { Receipt, Plus, FileText, X, Send, Download, Hash } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -46,8 +47,6 @@ function formatCOP(n: number) {
   return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 }
 
-const API = process.env.NEXT_PUBLIC_API_URL;
-
 export default function FacturacionPage() {
   const [facturas, setFacturas] = useState<Factura[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
@@ -67,23 +66,21 @@ export default function FacturacionPage() {
 
   useEffect(() => { setForm(f => ({ ...f, fecha: today() })); }, []);
 
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-
-  const loadData = useCallback(() => {
-    if (!token) return;
+  const loadData = useCallback(async () => {
     setLoading(true);
-    const h = { Authorization: `Bearer ${token}` };
-    const tipoParam = tabTipo ? `?tipo_documento=${tabTipo}` : '';
-    Promise.all([
-      fetch(`${API}/facturacion/facturas${tipoParam}`, { headers: h }).then(r => r.json()),
-      fetch(`${API}/clientes`, { headers: h }).then(r => r.json()),
-      fetch(`${API}/proveedores`, { headers: h }).then(r => r.json()).catch(() => []),
-    ]).then(([fData, cData, pData]) => {
-      setFacturas(Array.isArray(fData) ? fData : []);
-      setClientes(Array.isArray(cData) ? cData : []);
-      setProveedores(Array.isArray(pData) ? pData : []);
-    }).catch(() => {}).finally(() => setLoading(false));
-  }, [token, tabTipo]);
+    try {
+      const tipoParam = tabTipo ? `?tipo_documento=${tabTipo}` : '';
+      const [fRes, cRes, pRes] = await Promise.all([
+        api.get(`/facturacion/facturas${tipoParam}`),
+        api.get('/clientes'),
+        api.get('/proveedores').catch(() => ({ data: [] })),
+      ]);
+      setFacturas(Array.isArray(fRes.data) ? fRes.data : []);
+      setClientes(Array.isArray(cRes.data) ? cRes.data : []);
+      setProveedores(Array.isArray(pRes.data) ? pRes.data : []);
+    } catch { /* ignore */ }
+    setLoading(false);
+  }, [tabTipo]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -114,19 +111,11 @@ export default function FacturacionPage() {
         iva, retefuente, reteiva, reteica, total, saldo: total,
         consecutivo: `FV-${String(facturas.length + 1).padStart(3, '0')}`,
       };
-      const res = await fetch(`${API}/facturacion/facturas`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => null);
-        throw new Error(err?.message || `Error ${res.status}`);
-      }
+      await api.post('/facturacion/facturas', body);
       setShowModal(false);
       loadData();
     } catch (err: any) {
-      setError(err.message);
+      setError(err?.response?.data?.message || 'Error al crear');
     } finally {
       setSaving(false);
     }
@@ -139,10 +128,7 @@ export default function FacturacionPage() {
   async function generarCufe(facturaId: string) {
     setDianLoading(facturaId);
     try {
-      await fetch(`${API}/facturacion/facturas/${facturaId}/cufe`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await api.post(`/facturacion/facturas/${facturaId}/cufe`);
       loadData();
     } catch {}
     finally { setDianLoading(null); }
@@ -151,19 +137,16 @@ export default function FacturacionPage() {
   async function enviarDian(facturaId: string) {
     setDianLoading(facturaId);
     try {
-      const res = await fetch(`${API}/facturacion/facturas/${facturaId}/enviar-dian`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json();
-      alert(`CUFE: ${data.cufe?.slice(0, 20)}...\nEstado: ${data.estado_dian}\n${data.mensaje}`);
+      const res = await api.post(`/facturacion/facturas/${facturaId}/enviar-dian`);
+      alert(`CUFE: ${res.data.cufe?.slice(0, 20)}...\nEstado: ${res.data.estado_dian}\n${res.data.mensaje}`);
       loadData();
     } catch {}
     finally { setDianLoading(null); }
   }
 
   function descargarXml(facturaId: string) {
-    window.open(`${API}/facturacion/facturas/${facturaId}/xml?token=${token}`, '_blank');
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : '';
+    window.open(`${process.env.NEXT_PUBLIC_API_URL}/facturacion/facturas/${facturaId}/xml?token=${token}`, '_blank');
   }
 
   async function exportPdf(f: Factura) {

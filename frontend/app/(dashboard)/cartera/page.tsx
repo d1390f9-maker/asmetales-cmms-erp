@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import api from '@/lib/api';
 import { Wallet, Plus, AlertTriangle, X } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -27,8 +28,6 @@ function formatCOP(n: number) {
   return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 }
 
-const API = process.env.NEXT_PUBLIC_API_URL;
-
 export default function CarteraPage() {
   const [cartera, setCartera] = useState<EdadCartera[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,17 +43,14 @@ export default function CarteraPage() {
 
   useEffect(() => { setForm(f => ({ ...f, fecha: today() })); }, []);
 
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-
-  const loadData = useCallback(() => {
-    if (!token) return;
+  const loadData = useCallback(async () => {
     setLoading(true);
-    fetch(`${API}/cartera/edad`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => r.json())
-      .then((data) => setCartera(Array.isArray(data) ? data : []))
-      .catch(() => setCartera([]))
-      .finally(() => setLoading(false));
-  }, [token]);
+    try {
+      const r = await api.get('/cartera/edad');
+      setCartera(Array.isArray(r.data) ? r.data : []);
+    } catch { setCartera([]); }
+    setLoading(false);
+  }, []);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -71,20 +67,12 @@ export default function CarteraPage() {
         ...form,
         numero: `RC-${Date.now().toString().slice(-6)}`,
       };
-      const res = await fetch(`${API}/cartera/recaudos`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => null);
-        throw new Error(err?.message || `Error ${res.status}`);
-      }
+      await api.post('/cartera/recaudos', body);
       setShowModal(false);
       setForm({ fecha: today(), factura_id: '', cliente_id: '', valor: 0, medio_pago: 'transferencia', referencia_pago: '' });
       loadData();
     } catch (err: any) {
-      setError(err.message);
+      setError(err?.response?.data?.message || 'Error al crear');
     } finally {
       setSaving(false);
     }

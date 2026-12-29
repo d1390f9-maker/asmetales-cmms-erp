@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import api from '@/lib/api';
 import { Landmark, Plus, Building2, X, Search } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -22,8 +23,6 @@ function formatCOP(n: number) {
   return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 }
 
-const API = process.env.NEXT_PUBLIC_API_URL;
-
 export default function TesoreriaPage() {
   const [resumen, setResumen] = useState<ResumenTesoreria | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,17 +34,14 @@ export default function TesoreriaPage() {
     banco: '', tipo_cuenta: 'Corriente', numero_cuenta: '', titular: '', saldo: 0,
   });
 
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-
-  const loadData = useCallback(() => {
-    if (!token) return;
+  const loadData = useCallback(async () => {
     setLoading(true);
-    fetch(`${API}/tesoreria/resumen`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => r.json())
-      .then((data) => setResumen(data?.cuentas_activas !== undefined ? data : null))
-      .catch(() => setResumen(null))
-      .finally(() => setLoading(false));
-  }, [token]);
+    try {
+      const r = await api.get('/tesoreria/resumen');
+      setResumen(r.data?.cuentas_activas !== undefined ? r.data : null);
+    } catch { setResumen(null); }
+    setLoading(false);
+  }, []);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -54,20 +50,12 @@ export default function TesoreriaPage() {
     setSaving(true);
     setError('');
     try {
-      const res = await fetch(`${API}/tesoreria/cuentas`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(form),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => null);
-        throw new Error(err?.message || `Error ${res.status}`);
-      }
+      await api.post('/tesoreria/cuentas', form);
       setShowModal(false);
       setForm({ banco: '', tipo_cuenta: 'Corriente', numero_cuenta: '', titular: '', saldo: 0 });
       loadData();
     } catch (err: any) {
-      setError(err.message);
+      setError(err?.response?.data?.message || 'Error al crear');
     } finally {
       setSaving(false);
     }
