@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
 import { Receipt, Plus, FileText, X, Send, Download, Hash, FileDown } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
 
 interface Factura {
@@ -220,6 +221,58 @@ export default function FacturacionPage() {
           </div>
         ))}
       </div>
+
+      {facturas.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {(() => {
+            const statusData = Object.entries(facturas.reduce((acc, f) => { acc[f.estado] = (acc[f.estado] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
+            const COLORS: Record<string, string> = { borrador: '#94a3b8', emitida: '#3b82f6', pagada: '#10b981', parcial: '#f59e0b', anulada: '#ef4444', vencida: '#dc2626' };
+            return (
+              <div className="rounded-xl border bg-white p-4 shadow-sm">
+                <h3 className="mb-2 text-sm font-semibold text-slate-700">Por Estado</h3>
+                <ResponsiveContainer width="100%" height={160}>
+                  <PieChart>
+                    <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={60} label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: '10px' }}>
+                      {statusData.map((d, i) => <Cell key={i} fill={COLORS[d.name] || '#6b7280'} />)}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            );
+          })()}
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <h3 className="mb-2 text-sm font-semibold text-slate-700">Tasa de Recaudo</h3>
+            <div className="flex h-[140px] items-center justify-center">
+              <div className="text-center">
+                <p className="text-4xl font-bold text-green-600">{totalFacturado > 0 ? (((totalFacturado - totalPendiente) / totalFacturado) * 100).toFixed(0) : 0}%</p>
+                <p className="text-xs text-slate-500 mt-1">Recaudado: {formatCOP(totalFacturado - totalPendiente)}</p>
+                <p className="text-xs text-slate-400 mt-0.5">Pendiente: {formatCOP(totalPendiente)}</p>
+              </div>
+            </div>
+          </div>
+          {(() => {
+            const byType = Object.entries(facturas.reduce((acc, f) => {
+              acc[f.tipo_documento] = (acc[f.tipo_documento] || 0) + Number(f.total);
+              return acc;
+            }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
+            const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'];
+            return (
+              <div className="rounded-xl border bg-white p-4 shadow-sm">
+                <h3 className="mb-2 text-sm font-semibold text-slate-700">Valor por Tipo</h3>
+                <ResponsiveContainer width="100%" height={160}>
+                  <PieChart>
+                    <Pie data={byType} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={60} label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: '10px' }}>
+                      {byType.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                    </Pie>
+                    <Tooltip formatter={(v) => [formatCOP(Number(v)), 'Valor']} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            );
+          })()}
+        </div>
+      )}
 
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">

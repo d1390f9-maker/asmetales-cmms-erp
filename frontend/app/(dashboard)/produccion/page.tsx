@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Search, FileDown } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -96,6 +97,40 @@ export default function ProduccionPage() {
           <FileDown size={14} /> CSV
         </button>
       </div>
+
+      {(boms.length > 0 || ordenes.length > 0) && (
+        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">BOMs Activos</p>
+            <p className="text-2xl font-bold text-blue-600">{boms.filter(b => b.activo).length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Órdenes Total</p>
+            <p className="text-2xl font-bold text-slate-700">{ordenes.length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Costo Estimado</p>
+            <p className="text-2xl font-bold text-amber-600">{COP(ordenes.reduce((s, o) => s + Number(o.costo_estimado), 0))}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <h3 className="mb-1 text-xs text-slate-500">Estado Órdenes</h3>
+            {(() => {
+              const statusData = Object.entries(ordenes.reduce((acc, o) => { acc[o.estado] = (acc[o.estado] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
+              const COLORS: Record<string, string> = { pendiente: '#94a3b8', en_proceso: '#3b82f6', completada: '#10b981', cancelada: '#ef4444' };
+              return statusData.length > 0 ? (
+                <ResponsiveContainer width="100%" height={70}>
+                  <PieChart>
+                    <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={30} innerRadius={15}>
+                      {statusData.map((d, i) => <Cell key={i} fill={COLORS[d.name] || '#6b7280'} />)}
+                    </Pie>
+                    <Tooltip formatter={(v) => [Number(v), 'Órdenes']} />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : <p className="text-xs text-slate-400 mt-2">Sin órdenes</p>;
+            })()}
+          </div>
+        </div>
+      )}
 
       <div className="mb-6 flex gap-2">
         <button onClick={() => { setTab('bom'); setSelectedBOM(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'bom' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
