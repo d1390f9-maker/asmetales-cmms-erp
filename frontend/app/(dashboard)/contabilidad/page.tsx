@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
-import { BookOpen, Plus, X, FileText, Calculator, BookMarked, Search, Pencil, Trash2, Check, AlertCircle } from 'lucide-react';
+import { BookOpen, Plus, X, FileText, Calculator, BookMarked, Search, Pencil, Trash2, Check, AlertCircle, FileDown } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface Cuenta {
@@ -291,20 +291,52 @@ export default function ContabilidadPage() {
             <p className="text-sm text-slate-500">Plan de cuentas NIIF, asientos y reportes contables</p>
           </div>
         </div>
-        {tab === 'cuentas' && (
-          <PermisoGate modulo="contabilidad" accion="crear">
-            <button onClick={openCreateCuenta} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-              <Plus size={16} /> Nueva Cuenta
+        <div className="flex items-center gap-2">
+          {tab === 'cuentas' && cuentas.length > 0 && (
+            <button onClick={() => {
+              const header = 'Código,Nombre,Tipo,Naturaleza,Grupo NIIF,Nivel,Movimiento,Activo\n';
+              const rows = cuentas.map(c => `"${c.codigo}","${c.nombre}","${c.tipo}","${c.naturaleza}","${c.grupo_niif || ''}",${c.nivel},"${c.permite_movimiento ? 'Sí' : 'No'}","${c.activo ? 'Sí' : 'No'}"`).join('\n');
+              const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+              const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `plan-cuentas-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+            }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2.5 text-sm font-medium text-green-700 hover:bg-green-100">
+              <FileDown size={14} /> CSV
             </button>
-          </PermisoGate>
-        )}
-        {tab === 'asientos' && (
-          <PermisoGate modulo="contabilidad" accion="crear">
-            <button onClick={openCreateAsiento} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-              <Plus size={16} /> Nuevo Asiento
+          )}
+          {tab === 'asientos' && asientos.length > 0 && (
+            <button onClick={() => {
+              const header = 'Número,Fecha,Tipo,Descripción,Estado,Referencia\n';
+              const rows = asientos.map(a => `${a.numero},"${new Date(a.fecha).toLocaleDateString('es-CO')}","${a.tipo}","${(a.descripcion || '').replace(/"/g, '""')}","${a.estado}","${a.referencia || ''}"`).join('\n');
+              const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+              const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `asientos-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+            }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2.5 text-sm font-medium text-green-700 hover:bg-green-100">
+              <FileDown size={14} /> CSV
             </button>
-          </PermisoGate>
-        )}
+          )}
+          {tab === 'balance' && balanceFilas.length > 0 && (
+            <button onClick={() => {
+              const header = 'Código,Cuenta,Tipo,Naturaleza,Débito,Crédito,Saldo\n';
+              const rows = balanceFilas.map(b => `"${b.codigo}","${b.nombre}","${b.tipo}","${b.naturaleza}",${Number(b.total_debito)},${Number(b.total_credito)},${Number(b.saldo)}`).join('\n');
+              const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+              const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `balance-prueba-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+            }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2.5 text-sm font-medium text-green-700 hover:bg-green-100">
+              <FileDown size={14} /> CSV
+            </button>
+          )}
+          {tab === 'cuentas' && (
+            <PermisoGate modulo="contabilidad" accion="crear">
+              <button onClick={openCreateCuenta} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+                <Plus size={16} /> Nueva Cuenta
+              </button>
+            </PermisoGate>
+          )}
+          {tab === 'asientos' && (
+            <PermisoGate modulo="contabilidad" accion="crear">
+              <button onClick={openCreateAsiento} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+                <Plus size={16} /> Nuevo Asiento
+              </button>
+            </PermisoGate>
+          )}
+        </div>
       </div>
 
       {/* KPIs */}
