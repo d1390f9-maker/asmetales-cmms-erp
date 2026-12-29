@@ -20,7 +20,7 @@ export default function PortalAccesoPage() {
       if (!res.ok) throw new Error('Token inválido');
       router.push(`/portal/${token.trim()}`);
     } catch {
-      setError('Token inválido o expirado. Contacte a Asmetales para obtener acceso.');
+      setError('Token inválido o expirado. Contacte a su proveedor para obtener acceso.');
       setLoading(false);
     }
   };
@@ -70,7 +70,7 @@ export default function PortalAccesoPage() {
           </form>
 
           <p className="mt-6 text-center text-xs text-gray-400">
-            Si no tiene un token de acceso, solicítelo a su contacto en Asmetales Ingeniería.
+            Si no tiene un token de acceso, solicítelo a su empresa proveedora del servicio.
           </p>
         </div>
       </div>
