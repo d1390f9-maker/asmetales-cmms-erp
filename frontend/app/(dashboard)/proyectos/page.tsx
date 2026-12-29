@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 import { Search, Download, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -227,6 +228,48 @@ export default function ProyectosPage() {
           </div>
           <div className="rounded-xl border border-purple-200 bg-purple-50 p-4">
             <p className="text-xs text-purple-600">En Curso</p><p className="text-2xl font-bold text-purple-700">{resumen.porEstado?.en_curso || 0}</p>
+          </div>
+        </div>
+      )}
+
+      {proyectos.length > 0 && (
+        <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {(() => {
+            const statusData = Object.entries(proyectos.reduce((acc, p) => { acc[p.estado] = (acc[p.estado] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
+            const COLORS: Record<string, string> = { planificacion: '#94a3b8', en_curso: '#3b82f6', completado: '#10b981', pausado: '#f59e0b', cancelado: '#ef4444' };
+            return (
+              <div className="rounded-xl border bg-white p-4 shadow-sm">
+                <h3 className="mb-2 text-sm font-semibold text-slate-700">Distribución por Estado</h3>
+                <ResponsiveContainer width="100%" height={160}>
+                  <PieChart>
+                    <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={60} label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: '10px' }}>
+                      {statusData.map((d, i) => <Cell key={i} fill={COLORS[d.name] || '#6b7280'} />)}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            );
+          })()}
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <h3 className="mb-2 text-sm font-semibold text-slate-700">Presupuesto vs Costo Real</h3>
+            <div className="max-h-[160px] space-y-2 overflow-y-auto">
+              {proyectos.filter(p => p.estado === 'en_curso' || p.estado === 'completado').slice(0, 5).map(p => {
+                const pct = Number(p.presupuesto) > 0 ? (Number(p.costo_real) / Number(p.presupuesto)) * 100 : 0;
+                const over = pct > 100;
+                return (
+                  <div key={p.id} className="text-xs">
+                    <div className="flex items-center justify-between mb-0.5">
+                      <span className="truncate pr-2 font-medium">{p.nombre}</span>
+                      <span className={`font-bold ${over ? 'text-red-600' : 'text-green-600'}`}>{pct.toFixed(0)}%</span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-slate-100">
+                      <div className={`h-full rounded-full ${over ? 'bg-red-500' : 'bg-green-500'}`} style={{ width: `${Math.min(pct, 100)}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

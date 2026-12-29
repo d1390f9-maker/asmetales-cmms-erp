@@ -109,6 +109,27 @@ export default function NominaPage() {
     <div>
       <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Nómina</h1>
 
+      {empleados.length > 0 && (
+        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Empleados Activos</p>
+            <p className="text-2xl font-bold text-green-600">{empleados.filter(e => e.activo).length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Total Empleados</p>
+            <p className="text-2xl font-bold text-blue-600">{empleados.length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Nómina Base Mensual</p>
+            <p className="text-xl font-bold text-slate-700">{COP(empleados.filter(e => e.activo).reduce((s, e) => s + Number(e.salario_base), 0))}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Liquidaciones</p>
+            <p className="text-2xl font-bold text-purple-600">{nominas.length}</p>
+          </div>
+        </div>
+      )}
+
       <div className="mb-6 flex gap-2">
         <button onClick={() => { setTab('empleados'); setSelectedNomina(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'empleados' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
           Empleados
