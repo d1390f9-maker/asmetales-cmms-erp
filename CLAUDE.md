@@ -43,11 +43,14 @@ Dashboard, Activos, Órdenes de Trabajo, Planes PM, Clientes, Inventario, Cotiza
 ### ERP (12)
 Contabilidad (Plan de cuentas NIIF, asientos, balance), Facturación (facturas electrónicas DIAN, resoluciones), Cartera (cuentas por cobrar, edad de cartera, recaudos), Compras (órdenes de compra, recepción), Tesorería (cuentas bancarias, movimientos, conciliación), Kardex (movimientos por producto, costo promedio ponderado, valorización), Nómina (empleados, liquidación quincenal, salud 4%, pensión 4%, auxilio transporte), Activos Fijos (registro NIIF, depreciación línea recta, historial, resumen por categoría), Producción/BOM (listas de materiales, costeo, órdenes de producción con estados), POS (punto de venta, consecutivo POS-XXXXX, resumen diario, anulación), Órdenes de Servicio (consecutivo por cliente OS-XXX-XXXX, control horas técnicos, repuestos, estados), Proyectos (gestión con tareas, avance automático, presupuesto vs costo real)
 
-### Admin (5)
-Usuarios, Roles y Permisos, Configuración DIAN, Backups Automáticos, Import/Export Masivo
+### Admin (7)
+Usuarios, Roles y Permisos, Configuración DIAN, Backups Automáticos, Import/Export Masivo, Auditoría (registro de operaciones CRUD), Licencias (gestión de suscripciones y planes)
 
-### SaaS / Multi-tenant (1)
-Licencias (Planes, Suscripciones, Catálogo de Módulos, Audit Log, Feature Flags por tenant)
+### SaaS / Multi-tenant
+- @RequiereModulo() guard: feature flags por tenant en 13 controllers
+- @Auditar() interceptor: audit log automático en 13 controllers
+- LicenciasModule (global): Planes, Suscripciones, Catálogo de Módulos, Audit Log
+- useModulosHabilitados hook: frontend filtra sidebar por suscripción
 
 ### Seguridad
 - helmet.js: headers de seguridad HTTP
