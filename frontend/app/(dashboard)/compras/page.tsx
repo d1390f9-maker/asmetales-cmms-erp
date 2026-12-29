@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
 import { ShoppingCart, Plus, ChevronRight, X, Search, FileDown } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
 
 interface OrdenCompra {
@@ -132,6 +133,36 @@ export default function ComprasPage() {
           </div>
         ))}
       </div>
+
+      {ordenes.length > 0 && (() => {
+        const statusData = Object.entries(ordenes.reduce((acc, o) => { acc[o.estado] = (acc[o.estado] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
+        const COLORS: Record<string, string> = { borrador: '#94a3b8', enviada: '#3b82f6', aprobada: '#10b981', parcial: '#f59e0b', recibida: '#8b5cf6', cancelada: '#ef4444' };
+        return (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="rounded-xl border bg-white p-4 shadow-sm">
+              <h3 className="mb-2 text-sm font-semibold text-slate-700">Estado de Órdenes</h3>
+              <ResponsiveContainer width="100%" height={140}>
+                <PieChart>
+                  <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={55} label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: '10px' }}>
+                    {statusData.map((d, i) => <Cell key={i} fill={COLORS[d.name] || '#6b7280'} />)}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="rounded-xl border bg-white p-4 shadow-sm">
+              <h3 className="mb-2 text-sm font-semibold text-slate-700">Tasa de Recepción</h3>
+              <div className="flex h-[120px] items-center justify-center">
+                <div className="text-center">
+                  <p className="text-4xl font-bold text-green-600">{ordenes.length > 0 ? ((ordenes.filter(o => o.estado === 'recibida').length / ordenes.length) * 100).toFixed(0) : 0}%</p>
+                  <p className="text-xs text-slate-500 mt-1">{ordenes.filter(o => o.estado === 'recibida').length} recibidas de {ordenes.length} total</p>
+                  <p className="text-xs text-slate-400 mt-0.5">Valor total: {formatCOP(totalCompras)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px]">

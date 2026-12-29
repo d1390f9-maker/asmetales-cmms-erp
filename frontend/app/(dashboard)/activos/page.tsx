@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Cog, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -96,6 +97,53 @@ export default function ActivosPage() {
           </PermisoGate>
         </div>
       </div>
+
+      {activos.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Total Activos</p>
+            <p className="text-2xl font-bold text-blue-600">{activos.length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Operativos</p>
+            <p className="text-2xl font-bold text-green-600">{activos.filter(a => a.estado === 'operativo').length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <h3 className="mb-1 text-xs text-slate-500">Por Tipo</h3>
+            {(() => {
+              const typeData = Object.entries(activos.reduce((acc, a) => { acc[a.tipo || 'Sin tipo'] = (acc[a.tipo || 'Sin tipo'] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
+              const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+              return (
+                <ResponsiveContainer width="100%" height={70}>
+                  <PieChart>
+                    <Pie data={typeData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={30} innerRadius={15}>
+                      {typeData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                    </Pie>
+                    <Tooltip formatter={(v) => [Number(v), 'Activos']} />
+                  </PieChart>
+                </ResponsiveContainer>
+              );
+            })()}
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <h3 className="mb-1 text-xs text-slate-500">Por Estado</h3>
+            {(() => {
+              const statusData = Object.entries(activos.reduce((acc, a) => { acc[a.estado] = (acc[a.estado] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
+              const COLORS: Record<string, string> = { operativo: '#10b981', en_mantenimiento: '#f59e0b', fuera_servicio: '#ef4444', baja: '#94a3b8' };
+              return (
+                <ResponsiveContainer width="100%" height={70}>
+                  <PieChart>
+                    <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={30} innerRadius={15}>
+                      {statusData.map((d, i) => <Cell key={i} fill={COLORS[d.name] || '#6b7280'} />)}
+                    </Pie>
+                    <Tooltip formatter={(v) => [Number(v), 'Activos']} />
+                  </PieChart>
+                </ResponsiveContainer>
+              );
+            })()}
+          </div>
+        </div>
+      )}
 
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="flex items-center justify-between border-b px-6 py-4">
