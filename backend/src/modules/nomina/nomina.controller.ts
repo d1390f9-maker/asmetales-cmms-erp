@@ -1,13 +1,16 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
+import { AuditInterceptor, Auditar } from '../../common/interceptors/audit.interceptor';
 import { NominaService } from './nomina.service';
 import { CreateEmpleadoDto, CreateNominaDto, UpdateDetalleNominaDto } from './dto/create-nomina.dto';
 
 @ApiTags('Nómina')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@UseInterceptors(AuditInterceptor)
+@Auditar('nomina')
 @RequiereModulo('nomina')
 @Controller('nomina')
 export class NominaController {

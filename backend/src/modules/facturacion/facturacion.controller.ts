@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, Query, Req, Res, UseGuards, Header } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Query, Req, Res, UseGuards, UseInterceptors, Header } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
+import { AuditInterceptor, Auditar } from '../../common/interceptors/audit.interceptor';
 import { FacturacionService } from './facturacion.service';
 import { DianElectronicaService } from './dian-electronica.service';
 import { CreateFacturaDto, CreateDetalleFacturaDto, CreateResolucionDianDto } from './dto/create-factura.dto';
@@ -10,6 +11,8 @@ import { Response } from 'express';
 @ApiTags('Facturación')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@UseInterceptors(AuditInterceptor)
+@Auditar('factura')
 @RequiereModulo('facturacion')
 @Controller('facturacion')
 export class FacturacionController {

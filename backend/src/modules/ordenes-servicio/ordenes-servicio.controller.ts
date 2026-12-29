@@ -1,9 +1,12 @@
-import { Controller, Get, Post, Put, Param, Body, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Param, Body, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
+import { AuditInterceptor, Auditar } from '../../common/interceptors/audit.interceptor';
 import { OrdenesServicioService } from './ordenes-servicio.service';
 import { CreateOrdenServicioDto, RegistrarHorasDto, RegistrarRepuestoDto } from './dto/create-orden-servicio.dto';
 
+@UseInterceptors(AuditInterceptor)
+@Auditar('orden_servicio')
 @RequiereModulo('ordenes-servicio')
 @Controller('ordenes-servicio')
 @UseGuards(JwtAuthGuard)

@@ -1,9 +1,12 @@
-import { Controller, Get, Post, Param, Body, Req, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Param, Body, Req, Query, UseGuards, UseInterceptors } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
+import { AuditInterceptor, Auditar } from '../../common/interceptors/audit.interceptor';
 import { POSService } from './pos.service';
 import { CreateVentaPOSDto } from './dto/create-pos.dto';
 
+@UseInterceptors(AuditInterceptor)
+@Auditar('venta_pos')
 @RequiereModulo('pos')
 @Controller('pos')
 @UseGuards(JwtAuthGuard)

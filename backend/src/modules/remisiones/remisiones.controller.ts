@@ -2,12 +2,15 @@ import { Controller, Get, Post, Put, Param, Body, Query, UseGuards, UseIntercept
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
+import { AuditInterceptor, Auditar } from '../../common/interceptors/audit.interceptor';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RemisionesService } from './remisiones.service';
 import { CreateRemisionDto, UpdateRemisionDto } from './dto/create-remision.dto';
 
 @ApiTags('Remisiones') @ApiBearerAuth() @UseGuards(JwtAuthGuard) @UseInterceptors(EmpresaInterceptor)
+@UseInterceptors(AuditInterceptor)
+@Auditar('remision')
 @RequiereModulo('remisiones')
 @Controller('remisiones')
 export class RemisionesController {

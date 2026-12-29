@@ -1,13 +1,16 @@
-import { Controller, Get, Post, Delete, Param, Body, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Param, Body, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
+import { AuditInterceptor, Auditar } from '../../common/interceptors/audit.interceptor';
 import { CarteraService } from './cartera.service';
 import { CreateRecaudoDto, CreateNotaCreditoDto } from './dto/create-cartera.dto';
 
 @ApiTags('Cartera')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@UseInterceptors(AuditInterceptor)
+@Auditar('recaudo')
 @RequiereModulo('cartera')
 @Controller('cartera')
 export class CarteraController {
