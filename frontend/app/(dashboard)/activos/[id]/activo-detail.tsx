@@ -5,7 +5,7 @@ import api from '@/lib/api';
 import Badge from '@/components/ui/badge';
 import {
   ArrowLeft, Wrench, Gauge, FileText, Camera, ClipboardCheck,
-  Plus, Save, Trash2, Calendar, Clock, DollarSign, ChevronDown, ChevronUp,
+  Plus, Save, Trash2, Calendar, Clock, DollarSign, ChevronDown, ChevronUp, Package,
 } from 'lucide-react';
 import Link from 'next/link';
 import PermisoGate from '@/components/permiso-gate';
@@ -71,7 +71,19 @@ interface Inspeccion {
   inspector: string;
 }
 
-type TabKey = 'info' | 'ficha' | 'ots' | 'horometro' | 'pm' | 'inspecciones' | 'docs';
+interface RepuestoConsumo {
+  descripcion: string;
+  cantidad: number;
+  costo_unitario: number;
+  subtotal: number;
+  os_consecutivo?: string;
+  ot_consecutivo?: string;
+  os_fecha?: string;
+  ot_fecha?: string;
+  todo_costo?: boolean;
+}
+
+type TabKey = 'info' | 'ficha' | 'ots' | 'horometro' | 'pm' | 'inspecciones' | 'repuestos';
 
 const TABS: { key: TabKey; label: string; icon: any }[] = [
   { key: 'info', label: 'General', icon: Wrench },
@@ -80,6 +92,7 @@ const TABS: { key: TabKey; label: string; icon: any }[] = [
   { key: 'pm', label: 'Planes PM', icon: Calendar },
   { key: 'horometro', label: 'Horómetro', icon: Gauge },
   { key: 'inspecciones', label: 'Inspecciones', icon: Camera },
+  { key: 'repuestos', label: 'Repuestos', icon: Package },
 ];
 
 const TIPOS_EQUIPO: Record<string, { label: string; specs: string[] }> = {
@@ -107,6 +120,8 @@ export default function ActivoDetail({ id }: { id: string }) {
   const [lecturas, setLecturas] = useState<Lectura[]>([]);
   const [planesPM, setPlanesPM] = useState<PlanPM[]>([]);
   const [inspecciones, setInspecciones] = useState<Inspeccion[]>([]);
+  const [repuestosConsumo, setRepuestosConsumo] = useState<RepuestoConsumo[]>([]);
+  const [totalConsumo, setTotalConsumo] = useState(0);
   const [specs, setSpecs] = useState<Record<string, string>>({});
   const [savingSpecs, setSavingSpecs] = useState(false);
 
@@ -127,6 +142,18 @@ export default function ActivoDetail({ id }: { id: string }) {
     if (tab === 'horometro') api.get(`/horometro/activo/${activo.id}`).then(r => setLecturas(Array.isArray(r.data) ? r.data : [])).catch(() => {});
     if (tab === 'pm') api.get('/planes-pm', { params: { activo_id: activo.id } }).then(r => setPlanesPM(Array.isArray(r.data) ? r.data : r.data.data || [])).catch(() => {});
     if (tab === 'inspecciones') api.get('/inspecciones', { params: { activo_id: activo.id } }).then(r => setInspecciones(Array.isArray(r.data) ? r.data : r.data.data || [])).catch(() => {});
+    if (tab === 'repuestos') {
+      Promise.all([
+        api.get(`/ordenes-servicio/equipo/${activo.id}/consumo-repuestos`).catch(() => ({ data: { repuestos: [], total_consumo: 0 } })),
+        api.get(`/ordenes-trabajo/historico/equipo/${activo.id}`).catch(() => ({ data: [] })),
+      ]).then(([osRes, otRes]) => {
+        const osReps = (osRes.data.repuestos || []).map((r: RepuestoConsumo) => ({ ...r }));
+        const otReps = (otRes.data || []).map((r: RepuestoConsumo) => ({ ...r }));
+        const all = [...osReps, ...otReps];
+        setRepuestosConsumo(all);
+        setTotalConsumo(all.reduce((s: number, r: RepuestoConsumo) => s + Number(r.subtotal || (r.cantidad * r.costo_unitario) || 0), 0));
+      });
+    }
   }, [activo, tab]);
 
   async function saveSpecs() {
@@ -430,6 +457,67 @@ export default function ActivoDetail({ id }: { id: string }) {
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {tab === 'repuestos' && (
+        <div className="space-y-4">
+          {repuestosConsumo.length > 0 && (
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center">
+                <DollarSign size={18} className="mx-auto text-blue-600 mb-1" />
+                <div className="text-xl font-bold text-blue-800">${totalConsumo.toLocaleString('es-CO')}</div>
+                <div className="text-xs text-blue-600">Consumo total</div>
+              </div>
+              <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
+                <Package size={18} className="mx-auto text-green-600 mb-1" />
+                <div className="text-xl font-bold text-green-800">{repuestosConsumo.length}</div>
+                <div className="text-xs text-green-600">Items registrados</div>
+              </div>
+            </div>
+          )}
+          <div className="bg-white rounded-lg border overflow-hidden">
+            {repuestosConsumo.length === 0 ? (
+              <div className="p-8 text-center text-gray-400"><Package size={32} className="mx-auto mb-2" />Sin consumo de repuestos registrado.<br />
+                <Link href="/consumo-repuestos" className="text-blue-600 hover:underline text-sm mt-2 inline-block">Ver histórico general →</Link>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead><tr className="bg-gray-50 text-left">
+                    <th className="px-4 py-2 font-medium">Referencia</th>
+                    <th className="px-4 py-2 font-medium">Descripción</th>
+                    <th className="px-4 py-2 font-medium text-right">Cantidad</th>
+                    <th className="px-4 py-2 font-medium text-right">Costo Unit.</th>
+                    <th className="px-4 py-2 font-medium text-right">Subtotal</th>
+                    <th className="px-4 py-2 font-medium text-center">Todo Costo</th>
+                  </tr></thead>
+                  <tbody className="divide-y">
+                    {repuestosConsumo.map((r, i) => (
+                      <tr key={i} className="hover:bg-gray-50">
+                        <td className="px-4 py-2">
+                          <span className="font-mono text-blue-600 text-xs">{r.os_consecutivo || r.ot_consecutivo || '-'}</span>
+                          <div className="text-[10px] text-gray-400">{r.os_fecha?.slice(0, 10) || r.ot_fecha?.slice(0, 10) || ''}</div>
+                        </td>
+                        <td className="px-4 py-2">{r.descripcion}</td>
+                        <td className="px-4 py-2 text-right">{r.cantidad}</td>
+                        <td className="px-4 py-2 text-right text-xs">${Number(r.costo_unitario).toLocaleString('es-CO')}</td>
+                        <td className="px-4 py-2 text-right font-medium">${Number(r.subtotal || r.cantidad * r.costo_unitario).toLocaleString('es-CO')}</td>
+                        <td className="px-4 py-2 text-center">{r.todo_costo ? <span className="rounded bg-amber-100 px-2 py-0.5 text-[10px] text-amber-700">Sí</span> : '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-gray-50">
+                    <tr>
+                      <td colSpan={4} className="px-4 py-2 text-right text-sm font-semibold">Total:</td>
+                      <td className="px-4 py-2 text-right font-bold text-blue-600">${totalConsumo.toLocaleString('es-CO')}</td>
+                      <td />
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

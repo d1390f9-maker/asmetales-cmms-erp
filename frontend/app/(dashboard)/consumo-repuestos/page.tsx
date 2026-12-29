@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { History, Package, Search } from 'lucide-react';
+import { History, Package, Search, FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -67,6 +67,18 @@ export default function ConsumoRepuestosPage() {
     setLoading(false);
   };
 
+  const exportCsv = () => {
+    const header = 'Referencia,Fecha,Descripción,Cantidad,Costo Unitario,Subtotal,Todo Costo\n';
+    const rows = repuestos.map(r =>
+      `"${r.os_consecutivo || r.ot_consecutivo || '-'}","${(r.os_fecha || r.ot_fecha || '').slice(0, 10)}","${(r.descripcion || '').replace(/"/g, '""')}",${r.cantidad},${Number(r.costo_unitario)},${Number(r.subtotal || r.cantidad * r.costo_unitario)},${r.todo_costo ? 'Sí' : 'No'}`
+    ).join('\n');
+    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `consumo-repuestos-${modo}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  };
+
   return (
     <PermisoGate permiso="consumo-repuestos:ver">
     <div className="space-y-6">
@@ -97,6 +109,11 @@ export default function ConsumoRepuestosPage() {
           <button onClick={buscar} disabled={!selectedId || loading} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
             <Search size={16} /> Consultar
           </button>
+          {repuestos.length > 0 && (
+            <button onClick={exportCsv} className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
+              <FileDown size={16} /> Exportar CSV
+            </button>
+          )}
         </div>
       </div>
 

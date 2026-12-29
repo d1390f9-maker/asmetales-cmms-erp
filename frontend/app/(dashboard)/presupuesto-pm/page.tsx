@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -58,8 +59,44 @@ export default function PresupuestoPMPage() {
             </div>
           </div>
 
+          <div className="mb-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h3 className="mb-4 text-sm font-semibold text-slate-700">Costo PM por Mes</h3>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.proyeccion_mensual.map(m => ({ mes: mesLabel(m.mes), costo: m.total, pms: m.detalle.length }))} margin={{ left: 10, right: 10, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="mes" tick={{ fontSize: 10 }} angle={-30} textAnchor="end" height={50} />
+                    <YAxis tick={{ fontSize: 10 }} tickFormatter={(v: number) => v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : String(v)} />
+                    <Tooltip formatter={(v) => [COP(Number(v)), 'Costo']} />
+                    <Bar dataKey="costo" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h3 className="mb-4 text-sm font-semibold text-slate-700">Acumulado de Inversión PM</h3>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={data.proyeccion_mensual.reduce((acc: { mes: string; acumulado: number }[], m) => {
+                    const prev = acc.length > 0 ? acc[acc.length - 1].acumulado : 0;
+                    acc.push({ mes: mesLabel(m.mes), acumulado: prev + m.total });
+                    return acc;
+                  }, [])} margin={{ left: 10, right: 10, bottom: 5 }}>
+                    <defs><linearGradient id="gradAcum" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#10b981" stopOpacity={0.3} /><stop offset="95%" stopColor="#10b981" stopOpacity={0.05} /></linearGradient></defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="mes" tick={{ fontSize: 10 }} angle={-30} textAnchor="end" height={50} />
+                    <YAxis tick={{ fontSize: 10 }} tickFormatter={(v: number) => v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : String(v)} />
+                    <Tooltip formatter={(v) => [COP(Number(v)), 'Acumulado']} />
+                    <Area type="monotone" dataKey="acumulado" stroke="#10b981" fill="url(#gradAcum)" strokeWidth={2} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
           <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="mb-4 text-lg font-semibold text-slate-800">Proyeccion Mensual</h3>
+            <h3 className="mb-4 text-lg font-semibold text-slate-800">Detalle por Mes</h3>
             <div className="space-y-2">
               {data.proyeccion_mensual.map(m => (
                 <div key={m.mes}>

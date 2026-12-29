@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from 'recharts';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -116,6 +117,30 @@ export default function HorometroPage() {
   const totalLecturas = data.length;
   const promFlota = resumen.length > 0 ? (resumen.reduce((s, r) => s + Number(r.promedio_diario || 0), 0) / resumen.length).toFixed(1) : '0';
 
+  const exportCsv = () => {
+    if (tab === 'resumen') {
+      const header = 'Equipo,Cliente,Horas Actuales,Última Lectura,Prom. Diario,Lecturas\n';
+      const rows = filteredResumen.map(r =>
+        `"${r.equipo}","${r.cliente || ''}",${Number(r.horas_actuales)},"${r.ultima_lectura ? new Date(r.ultima_lectura).toLocaleDateString('es-CO') : ''}",${Number(r.promedio_diario || 0).toFixed(1)},${r.total_lecturas}`
+      ).join('\n');
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `horometro-resumen-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    } else {
+      const header = 'Equipo,Cliente,Horas Actuales,Horas Anteriores,Fecha,Prom. Diario,Observaciones\n';
+      const rows = filteredLecturas.map(r =>
+        `"${r.activo?.nombre || ''}","${r.cliente?.nombre || ''}",${Number(r.horas_actuales)},${Number(r.horas_anteriores)},"${new Date(r.fecha_lectura).toLocaleDateString('es-CO')}",${Number(r.promedio_diario || 0).toFixed(1)},"${(r.observaciones || '').replace(/"/g, '""')}"`
+      ).join('\n');
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `horometro-lecturas-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+  };
+
   const promBadge = (v: number | null) => {
     if (v == null) return <span className="text-slate-400">-</span>;
     const n = Number(v);
@@ -130,6 +155,10 @@ export default function HorometroPage() {
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Horómetro — Horas de Funcionamiento</h1>
         <div className="flex gap-2">
+          <button onClick={exportCsv} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-1.5 text-sm font-medium text-green-700 hover:bg-green-100">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            CSV
+          </button>
           <button onClick={() => setShowFilters(!showFilters)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50">{showFilters ? 'Ocultar filtros' : 'Filtros'}</button>
           <PermisoGate permiso="horometro:crear"><button onClick={openModal} className="rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700">+ Registrar Lectura</button></PermisoGate>
         </div>
@@ -146,6 +175,48 @@ export default function HorometroPage() {
         <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input placeholder="Buscar equipo..." value={filters.equipo} onChange={e => setFilters({ ...filters, equipo: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
           <input placeholder="Buscar cliente..." value={filters.cliente} onChange={e => setFilters({ ...filters, cliente: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+        </div>
+      )}
+
+      {resumen.length > 0 && (
+        <div className="mb-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-sm">
+            <h3 className="text-sm font-semibold text-slate-700 mb-3">Horas Actuales por Equipo</h3>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={resumen.slice(0, 15).map(r => ({ name: r.equipo.length > 20 ? r.equipo.slice(0, 18) + '…' : r.equipo, horas: Number(r.horas_actuales) }))} layout="vertical" margin={{ left: 10, right: 20 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis type="number" tick={{ fontSize: 11 }} />
+                  <YAxis dataKey="name" type="category" width={130} tick={{ fontSize: 11 }} />
+                  <Tooltip formatter={(v) => [`${Number(v).toLocaleString()} h`, 'Horómetro']} />
+                  <Bar dataKey="horas" radius={[0, 4, 4, 0]}>
+                    {resumen.slice(0, 15).map((_, i) => (
+                      <Cell key={i} fill={['#3b82f6', '#6366f1', '#8b5cf6', '#0ea5e9', '#14b8a6', '#10b981'][i % 6]} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+          <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-sm">
+            <h3 className="text-sm font-semibold text-slate-700 mb-3">Promedio Diario por Equipo (h/d)</h3>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={resumen.slice(0, 15).map(r => ({ name: r.equipo.length > 20 ? r.equipo.slice(0, 18) + '…' : r.equipo, prom: Number(r.promedio_diario || 0) }))} layout="vertical" margin={{ left: 10, right: 20 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis type="number" domain={[0, 20]} tick={{ fontSize: 11 }} />
+                  <YAxis dataKey="name" type="category" width={130} tick={{ fontSize: 11 }} />
+                  <Tooltip formatter={(v) => [`${Number(v).toFixed(1)} h/d`, 'Promedio']} />
+                  <Bar dataKey="prom" radius={[0, 4, 4, 0]}>
+                    {resumen.slice(0, 15).map((r, i) => {
+                      const v = Number(r.promedio_diario || 0);
+                      return <Cell key={i} fill={v > 16 ? '#ef4444' : v > 10 ? '#f59e0b' : '#22c55e'} />;
+                    })}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
         </div>
       )}
 
