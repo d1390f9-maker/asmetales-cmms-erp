@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import { Search, Download, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -139,6 +140,40 @@ export default function ActivosFijosPage() {
           )}
         </div>
       </div>
+
+      {activos.length > 0 && (
+        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Valor Adquisición</p>
+            <p className="text-xl font-bold text-blue-600">{COP(activos.reduce((s, a) => s + Number(a.valor_adquisicion), 0))}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Dep. Acumulada</p>
+            <p className="text-xl font-bold text-red-600">{COP(activos.reduce((s, a) => s + Number(a.depreciacion_acumulada), 0))}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Valor en Libros</p>
+            <p className="text-xl font-bold text-green-600">{COP(activos.reduce((s, a) => s + Number(a.valor_en_libros), 0))}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <h3 className="mb-1 text-xs text-slate-500">Por Categoría</h3>
+            {(() => {
+              const catData = Object.entries(activos.reduce((acc, a) => { acc[a.categoria] = (acc[a.categoria] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
+              const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+              return (
+                <ResponsiveContainer width="100%" height={70}>
+                  <PieChart>
+                    <Pie data={catData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={30} innerRadius={15}>
+                      {catData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                    </Pie>
+                    <Tooltip formatter={(v) => [Number(v), 'Activos']} />
+                  </PieChart>
+                </ResponsiveContainer>
+              );
+            })()}
+          </div>
+        </div>
+      )}
 
       <div className="mb-6 flex gap-2">
         <button onClick={() => { setTab('lista'); setDepHistorial(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'lista' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>

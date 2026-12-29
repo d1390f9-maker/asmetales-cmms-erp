@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
 import { Wallet, Plus, AlertTriangle, X, FileDown } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, Cell } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
 
 interface EdadCartera {
@@ -122,6 +123,46 @@ export default function CarteraPage() {
           </div>
         ))}
       </div>
+
+      {cartera.length > 0 && (() => {
+        const byRange = Object.entries(cartera.reduce((acc, c) => {
+          acc[c.rango_vencimiento] = (acc[c.rango_vencimiento] || 0) + Number(c.saldo);
+          return acc;
+        }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
+        const RANGE_COLORS: Record<string, string> = { vigente: '#10b981', '1-30': '#f59e0b', '31-60': '#f97316', '61-90': '#ef4444', '90+': '#dc2626' };
+        return (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="rounded-xl border bg-white p-4 shadow-sm">
+              <h3 className="mb-2 text-sm font-semibold text-slate-700">Saldo por Rango de Vencimiento</h3>
+              <ResponsiveContainer width="100%" height={160}>
+                <BarChart data={byRange}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `$${(Number(v) / 1e6).toFixed(0)}M`} />
+                  <Tooltip formatter={(v) => [formatCOP(Number(v)), 'Saldo']} />
+                  <Bar dataKey="value" name="Saldo" radius={[4, 4, 0, 0]}>
+                    {byRange.map((d, i) => <Cell key={i} fill={RANGE_COLORS[d.name] || '#6b7280'} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="rounded-xl border bg-white p-4 shadow-sm">
+              <h3 className="mb-2 text-sm font-semibold text-slate-700">Top Clientes con Mayor Saldo</h3>
+              <div className="max-h-[160px] space-y-1.5 overflow-y-auto">
+                {Object.entries(cartera.reduce((acc, c) => {
+                  acc[c.cliente] = (acc[c.cliente] || 0) + Number(c.saldo);
+                  return acc;
+                }, {} as Record<string, number>)).sort(([, a], [, b]) => b - a).slice(0, 6).map(([name, saldo]) => (
+                  <div key={name} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs">
+                    <span className="truncate pr-2 font-medium">{name}</span>
+                    <span className="whitespace-nowrap font-mono text-slate-600">{formatCOP(saldo)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="border-b px-6 py-4">
