@@ -128,11 +128,21 @@ export default function NominaPage() {
               </button>
               <span className="text-sm text-slate-500">{filteredEmpleados.length} empleados</span>
             </div>
-            <PermisoGate permiso="nomina:crear">
-              <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-                {showForm ? 'Cancelar' : '+ Nuevo Empleado'}
+            <div className="flex items-center gap-2">
+              <button onClick={() => {
+                const header = 'Cédula,Nombre,Cargo,Salario Base,Estado\n';
+                const rows = filteredEmpleados.map(e => `"${e.cedula}","${e.nombre}","${e.cargo}",${e.salario_base},"${e.activo ? 'Activo' : 'Inactivo'}"`).join('\n');
+                const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `empleados-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+              }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
+                <Download size={14} /> CSV
               </button>
-            </PermisoGate>
+              <PermisoGate permiso="nomina:crear">
+                <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                  {showForm ? 'Cancelar' : '+ Nuevo Empleado'}
+                </button>
+              </PermisoGate>
+            </div>
           </div>
 
           {showFilters && (

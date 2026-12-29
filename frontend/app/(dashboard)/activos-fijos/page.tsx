@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { Search, Download, Filter, ChevronDown, ChevronUp } from 'lucide-react';
+import { Search, Download, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -121,11 +121,23 @@ export default function ActivosFijosPage() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Activos Fijos</h1>
-        {activos.length > 0 && (
-          <button onClick={exportActivosFijosPDF} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100">
-            <Download size={16} />Exportar PDF
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {activos.length > 0 && (
+            <>
+              <button onClick={() => {
+                const header = 'Código,Nombre,Categoría,Marca,Modelo,Valor Adquisición,Dep. Acumulada,Valor en Libros,Vida Útil (meses),Estado,Fecha Adquisición\n';
+                const rows = filtered.map(a => `"${a.codigo}","${a.nombre}","${a.categoria}","${a.marca}","${a.modelo}",${Number(a.valor_adquisicion)},${Number(a.depreciacion_acumulada)},${Number(a.valor_en_libros)},${a.vida_util_meses},"${a.estado}","${new Date(a.fecha_adquisicion).toLocaleDateString('es-CO')}"`).join('\n');
+                const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+                const a2 = document.createElement('a'); a2.href = URL.createObjectURL(blob); a2.download = `activos-fijos-${new Date().toISOString().slice(0, 10)}.csv`; a2.click();
+              }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
+                <FileDown size={14} /> CSV
+              </button>
+              <button onClick={exportActivosFijosPDF} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100">
+                <Download size={16} />Exportar PDF
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="mb-6 flex gap-2">

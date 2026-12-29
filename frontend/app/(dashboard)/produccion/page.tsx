@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -78,7 +78,24 @@ export default function ProduccionPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Producción / BOM</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Producción / BOM</h1>
+        <button onClick={() => {
+          if (tab === 'bom') {
+            const header = 'Código,Nombre,Descripción,Cant. Producida,Activo\n';
+            const rows = boms.map(b => `"${b.codigo}","${b.nombre}","${(b.descripcion || '').replace(/"/g, '""')}",${b.cantidad_producida},"${b.activo ? 'Sí' : 'No'}"`).join('\n');
+            const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bom-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+          } else {
+            const header = 'Consecutivo,BOM,Cantidad,Fecha,Entrega,Estado,Costo Estimado,Costo Real,Responsable\n';
+            const rows = ordenes.map(o => `"${o.consecutivo}","${o.bom_id}",${o.cantidad},"${new Date(o.fecha).toLocaleDateString('es-CO')}","${new Date(o.fecha_entrega).toLocaleDateString('es-CO')}","${o.estado}",${Number(o.costo_estimado)},${Number(o.costo_real)},"${o.responsable}"`).join('\n');
+            const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ordenes-produccion-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+          }
+        }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
+          <FileDown size={14} /> CSV
+        </button>
+      </div>
 
       <div className="mb-6 flex gap-2">
         <button onClick={() => { setTab('bom'); setSelectedBOM(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'bom' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>

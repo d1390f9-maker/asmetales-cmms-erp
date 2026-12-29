@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
+import { FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -95,6 +96,16 @@ export default function ProveedoresPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Proveedores</h1>
         <div className="flex gap-2">
+          {filtered.length > 0 && (
+            <button onClick={() => {
+              const header = 'NIT,Nombre,Contacto,Email,Teléfono,Ciudad,País,Categorías,Estado\n';
+              const rows = filtered.map(p => `"${p.nit}","${p.nombre}","${p.contacto}","${p.email}","${p.telefono}","${p.ciudad}","${p.pais}","${p.categorias}","${p.activo ? 'Activo' : 'Inactivo'}"`).join('\n');
+              const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+              const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `proveedores-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+            }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
+              <FileDown size={14} /> CSV
+            </button>
+          )}
           <button onClick={() => { setShowFilters(!showFilters); }} className="relative rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             Filtros
             {activeFilterCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">{activeFilterCount}</span>}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
-import { FileText, Plus, X, Eye, Send, Pencil, Trash2, Search, ChevronDown, Package, Download } from 'lucide-react';
+import { FileText, Plus, X, Eye, Send, Pencil, Trash2, Search, ChevronDown, Package, Download, FileDown } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface Cotizacion {
@@ -229,11 +229,23 @@ export default function CotizacionesPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Cotizaciones</h1>
           <p className="text-sm text-slate-500">Gestión de propuestas comerciales y cotizaciones</p>
         </div>
-        <PermisoGate permiso="cotizaciones:crear">
-          <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-            <Plus size={16} /> Nueva Cotización
-          </button>
-        </PermisoGate>
+        <div className="flex items-center gap-2">
+          {cotizaciones.length > 0 && (
+            <button onClick={() => {
+              const header = 'Consecutivo,Tipo,Cliente/Proveedor,Fecha,Vigencia,Subtotal,IVA,Total,Estado,Vendedor\n';
+              const rows = cotizaciones.map(c => `"${c.consecutivo}","${c.tipo_documento}","${c.cliente?.nombre || c.proveedor?.nombre || ''}","${new Date(c.fecha).toLocaleDateString('es-CO')}","${new Date(c.vigencia).toLocaleDateString('es-CO')}",${Number(c.subtotal)},${Number(c.iva)},${Number(c.total)},"${c.estado}","${c.vendedor || ''}"`).join('\n');
+              const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+              const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `cotizaciones-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+            }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2.5 text-sm font-medium text-green-700 hover:bg-green-100">
+              <FileDown size={14} /> CSV
+            </button>
+          )}
+          <PermisoGate permiso="cotizaciones:crear">
+            <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+              <Plus size={16} /> Nueva Cotización
+            </button>
+          </PermisoGate>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">

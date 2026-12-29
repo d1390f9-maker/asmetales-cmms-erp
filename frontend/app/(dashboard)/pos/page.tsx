@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -150,6 +150,16 @@ export default function POSPage() {
           <input type="text" placeholder="Buscar por consecutivo, cliente, forma de pago..." value={search} onChange={e => setSearch(e.target.value)}
             className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
         </div>
+        {ventas.length > 0 && (
+          <button onClick={() => {
+            const header = 'Consecutivo,Fecha,Cliente,Forma Pago,Total,Estado\n';
+            const rows = ventas.map(v => `"${v.consecutivo}","${v.fecha?.slice(0, 16).replace('T', ' ')}","${v.cliente_nombre || 'Consumidor Final'}","${v.forma_pago}",${Number(v.total)},"${v.estado}"`).join('\n');
+            const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `pos-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+          }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
+            <FileDown size={14} /> CSV
+          </button>
+        )}
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">

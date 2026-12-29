@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
-import { Wallet, Plus, AlertTriangle, X } from 'lucide-react';
+import { Wallet, Plus, AlertTriangle, X, FileDown } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface EdadCartera {
@@ -90,12 +90,24 @@ export default function CarteraPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Cartera</h1>
           <p className="text-sm text-slate-500">Cuentas por cobrar, recaudos y edad de cartera</p>
         </div>
-        <PermisoGate permiso="cartera:crear">
-          <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-            <Plus size={16} />
-            Registrar Recaudo
-          </button>
-        </PermisoGate>
+        <div className="flex items-center gap-2">
+          {cartera.length > 0 && (
+            <button onClick={() => {
+              const header = 'Cliente,Factura,Fecha,Vencimiento,Total,Saldo,Rango\n';
+              const rows = cartera.map(c => `"${c.cliente}","${c.consecutivo}","${new Date(c.fecha).toLocaleDateString('es-CO')}","${new Date(c.fecha_vencimiento).toLocaleDateString('es-CO')}",${Number(c.total)},${Number(c.saldo)},"${c.rango_vencimiento}"`).join('\n');
+              const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+              const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `cartera-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+            }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
+              <FileDown size={14} /> CSV
+            </button>
+          )}
+          <PermisoGate permiso="cartera:crear">
+            <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+              <Plus size={16} />
+              Registrar Recaudo
+            </button>
+          </PermisoGate>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

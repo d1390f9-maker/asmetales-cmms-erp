@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
-import { Package, Plus, X, Search, ArrowUpCircle, AlertTriangle, Filter, ChevronDown, ChevronUp } from 'lucide-react';
+import { Package, Plus, X, Search, ArrowUpCircle, AlertTriangle, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface Producto { id: string; codigo: string; nombre: string; descripcion: string; categoria: string; unidad_medida: string; precio_unitario: number; precio_venta: number }
@@ -169,6 +169,25 @@ export default function InventarioPage() {
   const totalUnidades = items.reduce((s, i) => s + Number(i.cantidad), 0);
   const valorTotal = items.reduce((s, i) => s + Number(i.cantidad) * Number(i.producto?.precio_unitario || 0), 0);
 
+  const exportCsv = () => {
+    if (tab === 'stock') {
+      const header = 'Código,Producto,Bodega,Cantidad,Stock Mín.,Stock Máx.,Ubicación,Precio Unit.\n';
+      const rows = filtered.map(i => `"${i.producto?.codigo || ''}","${i.producto?.nombre || ''}","${i.bodega}",${i.cantidad},${i.stock_minimo},${i.stock_maximo},"${i.ubicacion || ''}",${i.producto?.precio_unitario || 0}`).join('\n');
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `inventario-stock-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+    } else if (tab === 'valorizacion' && valorizacion) {
+      const header = 'Código,Producto,Cantidad,Costo Promedio,Valor Total\n';
+      const rows = (valorizacion.items || []).map((v: Valorizacion) => `"${v.codigo}","${v.nombre}",${v.cantidad},${v.costo_promedio},${v.valor_total}`).join('\n');
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `inventario-valorizacion-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+    } else {
+      const header = 'Código,Nombre,Descripción,Categoría,Unidad,Precio Unitario,Precio Venta\n';
+      const rows = productos.map(p => `"${p.codigo}","${p.nombre}","${(p.descripcion || '').replace(/"/g, '""')}","${p.categoria}","${p.unidad_medida}",${p.precio_unitario},${p.precio_venta}`).join('\n');
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `inventario-catalogo-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+    }
+  };
+
   if (loading) {
     return <div className="flex h-64 items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>;
   }
@@ -181,6 +200,9 @@ export default function InventarioPage() {
           <p className="text-sm text-slate-500">Control de existencias, movimientos y valorización</p>
         </div>
         <div className="flex gap-2">
+          <button onClick={exportCsv} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2.5 text-sm font-medium text-green-700 hover:bg-green-100">
+            <FileDown size={14} /> CSV
+          </button>
           <button onClick={() => { setMovForm({ producto_id: '', tipo: 'entrada', cantidad: 0, costo_unitario: 0, referencia: '', observaciones: '' }); setError(''); setShowMovimiento(true); }}
             className="flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">
             <ArrowUpCircle size={16} /> Movimiento

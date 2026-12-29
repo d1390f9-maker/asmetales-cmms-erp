@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
-import { Receipt, Plus, FileText, X, Send, Download, Hash } from 'lucide-react';
+import { Receipt, Plus, FileText, X, Send, Download, Hash, FileDown } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface Factura {
@@ -123,6 +123,18 @@ export default function FacturacionPage() {
 
   const totalFacturado = facturas.reduce((s, f) => s + Number(f.total), 0);
   const totalPendiente = facturas.reduce((s, f) => s + Number(f.saldo), 0);
+
+  const exportCsv = () => {
+    const header = 'Consecutivo,Tipo,Fecha,Vencimiento,Subtotal,IVA,Retefuente,Total,Saldo,Estado,CUFE\n';
+    const rows = facturas.map(f =>
+      `"${f.consecutivo}","${f.tipo_documento}","${new Date(f.fecha).toLocaleDateString('es-CO')}","${new Date(f.fecha_vencimiento).toLocaleDateString('es-CO')}",${Number(f.subtotal)},${Number(f.iva)},${Number(f.retefuente)},${Number(f.total)},${Number(f.saldo)},"${f.estado}","${f.cufe || ''}"`
+    ).join('\n');
+    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `facturacion-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  };
   const [dianLoading, setDianLoading] = useState<string | null>(null);
 
   async function generarCufe(facturaId: string) {
@@ -213,6 +225,11 @@ export default function FacturacionPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
           <div className="flex items-center gap-3">
             <h2 className="font-semibold text-slate-900">Facturas</h2>
+            {facturas.length > 0 && (
+              <button onClick={exportCsv} className="flex items-center gap-1 rounded-lg border border-green-300 bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 hover:bg-green-100">
+                <FileDown size={12} /> CSV
+              </button>
+            )}
             <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs">
               {[{ label: 'Todos', value: '' }, { label: 'Ventas', value: 'venta' }, { label: 'Compras', value: 'compra' }].map(t => (
                 <button key={t.value} onClick={() => setTabTipo(t.value)} className={`px-3 py-1.5 font-medium transition-colors ${tabTipo === t.value ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>
