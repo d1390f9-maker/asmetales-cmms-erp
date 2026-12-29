@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 import { FileDown } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from 'recharts';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -98,6 +99,27 @@ export default function KardexPage() {
               <p className="text-lg font-bold text-purple-700">{COP(kardex.valor_inventario)}</p>
             </div>
           </div>
+
+          {kardex.movimientos.length > 1 && (
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <h3 className="mb-2 text-sm font-semibold text-slate-700">Evolución del Saldo</h3>
+              <ResponsiveContainer width="100%" height={160}>
+                <AreaChart data={kardex.movimientos.map(m => ({ fecha: m.fecha?.slice(5, 10), saldo: m.saldo_cantidad, valor: m.valor_total }))}>
+                  <defs>
+                    <linearGradient id="gSaldo" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="fecha" tick={{ fontSize: 10 }} />
+                  <YAxis tick={{ fontSize: 10 }} />
+                  <Tooltip formatter={(v) => [Number(v).toLocaleString(), 'Saldo']} />
+                  <Area type="monotone" dataKey="saldo" stroke="#3b82f6" fill="url(#gSaldo)" strokeWidth={2} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-200 p-4">

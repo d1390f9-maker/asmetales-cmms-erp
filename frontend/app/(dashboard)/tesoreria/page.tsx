@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
 import { Landmark, Plus, Building2, X, Search, FileDown } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
 
 interface CuentaBancaria {
@@ -100,6 +101,45 @@ export default function TesoreriaPage() {
           <p className="text-3xl font-bold text-blue-600">{resumen?.cuentas_activas ?? 0}</p>
         </div>
       </div>
+
+      {resumen && resumen.cuentas.length > 1 && (() => {
+        const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#14b8a6', '#f97316'];
+        const data = resumen.cuentas.map(c => ({ name: c.banco, value: Number(c.saldo) })).filter(d => d.value > 0);
+        return (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-xl border bg-white p-4 shadow-sm">
+              <h3 className="mb-2 text-sm font-semibold text-slate-700">Distribución de Saldos por Banco</h3>
+              <ResponsiveContainer width="100%" height={180}>
+                <PieChart>
+                  <Pie data={data} cx="50%" cy="50%" innerRadius={40} outerRadius={70} dataKey="value"
+                    label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`}>
+                    {data.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip formatter={(v) => [formatCOP(Number(v)), 'Saldo']} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="rounded-xl border bg-white p-4 shadow-sm">
+              <h3 className="mb-2 text-sm font-semibold text-slate-700">Detalle por Tipo de Cuenta</h3>
+              <div className="space-y-3 mt-2">
+                {['Corriente', 'Ahorros'].map(tipo => {
+                  const ctas = resumen.cuentas.filter(c => c.tipo_cuenta === tipo);
+                  const total = ctas.reduce((s, c) => s + Number(c.saldo), 0);
+                  return (
+                    <div key={tipo} className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3">
+                      <div>
+                        <p className="text-sm font-medium text-slate-700">{tipo}</p>
+                        <p className="text-xs text-slate-500">{ctas.length} cuenta{ctas.length !== 1 ? 's' : ''}</p>
+                      </div>
+                      <p className="text-sm font-bold text-slate-900">{formatCOP(total)}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px]">
