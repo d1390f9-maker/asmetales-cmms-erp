@@ -385,11 +385,18 @@ export default function InspeccionesPage() {
       </div>
 
       {resumen && (
-        <div className="mb-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="mb-4 grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">Total</p><p className="text-2xl font-bold text-slate-900">{resumen.total}</p></div>
           <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">Completadas</p><p className="text-2xl font-bold text-green-700">{resumen.completadas}</p></div>
           <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">En Proceso</p><p className="text-2xl font-bold text-blue-700">{resumen.en_proceso}</p></div>
           <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">Borradores</p><p className="text-2xl font-bold text-amber-600">{resumen.borradores}</p></div>
+          <div className="rounded-xl bg-white border border-slate-200 p-4">
+            <p className="text-xs text-slate-500 uppercase">Calificación Prom.</p>
+            <p className="text-2xl font-bold text-purple-600">
+              {data.length > 0 ? (data.filter(i => i.calificacion_global).reduce((s, i) => s + (i.calificacion_global || 0), 0) / (data.filter(i => i.calificacion_global).length || 1)).toFixed(1) : '-'}
+            </p>
+            <p className="text-[10px] text-slate-400">de 10.0</p>
+          </div>
         </div>
       )}
 

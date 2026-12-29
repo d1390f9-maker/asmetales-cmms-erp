@@ -112,7 +112,7 @@ export default function ConciliacionPage() {
 
       {conciliacion && !loading && (
         <>
-          <div className="mb-6 grid gap-4 sm:grid-cols-3">
+          <div className="mb-6 grid gap-4 sm:grid-cols-4">
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
               <p className="text-sm text-slate-500">Total Movimientos</p>
               <p className="text-2xl font-bold text-slate-900">{conciliacion.total_movimientos}</p>
@@ -126,6 +126,15 @@ export default function ConciliacionPage() {
               <p className="text-sm text-amber-700">Pendientes</p>
               <p className="text-2xl font-bold text-amber-700">{conciliacion.pendientes.cantidad}</p>
               <p className="text-xs text-amber-600">D: {COP(conciliacion.pendientes.debitos)} / C: {COP(conciliacion.pendientes.creditos)}</p>
+            </div>
+            <div className="rounded-xl border border-blue-200 bg-white p-4 shadow-sm">
+              <p className="text-sm text-slate-500">% Conciliado</p>
+              <p className="text-2xl font-bold text-blue-600">
+                {conciliacion.total_movimientos > 0 ? ((conciliacion.conciliados.cantidad / conciliacion.total_movimientos) * 100).toFixed(0) : 0}%
+              </p>
+              <div className="mt-2 h-2 rounded-full bg-slate-200">
+                <div className="h-2 rounded-full bg-blue-500 transition-all" style={{ width: `${conciliacion.total_movimientos > 0 ? (conciliacion.conciliados.cantidad / conciliacion.total_movimientos) * 100 : 0}%` }} />
+              </div>
             </div>
           </div>
 

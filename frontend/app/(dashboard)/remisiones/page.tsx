@@ -100,6 +100,27 @@ export default function RemisionesPage() {
         </div>
       </div>
 
+      {data.length > 0 && (
+        <div className="mb-4 grid gap-4 sm:grid-cols-4">
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Total Remisiones</p>
+            <p className="text-2xl font-bold text-blue-600">{data.length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">A Clientes</p>
+            <p className="text-2xl font-bold text-green-600">{data.filter(r => r.tipo_documento === 'venta').length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">De Proveedores</p>
+            <p className="text-2xl font-bold text-purple-600">{data.filter(r => r.tipo_documento === 'compra').length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Con Guía Transporte</p>
+            <p className="text-2xl font-bold text-amber-600">{data.filter(r => r.guia_transporte).length}</p>
+          </div>
+        </div>
+      )}
+
       {showFilters && (
         <div className="mb-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           <input placeholder="Consecutivo" value={filters.consecutivo} onChange={e => setFilters({ ...filters, consecutivo: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
