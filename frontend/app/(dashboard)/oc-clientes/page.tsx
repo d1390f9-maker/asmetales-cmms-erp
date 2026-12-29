@@ -99,6 +99,27 @@ export default function OcClientesPage() {
         </div>
       </div>
 
+      {data.length > 0 && (
+        <div className="mb-4 grid gap-4 sm:grid-cols-4">
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Total Órdenes</p>
+            <p className="text-2xl font-bold text-blue-600">{data.length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Valor Total</p>
+            <p className="text-lg font-bold text-slate-900">{COP(data.reduce((s, o) => s + Number(o.total), 0))}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Completadas</p>
+            <p className="text-2xl font-bold text-green-600">{data.filter(o => o.estado === 'completada').length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">En Proceso</p>
+            <p className="text-2xl font-bold text-amber-600">{data.filter(o => o.estado === 'en_proceso').length}</p>
+          </div>
+        </div>
+      )}
+
       {showFilters && (
         <div className="mb-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2">
           <input placeholder="Consecutivo" value={filters.consecutivo} onChange={e => setFilters({ ...filters, consecutivo: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />

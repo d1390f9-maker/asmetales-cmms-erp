@@ -79,11 +79,15 @@ export default function RegistroHorasPage() {
       </div>
 
       {resumen && (
-        <div className="mb-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="mb-4 grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">Registros</p><p className="text-2xl font-bold text-slate-900">{resumen.registros.toLocaleString()}</p></div>
           <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">Total Horas</p><p className="text-2xl font-bold text-blue-700">{resumen.total_horas_trabajadas.toLocaleString('es-CO', { maximumFractionDigits: 0 })}</p></div>
           <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">Compensatorios</p><p className="text-2xl font-bold text-amber-600">{resumen.compensatorios}</p></div>
           <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">Recargos</p><p className="text-2xl font-bold text-green-700">{resumen.recargos}</p></div>
+          <div className="rounded-xl bg-white border border-slate-200 p-4">
+            <p className="text-xs text-slate-500 uppercase">Hrs Extras Acum.</p>
+            <p className="text-2xl font-bold text-purple-600">{data.reduce((s, r) => s + Number(r.horas_extras_diurnas_tempranas) + Number(r.horas_extras_diurnas_tardias) + Number(r.horas_extras_nocturnas_tempranas) + Number(r.horas_extras_nocturnas_tardias), 0).toFixed(1)}</p>
+          </div>
         </div>
       )}
 

@@ -121,7 +121,7 @@ export default function ConsumoRepuestosPage() {
 
       {!loading && repuestos.length > 0 && (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl border bg-white p-5 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-blue-50 p-2"><Package size={20} className="text-blue-600" /></div>
@@ -137,6 +137,15 @@ export default function ConsumoRepuestosPage() {
                 <div>
                   <p className="text-xs text-slate-500">Items Registrados</p>
                   <p className="text-xl font-bold text-slate-900">{repuestos.length}</p>
+                </div>
+              </div>
+            </div>
+            <div className="rounded-xl border bg-white p-5 shadow-sm">
+              <div className="flex items-center gap-3">
+                <div className="rounded-lg bg-purple-50 p-2"><Package size={20} className="text-purple-600" /></div>
+                <div>
+                  <p className="text-xs text-slate-500">Costo Promedio/Item</p>
+                  <p className="text-xl font-bold text-purple-700">{repuestos.length > 0 ? fmt(totalConsumo / repuestos.length) : '-'}</p>
                 </div>
               </div>
             </div>
