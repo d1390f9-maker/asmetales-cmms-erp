@@ -16,6 +16,9 @@ export class OrdenesTrabajoController {
     return this.service.findAll(eid, { activo_id: activoId, cliente_id: cid || clienteId });
   }
 
+  @Get('estadisticas') @ApiOperation({ summary: 'Estadísticas de OTs' })
+  estadisticas(@CurrentUser('empresa_id') eid: string) { return this.service.estadisticas(eid); }
+
   @Get(':id') @ApiOperation({ summary: 'Obtener OT' })
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.findOne(id, eid); }
 

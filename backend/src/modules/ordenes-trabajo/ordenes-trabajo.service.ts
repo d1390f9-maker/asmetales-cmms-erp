@@ -16,6 +16,40 @@ export class OrdenesTrabajoService {
     @InjectRepository(Activo) private readonly activoRepo: Repository<Activo>,
   ) {}
 
+  async estadisticas(empresaId: string) {
+    const qb = this.otRepo.createQueryBuilder('ot').where('ot.empresa_id = :eid', { eid: empresaId });
+    const total = await qb.getCount();
+    const porEstado = await this.otRepo.createQueryBuilder('ot')
+      .select('ot.estado', 'estado').addSelect('COUNT(*)', 'cantidad')
+      .where('ot.empresa_id = :eid', { eid: empresaId })
+      .groupBy('ot.estado').getRawMany();
+    const porTipo = await this.otRepo.createQueryBuilder('ot')
+      .select('ot.tipo', 'tipo').addSelect('COUNT(*)', 'cantidad')
+      .where('ot.empresa_id = :eid', { eid: empresaId })
+      .groupBy('ot.tipo').getRawMany();
+    const costos = await this.otRepo.createQueryBuilder('ot')
+      .select('COALESCE(SUM(ot.costo_mano_obra),0)', 'mano_obra')
+      .addSelect('COALESCE(SUM(ot.costo_repuestos),0)', 'repuestos')
+      .addSelect('COALESCE(SUM(ot.costo_externo),0)', 'externo')
+      .addSelect('COALESCE(SUM(ot.horas_trabajo),0)', 'horas_total')
+      .where('ot.empresa_id = :eid', { eid: empresaId })
+      .getRawOne();
+    const costoMensual = await this.otRepo.createQueryBuilder('ot')
+      .select("TO_CHAR(ot.created_at, 'YYYY-MM')", 'mes')
+      .addSelect('COALESCE(SUM(ot.costo_mano_obra + ot.costo_repuestos + ot.costo_externo),0)', 'total')
+      .addSelect('COUNT(*)', 'cantidad')
+      .where('ot.empresa_id = :eid', { eid: empresaId })
+      .andWhere("ot.created_at >= NOW() - INTERVAL '12 months'")
+      .groupBy('mes').orderBy('mes', 'ASC').getRawMany();
+    const topEquipos = await this.otRepo.createQueryBuilder('ot')
+      .select('a.nombre', 'equipo').addSelect('COUNT(*)', 'cantidad')
+      .addSelect('COALESCE(SUM(ot.costo_mano_obra + ot.costo_repuestos + ot.costo_externo),0)', 'costo_total')
+      .leftJoin('activos_cmms', 'a', 'a.id = ot.activo_id')
+      .where('ot.empresa_id = :eid', { eid: empresaId })
+      .groupBy('a.nombre').orderBy('cantidad', 'DESC').limit(10).getRawMany();
+    return { total, por_estado: porEstado, por_tipo: porTipo, costos, costo_mensual: costoMensual, top_equipos: topEquipos };
+  }
+
   findAll(empresaId: string, filters?: { activo_id?: string; cliente_id?: string }) {
     const where: any = { empresa_id: empresaId };
     if (filters?.activo_id) where.activo_id = filters.activo_id;

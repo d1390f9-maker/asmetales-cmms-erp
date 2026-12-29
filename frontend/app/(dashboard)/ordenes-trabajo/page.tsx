@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
-import { Wrench, Plus, X, Eye, Clock, AlertTriangle, CheckCircle, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
+import { Wrench, Plus, X, Eye, Clock, AlertTriangle, CheckCircle, Filter, ChevronDown, ChevronUp, FileDown, DollarSign } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { exportOTPdf } from '@/lib/pdf-ot';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -70,6 +71,7 @@ export default function OrdenesTrabajoPage() {
   const [repuestos, setRepuestos] = useState<Repuesto[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [stats, setStats] = useState<{ costos?: { mano_obra: number; repuestos: number; externo: number; horas_total: number }; costo_mensual?: { mes: string; total: number; cantidad: number }[]; top_equipos?: { equipo: string; cantidad: number; costo_total: number }[] } | null>(null);
 
   const [form, setForm] = useState({
     activo_id: '', cliente_id: '', tipo: 'correctivo', prioridad: 'media',
@@ -79,14 +81,16 @@ export default function OrdenesTrabajoPage() {
 
   const load = useCallback(async () => {
     try {
-      const [oRes, aRes, cRes] = await Promise.all([
+      const [oRes, aRes, cRes, sRes] = await Promise.all([
         api.get('/ordenes-trabajo'),
         api.get('/activos').catch(() => ({ data: [] })),
         api.get('/clientes').catch(() => ({ data: [] })),
+        api.get('/ordenes-trabajo/estadisticas').catch(() => ({ data: null })),
       ]);
       setOts(oRes.data);
       setActivos(aRes.data);
       setClientes(cRes.data);
+      if (sRes.data) setStats(sRes.data);
     } catch { /* ignore */ }
     setLoading(false);
   }, []);
@@ -202,6 +206,48 @@ export default function OrdenesTrabajoPage() {
           </div>
         ))}
       </div>
+
+      {stats?.costo_mensual && stats.costo_mensual.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <h3 className="text-sm font-semibold text-slate-700 mb-2">Desglose de Costos</h3>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between"><span className="text-slate-500">Mano de obra</span><span className="font-medium">{formatCOP(Number(stats.costos?.mano_obra || 0))}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Repuestos</span><span className="font-medium">{formatCOP(Number(stats.costos?.repuestos || 0))}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Externo</span><span className="font-medium">{formatCOP(Number(stats.costos?.externo || 0))}</span></div>
+              <div className="flex justify-between border-t pt-2"><span className="text-slate-700 font-semibold">Horas totales</span><span className="font-bold text-blue-600">{Number(stats.costos?.horas_total || 0).toLocaleString()} h</span></div>
+            </div>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <h3 className="text-sm font-semibold text-slate-700 mb-2">Costo Mensual (12m)</h3>
+            <div className="h-44">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stats.costo_mensual.map(m => ({ mes: m.mes.slice(5), total: Number(m.total), cant: Number(m.cantidad) }))} margin={{ left: 0, right: 5, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="mes" tick={{ fontSize: 10 }} />
+                  <YAxis tick={{ fontSize: 10 }} tickFormatter={(v: number) => v >= 1e6 ? `${(v / 1e6).toFixed(0)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : String(v)} />
+                  <Tooltip formatter={(v) => [formatCOP(Number(v)), 'Costo']} />
+                  <Bar dataKey="total" fill="#6366f1" radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <h3 className="text-sm font-semibold text-slate-700 mb-2">Top Equipos con más OTs</h3>
+            <div className="space-y-1.5 text-sm max-h-48 overflow-y-auto">
+              {(stats.top_equipos || []).map((e, i) => (
+                <div key={i} className="flex justify-between items-center py-1 border-b border-slate-50 last:border-0">
+                  <span className="text-slate-600 truncate max-w-[55%]">{e.equipo || 'Sin equipo'}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-slate-400">{e.cantidad} OTs</span>
+                    <span className="font-medium text-xs">{formatCOP(Number(e.costo_total))}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="flex items-center justify-between border-b px-6 py-4">
