@@ -108,10 +108,19 @@ export class LicenciasService {
   }
 
   async findAuditByEmpresa(empresaId: string, limit = 100) {
-    return this.auditRepo.find({
-      where: { empresa_id: empresaId },
-      order: { created_at: 'DESC' },
-      take: limit,
-    });
+    return this.auditRepo
+      .createQueryBuilder('a')
+      .leftJoin('usuarios', 'u', 'u.id = a.usuario_id')
+      .addSelect(['u.nombre', 'u.email'])
+      .where('a.empresa_id = :empresaId', { empresaId })
+      .orderBy('a.created_at', 'DESC')
+      .take(limit)
+      .getRawAndEntities()
+      .then(({ entities, raw }) =>
+        entities.map((e, i) => ({
+          ...e,
+          usuario: { nombre: raw[i]?.u_nombre || null, email: raw[i]?.u_email || null },
+        })),
+      );
   }
 }
