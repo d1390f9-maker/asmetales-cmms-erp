@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
 import { Users, Globe, MapPin, Plus, Pencil, Trash2, X, Building2, Filter, RotateCcw, FileDown } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
 
 interface Cliente {
@@ -184,6 +185,39 @@ export default function ClientesPage() {
           ))}
         </div>
       </div>
+
+      {clientes.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {(() => {
+            const byCountry = Object.entries(clientes.reduce((acc, c) => { const p = c.pais || 'Sin país'; acc[p] = (acc[p] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+            const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316', '#ec4899'];
+            return (
+              <div className="rounded-xl border bg-white p-4 shadow-sm">
+                <h3 className="mb-2 text-sm font-semibold text-slate-700">Distribución por País</h3>
+                <ResponsiveContainer width="100%" height={140}>
+                  <PieChart>
+                    <Pie data={byCountry} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={55} label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: '10px' }}>
+                      {byCountry.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            );
+          })()}
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <h3 className="mb-2 text-sm font-semibold text-slate-700">Top Ciudades</h3>
+            <div className="max-h-[140px] space-y-1.5 overflow-y-auto">
+              {Object.entries(clientes.reduce((acc, c) => { const city = c.ciudad || 'Sin ciudad'; acc[city] = (acc[city] || 0) + 1; return acc; }, {} as Record<string, number>)).sort(([, a], [, b]) => b - a).slice(0, 8).map(([name, count]) => (
+                <div key={name} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5 text-xs">
+                  <span className="font-medium">{name}</span>
+                  <span className="text-slate-500">{count} clientes</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 min-h-0 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col">
         <div className="flex-shrink-0 flex items-center justify-between border-b border-slate-100 px-4 py-3">

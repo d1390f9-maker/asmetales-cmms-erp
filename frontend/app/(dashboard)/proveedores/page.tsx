@@ -118,6 +118,27 @@ export default function ProveedoresPage() {
         </div>
       </div>
 
+      {proveedores.length > 0 && (
+        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Total Proveedores</p>
+            <p className="text-2xl font-bold text-blue-600">{proveedores.length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Activos</p>
+            <p className="text-2xl font-bold text-green-600">{proveedores.filter(p => p.activo).length}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Países</p>
+            <p className="text-2xl font-bold text-purple-600">{new Set(proveedores.map(p => p.pais).filter(Boolean)).size}</p>
+          </div>
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Ciudades</p>
+            <p className="text-2xl font-bold text-amber-600">{new Set(proveedores.map(p => p.ciudad).filter(Boolean)).size}</p>
+          </div>
+        </div>
+      )}
+
       {showFilters && (
         <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="mb-3 flex items-center justify-between">
