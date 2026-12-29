@@ -55,9 +55,16 @@ export default function Header() {
     function handleClick(e: MouseEvent) {
       if (alertRef.current && !alertRef.current.contains(e.target as Node)) setShowAlerts(false);
     }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === '/' && !searchOpen && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement) && !(e.target instanceof HTMLSelectElement)) {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    }
     document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, []);
+    document.addEventListener('keydown', handleKey);
+    return () => { document.removeEventListener('mousedown', handleClick); document.removeEventListener('keydown', handleKey); };
+  }, [searchOpen]);
 
   const filtered = query.trim()
     ? SEARCH_ITEMS.filter(i => `${i.label} ${i.keywords}`.toLowerCase().includes(query.toLowerCase()))
