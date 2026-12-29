@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
 import { Package, Plus, X, Search, ArrowUpCircle, AlertTriangle, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
 
 interface Producto { id: string; codigo: string; nombre: string; descripcion: string; categoria: string; unidad_medida: string; precio_unitario: number; precio_venta: number }
@@ -231,6 +232,83 @@ export default function InventarioPage() {
           </div>
         ))}
       </div>
+
+      {items.length > 0 && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {/* Distribution by category */}
+          {(() => {
+            const catData = Object.entries(items.reduce((acc, i) => {
+              const cat = i.producto?.categoria || 'Sin categoría';
+              acc[cat] = (acc[cat] || 0) + 1;
+              return acc;
+            }, {} as Record<string, number>)).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+            const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316', '#ec4899'];
+            return (
+              <div className="rounded-xl border bg-white p-4 shadow-sm">
+                <h3 className="mb-2 text-sm font-semibold text-slate-700">Distribución por Categoría</h3>
+                <ResponsiveContainer width="100%" height={180}>
+                  <PieChart>
+                    <Pie data={catData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: '10px' }}>
+                      {catData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            );
+          })()}
+          {/* Stock status distribution */}
+          {(() => {
+            const ok = items.filter(i => getEstado(Number(i.cantidad), Number(i.stock_minimo), Number(i.stock_maximo)) === 'ok').length;
+            const bajo = items.filter(i => getEstado(Number(i.cantidad), Number(i.stock_minimo), Number(i.stock_maximo)) === 'bajo').length;
+            const critico = items.filter(i => getEstado(Number(i.cantidad), Number(i.stock_minimo), Number(i.stock_maximo)) === 'critico').length;
+            const sobre = items.filter(i => getEstado(Number(i.cantidad), Number(i.stock_minimo), Number(i.stock_maximo)) === 'sobrestock').length;
+            const statusData = [
+              { name: 'Normal', value: ok, fill: '#10b981' },
+              { name: 'Bajo', value: bajo, fill: '#f59e0b' },
+              { name: 'Agotado', value: critico, fill: '#ef4444' },
+              { name: 'Sobrestock', value: sobre, fill: '#3b82f6' },
+            ].filter(d => d.value > 0);
+            return (
+              <div className="rounded-xl border bg-white p-4 shadow-sm">
+                <h3 className="mb-2 text-sm font-semibold text-slate-700">Estado del Stock</h3>
+                <ResponsiveContainer width="100%" height={180}>
+                  <BarChart data={statusData} layout="vertical">
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis type="number" tick={{ fontSize: 11 }} />
+                    <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} width={70} />
+                    <Tooltip />
+                    <Bar dataKey="value" name="Items" radius={[0, 4, 4, 0]}>
+                      {statusData.map((d, i) => <Cell key={i} fill={d.fill} />)}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            );
+          })()}
+          {/* Low stock alerts */}
+          <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <h3 className="mb-2 text-sm font-semibold text-slate-700">Alertas de Stock</h3>
+            {lowStock.length === 0 ? (
+              <div className="flex h-[160px] items-center justify-center text-sm text-green-600">Sin alertas de stock bajo</div>
+            ) : (
+              <div className="max-h-[180px] space-y-1.5 overflow-y-auto">
+                {lowStock.slice(0, 10).map(i => (
+                  <div key={i.id} className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs ${Number(i.cantidad) === 0 ? 'bg-red-50' : 'bg-amber-50'}`}>
+                    <div className="truncate pr-2">
+                      <span className="font-medium">{i.producto?.codigo}</span> {i.producto?.nombre}
+                    </div>
+                    <div className={`whitespace-nowrap font-bold ${Number(i.cantidad) === 0 ? 'text-red-600' : 'text-amber-600'}`}>
+                      {Number(i.cantidad)} / {Number(i.stock_minimo)}
+                    </div>
+                  </div>
+                ))}
+                {lowStock.length > 10 && <p className="text-center text-[10px] text-slate-400">+{lowStock.length - 10} más</p>}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
         {([['catalogo', 'Catálogo de Productos'], ['stock', 'Existencias'], ['valorizacion', 'Valorización']] as const).map(([t, label]) => (
