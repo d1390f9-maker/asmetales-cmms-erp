@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { ShoppingCart, Plus, ChevronRight, X, Search } from 'lucide-react';
+import api from '@/lib/api';
+import { ShoppingCart, Plus, ChevronRight, X, Search, FileDown } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface OrdenCompra {
@@ -29,8 +30,6 @@ function formatCOP(n: number) {
   return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 }
 
-const API = process.env.NEXT_PUBLIC_API_URL;
-
 export default function ComprasPage() {
   const [ordenes, setOrdenes] = useState<OrdenCompra[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,17 +46,14 @@ export default function ComprasPage() {
 
   useEffect(() => { setForm(f => ({ ...f, fecha: today() })); }, []);
 
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-
-  const loadData = useCallback(() => {
-    if (!token) return;
+  const loadData = useCallback(async () => {
     setLoading(true);
-    fetch(`${API}/compras/ordenes`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => r.json())
-      .then((data) => setOrdenes(Array.isArray(data) ? data : []))
-      .catch(() => setOrdenes([]))
-      .finally(() => setLoading(false));
-  }, [token]);
+    try {
+      const r = await api.get('/compras/ordenes');
+      setOrdenes(Array.isArray(r.data) ? r.data : []);
+    } catch { setOrdenes([]); }
+    setLoading(false);
+  }, []);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -75,26 +71,31 @@ export default function ComprasPage() {
         consecutivo: `OC-${String(ordenes.length + 1).padStart(3, '0')}`,
         fecha_entrega_esperada: form.fecha_entrega_esperada || null,
       };
-      const res = await fetch(`${API}/compras/ordenes`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => null);
-        throw new Error(err?.message || `Error ${res.status}`);
-      }
+      await api.post('/compras/ordenes', body);
       setShowModal(false);
       setForm({ fecha: today(), subtotal: 0, iva_pct: 19, fecha_entrega_esperada: '', forma_pago: 'crédito', dias_credito: 30, estado: 'borrador' });
       loadData();
     } catch (err: any) {
-      setError(err.message);
+      setError(err?.response?.data?.message || err.message);
     } finally {
       setSaving(false);
     }
   }
 
   const totalCompras = ordenes.reduce((s, o) => s + Number(o.total), 0);
+  const recibidas = ordenes.filter(o => o.estado === 'recibida' || o.estado === 'recibida_parcial').length;
+
+  const exportCsv = () => {
+    const header = 'OC,Fecha,Subtotal,IVA,Total,Entrega Esperada,Estado,Forma de Pago\n';
+    const rows = ordenes.map(o =>
+      `"${o.consecutivo}","${new Date(o.fecha).toLocaleDateString('es-CO')}",${Number(o.subtotal)},${Number(o.iva)},${Number(o.total)},"${o.fecha_entrega_esperada ? new Date(o.fecha_entrega_esperada).toLocaleDateString('es-CO') : ''}","${o.estado}","${o.forma_pago || ''}"`
+    ).join('\n');
+    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `compras-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  };
 
   return (
     <div className="space-y-6">
@@ -103,19 +104,27 @@ export default function ComprasPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Compras</h1>
           <p className="text-sm text-slate-500">Ordenes de compra y recepcion de mercancia</p>
         </div>
-        <PermisoGate permiso="compras:crear">
-          <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-            <Plus size={16} />
-            Nueva Orden de Compra
-          </button>
-        </PermisoGate>
+        <div className="flex items-center gap-2">
+          {ordenes.length > 0 && (
+            <button onClick={exportCsv} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
+              <FileDown size={14} /> CSV
+            </button>
+          )}
+          <PermisoGate permiso="compras:crear">
+            <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+              <Plus size={16} />
+              Nueva OC
+            </button>
+          </PermisoGate>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         {[
           { label: 'Ordenes de Compra', value: ordenes.length.toString(), color: 'text-blue-600' },
           { label: 'Total Compras', value: formatCOP(totalCompras), color: 'text-green-600' },
-          { label: 'Pendientes Recepcion', value: ordenes.filter(o => o.estado === 'enviada' || o.estado === 'aprobada').length.toString(), color: 'text-orange-600' },
+          { label: 'Pendientes Recepción', value: ordenes.filter(o => o.estado === 'enviada' || o.estado === 'aprobada').length.toString(), color: 'text-orange-600' },
+          { label: 'Recibidas', value: recibidas.toString(), color: 'text-emerald-600' },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
             <p className="text-xs text-slate-500">{s.label}</p>

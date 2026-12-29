@@ -169,6 +169,19 @@ export default function OrdenesTrabajoPage() {
   const cerradas = ots.filter(o => o.estado === 'cerrada').length;
   const costoTotal = ots.reduce((s, o) => s + Number(o.costo_mano_obra) + Number(o.costo_repuestos) + Number(o.costo_externo), 0);
 
+  const exportCsv = () => {
+    const header = 'Consecutivo,Equipo,Cliente,Tipo,Prioridad,Estado,Técnico,F.Programada,F.Inicio,F.Fin,Horas,Costo M.O.,Costo Repuestos,Costo Externo,Costo Total,Descripción\n';
+    const rows = filtered.map(o => {
+      const ct = Number(o.costo_mano_obra) + Number(o.costo_repuestos) + Number(o.costo_externo);
+      return `"${o.consecutivo}","${o.activo?.nombre || ''}","${o.cliente?.nombre || ''}","${o.tipo}","${o.prioridad}","${o.estado}","${o.tecnico_responsable || ''}","${fdate(o.fecha_programada)}","${fdate(o.fecha_inicio)}","${fdate(o.fecha_fin)}",${Number(o.horas_trabajo)},${Number(o.costo_mano_obra)},${Number(o.costo_repuestos)},${Number(o.costo_externo)},${ct},"${(o.descripcion || '').replace(/"/g, '""')}"`;
+    }).join('\n');
+    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `ordenes-trabajo-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  };
+
   const inputCls = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500';
   const selectCls = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white';
 
@@ -183,11 +196,16 @@ export default function OrdenesTrabajoPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Órdenes de Trabajo</h1>
           <p className="text-sm text-slate-500">Gestión de mantenimiento correctivo y preventivo</p>
         </div>
-        <PermisoGate modulo="ot" accion="crear">
-          <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-            <Plus size={16} /> Nueva OT
+        <div className="flex items-center gap-2">
+          <button onClick={exportCsv} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2.5 text-sm font-medium text-green-700 hover:bg-green-100">
+            <FileDown size={14} /> CSV
           </button>
-        </PermisoGate>
+          <PermisoGate modulo="ot" accion="crear">
+            <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+              <Plus size={16} /> Nueva OT
+            </button>
+          </PermisoGate>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">

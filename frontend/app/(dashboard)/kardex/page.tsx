@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
+import { FileDown } from 'lucide-react';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -31,9 +32,29 @@ export default function KardexPage() {
     setLoading(false);
   };
 
+  const exportCsv = () => {
+    if (!kardex) return;
+    const header = 'Fecha,Tipo,Cantidad,Costo Unitario,Referencia,Saldo,Costo Promedio,Valor Total\n';
+    const rows = kardex.movimientos.map(m =>
+      `"${m.fecha?.slice(0, 10)}","${m.tipo}",${m.cantidad},${m.costo_unitario},"${m.referencia || ''}",${m.saldo_cantidad},${m.costo_promedio},${m.valor_total}`
+    ).join('\n');
+    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `kardex-${kardex.producto?.codigo || 'producto'}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  };
+
   return (
     <div>
-      <h1 className="mb-6 text-xl sm:text-2xl font-bold text-slate-900">Kardex de Inventario</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Kardex de Inventario</h1>
+        {kardex && (
+          <button onClick={exportCsv} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
+            <FileDown size={14} /> Exportar CSV
+          </button>
+        )}
+      </div>
 
       <div className="mb-6">
         <label className="mb-1 block text-sm font-medium text-slate-700">Producto</label>
