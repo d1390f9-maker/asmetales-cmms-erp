@@ -9,7 +9,7 @@ import {
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
   Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight, Truck,
   FileBox, ShoppingBasket, Clock, Gauge, Search, CalendarRange,
-  GraduationCap, Bell, Database, Upload,
+  GraduationCap, Bell, Database, Upload, Activity, CreditCard,
 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { useModulosHabilitados } from '@/lib/use-modulos';
@@ -27,6 +27,8 @@ const adminNav: NavItem[] = [
   { href: '/admin/configuracion-dian', label: 'Config. DIAN', icon: Settings, modulo: 'config-dian' },
   { href: '/admin/backups', label: 'Backups', icon: Database, modulo: 'backups' },
   { href: '/admin/import-export', label: 'Import/Export', icon: Upload, modulo: 'import-export' },
+  { href: '/admin/audit-log', label: 'Auditoría', icon: Activity, modulo: 'audit-log' },
+  { href: '/admin/licencias', label: 'Licencias', icon: CreditCard, modulo: 'licencias' },
 ];
 
 const cmmsNav: NavItem[] = [
