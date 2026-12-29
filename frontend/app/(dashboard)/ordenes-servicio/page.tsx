@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
-import { Search, Download, Filter, ChevronDown, ChevronUp } from 'lucide-react';
+import { Search, Download, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -179,6 +179,16 @@ export default function OrdenesServicioPage() {
           <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${showFilters ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
             <Filter size={14} />Filtros {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
+          {filtered.length > 0 && (
+            <button onClick={() => {
+              const header = 'Consecutivo,Cliente,Equipo,Tipo,Estado,Prioridad,F.Inicio,F.Fin,Horas Est.,Horas Real.,Costo Total,Responsable\n';
+              const rows = filtered.map(o => `"${o.consecutivo}","${o.cliente_nombre}","${o.activo_nombre}","${o.tipo_servicio}","${o.estado}","${o.prioridad}","${o.fecha_inicio?.slice(0, 10) || ''}","${o.fecha_fin?.slice(0, 10) || ''}",${o.horas_estimadas},${o.horas_reales},${Number(o.costo_total)},"${o.responsable}"`).join('\n');
+              const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+              const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `ordenes-servicio-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+            }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
+              <FileDown size={14} /> CSV
+            </button>
+          )}
           <PermisoGate modulo="ordenes-servicio" accion="crear">
             <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
               {showForm ? 'Cancelar' : '+ Nueva Orden'}

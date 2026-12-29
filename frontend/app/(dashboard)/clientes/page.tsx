@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
-import { Users, Globe, MapPin, Plus, Pencil, Trash2, X, Building2, Filter, RotateCcw } from 'lucide-react';
+import { Users, Globe, MapPin, Plus, Pencil, Trash2, X, Building2, Filter, RotateCcw, FileDown } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface Cliente {
@@ -143,12 +143,24 @@ export default function ClientesPage() {
               <p className="text-sm text-slate-500">Gestión de clientes y datos tributarios</p>
             </div>
           </div>
-          <PermisoGate modulo="clientes" accion="crear">
-            <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-              <Plus size={16} />
-              Nuevo Cliente
-            </button>
-          </PermisoGate>
+          <div className="flex items-center gap-2">
+            {filtered.length > 0 && (
+              <button onClick={() => {
+                const header = 'NIT,Nombre,Contacto,Email,Teléfono,Ciudad,País,Tipo Doc.,Régimen,Estado\n';
+                const rows = filtered.map(c => `"${c.nit}","${c.nombre}","${c.contacto}","${c.email}","${c.telefono}","${c.ciudad}","${c.pais}","${c.tipo_documento}","${c.regimen_tributario || ''}","${c.activo ? 'Activo' : 'Inactivo'}"`).join('\n');
+                const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `clientes-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+              }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2.5 text-sm font-medium text-green-700 hover:bg-green-100">
+                <FileDown size={14} /> CSV
+              </button>
+            )}
+            <PermisoGate modulo="clientes" accion="crear">
+              <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+                <Plus size={16} />
+                Nuevo Cliente
+              </button>
+            </PermisoGate>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

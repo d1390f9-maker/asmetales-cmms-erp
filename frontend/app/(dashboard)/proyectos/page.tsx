@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
-import { Search, Download, Filter, ChevronDown, ChevronUp } from 'lucide-react';
+import { Search, Download, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
@@ -176,6 +176,16 @@ export default function ProyectosPage() {
           <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${showFilters ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
             <Filter size={14} />Filtros {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
+          {filtered.length > 0 && (
+            <button onClick={() => {
+              const header = 'Código,Nombre,Cliente,Estado,Avance %,Presupuesto,Costo Real,Responsable,F.Inicio,F.Fin Est.\n';
+              const rows = filtered.map(p => `"${p.codigo}","${p.nombre}","${p.cliente_nombre}","${p.estado}",${p.avance},${Number(p.presupuesto)},${Number(p.costo_real)},"${p.responsable}","${p.fecha_inicio?.slice(0, 10) || ''}","${p.fecha_fin_estimada?.slice(0, 10) || ''}"`).join('\n');
+              const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+              const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `proyectos-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+            }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-1.5 text-sm font-medium text-green-700 hover:bg-green-100">
+              <FileDown size={14} /> CSV
+            </button>
+          )}
         </div>
       </div>
 
