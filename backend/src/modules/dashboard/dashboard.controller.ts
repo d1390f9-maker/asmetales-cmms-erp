@@ -32,6 +32,9 @@ export class DashboardController {
   @Get('flujo-caja') @ApiOperation({ summary: 'Proyección de flujo de caja (12 semanas)' })
   getFlujoCaja(@CurrentUser('empresa_id') eid: string) { return this.service.getFlujoCaja(eid); }
 
+  @Get('costo-equipos') @ApiOperation({ summary: 'Análisis de costo total por equipo (OT + OS + repuestos)' })
+  getCostoEquipos(@CurrentUser('empresa_id') eid: string) { return this.service.getCostoEquipos(eid); }
+
   @Get('buscar') @ApiOperation({ summary: 'Búsqueda global en todos los módulos' })
   @ApiQuery({ name: 'q', required: true })
   buscarGlobal(@CurrentUser('empresa_id') eid: string, @Query('q') q: string) {

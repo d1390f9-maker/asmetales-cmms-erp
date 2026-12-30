@@ -440,4 +440,77 @@ export class DashboardService {
 
     return [...clientes, ...activos, ...facturas, ...ordenes, ...productos, ...os];
   }
+
+  async getCostoEquipos(empresaId: string) {
+    const [equipos, costoOT, costoOS, costoRepuestos] = await Promise.all([
+      this.ds.query(`
+        SELECT id, nombre, codigo, serie, modelo, ubicacion
+        FROM activos_cmms WHERE empresa_id = $1 ORDER BY nombre
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT ot.activo_id,
+          COUNT(*) as cantidad_ot,
+          COALESCE(SUM(ot.costo_total), 0) as costo_ot
+        FROM ordenes_trabajo ot
+        WHERE ot.empresa_id = $1 AND ot.activo_id IS NOT NULL
+        GROUP BY ot.activo_id
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT os.activo_id,
+          COUNT(*) as cantidad_os,
+          COALESCE(SUM(os.costo_total), 0) as costo_os,
+          COALESCE(SUM(os.horas_reales), 0) as horas_servicio
+        FROM ordenes_servicio os
+        WHERE os.empresa_id = $1 AND os.activo_id IS NOT NULL
+        GROUP BY os.activo_id
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT ot.activo_id,
+          COALESCE(SUM(ot.costo_repuestos), 0) as costo_repuestos
+        FROM ordenes_trabajo ot
+        WHERE ot.empresa_id = $1 AND ot.activo_id IS NOT NULL AND ot.costo_repuestos > 0
+        GROUP BY ot.activo_id
+      `, [empresaId]),
+    ]);
+
+    const otMap = new Map(costoOT.map((r: any) => [r.activo_id, r]));
+    const osMap = new Map(costoOS.map((r: any) => [r.activo_id, r]));
+    const repMap = new Map(costoRepuestos.map((r: any) => [r.activo_id, r]));
+
+    const result = equipos.map((e: any) => {
+      const ot: any = otMap.get(e.id) || { cantidad_ot: 0, costo_ot: 0 };
+      const os: any = osMap.get(e.id) || { cantidad_os: 0, costo_os: 0, horas_servicio: 0 };
+      const rep: any = repMap.get(e.id) || { costo_repuestos: 0 };
+      const total = Number(ot.costo_ot) + Number(os.costo_os);
+      return {
+        id: e.id,
+        nombre: e.nombre,
+        codigo: e.codigo,
+        serie: e.serie,
+        modelo: e.modelo,
+        ubicacion: e.ubicacion,
+        cantidad_ot: Number(ot.cantidad_ot),
+        costo_ot: Math.round(Number(ot.costo_ot)),
+        cantidad_os: Number(os.cantidad_os),
+        costo_os: Math.round(Number(os.costo_os)),
+        horas_servicio: Number(os.horas_servicio),
+        costo_repuestos: Math.round(Number(rep.costo_repuestos)),
+        costo_total: Math.round(total),
+      };
+    });
+
+    return {
+      equipos: result.sort((a: any, b: any) => b.costo_total - a.costo_total),
+      resumen: {
+        total_equipos: equipos.length,
+        costo_total_flota: result.reduce((s: number, e: any) => s + e.costo_total, 0),
+        total_ot: result.reduce((s: number, e: any) => s + e.cantidad_ot, 0),
+        total_os: result.reduce((s: number, e: any) => s + e.cantidad_os, 0),
+        total_horas: result.reduce((s: number, e: any) => s + e.horas_servicio, 0),
+      },
+    };
+  }
 }
