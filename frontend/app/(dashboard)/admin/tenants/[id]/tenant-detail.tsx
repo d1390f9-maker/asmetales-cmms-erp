@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowLeft, Building2, Users, Shield, Settings, Package, CheckCircle,
   AlertTriangle, Globe, CreditCard, ToggleLeft, ToggleRight,
-  Plus, X, ChevronDown, ChevronUp, Landmark, Save,
+  Plus, X, ChevronDown, ChevronUp, Landmark, Save, Edit2, Trash2,
 } from 'lucide-react';
 import api from '@/lib/api';
 
@@ -14,8 +14,10 @@ interface RefMoneda { codigo: string; nombre: string; simbolo: string; }
 interface RefTamano { clave: string; nombre: string; multiplicador: number; }
 interface RefPlantilla { clave: string; nombre: string; descripcion: string; modulos_recomendados: string[]; }
 interface EntidadLegal {
-  id: string; razon_social: string; nit: string; pais_codigo: string;
-  regimen_fiscal: string; es_principal: boolean; activa: boolean;
+  id: string; razon_social: string; documento_fiscal: string; tipo_documento_fiscal: string;
+  pais_codigo: string; ciudad: string; direccion: string;
+  tipo_contribuyente: string; regimen_fiscal: string;
+  es_principal: boolean; activa: boolean;
 }
 
 interface TenantDetailData {
@@ -62,6 +64,14 @@ export default function TenantDetail({ id }: { id: string }) {
   const [editingInfo, setEditingInfo] = useState(false);
   const [infoForm, setInfoForm] = useState<Record<string, string>>({});
   const [savingInfo, setSavingInfo] = useState(false);
+  const [showEntidadForm, setShowEntidadForm] = useState(false);
+  const [editingEntidad, setEditingEntidad] = useState<EntidadLegal | null>(null);
+  const [entidadForm, setEntidadForm] = useState({
+    razon_social: '', documento_fiscal: '', tipo_documento_fiscal: 'NIT',
+    pais_codigo: 'CO', ciudad: '', direccion: '', tipo_contribuyente: 'Persona Jurídica',
+    regimen_fiscal: '', es_principal: false,
+  });
+  const [savingEntidad, setSavingEntidad] = useState(false);
 
   const load = async () => {
     try {
@@ -163,6 +173,61 @@ export default function TenantDetail({ id }: { id: string }) {
       flash('err', e.response?.data?.message || 'Error al guardar');
     } finally {
       setSavingInfo(false);
+    }
+  };
+
+  const abrirFormEntidad = (entidad?: EntidadLegal) => {
+    if (entidad) {
+      setEditingEntidad(entidad);
+      setEntidadForm({
+        razon_social: entidad.razon_social,
+        documento_fiscal: entidad.documento_fiscal,
+        tipo_documento_fiscal: entidad.tipo_documento_fiscal || 'NIT',
+        pais_codigo: entidad.pais_codigo || 'CO',
+        ciudad: entidad.ciudad || '',
+        direccion: entidad.direccion || '',
+        tipo_contribuyente: entidad.tipo_contribuyente || 'Persona Jurídica',
+        regimen_fiscal: entidad.regimen_fiscal || '',
+        es_principal: entidad.es_principal,
+      });
+    } else {
+      setEditingEntidad(null);
+      setEntidadForm({
+        razon_social: '', documento_fiscal: '', tipo_documento_fiscal: 'NIT',
+        pais_codigo: data?.empresa.pais_principal || 'CO', ciudad: '', direccion: '',
+        tipo_contribuyente: 'Persona Jurídica', regimen_fiscal: '', es_principal: false,
+      });
+    }
+    setShowEntidadForm(true);
+  };
+
+  const guardarEntidad = async () => {
+    setSavingEntidad(true);
+    try {
+      if (editingEntidad) {
+        await api.put(`/empresas/tenants/${tenantId}/entidades-legales/${editingEntidad.id}`, entidadForm);
+        flash('ok', 'Entidad legal actualizada');
+      } else {
+        await api.post(`/empresas/tenants/${tenantId}/entidades-legales`, entidadForm);
+        flash('ok', 'Entidad legal creada');
+      }
+      setShowEntidadForm(false);
+      load();
+    } catch (e: any) {
+      flash('err', e.response?.data?.message || 'Error al guardar entidad');
+    } finally {
+      setSavingEntidad(false);
+    }
+  };
+
+  const eliminarEntidad = async (entidadId: string) => {
+    if (!confirm('¿Eliminar esta entidad legal?')) return;
+    try {
+      await api.delete(`/empresas/tenants/${tenantId}/entidades-legales/${entidadId}`);
+      flash('ok', 'Entidad legal eliminada');
+      load();
+    } catch (e: any) {
+      flash('err', e.response?.data?.message || 'Error al eliminar');
     }
   };
 
@@ -592,38 +657,122 @@ export default function TenantDetail({ id }: { id: string }) {
       </Section>
 
       <Section sid="entidades" title="Entidades Legales" icon={Landmark} badge={String(entidades_legales?.length || 0)}>
-        {entidades_legales && entidades_legales.length > 0 ? (
-          <div className="space-y-3">
-            {entidades_legales.map(el => {
-              const elPais = paises.find(p => p.codigo === el.pais_codigo);
-              return (
-                <div key={el.id} className="flex items-center justify-between rounded-lg border p-3">
-                  <div className="flex items-center gap-3">
-                    <Landmark size={16} className={el.es_principal ? 'text-indigo-600' : 'text-gray-400'} />
-                    <div>
-                      <div className="font-medium text-sm flex items-center gap-2">
-                        {el.razon_social}
-                        {el.es_principal && <span className="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">Principal</span>}
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        {el.nit} {'\u00B7'} {elPais?.nombre || el.pais_codigo} {'\u00B7'} {el.regimen_fiscal || 'Sin regimen'}
-                      </div>
+        <div className="space-y-3">
+          {entidades_legales && entidades_legales.length > 0 && entidades_legales.map(el => {
+            const elPais = paises.find(p => p.codigo === el.pais_codigo);
+            return (
+              <div key={el.id} className="flex items-center justify-between rounded-lg border p-3">
+                <div className="flex items-center gap-3">
+                  <Landmark size={16} className={el.es_principal ? 'text-indigo-600' : 'text-gray-400'} />
+                  <div>
+                    <div className="font-medium text-sm flex items-center gap-2">
+                      {el.razon_social}
+                      {el.es_principal && <span className="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">Principal</span>}
+                    </div>
+                    <div className="text-xs text-gray-500">
+                      {el.documento_fiscal} ({el.tipo_documento_fiscal}) {'\u00B7'} {elPais?.nombre || el.pais_codigo} {'\u00B7'} {el.regimen_fiscal || 'Sin régimen'}
+                      {el.ciudad && <> {'\u00B7'} {el.ciudad}</>}
                     </div>
                   </div>
+                </div>
+                <div className="flex items-center gap-2">
                   <span className={`text-xs font-medium ${el.activa ? 'text-green-600' : 'text-red-500'}`}>
                     {el.activa ? 'Activa' : 'Inactiva'}
                   </span>
+                  <button onClick={() => abrirFormEntidad(el)} className="p-1 text-gray-400 hover:text-indigo-600"><Edit2 size={14} /></button>
+                  <button onClick={() => eliminarEntidad(el.id)} className="p-1 text-gray-400 hover:text-red-600"><Trash2 size={14} /></button>
                 </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="text-center py-6 text-gray-400">
-            <Landmark size={24} className="mx-auto mb-2 opacity-50" />
-            <p className="text-sm">Sin entidades legales registradas</p>
-            <p className="text-xs mt-1">Las entidades legales se crean cuando el tenant opera en multiples paises</p>
-          </div>
-        )}
+              </div>
+            );
+          })}
+          {(!entidades_legales || entidades_legales.length === 0) && !showEntidadForm && (
+            <div className="text-center py-4 text-gray-400">
+              <Landmark size={24} className="mx-auto mb-2 opacity-50" />
+              <p className="text-sm">Sin entidades legales registradas</p>
+            </div>
+          )}
+          {!showEntidadForm && (
+            <button onClick={() => abrirFormEntidad()} className="w-full flex items-center justify-center gap-1 py-2 border-2 border-dashed rounded-lg text-sm text-indigo-600 hover:bg-indigo-50">
+              <Plus size={16} /> Agregar entidad legal
+            </button>
+          )}
+          {showEntidadForm && (
+            <div className="border rounded-lg p-4 bg-gray-50 space-y-3">
+              <div className="flex justify-between items-center mb-2">
+                <h4 className="font-semibold text-sm">{editingEntidad ? 'Editar' : 'Nueva'} Entidad Legal</h4>
+                <button onClick={() => setShowEntidadForm(false)} className="p-1 text-gray-400 hover:text-gray-600"><X size={16} /></button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Razón Social *</label>
+                  <input value={entidadForm.razon_social} onChange={e => setEntidadForm({ ...entidadForm, razon_social: e.target.value })}
+                    className="w-full border rounded px-3 py-1.5 text-sm" placeholder="Nombre legal de la entidad" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">País *</label>
+                  <select value={entidadForm.pais_codigo} onChange={e => setEntidadForm({ ...entidadForm, pais_codigo: e.target.value })}
+                    className="w-full border rounded px-3 py-1.5 text-sm bg-white">
+                    {paises.map(p => <option key={p.codigo} value={p.codigo}>{p.nombre}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Documento Fiscal *</label>
+                  <input value={entidadForm.documento_fiscal} onChange={e => setEntidadForm({ ...entidadForm, documento_fiscal: e.target.value })}
+                    className="w-full border rounded px-3 py-1.5 text-sm" placeholder="Ej: 900.123.456-7" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Tipo Documento</label>
+                  <select value={entidadForm.tipo_documento_fiscal} onChange={e => setEntidadForm({ ...entidadForm, tipo_documento_fiscal: e.target.value })}
+                    className="w-full border rounded px-3 py-1.5 text-sm bg-white">
+                    <option value="NIT">NIT (Colombia)</option>
+                    <option value="RFC">RFC (México)</option>
+                    <option value="RUC">RUC (Perú/Ecuador)</option>
+                    <option value="CNPJ">CNPJ (Brasil)</option>
+                    <option value="RUT">RUT (Chile)</option>
+                    <option value="CUIT">CUIT (Argentina)</option>
+                    <option value="NIF">NIF (Genérico)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Ciudad</label>
+                  <input value={entidadForm.ciudad} onChange={e => setEntidadForm({ ...entidadForm, ciudad: e.target.value })}
+                    className="w-full border rounded px-3 py-1.5 text-sm" placeholder="Ciudad" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Tipo Contribuyente</label>
+                  <select value={entidadForm.tipo_contribuyente} onChange={e => setEntidadForm({ ...entidadForm, tipo_contribuyente: e.target.value })}
+                    className="w-full border rounded px-3 py-1.5 text-sm bg-white">
+                    <option value="Persona Jurídica">Persona Jurídica</option>
+                    <option value="Persona Natural">Persona Natural</option>
+                  </select>
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Dirección</label>
+                  <input value={entidadForm.direccion} onChange={e => setEntidadForm({ ...entidadForm, direccion: e.target.value })}
+                    className="w-full border rounded px-3 py-1.5 text-sm" placeholder="Dirección fiscal" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Régimen Fiscal</label>
+                  <input value={entidadForm.regimen_fiscal} onChange={e => setEntidadForm({ ...entidadForm, regimen_fiscal: e.target.value })}
+                    className="w-full border rounded px-3 py-1.5 text-sm" placeholder="Ej: Responsable de IVA" />
+                </div>
+                <div className="flex items-center gap-2 pt-5">
+                  <input type="checkbox" id="es_principal" checked={entidadForm.es_principal}
+                    onChange={e => setEntidadForm({ ...entidadForm, es_principal: e.target.checked })}
+                    className="rounded border-gray-300" />
+                  <label htmlFor="es_principal" className="text-sm">Entidad principal</label>
+                </div>
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button onClick={guardarEntidad} disabled={savingEntidad || !entidadForm.razon_social || !entidadForm.documento_fiscal}
+                  className="flex items-center gap-1 bg-indigo-600 text-white px-4 py-1.5 rounded text-sm hover:bg-indigo-700 disabled:opacity-50">
+                  <Save size={14} /> {savingEntidad ? 'Guardando...' : 'Guardar'}
+                </button>
+                <button onClick={() => setShowEntidadForm(false)} className="px-4 py-1.5 border rounded text-sm hover:bg-gray-100">Cancelar</button>
+              </div>
+            </div>
+          )}
+        </div>
       </Section>
 
       <Section sid="usuarios" title={`Usuarios (${usuarios.length})`} icon={Users}>

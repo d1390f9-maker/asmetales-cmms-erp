@@ -128,6 +128,34 @@ export class EmpresasController {
     return this.onboarding.quitarModuloExtra(id, modulo);
   }
 
+  @Post('tenants/:id/entidades-legales')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Crear entidad legal para un tenant (super admin)' })
+  crearEntidadLegal(@Param('id', ParseUUIDPipe) id: string, @Body() body: any) {
+    return this.onboarding.crearEntidadLegal(id, body);
+  }
+
+  @Put('tenants/:tenantId/entidades-legales/:entidadId')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Actualizar entidad legal de un tenant (super admin)' })
+  actualizarEntidadLegal(
+    @Param('tenantId', ParseUUIDPipe) tenantId: string,
+    @Param('entidadId', ParseUUIDPipe) entidadId: string,
+    @Body() body: any,
+  ) {
+    return this.onboarding.actualizarEntidadLegal(tenantId, entidadId, body);
+  }
+
+  @Delete('tenants/:tenantId/entidades-legales/:entidadId')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Eliminar entidad legal de un tenant (super admin)' })
+  eliminarEntidadLegal(
+    @Param('tenantId', ParseUUIDPipe) tenantId: string,
+    @Param('entidadId', ParseUUIDPipe) entidadId: string,
+  ) {
+    return this.onboarding.eliminarEntidadLegal(tenantId, entidadId);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Obtener empresa por ID' })
   findOne(@Param('id', ParseUUIDPipe) id: string) {

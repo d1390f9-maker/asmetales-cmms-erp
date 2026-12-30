@@ -469,6 +469,32 @@ export class OnboardingService {
     };
   }
 
+  // ── Entidades Legales (super admin) ───────────────────
+
+  async crearEntidadLegal(tenantId: string, data: Partial<EntidadLegal>) {
+    const empresa = await this.empresaRepo.findOne({ where: { id: tenantId } });
+    if (!empresa) throw new NotFoundException('Tenant no encontrado');
+    const repo = this.ds.getRepository(EntidadLegal);
+    const entidad = repo.create({ ...data, empresa_id: tenantId });
+    return repo.save(entidad);
+  }
+
+  async actualizarEntidadLegal(tenantId: string, entidadId: string, data: Partial<EntidadLegal>) {
+    const repo = this.ds.getRepository(EntidadLegal);
+    const entidad = await repo.findOne({ where: { id: entidadId, empresa_id: tenantId } });
+    if (!entidad) throw new NotFoundException('Entidad legal no encontrada');
+    Object.assign(entidad, data);
+    return repo.save(entidad);
+  }
+
+  async eliminarEntidadLegal(tenantId: string, entidadId: string) {
+    const repo = this.ds.getRepository(EntidadLegal);
+    const entidad = await repo.findOne({ where: { id: entidadId, empresa_id: tenantId } });
+    if (!entidad) throw new NotFoundException('Entidad legal no encontrada');
+    await repo.remove(entidad);
+    return { deleted: true };
+  }
+
   // ── Privados ──────────────────────────────────────────
 
   private generateSlug(name: string): string {
