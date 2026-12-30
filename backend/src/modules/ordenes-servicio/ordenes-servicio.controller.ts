@@ -16,6 +16,9 @@ export class OrdenesServicioController {
   @Get()
   findAll(@Req() req: any) { return this.service.findAll(req.user.empresa_id, req.user.cliente_id || undefined); }
 
+  @Get('resumen')
+  getResumen(@Req() req: any) { return this.service.getResumen(req.user.empresa_id); }
+
   @Get('equipo/:activoId/historial')
   historicoEquipo(@Param('activoId') activoId: string, @Req() req: any) {
     return this.service.historicoEquipo(activoId, req.user.empresa_id);

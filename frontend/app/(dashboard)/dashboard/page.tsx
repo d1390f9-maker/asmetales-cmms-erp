@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Cog, Wrench, CalendarClock, Users, DollarSign, FileText, AlertTriangle, Landmark, Package, Clock, TrendingUp, Activity } from 'lucide-react';
+import { Cog, Wrench, CalendarClock, Users, DollarSign, FileText, AlertTriangle, Landmark, Package, Clock, TrendingUp, Activity, ClipboardList } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area } from 'recharts';
 import api from '@/lib/api';
 import StatCard from '@/components/ui/stat-card';
@@ -12,6 +12,17 @@ interface ErpData {
   facturacion: { total_facturas: number; total_facturado: number; facturado_pendiente: number; facturado_pagado: number; facturas_dian: number };
   cartera: { saldo_cartera: number; facturas_vencidas: number; cartera_vencida: number };
   tesoreria: { cuentas_activas: number; total_disponible: number };
+}
+
+interface OsResumen {
+  total: number;
+  activas: number;
+  completadas: number;
+  facturadas: number;
+  ingreso_facturado: number;
+  costo_total: number;
+  por_estado: { estado: string; total: number }[];
+  por_tipo: { tipo: string; total: number }[];
 }
 
 interface DashboardData {
@@ -29,11 +40,15 @@ const TIPO_COLORS: Record<string, string> = { Correctivo: '#ef4444', Preventivo:
 
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardData>({});
+  const [osResumen, setOsResumen] = useState<OsResumen | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'cmms' | 'erp'>('cmms');
 
   useEffect(() => {
-    api.get('/dashboard').then((r) => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
+    Promise.all([
+      api.get('/dashboard').then((r) => setData(r.data)).catch(() => {}),
+      api.get('/ordenes-servicio/resumen').then((r) => setOsResumen(r.data)).catch(() => {}),
+    ]).finally(() => setLoading(false));
   }, []);
 
   if (loading) {
@@ -276,6 +291,42 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
+
+          {osResumen && osResumen.total > 0 && (
+            <>
+              <h2 className="mb-4 mt-6 text-lg font-semibold text-slate-900">Órdenes de Servicio</h2>
+              <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard title="OS Total" value={osResumen.total} icon={ClipboardList} color="blue" subtitle={`${osResumen.activas} activas`} />
+                <StatCard title="Completadas" value={osResumen.completadas} icon={Activity} color="green" subtitle="pendientes de facturar" />
+                <StatCard title="Facturadas" value={osResumen.facturadas} icon={FileText} color="blue" subtitle={COP(osResumen.ingreso_facturado)} />
+                <StatCard title="Costo Total OS" value={COP(osResumen.costo_total)} icon={DollarSign} color="slate" />
+              </div>
+              <div className="grid gap-6 lg:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <h3 className="mb-3 text-sm font-semibold text-slate-700">Por Estado</h3>
+                  <div className="space-y-2">
+                    {osResumen.por_estado.map(e => (
+                      <div key={e.estado} className="flex items-center justify-between rounded-lg bg-slate-50 p-3">
+                        <span className="text-sm capitalize text-slate-600">{e.estado.replace(/_/g, ' ')}</span>
+                        <span className="text-sm font-bold text-slate-800">{e.total}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <h3 className="mb-3 text-sm font-semibold text-slate-700">Por Tipo</h3>
+                  <div className="space-y-2">
+                    {osResumen.por_tipo.map(t => (
+                      <div key={t.tipo} className="flex items-center justify-between rounded-lg bg-slate-50 p-3">
+                        <span className="text-sm capitalize text-slate-600">{t.tipo}</span>
+                        <span className="text-sm font-bold text-slate-800">{t.total}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </>
       )}
 

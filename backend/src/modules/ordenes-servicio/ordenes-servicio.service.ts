@@ -28,6 +28,32 @@ export class OrdenesServicioService {
     return o;
   }
 
+  async getResumen(empresaId: string) {
+    const todas = await this.ordenRepo.find({ where: { empresa_id: empresaId } });
+    const porEstado: Record<string, number> = {};
+    const porTipo: Record<string, number> = {};
+    let ingresoFacturado = 0;
+    let costoTotal = 0;
+
+    for (const o of todas) {
+      porEstado[o.estado] = (porEstado[o.estado] || 0) + 1;
+      porTipo[o.tipo_servicio] = (porTipo[o.tipo_servicio] || 0) + 1;
+      costoTotal += Number(o.costo_total) || 0;
+      if (o.estado === 'facturada') ingresoFacturado += Number(o.costo_total) || 0;
+    }
+
+    return {
+      total: todas.length,
+      por_estado: Object.entries(porEstado).map(([estado, total]) => ({ estado, total })),
+      por_tipo: Object.entries(porTipo).map(([tipo, total]) => ({ tipo, total })),
+      activas: (porEstado['programada'] || 0) + (porEstado['en_ejecucion'] || 0),
+      completadas: porEstado['completada'] || 0,
+      facturadas: porEstado['facturada'] || 0,
+      ingreso_facturado: ingresoFacturado,
+      costo_total: costoTotal,
+    };
+  }
+
   async findOneDetalle(id: string, empresaId: string) {
     const orden = await this.findOne(id, empresaId);
     const horas = await this.horaRepo.find({ where: { orden_servicio_id: id, empresa_id: empresaId }, order: { fecha: 'ASC' } });
