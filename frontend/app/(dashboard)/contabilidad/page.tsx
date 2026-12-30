@@ -324,9 +324,25 @@ export default function ContabilidadPage() {
           )}
           {tab === 'cuentas' && (
             <PermisoGate modulo="contabilidad" accion="crear">
-              <button onClick={openCreateCuenta} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-                <Plus size={16} /> Nueva Cuenta
-              </button>
+              <div className="flex items-center gap-2">
+                {cuentas.length === 0 && (
+                  <button onClick={async () => {
+                    if (!confirm('¿Inicializar el plan de cuentas con el template de tu país? Esto creará todas las cuentas base.')) return;
+                    try {
+                      const res = await api.post('/contabilidad/inicializar-puc');
+                      alert(`Plan de cuentas inicializado: ${res.data.cuentas_creadas} cuentas creadas (${res.data.pais})`);
+                      await loadCuentas();
+                    } catch (err: any) {
+                      alert(err?.response?.data?.message || 'Error al inicializar');
+                    }
+                  }} className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 transition-colors">
+                    <BookOpen size={16} /> Inicializar PUC País
+                  </button>
+                )}
+                <button onClick={openCreateCuenta} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
+                  <Plus size={16} /> Nueva Cuenta
+                </button>
+              </div>
             </PermisoGate>
           )}
           {tab === 'asientos' && (
@@ -388,7 +404,7 @@ export default function ContabilidadPage() {
             <div className="p-8 text-center">
               <BookOpen size={48} className="mx-auto text-slate-300" />
               <p className="mt-2 text-slate-500">No hay cuentas registradas</p>
-              <p className="text-xs text-slate-400">Crea el plan de cuentas NIIF para comenzar</p>
+              <p className="text-xs text-slate-400">Usa &quot;Inicializar PUC País&quot; para cargar el plan de cuentas de tu país, o crea cuentas manualmente</p>
             </div>
           ) : (
             <div className="overflow-auto max-h-[calc(100vh-380px)]">
