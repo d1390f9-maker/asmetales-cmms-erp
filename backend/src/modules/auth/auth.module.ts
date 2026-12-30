@@ -4,8 +4,11 @@ import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
+import { TwoFactorController } from './two-factor.controller';
+import { SessionsController } from './sessions.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { Usuario } from '../usuarios/usuario.entity';
+import { UserSession } from './session.entity';
 
 @Module({
   imports: [
@@ -21,10 +24,10 @@ import { Usuario } from '../usuarios/usuario.entity';
         return { secret, signOptions: { expiresIn: '8h' } };
       },
     }),
-    TypeOrmModule.forFeature([Usuario]),
+    TypeOrmModule.forFeature([Usuario, UserSession]),
   ],
   providers: [AuthService, JwtStrategy],
-  controllers: [AuthController],
+  controllers: [AuthController, TwoFactorController, SessionsController],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

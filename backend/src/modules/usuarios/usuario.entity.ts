@@ -36,6 +36,13 @@ export class Usuario {
   @Column({ default: false })
   es_super_admin: boolean;
 
+  @Column({ nullable: true })
+  @Exclude()
+  two_factor_secret: string;
+
+  @Column({ default: false })
+  two_factor_enabled: boolean;
+
   @Column('uuid', { nullable: true })
   cliente_id: string;
 

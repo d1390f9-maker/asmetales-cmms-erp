@@ -101,8 +101,13 @@ function PerfilContent() {
         <Button onClick={cambiarPassword} disabled={!actual || !nueva} className="flex items-center gap-1"><Lock size={14} /> Cambiar contraseña</Button>
       </div>
 
-      <div className="text-xs text-gray-400">
-        Miembro desde: {new Date(perfil.created_at).toLocaleDateString()}
+      <div className="flex items-center justify-between">
+        <div className="text-xs text-gray-400">
+          Miembro desde: {new Date(perfil.created_at).toLocaleDateString()}
+        </div>
+        <a href="/perfil/seguridad" className="text-xs text-indigo-600 hover:underline flex items-center gap-1">
+          <Shield size={12} /> 2FA y sesiones activas →
+        </a>
       </div>
     </div>
   );
