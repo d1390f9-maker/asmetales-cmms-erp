@@ -9,7 +9,7 @@ import {
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
   Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight, Truck,
   FileBox, ShoppingBasket, Clock, Gauge, Search, CalendarRange,
-  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote,
+  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote, DollarSign,
 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { useModulosHabilitados } from '@/lib/use-modulos';
@@ -76,12 +76,16 @@ const erpNav: NavItem[] = [
   { href: '/pos', label: 'Punto de Venta', icon: ShoppingBag, modulo: 'pos' },
   { href: '/ordenes-servicio', label: 'Órdenes de Servicio', icon: ClipboardCheck, modulo: 'ordenes-servicio' },
   { href: '/proyectos', label: 'Proyectos', icon: FolderKanban, modulo: 'proyectos' },
+];
+
+const reportesNav: NavItem[] = [
   { href: '/rentabilidad', label: 'Rentabilidad', icon: TrendingUp, modulo: 'ordenes-servicio' },
   { href: '/flujo-caja', label: 'Flujo de Caja', icon: Banknote, modulo: 'tesoreria' },
   { href: '/costo-equipos', label: 'Costo por Equipo', icon: Gauge, modulo: 'activos' },
   { href: '/cumplimiento-pm', label: 'Cumplimiento PM', icon: CalendarRange, modulo: 'planes-mantenimiento' },
   { href: '/productividad-tecnicos', label: 'Productividad Técnicos', icon: Activity, modulo: 'ordenes-servicio' },
   { href: '/historial-repuestos', label: 'Historial Repuestos', icon: FileBox, modulo: 'inventario' },
+  { href: '/presupuesto-mto', label: 'Presupuesto Mto.', icon: DollarSign, modulo: 'planes-mantenimiento' },
 ];
 
 const CLIENTE_CMMS_ALLOWED = new Set([
@@ -205,6 +209,15 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
     return items;
   }, [userInfo.permisos, userInfo.es_super_admin, isCliente, modulosHabilitados]);
 
+  const filteredReportes = useMemo(() => {
+    if (isCliente) return [];
+    let items = filterByPermisos(reportesNav, userInfo.permisos, userInfo.es_super_admin);
+    if (modulosHabilitados.length > 0 && !userInfo.es_super_admin) {
+      items = items.filter(i => modulosHabilitados.includes(i.modulo));
+    }
+    return items;
+  }, [userInfo.permisos, userInfo.es_super_admin, isCliente, modulosHabilitados]);
+
   const filteredAdmin = useMemo(() =>
     filterByPermisos(adminNav, userInfo.permisos, userInfo.es_super_admin),
     [userInfo.permisos, userInfo.es_super_admin]
@@ -257,6 +270,12 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
             <>
               <div className="my-2 border-t border-slate-700/50" />
               <NavSection title={isCliente ? 'SEGUIMIENTO' : 'ERP'} items={filteredErp} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} badges={badges} />
+            </>
+          )}
+          {filteredReportes.length > 0 && (
+            <>
+              <div className="my-2 border-t border-slate-700/50" />
+              <NavSection title="REPORTES" items={filteredReportes} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
             </>
           )}
           {isAdmin && filteredAdmin.length > 0 && (
