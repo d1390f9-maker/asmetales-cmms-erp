@@ -441,6 +441,76 @@ export class DashboardService {
     return [...clientes, ...activos, ...facturas, ...ordenes, ...productos, ...os];
   }
 
+  async getCumplimientoPM(empresaId: string) {
+    const hoy = new Date().toISOString().slice(0, 10);
+
+    const [planes, otCompletadas] = await Promise.all([
+      this.ds.query(`
+        SELECT pm.id, pm.activo_id, pm.nombre, pm.tipo, pm.frecuencia_valor, pm.frecuencia_unidad,
+          pm.ultima_ejecucion, pm.proxima_ejecucion, pm.estado, pm.costo_estimado,
+          a.nombre as activo_nombre, a.codigo as activo_codigo,
+          c.nombre as cliente_nombre
+        FROM planes_mantenimiento pm
+        LEFT JOIN activos_cmms a ON a.id = pm.activo_id
+        LEFT JOIN clientes c ON c.id = pm.cliente_id
+        WHERE pm.empresa_id = $1 AND pm.estado = 'activo'
+        ORDER BY pm.proxima_ejecucion ASC NULLS LAST
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT ot.activo_id, COUNT(*) as total,
+          MAX(ot.updated_at) as ultima_completada
+        FROM ordenes_trabajo ot
+        WHERE ot.empresa_id = $1 AND ot.estado = 'completada'
+          AND ot.tipo IN ('preventivo', 'predictivo')
+        GROUP BY ot.activo_id
+      `, [empresaId]),
+    ]);
+
+    const otMap = new Map(otCompletadas.map((r: any) => [r.activo_id, r]));
+
+    const detalle = planes.map((p: any) => {
+      const ots: any = otMap.get(p.activo_id) || { total: 0, ultima_completada: null };
+      const prox = p.proxima_ejecucion ? new Date(p.proxima_ejecucion) : null;
+      const hoyDate = new Date(hoy);
+      let status = 'sin_programar';
+      let dias_restantes = null as number | null;
+      if (prox) {
+        dias_restantes = Math.round((prox.getTime() - hoyDate.getTime()) / 86400000);
+        if (dias_restantes < 0) status = 'vencido';
+        else if (dias_restantes <= 7) status = 'proximo';
+        else status = 'al_dia';
+      }
+      return {
+        id: p.id,
+        nombre: p.nombre,
+        tipo: p.tipo,
+        activo: p.activo_nombre,
+        activo_codigo: p.activo_codigo,
+        cliente: p.cliente_nombre,
+        frecuencia: `${p.frecuencia_valor} ${p.frecuencia_unidad}`,
+        ultima_ejecucion: p.ultima_ejecucion,
+        proxima_ejecucion: p.proxima_ejecucion,
+        dias_restantes,
+        status,
+        ot_completadas: Number(ots.total),
+        costo_estimado: Number(p.costo_estimado || 0),
+      };
+    });
+
+    const vencidos = detalle.filter((d: any) => d.status === 'vencido').length;
+    const proximos = detalle.filter((d: any) => d.status === 'proximo').length;
+    const alDia = detalle.filter((d: any) => d.status === 'al_dia').length;
+    const sinProgramar = detalle.filter((d: any) => d.status === 'sin_programar').length;
+    const total = detalle.length;
+    const cumplimiento = total > 0 ? Math.round(((alDia + proximos) / total) * 100) : 0;
+
+    return {
+      resumen: { total, vencidos, proximos, al_dia: alDia, sin_programar: sinProgramar, cumplimiento },
+      detalle,
+    };
+  }
+
   async getCostoEquipos(empresaId: string) {
     const [equipos, costoOT, costoOS, costoRepuestos] = await Promise.all([
       this.ds.query(`
