@@ -15,6 +15,7 @@ import { SuperAdminGuard } from '../../common/guards/super-admin.guard';
 import { ConfiguracionService } from './configuracion.service';
 import { FeatureFlagsService } from '../../common/services/feature-flags.service';
 import { LicenciasService } from '../licencias/licencias.service';
+import { DataSource } from 'typeorm';
 
 @ApiTags('Configuración')
 @ApiBearerAuth()
@@ -105,18 +106,20 @@ export class ContextoController {
     private readonly configService: ConfiguracionService,
     private readonly licenciasService: LicenciasService,
     private readonly featureFlagsService: FeatureFlagsService,
+    private readonly ds: DataSource,
   ) {}
 
   @Get('contexto')
-  @ApiOperation({ summary: 'Obtener contexto completo del usuario: módulos, permisos, config, feature flags' })
+  @ApiOperation({ summary: 'Obtener contexto completo del usuario: módulos, permisos, config, feature flags, tenant info' })
   async getContexto(@Request() req: any) {
     const user = req.user;
     const empresaId = user.empresa_id;
 
-    const [modulosHabilitados, config, featureFlags] = await Promise.all([
+    const [modulosHabilitados, config, featureFlags, empresa] = await Promise.all([
       this.licenciasService.getModulosHabilitados(empresaId),
       this.configService.getContextoEmpresa(empresaId),
       this.featureFlagsService.getAll(empresaId),
+      this.ds.getRepository('empresas').findOne({ where: { id: empresaId }, select: ['id', 'nombre_comercial', 'pais_principal', 'idioma_default', 'moneda_reporte'] }),
     ]);
 
     return {
@@ -127,6 +130,10 @@ export class ContextoController {
         es_super_admin: user.es_super_admin || false,
       },
       empresa_id: empresaId,
+      empresa_nombre: empresa?.nombre_comercial || '',
+      pais: empresa?.pais_principal || 'CO',
+      idioma: empresa?.idioma_default || 'es-CO',
+      moneda: empresa?.moneda_reporte || 'COP',
       modulos: modulosHabilitados,
       permisos: user.permisos || [],
       config,

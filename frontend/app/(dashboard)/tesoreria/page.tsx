@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import { Landmark, Plus, Building2, X, Search, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
@@ -20,11 +21,9 @@ interface ResumenTesoreria {
   cuentas: CuentaBancaria[];
 }
 
-function formatCOP(n: number) {
-  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
-}
 
 export default function TesoreriaPage() {
+  const { fmt: formatCOP } = useCurrency();
   const [resumen, setResumen] = useState<ResumenTesoreria | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');

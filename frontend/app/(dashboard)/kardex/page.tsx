@@ -2,17 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 import { FileDown } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from 'recharts';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 interface Producto { id: string; codigo: string; nombre: string; producto_id: string; producto?: { id: string; codigo: string; nombre: string } }
 interface KardexLinea { id: string; fecha: string; tipo: string; cantidad: number; costo_unitario: number; referencia: string; saldo_cantidad: number; costo_promedio: number; valor_total: number }
 interface KardexData { producto: { codigo: string; nombre: string } | null; stock_actual: number; costo_promedio: number; valor_inventario: number; movimientos: KardexLinea[] }
 
 export default function KardexPage() {
+  const { fmt: COP } = useCurrency();
   const [items, setItems] = useState<Producto[]>([]);
   const [selectedProducto, setSelectedProducto] = useState('');
   const [kardex, setKardex] = useState<KardexData | null>(null);

@@ -6,8 +6,7 @@ import { Cog, Wrench, CalendarClock, Users, DollarSign, FileText, AlertTriangle,
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area } from 'recharts';
 import api from '@/lib/api';
 import StatCard from '@/components/ui/stat-card';
-
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
+import { useCurrency } from '@/lib/use-currency';
 
 interface ErpData {
   facturacion: { total_facturas: number; total_facturado: number; facturado_pendiente: number; facturado_pagado: number; facturas_dian: number };
@@ -48,6 +47,7 @@ const quickActions = [
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { fmt: COP } = useCurrency();
   const [data, setData] = useState<DashboardData>({});
   const [osResumen, setOsResumen] = useState<OsResumen | null>(null);
   const [indicadores, setIndicadores] = useState<any>(null);

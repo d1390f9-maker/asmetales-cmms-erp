@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import { Scale, ChevronRight, CheckCircle, AlertTriangle, Download } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -37,11 +38,8 @@ const tipoColor: Record<string, string> = {
   costo: 'bg-yellow-100 text-yellow-800',
 };
 
-function fmt(n: number) {
-  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
-}
-
 export default function BalancePruebaPage() {
+  const { fmt } = useCurrency();
   const [filas, setFilas] = useState<FilaBalance[]>([]);
   const [totales, setTotales] = useState({ debito: 0, credito: 0 });
   const [cuadre, setCuadre] = useState(true);

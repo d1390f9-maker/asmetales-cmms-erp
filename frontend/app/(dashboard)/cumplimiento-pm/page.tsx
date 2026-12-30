@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { CalendarClock, AlertTriangle, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; icon: any }> = {
   al_dia: { label: 'Al día', color: '#10b981', bg: 'bg-green-100 text-green-800', icon: CheckCircle2 },
@@ -12,9 +13,9 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; 
   sin_programar: { label: 'Sin programar', color: '#94a3b8', bg: 'bg-slate-100 text-slate-700', icon: AlertTriangle },
 };
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 export default function CumplimientoPMPage() {
+  const { fmt: COP } = useCurrency();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<string>('');

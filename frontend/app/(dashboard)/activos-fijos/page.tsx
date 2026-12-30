@@ -4,9 +4,9 @@ import { useEffect, useState, useMemo } from 'react';
 import { Search, Download, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 interface ActivoFijo {
   id: string; codigo: string; nombre: string; categoria: string; marca: string; modelo: string;
@@ -23,6 +23,7 @@ interface Resumen {
 interface Depreciacion { id: string; anio: number; mes: number; valor_depreciacion: number; depreciacion_acumulada: number; valor_en_libros: number }
 
 export default function ActivosFijosPage() {
+  const { fmt: COP } = useCurrency();
   const [tab, setTab] = useState<'lista' | 'resumen'>('lista');
   const [activos, setActivos] = useState<ActivoFijo[]>([]);
   const [resumen, setResumen] = useState<Resumen | null>(null);

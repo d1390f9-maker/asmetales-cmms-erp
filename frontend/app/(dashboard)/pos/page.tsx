@@ -3,15 +3,16 @@
 import { useEffect, useState } from 'react';
 import { Search, FileDown } from 'lucide-react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 interface Item { producto_id: string; descripcion: string; cantidad: number; precio_unitario: number; iva_pct: number; descuento: number }
 interface Venta { id: string; consecutivo: string; fecha: string; cliente_nombre: string; forma_pago: string; total: number; estado: string; cajero: string }
 interface Resumen { fecha: string; totalVentas: number; totalMonto: number; porFormaPago: Record<string, number> }
 
 export default function POSPage() {
+  const { fmt: COP } = useCurrency();
   const [ventas, setVentas] = useState<Venta[]>([]);
   const [resumen, setResumen] = useState<Resumen | null>(null);
   const [showVenta, setShowVenta] = useState(false);

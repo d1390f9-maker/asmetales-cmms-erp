@@ -2,11 +2,11 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 import { Search, Download, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 interface OS { id: string; consecutivo: string; cliente_nombre: string; activo_nombre: string; tipo_servicio: string; descripcion: string; fecha_inicio: string; fecha_fin: string; estado: string; prioridad: string; horas_estimadas: number; horas_reales: number; costo_mano_obra: number; costo_repuestos: number; costo_total: number; costo_hospedaje: number; costo_transporte: number; costo_viaticos: number; responsable: string; requiere_hospedaje: boolean; dias_hospedaje: number; hotel_nombre: string; hotel_direccion: string; servicio_todo_costo: boolean; num_tecnicos: number; horas?: any[]; repuestos?: any[] }
 
@@ -15,6 +15,7 @@ const prioridades = ['baja', 'normal', 'alta', 'urgente'];
 const tipos = ['mantenimiento', 'reparacion', 'inspeccion', 'instalacion'];
 
 export default function OrdenesServicioPage() {
+  const { fmt: COP } = useCurrency();
   const [ordenes, setOrdenes] = useState<OS[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [detalle, setDetalle] = useState<OS | null>(null);

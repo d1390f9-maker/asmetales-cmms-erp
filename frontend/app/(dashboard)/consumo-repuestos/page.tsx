@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { History, Package, Search, FileDown } from 'lucide-react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 
 interface Activo { id: string; nombre: string; codigo?: string; }
@@ -22,9 +23,8 @@ interface Repuesto {
   todo_costo?: boolean;
 }
 
-const fmt = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n);
-
 export default function ConsumoRepuestosPage() {
+  const { fmt } = useCurrency();
   const [modo, setModo] = useState<'equipo' | 'cliente'>('equipo');
   const [activos, setActivos] = useState<Activo[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);

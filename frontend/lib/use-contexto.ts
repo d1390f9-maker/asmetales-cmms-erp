@@ -6,6 +6,10 @@ import api from './api';
 export interface ContextoEmpresa {
   usuario: { id: string; email: string; nombre: string; rol: string; es_super_admin: boolean };
   empresa_id: string;
+  empresa_nombre: string;
+  pais: string;
+  idioma: string;
+  moneda: string;
   modulos: string[];
   permisos: string[];
   config: Record<string, any>;

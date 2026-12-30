@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { DollarSign, Activity, Wrench, Server, Package, AlertTriangle, TrendingUp, Clock, CheckCircle, Download } from 'lucide-react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 const pct = (n: number) => `${n}%`;
 
 function Card({ icon: Icon, color, label, value, sub }: { icon: any; color: string; label: string; value: string; sub?: string }) {
@@ -29,6 +29,7 @@ function ProgressBar({ value, color }: { value: number; color: string }) {
 }
 
 export default function ResumenEjecutivoPage() {
+  const { fmt: COP } = useCurrency();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 

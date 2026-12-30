@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import { Wrench, Plus, X, Eye, Clock, AlertTriangle, CheckCircle, Filter, ChevronDown, ChevronUp, FileDown, DollarSign } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { exportOTPdf } from '@/lib/pdf-ot';
@@ -50,15 +51,13 @@ const prioridadColor: Record<string, string> = {
   urgente: 'bg-red-100 text-red-700',
 };
 
-function formatCOP(n: number) {
-  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
-}
 function fdate(d: string | null) {
   if (!d) return '-';
   return new Date(d).toLocaleDateString('es-CO');
 }
 
 export default function OrdenesTrabajoPage() {
+  const { fmt: formatCOP } = useCurrency();
   const [ots, setOts] = useState<OT[]>([]);
   const [activos, setActivos] = useState<Activo[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);

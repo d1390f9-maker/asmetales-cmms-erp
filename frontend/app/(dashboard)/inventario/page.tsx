@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import { Package, Plus, X, Search, ArrowUpCircle, AlertTriangle, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
@@ -23,9 +24,6 @@ interface Valorizacion { producto_id: string; nombre: string; codigo: string; ca
 type EstadoFilter = 'todos' | 'ok' | 'bajo' | 'critico' | 'sobrestock';
 type CriticidadFilter = 'todas' | 'alta' | 'media' | 'baja';
 
-function formatCOP(n: number) {
-  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
-}
 
 function getEstado(cant: number, min: number, max: number): 'ok' | 'bajo' | 'critico' | 'sobrestock' {
   if (min > 0 && cant === 0) return 'critico';
@@ -56,6 +54,7 @@ const criticidadBadge: Record<string, { label: string; bg: string; text: string 
 };
 
 export default function InventarioPage() {
+  const { fmt: formatCOP } = useCurrency();
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [showMovimiento, setShowMovimiento] = useState(false);

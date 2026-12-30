@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 
 interface Actividad {
@@ -31,7 +32,6 @@ interface PM {
   activo?: { id: string; nombre: string; codigo: string; modelo: string };
 }
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 const frecColor: Record<string, string> = {
   'Diaria': 'bg-green-100 text-green-700 border-green-200',
@@ -60,6 +60,7 @@ const perfilDesc: Record<string, string> = {
 };
 
 export default function PlanesPMPage() {
+  const { fmt: COP } = useCurrency();
   const [planes, setPlanes] = useState<PM[]>([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<string | null>(null);

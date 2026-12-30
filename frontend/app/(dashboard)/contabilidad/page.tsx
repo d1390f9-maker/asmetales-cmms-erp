@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import { BookOpen, Plus, X, FileText, Calculator, BookMarked, Search, Pencil, Trash2, Check, AlertCircle, FileDown, TrendingUp } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
@@ -71,9 +72,6 @@ const estadoColor: Record<string, string> = {
   aprobado: 'bg-green-100 text-green-800',
 };
 
-function formatCOP(n: number) {
-  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
-}
 
 type Tab = 'cuentas' | 'asientos' | 'balance' | 'libro' | 'resultados';
 
@@ -86,6 +84,7 @@ const TABS: { key: Tab; label: string; icon: React.ReactNode }[] = [
 ];
 
 export default function ContabilidadPage() {
+  const { fmt: formatCOP } = useCurrency();
   const [tab, setTab] = useState<Tab>('cuentas');
   const [cuentas, setCuentas] = useState<Cuenta[]>([]);
   const [asientos, setAsientos] = useState<Asiento[]>([]);

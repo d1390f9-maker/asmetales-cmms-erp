@@ -2,9 +2,9 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 const fdate = (d: string | null) => d ? new Date(d).toLocaleDateString('es-CO') : '-';
 
 interface OcCliente {
@@ -22,6 +22,7 @@ const estadoColor: Record<string, string> = {
 };
 
 export default function OcClientesPage() {
+  const { fmt: COP } = useCurrency();
   const [data, setData] = useState<OcCliente[]>([]);
   const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);

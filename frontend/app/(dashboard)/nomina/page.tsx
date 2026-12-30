@@ -3,9 +3,9 @@
 import { useEffect, useState, useMemo } from 'react';
 import PermisoGate from '@/components/permiso-gate';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import { Search, Download, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 interface Empleado { id: string; cedula: string; nombre: string; cargo: string; salario_base: number; activo: boolean }
 interface NominaItem { id: string; anio: number; mes: number; quincena: number; fecha_pago: string; estado: string; total_devengado: number; total_deducciones: number; total_neto: number }
@@ -17,6 +17,7 @@ function today(): string {
 }
 
 export default function NominaPage() {
+  const { fmt: COP } = useCurrency();
   const [tab, setTab] = useState<'empleados' | 'nominas'>('empleados');
   const [empleados, setEmpleados] = useState<Empleado[]>([]);
   const [nominas, setNominas] = useState<NominaItem[]>([]);

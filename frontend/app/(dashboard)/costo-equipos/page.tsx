@@ -4,11 +4,12 @@ import { useEffect, useState, useMemo } from 'react';
 import { Wrench, DollarSign, Clock, ClipboardList, TrendingUp, ChevronDown, ChevronUp, Download } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 const PIE_COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316', '#ec4899'];
 
 export default function CostoEquiposPage() {
+  const { fmt: COP } = useCurrency();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [sortKey, setSortKey] = useState<string>('costo_total');

@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { Search, FileDown } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 interface CuentaBancaria { id: string; banco: string; tipo_cuenta: string; numero_cuenta: string; saldo: number }
 interface Movimiento { id: string; fecha: string; tipo: string; descripcion: string; debito: number; credito: number; referencia: string; conciliado: boolean }
@@ -16,6 +16,7 @@ interface Conciliacion {
 }
 
 export default function ConciliacionPage() {
+  const { fmt: COP } = useCurrency();
   const [cuentas, setCuentas] = useState<CuentaBancaria[]>([]);
   const [selectedCuenta, setSelectedCuenta] = useState('');
   const [conciliacion, setConciliacion] = useState<Conciliacion | null>(null);

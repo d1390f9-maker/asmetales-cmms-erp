@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import { ShoppingCart, Plus, ChevronRight, X, Search, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
@@ -28,11 +29,9 @@ const estadoColor: Record<string, string> = {
   cancelada: 'bg-red-100 text-red-800',
 };
 
-function formatCOP(n: number) {
-  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
-}
 
 export default function ComprasPage() {
+  const { fmt: formatCOP } = useCurrency();
   const [ordenes, setOrdenes] = useState<OrdenCompra[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');

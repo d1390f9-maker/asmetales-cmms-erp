@@ -4,15 +4,16 @@ import { useEffect, useState } from 'react';
 import { Search, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 interface BOMDetalle { id: string; producto_nombre: string; cantidad: number; unidad: string; costo_unitario: number }
 interface BOM { id: string; codigo: string; nombre: string; descripcion: string; cantidad_producida: number; activo: boolean; detalles: BOMDetalle[] }
 interface Orden { id: string; consecutivo: string; bom_id: string; cantidad: number; fecha: string; fecha_entrega: string; estado: string; costo_estimado: number; costo_real: number; responsable: string }
 
 export default function ProduccionPage() {
+  const { fmt: COP } = useCurrency();
   const [tab, setTab] = useState<'bom' | 'ordenes'>('bom');
   const [boms, setBoms] = useState<BOM[]>([]);
   const [ordenes, setOrdenes] = useState<Orden[]>([]);

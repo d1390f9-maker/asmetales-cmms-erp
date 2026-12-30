@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { Download } from 'lucide-react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 interface ClienteRent {
   id: string;
@@ -20,6 +20,7 @@ interface ClienteRent {
 }
 
 export default function RentabilidadPage() {
+  const { fmt: COP } = useCurrency();
   const [data, setData] = useState<ClienteRent[]>([]);
   const [loading, setLoading] = useState(true);
 

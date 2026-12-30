@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { CreditCard, Package, CheckCircle, AlertTriangle, Clock, RefreshCcw, ChevronDown, ChevronUp } from 'lucide-react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 
 interface Plan {
   id: string;
@@ -50,9 +51,9 @@ const ESTADO_COLORS: Record<string, string> = {
   cancelada: 'bg-gray-100 text-gray-500',
 };
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n);
 
 export default function LicenciasPage() {
+  const { fmt: COP } = useCurrency();
   const [planes, setPlanes] = useState<Plan[]>([]);
   const [suscripciones, setSuscripciones] = useState<Suscripcion[]>([]);
   const [modulos, setModulos] = useState<Modulo[]>([]);

@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 import { DollarSign, Wrench, Shield, TrendingUp, Download } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, PieChart, Pie, Cell } from 'recharts';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 export default function PresupuestoMtoPage() {
+  const { fmt: COP } = useCurrency();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 

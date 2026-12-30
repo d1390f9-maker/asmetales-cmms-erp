@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 interface DetalleMes { plan_id: string; plan_nombre: string; activo_nombre: string; costo: number }
 interface MesProyeccion { mes: string; total: number; detalle: DetalleMes[] }
@@ -14,6 +14,7 @@ interface Presupuesto { periodo_meses: number; total_proyectado: number; proyecc
 const mesesNombre = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 export default function PresupuestoPMPage() {
+  const { fmt: COP } = useCurrency();
   const [data, setData] = useState<Presupuesto | null>(null);
   const [meses, setMeses] = useState(12);
   const [expandido, setExpandido] = useState<string | null>(null);

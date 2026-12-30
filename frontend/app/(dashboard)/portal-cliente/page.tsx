@@ -2,10 +2,10 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import { useAuth } from '@/lib/auth';
 import PermisoGate from '@/components/permiso-gate';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 const fDate = (d: string | null) => d ? new Date(d).toLocaleDateString('es-CO') : '-';
 
 interface Cliente { id: string; nombre: string; nit: string }
@@ -29,6 +29,7 @@ const TABS: { key: Tab; label: string }[] = [
 ];
 
 export default function PortalClientePage() {
+  const { fmt: COP } = useCurrency();
   const { user } = useAuth();
   const isCliente = !!user?.cliente_id;
 

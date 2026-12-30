@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import { Wallet, Plus, AlertTriangle, X, FileDown } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, Cell } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
@@ -26,11 +27,8 @@ const rangoColor: Record<string, string> = {
   'más de 90 días': 'bg-red-200 text-red-900',
 };
 
-function formatCOP(n: number) {
-  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
-}
-
 export default function CarteraPage() {
+  const { fmt: formatCOP } = useCurrency();
   const [cartera, setCartera] = useState<EdadCartera[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);

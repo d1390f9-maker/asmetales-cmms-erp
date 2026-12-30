@@ -6,6 +6,7 @@ import { LogOut, User, Search, X, Bell, Globe, FileText, Package, Wrench, Users2
 import { useAuth } from '@/lib/auth';
 import { useSidebarCounts } from '@/lib/use-sidebar-counts';
 import { useI18n } from '@/lib/use-i18n';
+import { useContextoEmpresa } from '@/lib/use-contexto';
 import api from '@/lib/api';
 
 const TIPO_ICONS: Record<string, { icon: any; label: string }> = {
@@ -99,6 +100,7 @@ export default function Header() {
   const { user, logout } = useAuth();
   const router = useRouter();
   const counts = useSidebarCounts();
+  const { contexto } = useContextoEmpresa();
   const totalAlerts = counts.ot_abiertas + counts.pm_vencidos + counts.stock_bajo + counts.cartera_vencida;
 
   const [searchOpen, setSearchOpen] = useState(false);
@@ -247,6 +249,13 @@ export default function Header() {
           )}
         </div>
 
+        {contexto?.empresa_nombre && (
+          <div className="hidden items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-500 md:flex">
+            <span className="font-medium text-slate-700">{contexto.empresa_nombre}</span>
+            <span className="text-slate-300">|</span>
+            <span>{contexto.moneda}</span>
+          </div>
+        )}
         <div className="flex items-center gap-2 text-sm text-slate-600">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-600">
             <User size={16} />

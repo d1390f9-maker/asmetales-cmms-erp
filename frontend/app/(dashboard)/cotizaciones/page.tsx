@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import { FileText, Plus, X, Eye, Send, Pencil, Trash2, Search, ChevronDown, Package, Download, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
@@ -49,11 +50,9 @@ const estadoColor: Record<string, string> = {
   vencida: 'bg-orange-100 text-orange-700',
 };
 
-function formatCOP(n: number) {
-  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
-}
 
 export default function CotizacionesPage() {
+  const { fmt: formatCOP } = useCurrency();
   const [cotizaciones, setCotizaciones] = useState<Cotizacion[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [proveedores, setProveedores] = useState<Proveedor[]>([]);
@@ -402,7 +401,7 @@ export default function CotizacionesPage() {
                               if (!confirm(`¿Generar factura desde ${c.consecutivo}?`)) return;
                               try {
                                 const res = await api.post(`/cotizaciones/${c.id}/convertir-factura`);
-                                alert(`Factura ${res.data.consecutivo} creada por ${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(res.data.total)}`);
+                                alert(`Factura ${res.data.consecutivo} creada por ${formatCOP(res.data.total)}`);
                                 load();
                               } catch (err: any) { alert(err?.response?.data?.message || 'Error al facturar'); }
                             }} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-blue-700 bg-blue-50 hover:bg-blue-100" title="Generar factura">Facturar</button>

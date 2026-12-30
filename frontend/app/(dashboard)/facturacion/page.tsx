@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import { Receipt, Plus, FileText, X, Send, Download, Hash, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
@@ -47,11 +48,8 @@ const estadoColor: Record<string, string> = {
   parcial: 'bg-blue-100 text-blue-800',
 };
 
-function formatCOP(n: number) {
-  return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
-}
-
 export default function FacturacionPage() {
+  const { fmt: formatCOP } = useCurrency();
   const { fiscal } = useI18n();
   const taxName = fiscal.tax_name || 'IVA';
   const taxAuth = fiscal.tax_authority || 'DIAN';

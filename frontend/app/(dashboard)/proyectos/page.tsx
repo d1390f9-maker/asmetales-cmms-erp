@@ -2,11 +2,11 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
+import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 import { Search, Download, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
-const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
 interface Proyecto { id: string; codigo: string; nombre: string; descripcion: string; cliente_nombre: string; fecha_inicio: string; fecha_fin_estimada: string; fecha_fin_real: string; estado: string; presupuesto: number; costo_real: number; avance: number; responsable: string; tareas?: Tarea[] }
 interface Tarea { id: string; nombre: string; descripcion: string; responsable: string; fecha_inicio: string; fecha_fin: string; estado: string; avance: number }
@@ -15,6 +15,7 @@ interface Resumen { total: number; totalPresupuesto: number; totalCostoReal: num
 const estadosColor: Record<string, string> = { planificacion: 'bg-slate-100 text-slate-700', en_curso: 'bg-blue-100 text-blue-700', pausado: 'bg-amber-100 text-amber-700', completado: 'bg-green-100 text-green-700', cancelado: 'bg-red-100 text-red-700' };
 
 export default function ProyectosPage() {
+  const { fmt: COP } = useCurrency();
   const [proyectos, setProyectos] = useState<Proyecto[]>([]);
   const [resumen, setResumen] = useState<Resumen | null>(null);
   const [showForm, setShowForm] = useState(false);
