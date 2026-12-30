@@ -70,12 +70,30 @@ export default function PlataformaPage() {
           </h1>
           <p className="text-sm text-gray-500 mt-1">Vista general de Apeiron Suite</p>
         </div>
-        <button
-          onClick={() => router.push('/admin/tenants')}
-          className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition"
-        >
-          <Building2 size={16} /> Gestionar Tenants <ArrowRight size={14} />
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={async () => {
+              if (!confirm('¿Generar datos demo en TODOS los tenants sin datos?')) return;
+              try {
+                const { data: tenantsList } = await api.get('/empresas/tenants');
+                let count = 0;
+                for (const t of tenantsList) {
+                  try { await api.post(`/empresas/tenants/${t.id}/datos-demo`); count++; } catch { /* skip existing */ }
+                }
+                alert(`Datos demo generados en ${count} tenants`);
+              } catch { alert('Error'); }
+            }}
+            className="flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100 transition"
+          >
+            <Package size={16} /> Seed Masivo
+          </button>
+          <button
+            onClick={() => router.push('/admin/tenants')}
+            className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition"
+          >
+            <Building2 size={16} /> Gestionar Tenants <ArrowRight size={14} />
+          </button>
+        </div>
       </div>
 
       {/* KPI Cards */}
