@@ -6,6 +6,7 @@ import { Receipt, Plus, FileText, X, Send, Download, Hash, FileDown } from 'luci
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
 import Pagination from '@/components/ui/pagination';
+import { useI18n } from '@/lib/use-i18n';
 
 interface Factura {
   id: string;
@@ -50,6 +51,15 @@ function formatCOP(n: number) {
 }
 
 export default function FacturacionPage() {
+  const { fiscal } = useI18n();
+  const taxName = fiscal.tax_name || 'IVA';
+  const taxAuth = fiscal.tax_authority || 'DIAN';
+  const wIncome = fiscal.withholding_income || 'Retefuente';
+  const wVat = fiscal.withholding_vat || 'ReteIVA';
+  const wIca = fiscal.withholding_ica || 'ReteICA';
+  const eInvoice = fiscal.electronic_invoice || 'Factura Electrónica';
+  const currCode = fiscal.currency_code || 'COP';
+
   const [facturas, setFacturas] = useState<Factura[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [proveedores, setProveedores] = useState<Proveedor[]>([]);
@@ -203,8 +213,8 @@ export default function FacturacionPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Facturacion Electronica</h1>
-          <p className="text-sm text-slate-500">Facturas de venta, notas credito y resoluciones DIAN</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{eInvoice}</h1>
+          <p className="text-sm text-slate-500">Facturas de venta, notas crédito y resoluciones {taxAuth}</p>
         </div>
         <PermisoGate modulo="facturacion" accion="crear">
           <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
@@ -219,7 +229,7 @@ export default function FacturacionPage() {
           { label: 'Total Facturas', value: facturas.length.toString(), color: 'text-blue-600' },
           { label: 'Facturado', value: formatCOP(totalFacturado), color: 'text-green-600' },
           { label: 'Saldo Pendiente', value: formatCOP(totalPendiente), color: 'text-red-600' },
-          { label: 'Enviadas DIAN', value: facturas.filter(f => f.cufe).length.toString(), color: 'text-purple-600' },
+          { label: `Enviadas ${taxAuth}`, value: facturas.filter(f => f.cufe).length.toString(), color: 'text-purple-600' },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
             <p className="text-xs text-slate-500">{s.label}</p>
@@ -304,7 +314,7 @@ export default function FacturacionPage() {
           <div className="p-8 text-center">
             <Receipt size={48} className="mx-auto text-slate-300" />
             <p className="mt-2 text-slate-500">No hay facturas registradas</p>
-            <p className="text-xs text-slate-400">Configura una resolucion DIAN y crea tu primera factura electronica</p>
+            <p className="text-xs text-slate-400">Configura una resolución {taxAuth} y crea tu primera factura electrónica</p>
           </div>
         ) : (
           <div className="overflow-auto max-h-[calc(100vh-380px)]">
@@ -317,11 +327,11 @@ export default function FacturacionPage() {
                   <th className="px-6 py-3 bg-slate-50">Fecha</th>
                   <th className="px-6 py-3 bg-slate-50">Vencimiento</th>
                   <th className="px-6 py-3 bg-slate-50 text-right">Subtotal</th>
-                  <th className="px-6 py-3 bg-slate-50 text-right">IVA</th>
+                  <th className="px-6 py-3 bg-slate-50 text-right">{taxName}</th>
                   <th className="px-6 py-3 bg-slate-50 text-right">Total</th>
                   <th className="px-6 py-3 bg-slate-50 text-right">Saldo</th>
                   <th className="px-6 py-3 bg-slate-50">Estado</th>
-                  <th className="px-6 py-3 bg-slate-50">DIAN</th>
+                  <th className="px-6 py-3 bg-slate-50">{taxAuth}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -366,7 +376,7 @@ export default function FacturacionPage() {
                             className="flex items-center gap-1 rounded bg-purple-100 px-2 py-0.5 text-[10px] font-medium text-purple-700 hover:bg-purple-200 disabled:opacity-50"
                           >
                             <Send size={10} />
-                            {dianLoading === f.id ? '...' : 'Enviar DIAN'}
+                            {dianLoading === f.id ? '...' : `Enviar ${taxAuth}`}
                           </button>
                         )}
                       </div>
@@ -453,28 +463,28 @@ export default function FacturacionPage() {
                   className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" rows={2} placeholder="Descripcion del servicio o productos..." />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Subtotal (COP)</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Subtotal ({currCode})</label>
                 <input type="number" min={0} step={1000} required value={form.subtotal || ''} onChange={e => setForm({...form, subtotal: Number(e.target.value)})}
                   className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="0" />
               </div>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">IVA %</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{taxName} %</label>
                   <input type="number" min={0} max={19} value={form.iva_pct} onChange={e => setForm({...form, iva_pct: Number(e.target.value)})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">ReteFte %</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{wIncome} %</label>
                   <input type="number" min={0} step={0.5} value={form.retefuente_pct} onChange={e => setForm({...form, retefuente_pct: Number(e.target.value)})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">ReteIVA %</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{wVat} %</label>
                   <input type="number" min={0} value={form.reteiva_pct} onChange={e => setForm({...form, reteiva_pct: Number(e.target.value)})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">ReteICA %</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{wIca || 'ReteICA'} %</label>
                   <input type="number" min={0} step={0.1} value={form.reteica_pct} onChange={e => setForm({...form, reteica_pct: Number(e.target.value)})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
                 </div>
@@ -482,10 +492,10 @@ export default function FacturacionPage() {
               {form.subtotal > 0 && (
                 <div className="rounded-lg bg-slate-50 p-4 text-sm">
                   <div className="flex justify-between"><span>Subtotal</span><span className="font-mono">{formatCOP(form.subtotal)}</span></div>
-                  <div className="flex justify-between text-slate-600"><span>IVA ({form.iva_pct}%)</span><span className="font-mono">+ {formatCOP(iva)}</span></div>
-                  <div className="flex justify-between text-slate-500"><span>ReteFte ({form.retefuente_pct}%)</span><span className="font-mono">- {formatCOP(retefuente)}</span></div>
-                  <div className="flex justify-between text-slate-500"><span>ReteIVA ({form.reteiva_pct}%)</span><span className="font-mono">- {formatCOP(reteiva)}</span></div>
-                  {reteica > 0 && <div className="flex justify-between text-slate-500"><span>ReteICA ({form.reteica_pct}%)</span><span className="font-mono">- {formatCOP(reteica)}</span></div>}
+                  <div className="flex justify-between text-slate-600"><span>{taxName} ({form.iva_pct}%)</span><span className="font-mono">+ {formatCOP(iva)}</span></div>
+                  <div className="flex justify-between text-slate-500"><span>{wIncome} ({form.retefuente_pct}%)</span><span className="font-mono">- {formatCOP(retefuente)}</span></div>
+                  <div className="flex justify-between text-slate-500"><span>{wVat} ({form.reteiva_pct}%)</span><span className="font-mono">- {formatCOP(reteiva)}</span></div>
+                  {reteica > 0 && <div className="flex justify-between text-slate-500"><span>{wIca || 'ReteICA'} ({form.reteica_pct}%)</span><span className="font-mono">- {formatCOP(reteica)}</span></div>}
                   <div className="mt-2 flex justify-between border-t pt-2 font-bold"><span>Total</span><span className="font-mono">{formatCOP(total)}</span></div>
                 </div>
               )}

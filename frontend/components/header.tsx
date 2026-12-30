@@ -2,9 +2,17 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { LogOut, User, Search, X, Bell } from 'lucide-react';
+import { LogOut, User, Search, X, Bell, Globe } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useSidebarCounts } from '@/lib/use-sidebar-counts';
+import { useI18n } from '@/lib/use-i18n';
+
+const LOCALES = [
+  { code: 'es-CO', label: 'ES-CO', flag: '\uD83C\uDDE8\uD83C\uDDF4' },
+  { code: 'es-MX', label: 'ES-MX', flag: '\uD83C\uDDF2\uD83C\uDDFD' },
+  { code: 'en', label: 'EN', flag: '\uD83C\uDDFA\uD83C\uDDF8' },
+  { code: 'pt-BR', label: 'PT-BR', flag: '\uD83C\uDDE7\uD83C\uDDF7' },
+];
 
 const SEARCH_ITEMS = [
   { label: 'Dashboard', href: '/dashboard', keywords: 'inicio resumen' },
@@ -34,6 +42,48 @@ const SEARCH_ITEMS = [
   { label: 'Usuarios', href: '/admin/usuarios', keywords: 'admin roles permisos' },
   { label: 'Backups', href: '/admin/backups', keywords: 'respaldo base datos' },
 ];
+
+function LocaleSelector() {
+  const { locale, setLocale } = useI18n();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const current = LOCALES.find(l => l.code === locale) || LOCALES[0];
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, []);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen(!open)}
+        className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+      >
+        <Globe size={14} />
+        <span>{current.flag} {current.label}</span>
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full z-50 mt-1 w-36 rounded-lg border border-slate-200 bg-white shadow-lg">
+          {LOCALES.map(l => (
+            <button
+              key={l.code}
+              onClick={() => { setLocale(l.code); setOpen(false); }}
+              className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-blue-50 ${
+                l.code === locale ? 'bg-blue-50 text-blue-700 font-medium' : 'text-slate-600'
+              }`}
+            >
+              <span>{l.flag}</span> {l.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -118,6 +168,7 @@ export default function Header() {
       )}
 
       <div className="flex items-center gap-3">
+        <LocaleSelector />
         <div className="relative" ref={alertRef}>
           <button onClick={() => setShowAlerts(!showAlerts)} className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700">
             <Bell size={18} />
