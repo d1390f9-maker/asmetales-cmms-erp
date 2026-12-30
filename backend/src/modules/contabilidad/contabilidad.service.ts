@@ -206,4 +206,67 @@ export class ContabilidadService {
     await this.cuentasRepo.save(cuentas);
     return { pais: paisCodigo, cuentas_creadas: cuentas.length };
   }
+
+  async getEstadoResultados(empresaId: string, desde?: string, hasta?: string) {
+    const qb = this.movimientosRepo
+      .createQueryBuilder('m')
+      .select('c.tipo', 'tipo')
+      .addSelect('c.codigo', 'codigo')
+      .addSelect('c.nombre', 'nombre')
+      .addSelect('SUM(m.debito)', 'total_debito')
+      .addSelect('SUM(m.credito)', 'total_credito')
+      .innerJoin('plan_cuentas', 'c', 'c.id = m.cuenta_id')
+      .innerJoin('asientos_contables', 'a', 'a.id = m.asiento_id AND a.estado = :estado', { estado: 'aprobado' })
+      .where('m.empresa_id = :empresaId', { empresaId })
+      .andWhere('c.tipo IN (:...tipos)', { tipos: ['ingreso', 'costo', 'gasto'] });
+
+    if (desde) qb.andWhere('a.fecha >= :desde', { desde });
+    if (hasta) qb.andWhere('a.fecha <= :hasta', { hasta });
+
+    const rows = await qb
+      .groupBy('c.tipo').addGroupBy('c.codigo').addGroupBy('c.nombre')
+      .orderBy('c.tipo', 'ASC').addOrderBy('c.codigo', 'ASC')
+      .getRawMany();
+
+    const sumByTipo = (tipo: string) => rows
+      .filter((r: any) => r.tipo === tipo)
+      .reduce((s, r: any) => {
+        const nat = tipo === 'ingreso' ? Number(r.total_credito) - Number(r.total_debito) : Number(r.total_debito) - Number(r.total_credito);
+        return s + nat;
+      }, 0);
+
+    const ingresos = sumByTipo('ingreso');
+    const costos = sumByTipo('costo');
+    const gastos = sumByTipo('gasto');
+    const utilidad_bruta = ingresos - costos;
+    const utilidad_operacional = utilidad_bruta - gastos;
+
+    return {
+      periodo: { desde: desde || 'inicio', hasta: hasta || 'actual' },
+      detalle: rows.map((r: any) => ({
+        tipo: r.tipo, codigo: r.codigo, nombre: r.nombre,
+        debito: Number(r.total_debito), credito: Number(r.total_credito),
+        saldo: r.tipo === 'ingreso' ? Number(r.total_credito) - Number(r.total_debito) : Number(r.total_debito) - Number(r.total_credito),
+      })),
+      resumen: { ingresos, costos, gastos, utilidad_bruta, utilidad_operacional },
+    };
+  }
+
+  async getResumenFinanciero(empresaId: string) {
+    const [balance, cuentas, asientos] = await Promise.all([
+      this.getBalanceGeneral(empresaId),
+      this.cuentasRepo.count({ where: { empresa_id: empresaId, activo: true } }),
+      this.asientosRepo.count({ where: { empresa_id: empresaId } }),
+    ]);
+    const hoy = new Date();
+    const mesActual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+    const edoResultados = await this.getEstadoResultados(empresaId, `${mesActual}-01`);
+
+    return {
+      cuentas_activas: cuentas,
+      asientos_totales: asientos,
+      balance_general: balance.ecuacion_patrimonial,
+      resultado_mes: edoResultados.resumen,
+    };
+  }
 }

@@ -1,5 +1,5 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { Controller, Get, Post, Put, Delete, Param, Body, Req, Query, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { AuditInterceptor, Auditar } from '../../common/interceptors/audit.interceptor';
@@ -89,5 +89,17 @@ export class ContabilidadController {
   @Get('libro-mayor/:cuentaId')
   getLibroMayor(@Param('cuentaId') cuentaId: string, @Req() req: any) {
     return this.service.getLibroMayor(req.user.empresa_id, cuentaId);
+  }
+
+  @Get('estado-resultados')
+  @ApiQuery({ name: 'desde', required: false })
+  @ApiQuery({ name: 'hasta', required: false })
+  getEstadoResultados(@Req() req: any, @Query('desde') desde?: string, @Query('hasta') hasta?: string) {
+    return this.service.getEstadoResultados(req.user.empresa_id, desde, hasta);
+  }
+
+  @Get('resumen-financiero')
+  getResumenFinanciero(@Req() req: any) {
+    return this.service.getResumenFinanciero(req.user.empresa_id);
   }
 }

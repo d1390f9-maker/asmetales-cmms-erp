@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
-import { BookOpen, Plus, X, FileText, Calculator, BookMarked, Search, Pencil, Trash2, Check, AlertCircle, FileDown } from 'lucide-react';
+import { BookOpen, Plus, X, FileText, Calculator, BookMarked, Search, Pencil, Trash2, Check, AlertCircle, FileDown, TrendingUp } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 
 interface Cuenta {
@@ -75,13 +75,14 @@ function formatCOP(n: number) {
   return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 }
 
-type Tab = 'cuentas' | 'asientos' | 'balance' | 'libro';
+type Tab = 'cuentas' | 'asientos' | 'balance' | 'libro' | 'resultados';
 
 const TABS: { key: Tab; label: string; icon: React.ReactNode }[] = [
   { key: 'cuentas', label: 'Plan de Cuentas', icon: <BookOpen size={16} /> },
   { key: 'asientos', label: 'Asientos Contables', icon: <FileText size={16} /> },
   { key: 'balance', label: 'Balance de Prueba', icon: <Calculator size={16} /> },
   { key: 'libro', label: 'Libro Mayor', icon: <BookMarked size={16} /> },
+  { key: 'resultados', label: 'Estado de Resultados', icon: <TrendingUp size={16} /> },
 ];
 
 export default function ContabilidadPage() {
@@ -119,6 +120,11 @@ export default function ContabilidadPage() {
   const [asientoSaving, setAsientoSaving] = useState(false);
   const [asientoError, setAsientoError] = useState('');
 
+  // Estado de Resultados
+  const [edoResultados, setEdoResultados] = useState<{ detalle: any[]; resumen: any } | null>(null);
+  const [edoDesde, setEdoDesde] = useState('');
+  const [edoHasta, setEdoHasta] = useState('');
+
   const loadCuentas = useCallback(async () => {
     try {
       const res = await api.get('/contabilidad/cuentas');
@@ -145,6 +151,13 @@ export default function ContabilidadPage() {
     }
   }, []);
 
+  const loadEdoResultados = useCallback(async (desde: string, hasta: string) => {
+    try {
+      const res = await api.get(`/contabilidad/estado-resultados?desde=${desde}&hasta=${hasta}`);
+      setEdoResultados(res.data);
+    } catch { setEdoResultados(null); }
+  }, []);
+
   const loadLibro = useCallback(async (cuentaId: string) => {
     if (!cuentaId) { setLibroLineas([]); setLibroCuenta(null); return; }
     try {
@@ -155,6 +168,9 @@ export default function ContabilidadPage() {
   }, []);
 
   useEffect(() => {
+    const d = new Date();
+    setEdoDesde(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`);
+    setEdoHasta(d.toISOString().slice(0, 10));
     setLoading(true);
     Promise.all([loadCuentas(), loadAsientos(), loadBalance()])
       .finally(() => setLoading(false));
@@ -163,6 +179,10 @@ export default function ContabilidadPage() {
   useEffect(() => {
     if (libroCuentaId) loadLibro(libroCuentaId);
   }, [libroCuentaId, loadLibro]);
+
+  useEffect(() => {
+    if (tab === 'resultados' && edoDesde && edoHasta) loadEdoResultados(edoDesde, edoHasta);
+  }, [tab, edoDesde, edoHasta, loadEdoResultados]);
 
   // --- Cuenta handlers ---
   const openCreateCuenta = () => {
@@ -633,6 +653,63 @@ export default function ContabilidadPage() {
                 </table>
               </div>
             </>
+          )}
+        </div>
+      )}
+
+      {tab === 'resultados' && (
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center gap-4 border-b border-slate-100 px-6 py-4">
+            <h2 className="font-semibold text-slate-900">Estado de Resultados</h2>
+            <div className="flex items-center gap-2 ml-auto">
+              <label className="text-xs text-slate-500">Desde</label>
+              <input type="date" value={edoDesde} onChange={e => setEdoDesde(e.target.value)} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
+              <label className="text-xs text-slate-500">Hasta</label>
+              <input type="date" value={edoHasta} onChange={e => setEdoHasta(e.target.value)} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
+            </div>
+          </div>
+          {!edoResultados ? (
+            <div className="p-8 text-center text-slate-400">Cargando...</div>
+          ) : edoResultados.detalle.length === 0 ? (
+            <div className="p-8 text-center">
+              <TrendingUp size={48} className="mx-auto text-slate-300" />
+              <p className="mt-2 text-slate-500">Sin movimientos en el período</p>
+            </div>
+          ) : (
+            <div className="p-6 space-y-6">
+              {(['ingreso', 'costo', 'gasto'] as const).map(tipo => {
+                const items = edoResultados.detalle.filter((d: any) => d.tipo === tipo);
+                if (items.length === 0) return null;
+                const total = items.reduce((s: number, d: any) => s + d.saldo, 0);
+                return (
+                  <div key={tipo}>
+                    <h3 className="text-sm font-bold uppercase text-slate-600 mb-2">{tipo === 'ingreso' ? 'Ingresos' : tipo === 'costo' ? 'Costos' : 'Gastos'}</h3>
+                    <div className="space-y-1">
+                      {items.map((d: any) => (
+                        <div key={d.codigo} className="flex items-center justify-between py-1 px-2 rounded hover:bg-slate-50">
+                          <span className="text-sm"><span className="font-mono text-xs text-slate-400 mr-2">{d.codigo}</span>{d.nombre}</span>
+                          <span className="font-mono text-sm font-medium">{formatCOP(d.saldo)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex justify-between border-t border-slate-200 mt-2 pt-2 px-2">
+                      <span className="text-sm font-semibold">Total {tipo === 'ingreso' ? 'Ingresos' : tipo === 'costo' ? 'Costos' : 'Gastos'}</span>
+                      <span className="font-mono text-sm font-bold">{formatCOP(total)}</span>
+                    </div>
+                  </div>
+                );
+              })}
+              <div className="border-t-2 border-slate-300 pt-4 space-y-2">
+                <div className="flex justify-between px-2">
+                  <span className="font-semibold text-slate-700">Utilidad Bruta</span>
+                  <span className={`font-mono font-bold ${edoResultados.resumen.utilidad_bruta >= 0 ? 'text-green-700' : 'text-red-600'}`}>{formatCOP(edoResultados.resumen.utilidad_bruta)}</span>
+                </div>
+                <div className="flex justify-between px-2">
+                  <span className="font-bold text-lg text-slate-900">Utilidad Operacional</span>
+                  <span className={`font-mono font-bold text-lg ${edoResultados.resumen.utilidad_operacional >= 0 ? 'text-green-700' : 'text-red-600'}`}>{formatCOP(edoResultados.resumen.utilidad_operacional)}</span>
+                </div>
+              </div>
+            </div>
           )}
         </div>
       )}
