@@ -95,3 +95,10 @@ export class CambiarEstadoSuscripcionDto {
   @IsIn(['trial', 'activa', 'suspendida', 'cancelada', 'gracia'])
   estado: string;
 }
+
+export class CambiarTamanoDto {
+  @ApiProperty({ example: 'pyme' })
+  @IsString()
+  @IsIn(['micro', 'pyme', 'mediana', 'grande'])
+  tamano_clave: string;
+}

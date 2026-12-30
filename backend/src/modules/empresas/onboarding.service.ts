@@ -14,7 +14,8 @@ import {
 import { Rol } from '../roles/rol.entity';
 import { Usuario } from '../usuarios/usuario.entity';
 import { Plan, Suscripcion, ModuloCatalogo } from '../licencias/licencia.entity';
-import { ConfigValor } from '../configuracion/configuracion.entity';
+import { ConfigValor, TamanoEmpresa, PlantillaSector } from '../configuracion/configuracion.entity';
+import { Pais, Moneda, EntidadLegal } from '../geografia/geografia.entity';
 
 @Injectable()
 export class OnboardingService {
@@ -193,6 +194,14 @@ export class OnboardingService {
       modulosHabilitados.push(...(suscripcion.modulos_adicionales || []));
     }
 
+    const [paises, monedas, tamanos, plantillas, entidadesLegales] = await Promise.all([
+      this.ds.getRepository(Pais).find({ where: { activo: true }, order: { orden: 'ASC', nombre: 'ASC' } }),
+      this.ds.getRepository(Moneda).find({ where: { activo: true }, order: { codigo: 'ASC' } }),
+      this.ds.getRepository(TamanoEmpresa).find({ order: { orden: 'ASC' } }),
+      this.ds.getRepository(PlantillaSector).find({ where: { estado: 'activo' }, order: { orden: 'ASC' } }),
+      this.ds.getRepository(EntidadLegal).find({ where: { empresa_id: tenantId }, order: { es_principal: 'DESC', pais_codigo: 'ASC' } }),
+    ]);
+
     return {
       empresa,
       suscripcion: suscripcion ? {
@@ -215,6 +224,8 @@ export class OnboardingService {
         catalogo: modulosCatalogo,
         habilitados: [...new Set(modulosHabilitados)],
       },
+      referencia: { paises, monedas, tamanos, plantillas },
+      entidades_legales: entidadesLegales,
     };
   }
 
@@ -313,6 +324,28 @@ export class OnboardingService {
     }
 
     return { nueva_fecha_fin: sub.fecha_fin, estado: sub.estado };
+  }
+
+  // ── Cambiar tamaño ────────────────────────────────────
+
+  async cambiarTamano(tenantId: string, tamano_clave: string) {
+    const tamano = await this.ds.getRepository(TamanoEmpresa).findOne({ where: { clave: tamano_clave } });
+    if (!tamano) throw new NotFoundException(`Tamaño "${tamano_clave}" no encontrado`);
+
+    const subRepo = this.ds.getRepository(Suscripcion);
+    const sub = await subRepo.findOne({
+      where: { empresa_id: tenantId },
+      relations: ['plan'],
+      order: { created_at: 'DESC' },
+    });
+    if (!sub) throw new NotFoundException('Suscripción no encontrada');
+
+    sub.tamano_clave = tamano_clave;
+    const precioBase = Number(sub.plan?.precio_suscripcion_mensual || sub.monto_mensual);
+    sub.monto_mensual = +(precioBase * Number(tamano.multiplicador)).toFixed(0);
+    await subRepo.save(sub);
+
+    return { tamano_clave, nombre: tamano.nombre, multiplicador: tamano.multiplicador, monto_mensual: sub.monto_mensual };
   }
 
   // ── Agregar módulos extras ────────────────────────────

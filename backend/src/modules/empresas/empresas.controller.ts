@@ -13,6 +13,7 @@ import {
   AgregarModulosExtrasDto,
   CambiarEstadoSuscripcionDto,
   ExtenderTrialDto,
+  CambiarTamanoDto,
 } from './dto/tenant-management.dto';
 
 @ApiTags('Empresas')
@@ -104,6 +105,13 @@ export class EmpresasController {
   @ApiOperation({ summary: 'Extender periodo de trial (super admin)' })
   extenderTrial(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ExtenderTrialDto) {
     return this.onboarding.extenderTrial(id, dto.dias);
+  }
+
+  @Put('tenants/:id/tamano')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Cambiar tamaño de empresa del tenant (super admin)' })
+  cambiarTamano(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CambiarTamanoDto) {
+    return this.onboarding.cambiarTamano(id, dto.tamano_clave);
   }
 
   @Post('tenants/:id/modulos-extras')

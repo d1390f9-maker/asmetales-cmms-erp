@@ -5,9 +5,18 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowLeft, Building2, Users, Shield, Settings, Package, CheckCircle,
   AlertTriangle, Globe, CreditCard, ToggleLeft, ToggleRight,
-  Plus, X, ChevronDown, ChevronUp,
+  Plus, X, ChevronDown, ChevronUp, Landmark, Save,
 } from 'lucide-react';
 import api from '@/lib/api';
+
+interface RefPais { codigo: string; nombre: string; moneda_default: string; idioma_default: string; }
+interface RefMoneda { codigo: string; nombre: string; simbolo: string; }
+interface RefTamano { clave: string; nombre: string; multiplicador: number; }
+interface RefPlantilla { clave: string; nombre: string; descripcion: string; modulos_recomendados: string[]; }
+interface EntidadLegal {
+  id: string; razon_social: string; nit: string; pais_codigo: string;
+  regimen_fiscal: string; es_principal: boolean; activa: boolean;
+}
 
 interface TenantDetailData {
   empresa: {
@@ -29,6 +38,8 @@ interface TenantDetailData {
     catalogo: { clave: string; nombre: string; grupo: string; categoria: string }[];
     habilitados: string[];
   };
+  referencia?: { paises: RefPais[]; monedas: RefMoneda[]; tamanos: RefTamano[]; plantillas: RefPlantilla[] };
+  entidades_legales?: EntidadLegal[];
 }
 
 const PLANES = [
@@ -36,13 +47,6 @@ const PLANES = [
   { clave: 'erp_core', nombre: 'ERP Core', color: 'bg-green-100 text-green-800 border-green-300' },
   { clave: 'industrial_pro', nombre: 'Industrial Pro', color: 'bg-indigo-100 text-indigo-800 border-indigo-300' },
   { clave: 'enterprise_ia', nombre: 'Enterprise + IA', color: 'bg-purple-100 text-purple-800 border-purple-300' },
-];
-
-const TAMANOS = [
-  { clave: 'micro', nombre: 'Micro', factor: '×0.65' },
-  { clave: 'pyme', nombre: 'PYME', factor: '×1.00' },
-  { clave: 'mediana', nombre: 'Mediana', factor: '×1.55' },
-  { clave: 'grande', nombre: 'Grande', factor: '×2.20' },
 ];
 
 const ESTADOS_SUB = ['trial', 'activa', 'suspendida', 'cancelada', 'gracia'];
@@ -55,6 +59,9 @@ export default function TenantDetail({ id }: { id: string }) {
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [openSection, setOpenSection] = useState<string>('info');
+  const [editingInfo, setEditingInfo] = useState(false);
+  const [infoForm, setInfoForm] = useState<Record<string, string>>({});
+  const [savingInfo, setSavingInfo] = useState(false);
 
   const load = async () => {
     try {
@@ -95,6 +102,16 @@ export default function TenantDetail({ id }: { id: string }) {
     }
   };
 
+  const cambiarTamano = async (tamano_clave: string) => {
+    try {
+      await api.put(`/empresas/tenants/${tenantId}/tamano`, { tamano_clave });
+      flash('ok', `Tamaño cambiado`);
+      load();
+    } catch (e: any) {
+      flash('err', e.response?.data?.message || 'Error');
+    }
+  };
+
   const cambiarEstado = async (estado: string) => {
     try {
       await api.put(`/empresas/tenants/${tenantId}/suscripcion-estado`, { estado });
@@ -108,7 +125,7 @@ export default function TenantDetail({ id }: { id: string }) {
   const extenderTrial = async (dias: number) => {
     try {
       await api.put(`/empresas/tenants/${tenantId}/extender-trial`, { dias });
-      flash('ok', `Trial extendido ${dias} días`);
+      flash('ok', `Trial extendido ${dias} dias`);
       load();
     } catch (e: any) {
       flash('err', e.response?.data?.message || 'Error');
@@ -118,7 +135,7 @@ export default function TenantDetail({ id }: { id: string }) {
   const agregarModulo = async (modulo: string) => {
     try {
       await api.post(`/empresas/tenants/${tenantId}/modulos-extras`, { modulos: [modulo] });
-      flash('ok', `Módulo "${modulo}" agregado`);
+      flash('ok', `Modulo "${modulo}" agregado`);
       load();
     } catch (e: any) {
       flash('err', e.response?.data?.message || 'Error');
@@ -128,10 +145,24 @@ export default function TenantDetail({ id }: { id: string }) {
   const quitarModulo = async (modulo: string) => {
     try {
       await api.delete(`/empresas/tenants/${tenantId}/modulos-extras/${modulo}`);
-      flash('ok', `Módulo "${modulo}" removido`);
+      flash('ok', `Modulo "${modulo}" removido`);
       load();
     } catch (e: any) {
       flash('err', e.response?.data?.message || 'Error');
+    }
+  };
+
+  const guardarInfo = async () => {
+    setSavingInfo(true);
+    try {
+      await api.put(`/empresas/tenants/${tenantId}`, infoForm);
+      flash('ok', 'Datos actualizados');
+      setEditingInfo(false);
+      load();
+    } catch (e: any) {
+      flash('err', e.response?.data?.message || 'Error al guardar');
+    } finally {
+      setSavingInfo(false);
     }
   };
 
@@ -146,7 +177,7 @@ export default function TenantDetail({ id }: { id: string }) {
     return map[estado] || 'bg-gray-100 text-gray-800';
   };
 
-  const Section = ({ sid, title, icon: Icon, children }: { sid: string; title: string; icon: any; children: React.ReactNode }) => (
+  const Section = ({ sid, title, icon: Icon, badge, children }: { sid: string; title: string; icon: any; badge?: string; children: React.ReactNode }) => (
     <div className="bg-white rounded-xl border shadow-sm">
       <button
         onClick={() => setOpenSection(openSection === sid ? '' : sid)}
@@ -154,6 +185,7 @@ export default function TenantDetail({ id }: { id: string }) {
       >
         <span className="flex items-center gap-2 font-semibold text-gray-900">
           <Icon size={18} className="text-indigo-600" /> {title}
+          {badge && <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">{badge}</span>}
         </span>
         {openSection === sid ? <ChevronUp size={18} className="text-gray-400" /> : <ChevronDown size={18} className="text-gray-400" />}
       </button>
@@ -164,9 +196,18 @@ export default function TenantDetail({ id }: { id: string }) {
   if (loading) return <div className="flex items-center justify-center py-20 text-gray-400">Cargando...</div>;
   if (!data) return <div className="text-center py-20 text-red-500">Tenant no encontrado</div>;
 
-  const { empresa, suscripcion, usuarios, roles, modulos } = data;
+  const { empresa, suscripcion, usuarios, roles, modulos, referencia, entidades_legales } = data;
   const planInfo = PLANES.find(p => p.clave === suscripcion?.plan_clave);
-  const tamanoInfo = TAMANOS.find(t => t.clave === suscripcion?.tamano_clave);
+
+  const paises = referencia?.paises || [];
+  const monedas = referencia?.monedas || [];
+  const tamanos = referencia?.tamanos || [];
+  const plantillas = referencia?.plantillas || [];
+
+  const tamanoInfo = tamanos.find(t => t.clave === suscripcion?.tamano_clave);
+  const paisInfo = paises.find(p => p.codigo === empresa.pais_principal);
+  const monedaInfo = monedas.find(m => m.codigo === empresa.moneda_reporte);
+  const sectorInfo = plantillas.find(p => p.clave === empresa.plantilla_sector);
 
   const grupoModulos = modulos.catalogo.reduce<Record<string, typeof modulos.catalogo>>((acc, m) => {
     const g = m.grupo || m.categoria || 'otros';
@@ -174,6 +215,20 @@ export default function TenantDetail({ id }: { id: string }) {
     acc[g].push(m);
     return acc;
   }, {});
+
+  const startEditInfo = () => {
+    setInfoForm({
+      pais_principal: empresa.pais_principal,
+      moneda_reporte: empresa.moneda_reporte,
+      idioma_default: empresa.idioma_default,
+      plantilla_sector: empresa.plantilla_sector || '',
+      ciudad: empresa.ciudad || '',
+      direccion: empresa.direccion || '',
+      email: empresa.email || '',
+      telefono: empresa.telefono || '',
+    });
+    setEditingInfo(true);
+  };
 
   return (
     <div className="space-y-5 max-w-4xl mx-auto">
@@ -187,7 +242,15 @@ export default function TenantDetail({ id }: { id: string }) {
             <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
               <Building2 className="text-indigo-600" size={22} /> {empresa.razon_social}
             </h1>
-            <p className="text-sm text-gray-500 font-mono">{empresa.slug} · {empresa.pais_principal} · {empresa.moneda_reporte}</p>
+            <p className="text-sm text-gray-500">
+              <span className="font-mono">{empresa.slug}</span>
+              {' · '}
+              <span className="inline-flex items-center gap-1">
+                <Globe size={12} /> {paisInfo?.nombre || empresa.pais_principal}
+              </span>
+              {' · '}
+              <span>{monedaInfo ? `${monedaInfo.simbolo} ${monedaInfo.codigo}` : empresa.moneda_reporte}</span>
+            </p>
           </div>
         </div>
         <button
@@ -220,8 +283,11 @@ export default function TenantDetail({ id }: { id: string }) {
           <div className="text-[10px] text-gray-400 mt-1 uppercase">Plan</div>
         </div>
         <div className="bg-white rounded-xl border p-4 text-center">
-          <div className="text-lg font-bold text-gray-900">{tamanoInfo?.nombre || '—'} <span className="text-xs text-indigo-500">{tamanoInfo?.factor}</span></div>
-          <div className="text-[10px] text-gray-400 uppercase">Tamaño</div>
+          <div className="text-lg font-bold text-gray-900">
+            {tamanoInfo?.nombre || '—'}
+            {tamanoInfo && <span className="text-xs text-indigo-500 ml-1">{'\u00D7'}{Number(tamanoInfo.multiplicador).toFixed(2)}</span>}
+          </div>
+          <div className="text-[10px] text-gray-400 uppercase">Tamano</div>
         </div>
         <div className="bg-white rounded-xl border p-4 text-center">
           <div className="flex items-center justify-center gap-1 text-lg font-bold text-blue-600"><Users size={16} /> {usuarios.length}</div>
@@ -236,31 +302,132 @@ export default function TenantDetail({ id }: { id: string }) {
       </div>
 
       {/* Sections */}
-      <Section sid="info" title="Información General" icon={Building2}>
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          {([
-            ['Razón Social', empresa.razon_social],
-            ['Nombre Comercial', empresa.nombre_comercial],
-            ['NIT', empresa.nit],
-            ['País', empresa.pais_principal],
-            ['Ciudad', empresa.ciudad || '—'],
-            ['Moneda', empresa.moneda_reporte],
-            ['Idioma', empresa.idioma_default],
-            ['Sector', empresa.plantilla_sector || '—'],
-            ['Email', empresa.email || '—'],
-            ['Teléfono', empresa.telefono || '—'],
-            ['Creado', new Date(empresa.created_at).toLocaleDateString('es')],
-            ['Onboarding', empresa.estado_onboarding],
-          ] as [string, string][]).map(([label, val]) => (
-            <div key={label}>
-              <span className="text-gray-500 text-xs block">{label}</span>
-              <span className="font-medium">{val}</span>
+      <Section sid="info" title="Informacion General" icon={Building2}>
+        {!editingInfo ? (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              {([
+                ['Razon Social', empresa.razon_social],
+                ['Nombre Comercial', empresa.nombre_comercial],
+                ['NIT', empresa.nit],
+                ['Pais', paisInfo ? `${paisInfo.nombre} (${paisInfo.codigo})` : empresa.pais_principal],
+                ['Ciudad', empresa.ciudad || '\u2014'],
+                ['Moneda', monedaInfo ? `${monedaInfo.nombre} (${monedaInfo.simbolo})` : empresa.moneda_reporte],
+                ['Idioma', empresa.idioma_default],
+                ['Sector', sectorInfo?.nombre || empresa.plantilla_sector || '\u2014'],
+                ['Email', empresa.email || '\u2014'],
+                ['Telefono', empresa.telefono || '\u2014'],
+                ['Creado', new Date(empresa.created_at).toLocaleDateString('es')],
+                ['Onboarding', empresa.estado_onboarding],
+              ] as [string, string][]).map(([label, val]) => (
+                <div key={label}>
+                  <span className="text-gray-500 text-xs block">{label}</span>
+                  <span className="font-medium">{val}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+            <button onClick={startEditInfo} className="text-xs text-indigo-600 hover:text-indigo-800 font-medium">
+              Editar informacion
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <label className="text-gray-500 text-xs block mb-1">Pais</label>
+                <select
+                  value={infoForm.pais_principal}
+                  onChange={e => setInfoForm({ ...infoForm, pais_principal: e.target.value })}
+                  className="w-full border rounded-lg px-3 py-1.5 text-sm"
+                >
+                  {paises.map(p => <option key={p.codigo} value={p.codigo}>{p.nombre} ({p.codigo})</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="text-gray-500 text-xs block mb-1">Moneda</label>
+                <select
+                  value={infoForm.moneda_reporte}
+                  onChange={e => setInfoForm({ ...infoForm, moneda_reporte: e.target.value })}
+                  className="w-full border rounded-lg px-3 py-1.5 text-sm"
+                >
+                  {monedas.map(m => <option key={m.codigo} value={m.codigo}>{m.nombre} ({m.simbolo})</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="text-gray-500 text-xs block mb-1">Idioma</label>
+                <select
+                  value={infoForm.idioma_default}
+                  onChange={e => setInfoForm({ ...infoForm, idioma_default: e.target.value })}
+                  className="w-full border rounded-lg px-3 py-1.5 text-sm"
+                >
+                  <option value="es-CO">Espanol (Colombia)</option>
+                  <option value="es-MX">Espanol (Mexico)</option>
+                  <option value="en">English</option>
+                  <option value="pt-BR">Portugues (Brasil)</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-gray-500 text-xs block mb-1">Sector</label>
+                <select
+                  value={infoForm.plantilla_sector}
+                  onChange={e => setInfoForm({ ...infoForm, plantilla_sector: e.target.value })}
+                  className="w-full border rounded-lg px-3 py-1.5 text-sm"
+                >
+                  <option value="">Sin sector</option>
+                  {plantillas.map(p => <option key={p.clave} value={p.clave}>{p.nombre}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="text-gray-500 text-xs block mb-1">Ciudad</label>
+                <input
+                  value={infoForm.ciudad}
+                  onChange={e => setInfoForm({ ...infoForm, ciudad: e.target.value })}
+                  className="w-full border rounded-lg px-3 py-1.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="text-gray-500 text-xs block mb-1">Direccion</label>
+                <input
+                  value={infoForm.direccion}
+                  onChange={e => setInfoForm({ ...infoForm, direccion: e.target.value })}
+                  className="w-full border rounded-lg px-3 py-1.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="text-gray-500 text-xs block mb-1">Email</label>
+                <input
+                  type="email"
+                  value={infoForm.email}
+                  onChange={e => setInfoForm({ ...infoForm, email: e.target.value })}
+                  className="w-full border rounded-lg px-3 py-1.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="text-gray-500 text-xs block mb-1">Telefono</label>
+                <input
+                  value={infoForm.telefono}
+                  onChange={e => setInfoForm({ ...infoForm, telefono: e.target.value })}
+                  className="w-full border rounded-lg px-3 py-1.5 text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={guardarInfo}
+                disabled={savingInfo}
+                className="flex items-center gap-1.5 bg-indigo-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition"
+              >
+                <Save size={14} /> {savingInfo ? 'Guardando...' : 'Guardar'}
+              </button>
+              <button onClick={() => setEditingInfo(false)} className="text-gray-500 hover:text-gray-700 text-sm px-3 py-1.5">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
       </Section>
 
-      <Section sid="suscripcion" title="Suscripción y Plan" icon={CreditCard}>
+      <Section sid="suscripcion" title="Suscripcion y Plan" icon={CreditCard}>
         {suscripcion ? (
           <div className="space-y-5">
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
@@ -278,19 +445,19 @@ export default function TenantDetail({ id }: { id: string }) {
               </div>
               <div>
                 <span className="text-gray-500 text-xs block">Vence</span>
-                <span className="font-medium">{suscripcion.fecha_fin ? new Date(suscripcion.fecha_fin).toLocaleDateString('es') : '—'}</span>
+                <span className="font-medium">{suscripcion.fecha_fin ? new Date(suscripcion.fecha_fin).toLocaleDateString('es') : '\u2014'}</span>
               </div>
               <div>
                 <span className="text-gray-500 text-xs block">Monto Mensual</span>
                 <span className="font-medium">${Number(suscripcion.monto_mensual).toLocaleString('es')} {empresa.moneda_reporte}</span>
               </div>
               <div>
-                <span className="text-gray-500 text-xs block">Tamaño</span>
-                <span className="font-medium capitalize">{suscripcion.tamano_clave}</span>
+                <span className="text-gray-500 text-xs block">Tamano</span>
+                <span className="font-medium capitalize">{tamanoInfo?.nombre || suscripcion.tamano_clave || '\u2014'}</span>
               </div>
               <div>
                 <span className="text-gray-500 text-xs block">Perpetua</span>
-                <span className="font-medium">{suscripcion.licencia_perpetua ? 'Sí' : 'No'}</span>
+                <span className="font-medium">{suscripcion.licencia_perpetua ? 'Si' : 'No'}</span>
               </div>
             </div>
 
@@ -315,9 +482,32 @@ export default function TenantDetail({ id }: { id: string }) {
               </div>
             </div>
 
-            {/* Estado suscripción */}
+            {/* Cambiar tamano */}
+            {tamanos.length > 0 && (
+              <div>
+                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide block mb-2">Tamano de Empresa</span>
+                <div className="flex flex-wrap gap-2">
+                  {tamanos.map(t => (
+                    <button
+                      key={t.clave}
+                      onClick={() => cambiarTamano(t.clave)}
+                      disabled={t.clave === suscripcion.tamano_clave}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                        t.clave === suscripcion.tamano_clave
+                          ? 'bg-indigo-100 text-indigo-800 border-indigo-300 border-2 cursor-default'
+                          : 'border-gray-200 hover:border-indigo-300 hover:bg-indigo-50'
+                      }`}
+                    >
+                      {t.nombre} <span className="text-gray-400">{'\u00D7'}{Number(t.multiplicador).toFixed(2)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Estado suscripcion */}
             <div>
-              <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide block mb-2">Estado de Suscripción</span>
+              <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide block mb-2">Estado de Suscripcion</span>
               <div className="flex flex-wrap gap-2">
                 {ESTADOS_SUB.map(e => (
                   <button
@@ -351,11 +541,11 @@ export default function TenantDetail({ id }: { id: string }) {
             </div>
           </div>
         ) : (
-          <p className="text-sm text-gray-400">Sin suscripción activa</p>
+          <p className="text-sm text-gray-400">Sin suscripcion activa</p>
         )}
       </Section>
 
-      <Section sid="modulos" title="Módulos Habilitados" icon={Package}>
+      <Section sid="modulos" title="Modulos Habilitados" icon={Package}>
         <div className="space-y-4">
           {Object.entries(grupoModulos).map(([grupo, mods]) => (
             <div key={grupo}>
@@ -401,6 +591,41 @@ export default function TenantDetail({ id }: { id: string }) {
         </div>
       </Section>
 
+      <Section sid="entidades" title="Entidades Legales" icon={Landmark} badge={String(entidades_legales?.length || 0)}>
+        {entidades_legales && entidades_legales.length > 0 ? (
+          <div className="space-y-3">
+            {entidades_legales.map(el => {
+              const elPais = paises.find(p => p.codigo === el.pais_codigo);
+              return (
+                <div key={el.id} className="flex items-center justify-between rounded-lg border p-3">
+                  <div className="flex items-center gap-3">
+                    <Landmark size={16} className={el.es_principal ? 'text-indigo-600' : 'text-gray-400'} />
+                    <div>
+                      <div className="font-medium text-sm flex items-center gap-2">
+                        {el.razon_social}
+                        {el.es_principal && <span className="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">Principal</span>}
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {el.nit} {'\u00B7'} {elPais?.nombre || el.pais_codigo} {'\u00B7'} {el.regimen_fiscal || 'Sin regimen'}
+                      </div>
+                    </div>
+                  </div>
+                  <span className={`text-xs font-medium ${el.activa ? 'text-green-600' : 'text-red-500'}`}>
+                    {el.activa ? 'Activa' : 'Inactiva'}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="text-center py-6 text-gray-400">
+            <Landmark size={24} className="mx-auto mb-2 opacity-50" />
+            <p className="text-sm">Sin entidades legales registradas</p>
+            <p className="text-xs mt-1">Las entidades legales se crean cuando el tenant opera en multiples paises</p>
+          </div>
+        )}
+      </Section>
+
       <Section sid="usuarios" title={`Usuarios (${usuarios.length})`} icon={Users}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -422,7 +647,7 @@ export default function TenantDetail({ id }: { id: string }) {
                       className="inline-block rounded-full px-2 py-0.5 text-xs font-medium text-white"
                       style={{ backgroundColor: u.rol?.color || '#94a3b8' }}
                     >
-                      {u.rol?.nombre || '—'}
+                      {u.rol?.nombre || '\u2014'}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-center">
@@ -452,7 +677,7 @@ export default function TenantDetail({ id }: { id: string }) {
                   {r.permisos.slice(0, 8).map((p: string) => (
                     <span key={p} className="text-[10px] bg-gray-50 text-gray-500 px-1.5 py-0.5 rounded border">{p}</span>
                   ))}
-                  {r.permisos.length > 8 && <span className="text-[10px] text-gray-400">+{r.permisos.length - 8} más</span>}
+                  {r.permisos.length > 8 && <span className="text-[10px] text-gray-400">+{r.permisos.length - 8} mas</span>}
                 </div>
               </div>
             </div>
@@ -460,7 +685,7 @@ export default function TenantDetail({ id }: { id: string }) {
         </div>
       </Section>
 
-      <Section sid="config" title="Configuración" icon={Settings}>
+      <Section sid="config" title="Configuracion" icon={Settings}>
         {data.configs.length === 0 ? (
           <p className="text-sm text-gray-400">Sin configuraciones personalizadas</p>
         ) : (
