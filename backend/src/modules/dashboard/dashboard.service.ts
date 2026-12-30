@@ -583,4 +583,155 @@ export class DashboardService {
       },
     };
   }
+
+  async getProductividadTecnicos(empresaId: string) {
+    const [horasPorTecnico, osPorTecnico, osPorMes] = await Promise.all([
+      this.ds.query(`
+        SELECT hs.tecnico_nombre,
+          hs.tecnico_id,
+          SUM(hs.horas) as total_horas,
+          SUM(CASE WHEN hs.tipo_hora = 'normal' THEN hs.horas ELSE 0 END) as horas_normales,
+          SUM(CASE WHEN hs.tipo_hora != 'normal' OR hs.tipo_hora IS NULL THEN hs.horas ELSE 0 END) as horas_extra,
+          SUM(hs.horas * hs.valor_hora) as ingreso_generado,
+          COUNT(DISTINCT hs.orden_servicio_id) as os_atendidas,
+          COUNT(DISTINCT hs.fecha) as dias_trabajados
+        FROM horas_servicio hs
+        WHERE hs.empresa_id = $1
+        GROUP BY hs.tecnico_nombre, hs.tecnico_id
+        ORDER BY total_horas DESC
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT os.responsable as tecnico,
+          COUNT(*) as total_os,
+          SUM(CASE WHEN os.estado IN ('completada', 'facturada') THEN 1 ELSE 0 END) as os_completadas,
+          AVG(os.horas_reales) as promedio_horas_os
+        FROM ordenes_servicio os
+        WHERE os.empresa_id = $1 AND os.responsable IS NOT NULL
+        GROUP BY os.responsable
+        ORDER BY total_os DESC
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT DATE_TRUNC('month', hs.fecha::date) as mes,
+          SUM(hs.horas) as horas,
+          COUNT(DISTINCT hs.tecnico_nombre) as tecnicos_activos
+        FROM horas_servicio hs
+        WHERE hs.empresa_id = $1 AND hs.fecha >= CURRENT_DATE - INTERVAL '6 months'
+        GROUP BY DATE_TRUNC('month', hs.fecha::date)
+        ORDER BY mes
+      `, [empresaId]),
+    ]);
+
+    const osMap = new Map(osPorTecnico.map((r: any) => [r.tecnico, r]));
+
+    const tecnicos = horasPorTecnico.map((t: any) => {
+      const os: any = osMap.get(t.tecnico_nombre) || { total_os: 0, os_completadas: 0, promedio_horas_os: 0 };
+      return {
+        nombre: t.tecnico_nombre,
+        tecnico_id: t.tecnico_id,
+        total_horas: Number(t.total_horas),
+        horas_normales: Number(t.horas_normales),
+        horas_extra: Number(t.horas_extra),
+        ingreso_generado: Math.round(Number(t.ingreso_generado)),
+        os_atendidas: Number(t.os_atendidas),
+        dias_trabajados: Number(t.dias_trabajados),
+        total_os: Number(os.total_os),
+        os_completadas: Number(os.os_completadas),
+        promedio_horas_os: Math.round(Number(os.promedio_horas_os) * 10) / 10,
+        productividad: Number(t.dias_trabajados) > 0
+          ? Math.round((Number(t.total_horas) / Number(t.dias_trabajados)) * 10) / 10
+          : 0,
+      };
+    });
+
+    const tendencia = osPorMes.map((m: any) => ({
+      mes: new Date(m.mes).toLocaleDateString('es-CO', { month: 'short', year: '2-digit' }),
+      horas: Number(m.horas),
+      tecnicos: Number(m.tecnicos_activos),
+    }));
+
+    return {
+      tecnicos,
+      tendencia,
+      resumen: {
+        total_tecnicos: tecnicos.length,
+        total_horas: tecnicos.reduce((s: number, t: any) => s + t.total_horas, 0),
+        total_ingreso: tecnicos.reduce((s: number, t: any) => s + t.ingreso_generado, 0),
+        total_os: tecnicos.reduce((s: number, t: any) => s + t.os_atendidas, 0),
+        promedio_horas_dia: tecnicos.length > 0
+          ? Math.round((tecnicos.reduce((s: number, t: any) => s + t.productividad, 0) / tecnicos.length) * 10) / 10
+          : 0,
+      },
+    };
+  }
+
+  async getHistorialRepuestos(empresaId: string) {
+    const [porEquipo, porRepuesto, timeline] = await Promise.all([
+      this.ds.query(`
+        SELECT a.id as activo_id, a.nombre as activo_nombre, a.codigo as activo_codigo,
+          COUNT(rs.id) as total_items,
+          SUM(rs.cantidad * rs.costo_unitario) as costo_total,
+          SUM(rs.cantidad) as cantidad_total
+        FROM repuestos_servicio rs
+        INNER JOIN ordenes_servicio os ON os.id = rs.orden_servicio_id
+        INNER JOIN activos_cmms a ON a.id = os.activo_id
+        WHERE rs.empresa_id = $1 AND os.activo_id IS NOT NULL
+        GROUP BY a.id, a.nombre, a.codigo
+        ORDER BY costo_total DESC
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT rs.descripcion,
+          COALESCE(rs.producto_id, 'N/A') as producto_id,
+          SUM(rs.cantidad) as cantidad_total,
+          AVG(rs.costo_unitario) as costo_promedio,
+          SUM(rs.cantidad * rs.costo_unitario) as costo_total,
+          COUNT(DISTINCT rs.orden_servicio_id) as os_usada
+        FROM repuestos_servicio rs
+        WHERE rs.empresa_id = $1
+        GROUP BY rs.descripcion, rs.producto_id
+        ORDER BY costo_total DESC
+        LIMIT 20
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT DATE_TRUNC('month', os.created_at) as mes,
+          SUM(rs.cantidad * rs.costo_unitario) as costo,
+          SUM(rs.cantidad) as cantidad
+        FROM repuestos_servicio rs
+        INNER JOIN ordenes_servicio os ON os.id = rs.orden_servicio_id
+        WHERE rs.empresa_id = $1 AND os.created_at >= CURRENT_DATE - INTERVAL '12 months'
+        GROUP BY DATE_TRUNC('month', os.created_at)
+        ORDER BY mes
+      `, [empresaId]),
+    ]);
+
+    return {
+      por_equipo: porEquipo.map((e: any) => ({
+        ...e,
+        total_items: Number(e.total_items),
+        costo_total: Math.round(Number(e.costo_total)),
+        cantidad_total: Number(e.cantidad_total),
+      })),
+      top_repuestos: porRepuesto.map((r: any) => ({
+        descripcion: r.descripcion,
+        cantidad_total: Number(r.cantidad_total),
+        costo_promedio: Math.round(Number(r.costo_promedio)),
+        costo_total: Math.round(Number(r.costo_total)),
+        os_usada: Number(r.os_usada),
+      })),
+      tendencia: timeline.map((t: any) => ({
+        mes: new Date(t.mes).toLocaleDateString('es-CO', { month: 'short', year: '2-digit' }),
+        costo: Math.round(Number(t.costo)),
+        cantidad: Number(t.cantidad),
+      })),
+      resumen: {
+        total_equipos: porEquipo.length,
+        costo_total: porEquipo.reduce((s: number, e: any) => s + Math.round(Number(e.costo_total)), 0),
+        total_items: porEquipo.reduce((s: number, e: any) => s + Number(e.total_items), 0),
+        repuestos_distintos: porRepuesto.length,
+      },
+    };
+  }
 }

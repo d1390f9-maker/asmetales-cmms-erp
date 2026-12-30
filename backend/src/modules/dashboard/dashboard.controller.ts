@@ -38,6 +38,12 @@ export class DashboardController {
   @Get('cumplimiento-pm') @ApiOperation({ summary: 'Cumplimiento de planes de mantenimiento preventivo' })
   getCumplimientoPM(@CurrentUser('empresa_id') eid: string) { return this.service.getCumplimientoPM(eid); }
 
+  @Get('productividad-tecnicos') @ApiOperation({ summary: 'Productividad de técnicos (horas, OS, ingresos)' })
+  getProductividadTecnicos(@CurrentUser('empresa_id') eid: string) { return this.service.getProductividadTecnicos(eid); }
+
+  @Get('historial-repuestos') @ApiOperation({ summary: 'Historial de consumo de repuestos por equipo/cliente' })
+  getHistorialRepuestos(@CurrentUser('empresa_id') eid: string) { return this.service.getHistorialRepuestos(eid); }
+
   @Get('buscar') @ApiOperation({ summary: 'Búsqueda global en todos los módulos' })
   @ApiQuery({ name: 'q', required: true })
   buscarGlobal(@CurrentUser('empresa_id') eid: string, @Query('q') q: string) {

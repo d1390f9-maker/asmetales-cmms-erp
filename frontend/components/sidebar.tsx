@@ -80,6 +80,8 @@ const erpNav: NavItem[] = [
   { href: '/flujo-caja', label: 'Flujo de Caja', icon: Banknote, modulo: 'tesoreria' },
   { href: '/costo-equipos', label: 'Costo por Equipo', icon: Gauge, modulo: 'activos' },
   { href: '/cumplimiento-pm', label: 'Cumplimiento PM', icon: CalendarRange, modulo: 'planes-mantenimiento' },
+  { href: '/productividad-tecnicos', label: 'Productividad Técnicos', icon: Activity, modulo: 'ordenes-servicio' },
+  { href: '/historial-repuestos', label: 'Historial Repuestos', icon: FileBox, modulo: 'inventario' },
 ];
 
 const CLIENTE_CMMS_ALLOWED = new Set([
