@@ -78,7 +78,17 @@ export default function FacturacionPage() {
   const today = () => new Date().toISOString().slice(0, 10);
   const PAGE_SIZE = 25;
   const [currentPage, setCurrentPage] = useState(1);
-  const displayedFacturas = useMemo(() => tabTipo ? facturas.filter(f => f.tipo_documento === tabTipo) : facturas, [facturas, tabTipo]);
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [filterEstado, setFilterEstado] = useState('');
+  const displayedFacturas = useMemo(() => {
+    let list = facturas;
+    if (tabTipo) list = list.filter(f => f.tipo_documento === tabTipo);
+    if (filterEstado) list = list.filter(f => f.estado === filterEstado);
+    if (dateFrom) list = list.filter(f => f.fecha >= dateFrom);
+    if (dateTo) list = list.filter(f => f.fecha <= dateTo);
+    return list;
+  }, [facturas, tabTipo, filterEstado, dateFrom, dateTo]);
   const paged = useMemo(() => displayedFacturas.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [displayedFacturas, currentPage]);
   useEffect(() => { setCurrentPage(1); }, [displayedFacturas.length]);
 
@@ -307,6 +317,23 @@ export default function FacturacionPage() {
                 </button>
               ))}
             </div>
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="rounded border px-2 py-1 text-xs" />
+            <span className="text-xs text-slate-400">a</span>
+            <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="rounded border px-2 py-1 text-xs" />
+            <select value={filterEstado} onChange={e => setFilterEstado(e.target.value)} className="rounded border px-2 py-1 text-xs">
+              <option value="">Todos los estados</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="pagada">Pagada</option>
+              <option value="vencida">Vencida</option>
+              <option value="parcial">Parcial</option>
+              <option value="anulada">Anulada</option>
+            </select>
+            {(dateFrom || dateTo || filterEstado) && (
+              <button onClick={() => { setDateFrom(''); setDateTo(''); setFilterEstado(''); }} className="text-xs text-blue-600 hover:underline">Limpiar filtros</button>
+            )}
+            <span className="ml-auto text-xs text-slate-400">{displayedFacturas.length} factura{displayedFacturas.length !== 1 ? 's' : ''}</span>
           </div>
         </div>
         {loading ? (

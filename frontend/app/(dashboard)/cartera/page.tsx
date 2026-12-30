@@ -44,8 +44,19 @@ export default function CarteraPage() {
   const today = () => new Date().toISOString().slice(0, 10);
   const PAGE_SIZE = 25;
   const [currentPage, setCurrentPage] = useState(1);
-  const paged = useMemo(() => cartera.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [cartera, currentPage]);
-  useEffect(() => { setCurrentPage(1); }, [cartera.length]);
+  const [filterRango, setFilterRango] = useState('');
+  const [filterSearch, setFilterSearch] = useState('');
+  const filtered = useMemo(() => {
+    let list = cartera;
+    if (filterRango) list = list.filter(c => c.rango_vencimiento === filterRango);
+    if (filterSearch) {
+      const q = filterSearch.toLowerCase();
+      list = list.filter(c => c.cliente?.toLowerCase().includes(q) || c.consecutivo?.toLowerCase().includes(q));
+    }
+    return list;
+  }, [cartera, filterRango, filterSearch]);
+  const paged = useMemo(() => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [filtered, currentPage]);
+  useEffect(() => { setCurrentPage(1); }, [filtered.length]);
 
   useEffect(() => { setForm(f => ({ ...f, fecha: today() })); }, []);
 
@@ -171,7 +182,20 @@ export default function CarteraPage() {
 
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="border-b px-6 py-4">
-          <h2 className="font-semibold text-slate-900">Edad de Cartera</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="font-semibold text-slate-900">Edad de Cartera</h2>
+            <input placeholder="Buscar cliente o factura..." value={filterSearch} onChange={e => setFilterSearch(e.target.value)} className="rounded border px-2 py-1 text-xs" />
+            <select value={filterRango} onChange={e => setFilterRango(e.target.value)} className="rounded border px-2 py-1 text-xs">
+              <option value="">Todos los rangos</option>
+              <option value="vigente">Vigente</option>
+              <option value="1-30">1-30 días</option>
+              <option value="31-60">31-60 días</option>
+              <option value="61-90">61-90 días</option>
+              <option value="90+">90+ días</option>
+            </select>
+            {(filterRango || filterSearch) && <button onClick={() => { setFilterRango(''); setFilterSearch(''); }} className="text-xs text-blue-600 hover:underline">Limpiar</button>}
+            <span className="ml-auto text-xs text-slate-400">{filtered.length} registro{filtered.length !== 1 ? 's' : ''}</span>
+          </div>
         </div>
         {loading ? (
           <div className="p-8 text-center text-slate-500">Cargando cartera...</div>
