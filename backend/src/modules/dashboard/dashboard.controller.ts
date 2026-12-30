@@ -74,6 +74,20 @@ export class DashboardController {
     res.send(buffer);
   }
 
+  @Get('viaticos/excel') @ApiOperation({ summary: 'Exportar viáticos a Excel' })
+  async exportViaticosExcel(@CurrentUser('empresa_id') eid: string, @Res() res: Response) {
+    const buffer = await this.service.exportViaticosExcel(eid);
+    res.set({ 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename=viaticos-hospedaje.xlsx' });
+    res.send(buffer);
+  }
+
+  @Get('historial-repuestos/excel') @ApiOperation({ summary: 'Exportar historial repuestos a Excel' })
+  async exportHistorialRepuestosExcel(@CurrentUser('empresa_id') eid: string, @Res() res: Response) {
+    const buffer = await this.service.exportHistorialRepuestosExcel(eid);
+    res.set({ 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename=historial-repuestos.xlsx' });
+    res.send(buffer);
+  }
+
   @Get('buscar') @ApiOperation({ summary: 'Búsqueda global en todos los módulos' })
   @ApiQuery({ name: 'q', required: true })
   buscarGlobal(@CurrentUser('empresa_id') eid: string, @Query('q') q: string) {

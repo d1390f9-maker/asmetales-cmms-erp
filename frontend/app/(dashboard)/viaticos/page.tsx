@@ -28,6 +28,10 @@ export default function ViaticosPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Viáticos y Hospedaje</h1>
           <p className="text-sm text-slate-500">Control de gastos de desplazamiento y hospedaje por OS</p>
         </div>
+        <button onClick={() => { const token = localStorage.getItem('token'); window.open(`${api.defaults.baseURL}/dashboard/viaticos/excel?token=${token}`, '_blank'); }}
+          className="flex items-center gap-2 rounded-lg border border-green-300 bg-green-50 px-4 py-2 text-sm font-medium text-green-700 hover:bg-green-100 self-start">
+          <Download size={16} /> Exportar Excel
+        </button>
       </div>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

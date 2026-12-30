@@ -1059,4 +1059,66 @@ export class DashboardService {
       },
     };
   }
+
+  async exportViaticosExcel(empresaId: string): Promise<Buffer> {
+    const data = await this.getViaticos(empresaId);
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Viáticos por Cliente');
+    ws.columns = [
+      { header: 'Cliente', key: 'cliente', width: 30 },
+      { header: 'OS', key: 'total_os', width: 8 },
+      { header: 'Días', key: 'dias', width: 8 },
+      { header: 'Hospedaje', key: 'hospedaje', width: 18 },
+      { header: 'Transporte', key: 'transporte', width: 18 },
+      { header: 'Viáticos', key: 'viaticos', width: 18 },
+      { header: 'Total', key: 'total', width: 18 },
+    ];
+    ws.getRow(1).font = { bold: true };
+    for (const c of data.por_cliente) {
+      ws.addRow({ cliente: c.cliente_nombre, total_os: c.total_os, dias: c.dias_total, hospedaje: c.hospedaje, transporte: c.transporte, viaticos: c.viaticos, total: c.hospedaje + c.transporte + c.viaticos });
+    }
+    const ws2 = wb.addWorksheet('Detalle OS');
+    ws2.columns = [
+      { header: 'OS', key: 'os', width: 14 },
+      { header: 'Cliente', key: 'cliente', width: 25 },
+      { header: 'Hotel', key: 'hotel', width: 20 },
+      { header: 'Días', key: 'dias', width: 8 },
+      { header: 'Hospedaje', key: 'hospedaje', width: 18 },
+      { header: 'Transporte', key: 'transporte', width: 18 },
+      { header: 'Estado', key: 'estado', width: 14 },
+    ];
+    ws2.getRow(1).font = { bold: true };
+    for (const d of data.detalle) {
+      ws2.addRow({ os: d.consecutivo, cliente: d.cliente_nombre, hotel: d.hotel_nombre || '', dias: d.dias_hospedaje, hospedaje: d.costo_hospedaje, transporte: d.costo_transporte, estado: d.estado });
+    }
+    return Buffer.from(await wb.xlsx.writeBuffer());
+  }
+
+  async exportHistorialRepuestosExcel(empresaId: string): Promise<Buffer> {
+    const data = await this.getHistorialRepuestos(empresaId);
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Repuestos por Equipo');
+    ws.columns = [
+      { header: 'Equipo', key: 'equipo', width: 30 },
+      { header: 'Cliente', key: 'cliente', width: 25 },
+      { header: 'Costo Total', key: 'costo', width: 18 },
+      { header: 'Items', key: 'items', width: 10 },
+    ];
+    ws.getRow(1).font = { bold: true };
+    for (const e of data.por_equipo) {
+      ws.addRow({ equipo: e.activo_nombre, cliente: e.cliente_nombre, costo: e.costo_total, items: e.total_items });
+    }
+    const ws2 = wb.addWorksheet('Top Repuestos');
+    ws2.columns = [
+      { header: 'Repuesto', key: 'repuesto', width: 30 },
+      { header: 'Veces Usado', key: 'usos', width: 14 },
+      { header: 'Cantidad', key: 'cantidad', width: 12 },
+      { header: 'Costo Total', key: 'costo', width: 18 },
+    ];
+    ws2.getRow(1).font = { bold: true };
+    for (const r of data.top_repuestos) {
+      ws2.addRow({ repuesto: r.descripcion, usos: r.veces_usado, cantidad: r.cantidad_total, costo: r.costo_total });
+    }
+    return Buffer.from(await wb.xlsx.writeBuffer());
+  }
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Package, DollarSign, Wrench, Hash } from 'lucide-react';
+import { Package, DollarSign, Wrench, Hash, Download } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import api from '@/lib/api';
 
@@ -24,9 +24,15 @@ export default function HistorialRepuestosPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Historial de Repuestos</h1>
-        <p className="text-sm text-slate-500">Consumo de repuestos por equipo y tendencia de costos</p>
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Historial de Repuestos</h1>
+          <p className="text-sm text-slate-500">Consumo de repuestos por equipo y tendencia de costos</p>
+        </div>
+        <button onClick={() => { const token = localStorage.getItem('token'); window.open(`${api.defaults.baseURL}/dashboard/historial-repuestos/excel?token=${token}`, '_blank'); }}
+          className="flex items-center gap-2 rounded-lg border border-green-300 bg-green-50 px-4 py-2 text-sm font-medium text-green-700 hover:bg-green-100 self-start">
+          <Download size={16} /> Exportar Excel
+        </button>
       </div>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
