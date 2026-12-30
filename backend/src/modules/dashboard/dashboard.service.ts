@@ -226,6 +226,126 @@ export class DashboardService {
     return Buffer.from(await wb.xlsx.writeBuffer());
   }
 
+  async getIndicadoresSalud(empresaId: string) {
+    const [dso, rotacion, utilizacion, cobranza, compras] = await Promise.all([
+      this.ds.query(`
+        SELECT
+          COALESCE(AVG(
+            CASE WHEN f.estado = 'pagada' THEN
+              EXTRACT(DAY FROM (COALESCE(f.updated_at, f.fecha_vencimiento) - f.fecha))
+            ELSE
+              EXTRACT(DAY FROM (CURRENT_DATE - f.fecha))
+            END
+          ), 0) as dso,
+          COUNT(*) FILTER (WHERE f.saldo > 0 AND f.fecha_vencimiento < CURRENT_DATE) as facturas_vencidas,
+          COUNT(*) FILTER (WHERE f.saldo > 0) as facturas_pendientes
+        FROM facturas f
+        WHERE f.empresa_id = $1 AND f.tipo_documento = 'venta' AND f.estado != 'anulada'
+          AND f.fecha >= CURRENT_DATE - INTERVAL '90 days'
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT
+          COALESCE(SUM(CASE WHEN m.tipo = 'salida' THEN m.cantidad * m.costo_unitario ELSE 0 END), 0) as costo_ventas_90d,
+          COALESCE((SELECT SUM(p.cantidad * p.costo_promedio) FROM productos p WHERE p.empresa_id = $1), 0) as inventario_actual
+        FROM movimientos_inventario m
+        WHERE m.empresa_id = $1 AND m.created_at >= CURRENT_DATE - INTERVAL '90 days'
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT
+          COALESCE(SUM(os.horas_reales), 0) as horas_trabajadas,
+          COUNT(DISTINCT os.responsable) FILTER (WHERE os.estado IN ('en_ejecucion', 'completada', 'facturada')) as tecnicos_activos,
+          COUNT(*) FILTER (WHERE os.estado = 'completada' OR os.estado = 'facturada') as os_completadas,
+          COUNT(*) as total_os
+        FROM ordenes_servicio os
+        WHERE os.empresa_id = $1 AND os.created_at >= CURRENT_DATE - INTERVAL '30 days'
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT
+          COALESCE(SUM(CASE WHEN f.fecha >= CURRENT_DATE - INTERVAL '30 days' THEN f.total - f.saldo ELSE 0 END), 0) as recaudo_30d,
+          COALESCE(SUM(CASE WHEN f.fecha >= CURRENT_DATE - INTERVAL '30 days' THEN f.total ELSE 0 END), 0) as facturado_30d
+        FROM facturas f
+        WHERE f.empresa_id = $1 AND f.tipo_documento = 'venta' AND f.estado != 'anulada'
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT
+          COUNT(*) as ordenes_periodo,
+          COALESCE(SUM(oc.total), 0) as total_compras_30d
+        FROM ordenes_compra oc
+        WHERE oc.empresa_id = $1 AND oc.created_at >= CURRENT_DATE - INTERVAL '30 days'
+      `, [empresaId]),
+    ]);
+
+    const d = dso[0];
+    const r = rotacion[0];
+    const u = utilizacion[0];
+    const c = cobranza[0];
+    const p = compras[0];
+
+    const inventarioActual = Number(r.inventario_actual);
+    const costoVentas90d = Number(r.costo_ventas_90d);
+    const rotacionInv = inventarioActual > 0 ? Math.round((costoVentas90d / inventarioActual) * 4 * 10) / 10 : 0;
+
+    const facturado30d = Number(c.facturado_30d);
+    const recaudo30d = Number(c.recaudo_30d);
+    const efectividadCobranza = facturado30d > 0 ? Math.round((recaudo30d / facturado30d) * 100) : 0;
+
+    const totalOs = Number(u.total_os);
+    const osCompletadas = Number(u.os_completadas);
+    const tasaCumplimiento = totalOs > 0 ? Math.round((osCompletadas / totalOs) * 100) : 0;
+
+    return {
+      dso: Math.round(Number(d.dso)),
+      facturas_vencidas: Number(d.facturas_vencidas),
+      facturas_pendientes: Number(d.facturas_pendientes),
+      rotacion_inventario: rotacionInv,
+      inventario_valorizado: inventarioActual,
+      tecnicos_activos: Number(u.tecnicos_activos),
+      horas_trabajadas_30d: Number(u.horas_trabajadas),
+      tasa_cumplimiento_os: tasaCumplimiento,
+      efectividad_cobranza: efectividadCobranza,
+      recaudo_30d: recaudo30d,
+      facturado_30d: facturado30d,
+      total_compras_30d: Number(p.total_compras_30d),
+      ordenes_compra_30d: Number(p.ordenes_periodo),
+    };
+  }
+
+  async getActividadReciente(empresaId: string) {
+    const [facturas, ots, os, compras, movimientos] = await Promise.all([
+      this.ds.query(`
+        SELECT id, consecutivo as titulo, 'factura' as tipo, estado, total as valor, created_at
+        FROM facturas WHERE empresa_id = $1 ORDER BY created_at DESC LIMIT 5
+      `, [empresaId]),
+      this.ds.query(`
+        SELECT id, numero_ot as titulo, 'orden_trabajo' as tipo, estado, NULL as valor, created_at
+        FROM ordenes_trabajo WHERE empresa_id = $1 ORDER BY created_at DESC LIMIT 5
+      `, [empresaId]),
+      this.ds.query(`
+        SELECT id, consecutivo as titulo, 'orden_servicio' as tipo, estado, costo_total as valor, created_at
+        FROM ordenes_servicio WHERE empresa_id = $1 ORDER BY created_at DESC LIMIT 5
+      `, [empresaId]),
+      this.ds.query(`
+        SELECT id, numero_orden as titulo, 'compra' as tipo, estado, total as valor, created_at
+        FROM ordenes_compra WHERE empresa_id = $1 ORDER BY created_at DESC LIMIT 5
+      `, [empresaId]),
+      this.ds.query(`
+        SELECT m.id, p.nombre as titulo, 'inventario' as tipo, m.tipo as estado, (m.cantidad * m.costo_unitario) as valor, m.created_at
+        FROM movimientos_inventario m LEFT JOIN productos p ON p.id = m.producto_id
+        WHERE m.empresa_id = $1 ORDER BY m.created_at DESC LIMIT 5
+      `, [empresaId]),
+    ]);
+
+    const all = [...facturas, ...ots, ...os, ...compras, ...movimientos]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, 20);
+
+    return all;
+  }
+
   async buscarGlobal(empresaId: string, q: string) {
     if (!q || q.length < 2) return [];
     const term = `%${q}%`;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Cog, Wrench, CalendarClock, Users, DollarSign, FileText, AlertTriangle, Landmark, Package, Clock, TrendingUp, Activity, ClipboardList } from 'lucide-react';
+import { Cog, Wrench, CalendarClock, Users, DollarSign, FileText, AlertTriangle, Landmark, Package, Clock, TrendingUp, Activity, ClipboardList, Gauge, ShoppingCart, UserCheck, BarChart3 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area } from 'recharts';
 import api from '@/lib/api';
 import StatCard from '@/components/ui/stat-card';
@@ -41,13 +41,17 @@ const TIPO_COLORS: Record<string, string> = { Correctivo: '#ef4444', Preventivo:
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardData>({});
   const [osResumen, setOsResumen] = useState<OsResumen | null>(null);
+  const [indicadores, setIndicadores] = useState<any>(null);
+  const [actividad, setActividad] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'cmms' | 'erp'>('cmms');
+  const [tab, setTab] = useState<'cmms' | 'erp' | 'salud'>('cmms');
 
   useEffect(() => {
     Promise.all([
       api.get('/dashboard').then((r) => setData(r.data)).catch(() => {}),
       api.get('/ordenes-servicio/resumen').then((r) => setOsResumen(r.data)).catch(() => {}),
+      api.get('/dashboard/indicadores').then((r) => setIndicadores(r.data)).catch(() => {}),
+      api.get('/dashboard/actividad-reciente').then((r) => setActividad(r.data)).catch(() => {}),
     ]).finally(() => setLoading(false));
   }, []);
 
@@ -99,6 +103,9 @@ export default function DashboardPage() {
           </button>
           <button onClick={() => setTab('erp')} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'erp' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
             Financiero
+          </button>
+          <button onClick={() => setTab('salud')} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'salud' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+            Indicadores
           </button>
         </div>
       </div>
@@ -334,6 +341,104 @@ export default function DashboardPage() {
         <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-sm">
           <p className="text-slate-400">Los KPIs financieros se cargan del backend. Verifica que el servidor esté corriendo.</p>
         </div>
+      )}
+
+      {tab === 'salud' && (
+        <>
+          {indicadores && (
+            <>
+              <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="rounded-lg bg-blue-100 p-2"><Gauge size={20} className="text-blue-600" /></div>
+                    <span className="text-sm font-medium text-slate-500">DSO (Días cobro)</span>
+                  </div>
+                  <p className="text-3xl font-bold text-slate-900">{indicadores.dso} <span className="text-base font-normal text-slate-400">días</span></p>
+                  <p className="mt-1 text-xs text-slate-500">{indicadores.facturas_vencidas} facturas vencidas de {indicadores.facturas_pendientes} pendientes</p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="rounded-lg bg-green-100 p-2"><BarChart3 size={20} className="text-green-600" /></div>
+                    <span className="text-sm font-medium text-slate-500">Rotación Inventario</span>
+                  </div>
+                  <p className="text-3xl font-bold text-slate-900">{indicadores.rotacion_inventario}x <span className="text-base font-normal text-slate-400">/año</span></p>
+                  <p className="mt-1 text-xs text-slate-500">Inventario: {COP(indicadores.inventario_valorizado)}</p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="rounded-lg bg-amber-100 p-2"><UserCheck size={20} className="text-amber-600" /></div>
+                    <span className="text-sm font-medium text-slate-500">Cumplimiento OS</span>
+                  </div>
+                  <p className="text-3xl font-bold text-slate-900">{indicadores.tasa_cumplimiento_os}%</p>
+                  <p className="mt-1 text-xs text-slate-500">{indicadores.tecnicos_activos} técnicos · {indicadores.horas_trabajadas_30d}h (30d)</p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="rounded-lg bg-purple-100 p-2"><DollarSign size={20} className="text-purple-600" /></div>
+                    <span className="text-sm font-medium text-slate-500">Efectividad Cobranza</span>
+                  </div>
+                  <p className="text-3xl font-bold text-slate-900">{indicadores.efectividad_cobranza}%</p>
+                  <p className="mt-1 text-xs text-slate-500">Recaudo: {COP(indicadores.recaudo_30d)} / {COP(indicadores.facturado_30d)}</p>
+                </div>
+              </div>
+
+              <div className="mb-6 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <h3 className="mb-3 text-sm font-semibold text-slate-700">Compras (30 días)</h3>
+                  <div className="flex items-center gap-4">
+                    <ShoppingCart size={32} className="text-slate-300" />
+                    <div>
+                      <p className="text-2xl font-bold text-slate-900">{COP(indicadores.total_compras_30d)}</p>
+                      <p className="text-xs text-slate-500">{indicadores.ordenes_compra_30d} órdenes de compra</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <h3 className="mb-3 text-sm font-semibold text-slate-700">Facturación vs Recaudo (30 días)</h3>
+                  <div className="flex items-center gap-4">
+                    <div className="flex-1">
+                      <div className="mb-1 flex justify-between text-xs text-slate-500">
+                        <span>Recaudado</span>
+                        <span>{indicadores.efectividad_cobranza}%</span>
+                      </div>
+                      <div className="h-3 w-full rounded-full bg-slate-100">
+                        <div className="h-3 rounded-full bg-green-500 transition-all" style={{ width: `${Math.min(indicadores.efectividad_cobranza, 100)}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {actividad.length > 0 && (
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="mb-4 text-lg font-semibold text-slate-900">Actividad Reciente</h2>
+              <div className="space-y-3">
+                {actividad.map((a, i) => {
+                  const tipoLabel: Record<string, string> = { factura: 'Factura', orden_trabajo: 'OT', orden_servicio: 'OS', compra: 'Compra', inventario: 'Inventario' };
+                  const tipoColor: Record<string, string> = { factura: 'bg-blue-100 text-blue-700', orden_trabajo: 'bg-amber-100 text-amber-700', orden_servicio: 'bg-green-100 text-green-700', compra: 'bg-purple-100 text-purple-700', inventario: 'bg-slate-100 text-slate-700' };
+                  const fecha = new Date(a.created_at);
+                  const hace = Math.round((Date.now() - fecha.getTime()) / 86400000);
+                  const haceTxt = hace === 0 ? 'Hoy' : hace === 1 ? 'Ayer' : `Hace ${hace}d`;
+                  return (
+                    <div key={`${a.tipo}-${a.id}-${i}`} className="flex items-center gap-3 rounded-lg border border-slate-100 p-3">
+                      <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-semibold uppercase ${tipoColor[a.tipo] || 'bg-slate-100 text-slate-600'}`}>
+                        {tipoLabel[a.tipo] || a.tipo}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-sm font-medium text-slate-800">{a.titulo}</span>
+                        {a.estado && <span className="ml-2 text-xs text-slate-400 capitalize">{a.estado.replace(/_/g, ' ')}</span>}
+                      </div>
+                      {a.valor && <span className="shrink-0 text-sm font-medium text-slate-600">{COP(Number(a.valor))}</span>}
+                      <span className="shrink-0 text-xs text-slate-400">{haceTxt}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

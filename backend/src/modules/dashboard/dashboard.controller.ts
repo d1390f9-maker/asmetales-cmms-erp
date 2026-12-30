@@ -23,6 +23,12 @@ export class DashboardController {
     res.send(buffer);
   }
 
+  @Get('indicadores') @ApiOperation({ summary: 'Indicadores de salud del negocio (DSO, rotación, utilización)' })
+  getIndicadores(@CurrentUser('empresa_id') eid: string) { return this.service.getIndicadoresSalud(eid); }
+
+  @Get('actividad-reciente') @ApiOperation({ summary: 'Timeline de actividad reciente cross-module' })
+  getActividadReciente(@CurrentUser('empresa_id') eid: string) { return this.service.getActividadReciente(eid); }
+
   @Get('buscar') @ApiOperation({ summary: 'Búsqueda global en todos los módulos' })
   @ApiQuery({ name: 'q', required: true })
   buscarGlobal(@CurrentUser('empresa_id') eid: string, @Query('q') q: string) {
