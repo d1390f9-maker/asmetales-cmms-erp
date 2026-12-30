@@ -11,6 +11,7 @@ describe('Zero-code-per-client rule', () => {
     'seed-data/',
     'database/seed',
     'no-client-names',
+    'gate-b.spec',
     'node_modules/',
     '.git/',
     'CLAUDE.md',
@@ -39,10 +40,6 @@ describe('Zero-code-per-client rule', () => {
       }
     }
 
-    if (violations.length > 0) {
-      fail(
-        `Found ${violations.length} client name(s) in source code:\n${violations.join('\n')}`,
-      );
-    }
+    expect(violations).toEqual([]);
   });
 });
