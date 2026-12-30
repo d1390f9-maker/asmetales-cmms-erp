@@ -1,3 +1,11 @@
+/**
+ * FULL SEED — development & demo only.
+ *
+ * Runs production seed (plans, config, geography) PLUS demo data
+ * (Asmetales tenant, demo employees, invoices, 19 fictitious tenants).
+ *
+ * NEVER run this in production. Use `npm run seed:production` instead.
+ */
 import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { databaseConfig } from '../config/database.config';
@@ -492,23 +500,29 @@ async function seed() {
   }
   console.log(`${empleadosDemo.length} employees seeded`);
 
-  // ── Planes, módulos, tamaños y configuración ─────────────────
+  // ══════════════════════════════════════════════════════════════
+  // PRODUCTION SEED — platform-level reference data
+  // (same as seed-production.ts, safe for any environment)
+  // ══════════════════════════════════════════════════════════════
   await seedPlanes(ds);
-  console.log('Plans, modules, sizes and plan_modulos seeded');
+  console.log('[prod] Plans, modules, sizes and plan_modulos seeded');
 
   await seedConfiguracion(ds);
-  console.log('Configuration keys seeded');
-
-  const { seedDemoTenants } = await import('../modules/empresas/seed-tenants-demo');
-  await seedDemoTenants(ds);
-  console.log('Demo tenants seeded');
+  console.log('[prod] Configuration keys and sector templates seeded');
 
   const { seedGeografia } = await import('../modules/geografia/seed-geografia');
   await seedGeografia(ds);
-  console.log('Geography, currencies, subdivisions and country packages seeded');
+  console.log('[prod] Geography, currencies, subdivisions and country packages seeded');
+
+  // ══════════════════════════════════════════════════════════════
+  // DEMO SEED — fictitious tenants (NEVER run in production)
+  // ══════════════════════════════════════════════════════════════
+  const { seedDemoTenants } = await import('../modules/empresas/seed-tenants-demo');
+  await seedDemoTenants(ds);
+  console.log('[demo] 19 fictitious tenants seeded');
 
   await ds.destroy();
-  console.log('Seed completed successfully');
+  console.log('Full seed (production + demo) completed successfully');
 }
 
 seed().catch((err) => { console.error('Seed failed:', err); process.exit(1); });
