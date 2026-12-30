@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThanOrEqual } from 'typeorm';
+import { DataSource, Repository, LessThanOrEqual } from 'typeorm';
 import { Activo } from '../activos/activo.entity';
 import { OrdenTrabajo } from '../ordenes-trabajo/orden-trabajo.entity';
 import { PlanMantenimiento } from '../planes-mantenimiento/plan-mantenimiento.entity';
@@ -13,6 +13,7 @@ import { CuentaBancaria } from '../tesoreria/tesoreria.entity';
 @Injectable()
 export class DashboardService {
   constructor(
+    private readonly ds: DataSource,
     @InjectRepository(Activo) private readonly activoRepo: Repository<Activo>,
     @InjectRepository(OrdenTrabajo) private readonly otRepo: Repository<OrdenTrabajo>,
     @InjectRepository(PlanMantenimiento) private readonly pmRepo: Repository<PlanMantenimiento>,
@@ -150,5 +151,46 @@ export class DashboardService {
         },
       },
     };
+  }
+
+  async getRentabilidadClientes(empresaId: string) {
+    const rows = await this.ds.query(`
+      SELECT
+        c.id,
+        c.nombre,
+        COALESCE(os.total_os, 0) as total_os,
+        COALESCE(os.costo_total, 0) as costo_servicios,
+        COALESCE(f.total_facturado, 0) as total_facturado,
+        COALESCE(f.total_pagado, 0) as total_pagado,
+        COALESCE(f.saldo_pendiente, 0) as saldo_pendiente
+      FROM clientes c
+      LEFT JOIN (
+        SELECT cliente_id,
+          COUNT(*) as total_os,
+          SUM(costo_total) as costo_total
+        FROM ordenes_servicio WHERE empresa_id = $1 GROUP BY cliente_id
+      ) os ON os.cliente_id = c.id
+      LEFT JOIN (
+        SELECT cliente_id,
+          SUM(total) as total_facturado,
+          SUM(total - saldo) as total_pagado,
+          SUM(saldo) as saldo_pendiente
+        FROM facturas WHERE empresa_id = $1 AND tipo_documento = 'venta' GROUP BY cliente_id
+      ) f ON f.cliente_id = c.id
+      WHERE c.empresa_id = $1
+      ORDER BY COALESCE(f.total_facturado, 0) DESC
+    `, [empresaId]);
+
+    return rows.map((r: any) => ({
+      ...r,
+      costo_servicios: Number(r.costo_servicios),
+      total_facturado: Number(r.total_facturado),
+      total_pagado: Number(r.total_pagado),
+      saldo_pendiente: Number(r.saldo_pendiente),
+      margen: Number(r.total_facturado) - Number(r.costo_servicios),
+      margen_pct: Number(r.total_facturado) > 0
+        ? Math.round(((Number(r.total_facturado) - Number(r.costo_servicios)) / Number(r.total_facturado)) * 100)
+        : 0,
+    }));
   }
 }

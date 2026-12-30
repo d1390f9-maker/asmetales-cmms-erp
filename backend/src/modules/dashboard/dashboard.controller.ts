@@ -11,4 +11,7 @@ export class DashboardController {
 
   @Get() @ApiOperation({ summary: 'KPIs del dashboard principal' })
   getKpis(@CurrentUser('empresa_id') eid: string, @CurrentUser('cliente_id') cid: string) { return this.service.getKpis(eid, cid || undefined); }
+
+  @Get('rentabilidad-clientes') @ApiOperation({ summary: 'Rentabilidad por cliente (OS + Facturación + Cartera)' })
+  getRentabilidadClientes(@CurrentUser('empresa_id') eid: string) { return this.service.getRentabilidadClientes(eid); }
 }

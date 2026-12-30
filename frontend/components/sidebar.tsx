@@ -76,6 +76,7 @@ const erpNav: NavItem[] = [
   { href: '/pos', label: 'Punto de Venta', icon: ShoppingBag, modulo: 'pos' },
   { href: '/ordenes-servicio', label: 'Órdenes de Servicio', icon: ClipboardCheck, modulo: 'ordenes-servicio' },
   { href: '/proyectos', label: 'Proyectos', icon: FolderKanban, modulo: 'proyectos' },
+  { href: '/rentabilidad', label: 'Rentabilidad', icon: TrendingUp, modulo: 'ordenes-servicio' },
 ];
 
 const CLIENTE_CMMS_ALLOWED = new Set([
