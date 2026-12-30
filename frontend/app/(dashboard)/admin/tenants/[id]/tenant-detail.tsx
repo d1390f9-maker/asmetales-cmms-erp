@@ -610,6 +610,26 @@ export default function TenantDetail({ id }: { id: string }) {
         )}
       </Section>
 
+      <Section sid="datos-demo" title="Datos de Prueba" icon={Package}>
+        <div className="flex items-center gap-4">
+          <p className="text-sm text-gray-500">Genera clientes, activos, OTs, facturas y productos de ejemplo para este tenant.</p>
+          <button
+            onClick={async () => {
+              if (!confirm('¿Generar datos demo para este tenant?')) return;
+              try {
+                const { data } = await api.post(`/empresas/tenants/${tenantId}/datos-demo`);
+                alert(`Datos generados: ${data.clientes} clientes, ${data.activos} activos, ${data.ordenes_trabajo} OTs, ${data.facturas} facturas, ${data.productos} productos`);
+              } catch (e: any) {
+                alert(e?.response?.data?.message || 'Error al generar datos');
+              }
+            }}
+            className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition"
+          >
+            Generar Datos Demo
+          </button>
+        </div>
+      </Section>
+
       <Section sid="modulos" title="Modulos Habilitados" icon={Package}>
         <div className="space-y-4">
           {Object.entries(grupoModulos).map(([grupo, mods]) => (

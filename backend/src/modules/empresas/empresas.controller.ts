@@ -164,6 +164,13 @@ export class EmpresasController {
     return this.onboarding.eliminarEntidadLegal(tenantId, entidadId);
   }
 
+  @Post('tenants/:id/datos-demo')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Generar datos demo (clientes, activos, OT, facturas, productos) para un tenant (super admin)' })
+  generarDatosDemo(@Param('id', ParseUUIDPipe) tenantId: string) {
+    return this.onboarding.generarDatosDemo(tenantId);
+  }
+
   @Post('tenants/:id/impersonar')
   @UseGuards(SuperAdminGuard)
   @ApiOperation({ summary: 'Generar JWT temporal para operar como admin de otro tenant (super admin)' })

@@ -526,6 +526,105 @@ export class OnboardingService {
       .slice(0, 50);
   }
 
+  async generarDatosDemo(tenantId: string) {
+    const empresa = await this.empresaRepo.findOne({ where: { id: tenantId } });
+    if (!empresa) throw new NotFoundException('Tenant no encontrado');
+
+    const clienteRepo = this.ds.getRepository('clientes');
+    const activoRepo = this.ds.getRepository('activos_cmms');
+    const otRepo = this.ds.getRepository('ordenes_trabajo');
+    const facturaRepo = this.ds.getRepository('facturas');
+    const productoRepo = this.ds.getRepository('productos');
+
+    const existing = await clienteRepo.count({ where: { empresa_id: tenantId } });
+    if (existing > 0) return { message: 'Este tenant ya tiene datos', clientes: existing };
+
+    const pais = empresa.pais_principal || 'CO';
+    const CLIENTES_DEMO = [
+      { nombre: `Cliente Industrial ${pais}-001`, nit: `${pais}-NIT-001`, contacto: 'Juan Pérez', email: `cliente1@demo-${pais.toLowerCase()}.test`, telefono: '+1234567890', ciudad: empresa.ciudad || 'Capital', pais },
+      { nombre: `Manufactura ${pais}-002`, nit: `${pais}-NIT-002`, contacto: 'María García', email: `cliente2@demo-${pais.toLowerCase()}.test`, telefono: '+1234567891', ciudad: empresa.ciudad || 'Capital', pais },
+      { nombre: `Servicios Técnicos ${pais}-003`, nit: `${pais}-NIT-003`, contacto: 'Carlos López', email: `cliente3@demo-${pais.toLowerCase()}.test`, telefono: '+1234567892', ciudad: empresa.ciudad || 'Capital', pais },
+      { nombre: `Logística Regional ${pais}-004`, nit: `${pais}-NIT-004`, contacto: 'Ana Torres', email: `cliente4@demo-${pais.toLowerCase()}.test`, telefono: '+1234567893', ciudad: empresa.ciudad || 'Capital', pais },
+      { nombre: `Agroindustrial ${pais}-005`, nit: `${pais}-NIT-005`, contacto: 'Pedro Ruiz', email: `cliente5@demo-${pais.toLowerCase()}.test`, telefono: '+1234567894', ciudad: empresa.ciudad || 'Capital', pais },
+    ];
+
+    const clientes = [];
+    for (const c of CLIENTES_DEMO) {
+      clientes.push(await clienteRepo.save(clienteRepo.create({ empresa_id: tenantId, ...c })));
+    }
+
+    const ACTIVOS_DEMO = [
+      { codigo: `${pais}-EQ-001`, nombre: 'Compresor Industrial 50HP', marca: 'Atlas Copco', modelo: 'GA50', serie: `SN-${pais}-001`, tipo: 'equipo', estado: 'operativo', ubicacion: 'Planta principal' },
+      { codigo: `${pais}-EQ-002`, nombre: 'Bomba Centrífuga 25HP', marca: 'Grundfos', modelo: 'CR25', serie: `SN-${pais}-002`, tipo: 'equipo', estado: 'operativo', ubicacion: 'Área de bombeo' },
+      { codigo: `${pais}-EQ-003`, nombre: 'Banda Transportadora 10m', marca: 'Hytrol', modelo: 'BT-10', serie: `SN-${pais}-003`, tipo: 'equipo', estado: 'mantenimiento', ubicacion: 'Línea de producción' },
+      { codigo: `${pais}-VH-001`, nombre: 'Camión de Servicio', marca: 'Chevrolet', modelo: 'NHR', serie: `VIN-${pais}-001`, tipo: 'vehiculo', estado: 'operativo', ubicacion: 'Patio' },
+    ];
+
+    const activos = [];
+    for (const a of ACTIVOS_DEMO) {
+      activos.push(await activoRepo.save(activoRepo.create({ empresa_id: tenantId, cliente_id: clientes[0].id, cliente_nombre: clientes[0].nombre, ...a })));
+    }
+
+    const estados = ['abierta', 'en_proceso', 'cerrada'];
+    const tipos = ['correctivo', 'preventivo'];
+    for (let i = 0; i < 8; i++) {
+      const cli = clientes[i % clientes.length];
+      const activo = activos[i % activos.length];
+      await otRepo.save(otRepo.create({
+        empresa_id: tenantId,
+        consecutivo: `OT-${pais}-${String(i + 1).padStart(4, '0')}`,
+        tipo: tipos[i % 2],
+        descripcion: `Mantenimiento ${tipos[i % 2]} de ${activo.nombre}`,
+        activo_id: activo.id,
+        nombre_equipo: activo.nombre,
+        cliente_id: cli.id,
+        cliente_nombre: cli.nombre,
+        estado: estados[i % 3],
+        prioridad: i < 3 ? 'alta' : 'normal',
+        fecha_inicio: new Date(Date.now() - (i * 7 * 86400000)).toISOString().slice(0, 10),
+        costo_estimado: (i + 1) * 500000,
+      }));
+    }
+
+    for (let i = 0; i < 6; i++) {
+      const cli = clientes[i % clientes.length];
+      await facturaRepo.save(facturaRepo.create({
+        empresa_id: tenantId,
+        consecutivo: `FAC-${pais}-${String(i + 1).padStart(4, '0')}`,
+        tipo: 'venta',
+        fecha: new Date(Date.now() - (i * 15 * 86400000)).toISOString().slice(0, 10),
+        fecha_vencimiento: new Date(Date.now() + ((30 - i * 10) * 86400000)).toISOString().slice(0, 10),
+        cliente_id: cli.id,
+        tipo_documento: 'factura',
+        descripcion: `Servicio de mantenimiento ${i + 1}`,
+        subtotal: (i + 1) * 2000000,
+        iva_pct: 19,
+        iva: (i + 1) * 380000,
+        retefuente_pct: 0,
+        retefuente: 0,
+        total: (i + 1) * 2380000,
+        saldo: i < 3 ? (i + 1) * 2380000 : 0,
+        estado: i < 3 ? 'pendiente' : 'pagada',
+        forma_pago: 'transferencia',
+        moneda_codigo: empresa.moneda_reporte || 'COP',
+      }));
+    }
+
+    const PRODUCTOS_DEMO = [
+      { codigo: `${pais}-RP-001`, nombre: 'Rodamiento 6205-2RS', categoria: 'Rodamientos', unidad_medida: 'und', costo_unitario: 25000, precio_venta: 45000, stock_actual: 50, stock_minimo: 10 },
+      { codigo: `${pais}-RP-002`, nombre: 'Filtro de Aceite Industrial', categoria: 'Filtros', unidad_medida: 'und', costo_unitario: 35000, precio_venta: 60000, stock_actual: 30, stock_minimo: 5 },
+      { codigo: `${pais}-RP-003`, nombre: 'Correa V A-68', categoria: 'Correas', unidad_medida: 'und', costo_unitario: 18000, precio_venta: 32000, stock_actual: 20, stock_minimo: 8 },
+      { codigo: `${pais}-RP-004`, nombre: 'Aceite Hidráulico ISO 68 (galón)', categoria: 'Lubricantes', unidad_medida: 'gal', costo_unitario: 55000, precio_venta: 85000, stock_actual: 15, stock_minimo: 5 },
+      { codigo: `${pais}-RP-005`, nombre: 'Empaque Viton DN50', categoria: 'Sellos', unidad_medida: 'und', costo_unitario: 12000, precio_venta: 22000, stock_actual: 100, stock_minimo: 20 },
+    ];
+
+    for (const p of PRODUCTOS_DEMO) {
+      await productoRepo.save(productoRepo.create({ empresa_id: tenantId, ...p }));
+    }
+
+    return { message: 'Datos demo generados', clientes: 5, activos: 4, ordenes_trabajo: 8, facturas: 6, productos: 5 };
+  }
+
   private addDays(date: Date, days: number): Date {
     const d = new Date(date);
     d.setDate(d.getDate() + days);
