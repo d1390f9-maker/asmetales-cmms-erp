@@ -46,6 +46,8 @@ import { LicenciasModule } from './modules/licencias/licencias.module';
 import { ConfiguracionModule } from './modules/configuracion/configuracion.module';
 import { GeografiaModule } from './modules/geografia/geografia.module';
 import { I18nModule } from './modules/i18n/i18n.module';
+import { ApiKeysModule } from './modules/api-keys/api-keys.module';
+import { WebhooksModule } from './modules/webhooks/webhooks.module';
 
 @Module({
   imports: [
@@ -100,6 +102,8 @@ import { I18nModule } from './modules/i18n/i18n.module';
     ConfiguracionModule,
     GeografiaModule,
     I18nModule,
+    ApiKeysModule,
+    WebhooksModule,
   ],
 })
 export class AppModule {}
