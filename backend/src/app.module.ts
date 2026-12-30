@@ -45,6 +45,7 @@ import { ImportExportModule } from './modules/import-export/import-export.module
 import { LicenciasModule } from './modules/licencias/licencias.module';
 import { ConfiguracionModule } from './modules/configuracion/configuracion.module';
 import { GeografiaModule } from './modules/geografia/geografia.module';
+import { I18nModule } from './modules/i18n/i18n.module';
 
 @Module({
   imports: [
@@ -98,6 +99,7 @@ import { GeografiaModule } from './modules/geografia/geografia.module';
     LicenciasModule,
     ConfiguracionModule,
     GeografiaModule,
+    I18nModule,
   ],
 })
 export class AppModule {}
