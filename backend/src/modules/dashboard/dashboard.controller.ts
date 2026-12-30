@@ -29,6 +29,9 @@ export class DashboardController {
   @Get('actividad-reciente') @ApiOperation({ summary: 'Timeline de actividad reciente cross-module' })
   getActividadReciente(@CurrentUser('empresa_id') eid: string) { return this.service.getActividadReciente(eid); }
 
+  @Get('flujo-caja') @ApiOperation({ summary: 'Proyección de flujo de caja (12 semanas)' })
+  getFlujoCaja(@CurrentUser('empresa_id') eid: string) { return this.service.getFlujoCaja(eid); }
+
   @Get('buscar') @ApiOperation({ summary: 'Búsqueda global en todos los módulos' })
   @ApiQuery({ name: 'q', required: true })
   buscarGlobal(@CurrentUser('empresa_id') eid: string, @Query('q') q: string) {

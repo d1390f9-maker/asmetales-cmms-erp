@@ -314,6 +314,84 @@ export class DashboardService {
     };
   }
 
+  async getFlujoCaja(empresaId: string) {
+    const semanas = 12;
+    const hoy = new Date();
+
+    const [cxc, cxp, disponible, ingresoMensual] = await Promise.all([
+      this.ds.query(`
+        SELECT fecha_vencimiento, saldo FROM facturas
+        WHERE empresa_id = $1 AND tipo_documento = 'venta' AND saldo > 0 AND estado != 'anulada'
+        ORDER BY fecha_vencimiento
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT fecha_vencimiento, saldo FROM facturas
+        WHERE empresa_id = $1 AND tipo_documento = 'compra' AND saldo > 0 AND estado != 'anulada'
+        ORDER BY fecha_vencimiento
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT COALESCE(SUM(saldo), 0) as total
+        FROM cuentas_bancarias WHERE empresa_id = $1 AND activo = true
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT
+          COALESCE(AVG(ingreso_mensual), 0) as promedio
+        FROM (
+          SELECT DATE_TRUNC('month', fecha) as mes, SUM(total - saldo) as ingreso_mensual
+          FROM facturas
+          WHERE empresa_id = $1 AND tipo_documento = 'venta' AND estado != 'anulada'
+            AND fecha >= CURRENT_DATE - INTERVAL '6 months'
+          GROUP BY DATE_TRUNC('month', fecha)
+        ) sub
+      `, [empresaId]),
+    ]);
+
+    let saldoActual = Number(disponible[0]?.total || 0);
+    const promedioSemanal = Number(ingresoMensual[0]?.promedio || 0) / 4.33;
+
+    const proyeccion = [];
+    for (let i = 0; i < semanas; i++) {
+      const inicioSemana = new Date(hoy);
+      inicioSemana.setDate(hoy.getDate() + i * 7);
+      const finSemana = new Date(inicioSemana);
+      finSemana.setDate(inicioSemana.getDate() + 6);
+
+      const label = `S${i + 1}`;
+
+      const entradas = cxc.reduce((s: number, f: any) => {
+        const v = new Date(f.fecha_vencimiento);
+        return v >= inicioSemana && v <= finSemana ? s + Number(f.saldo) : s;
+      }, 0);
+
+      const salidas = cxp.reduce((s: number, f: any) => {
+        const v = new Date(f.fecha_vencimiento);
+        return v >= inicioSemana && v <= finSemana ? s + Number(f.saldo) : s;
+      }, 0);
+
+      const entradasEst = entradas > 0 ? entradas : promedioSemanal * 0.8;
+      saldoActual = saldoActual + entradasEst - salidas;
+
+      proyeccion.push({
+        semana: label,
+        inicio: inicioSemana.toISOString().slice(0, 10),
+        fin: finSemana.toISOString().slice(0, 10),
+        entradas: Math.round(entradas),
+        entradas_estimadas: Math.round(entradasEst),
+        salidas: Math.round(salidas),
+        saldo_proyectado: Math.round(saldoActual),
+      });
+    }
+
+    return {
+      saldo_actual: Math.round(Number(disponible[0]?.total || 0)),
+      promedio_ingreso_mensual: Math.round(Number(ingresoMensual[0]?.promedio || 0)),
+      proyeccion,
+    };
+  }
+
   async getActividadReciente(empresaId: string) {
     const [facturas, ots, os, compras, movimientos] = await Promise.all([
       this.ds.query(`

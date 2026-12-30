@@ -9,7 +9,7 @@ import {
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
   Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight, Truck,
   FileBox, ShoppingBasket, Clock, Gauge, Search, CalendarRange,
-  GraduationCap, Bell, Database, Upload, Activity, CreditCard,
+  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote,
 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { useModulosHabilitados } from '@/lib/use-modulos';
@@ -77,6 +77,7 @@ const erpNav: NavItem[] = [
   { href: '/ordenes-servicio', label: 'Órdenes de Servicio', icon: ClipboardCheck, modulo: 'ordenes-servicio' },
   { href: '/proyectos', label: 'Proyectos', icon: FolderKanban, modulo: 'proyectos' },
   { href: '/rentabilidad', label: 'Rentabilidad', icon: TrendingUp, modulo: 'ordenes-servicio' },
+  { href: '/flujo-caja', label: 'Flujo de Caja', icon: Banknote, modulo: 'tesoreria' },
 ];
 
 const CLIENTE_CMMS_ALLOWED = new Set([
