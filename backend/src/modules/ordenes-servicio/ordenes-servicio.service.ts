@@ -1,12 +1,14 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { OrdenServicio, HoraServicio, RepuestoServicio } from './ordenes-servicio.entity';
 import { Inventario, MovimientoInventario } from '../inventario/inventario.entity';
+import { Factura, DetalleFactura } from '../facturacion/facturacion.entity';
 
 @Injectable()
 export class OrdenesServicioService {
   constructor(
+    private readonly ds: DataSource,
     @InjectRepository(OrdenServicio) private ordenRepo: Repository<OrdenServicio>,
     @InjectRepository(HoraServicio) private horaRepo: Repository<HoraServicio>,
     @InjectRepository(RepuestoServicio) private repuestoRepo: Repository<RepuestoServicio>,
@@ -59,8 +61,75 @@ export class OrdenesServicioService {
     if (!trans[orden.estado]?.includes(estado)) {
       throw new BadRequestException(`No se puede pasar de ${orden.estado} a ${estado}`);
     }
+
+    if (estado === 'facturada') {
+      const factura = await this.generarFacturaDesdeOS(orden, empresaId);
+      orden.factura_id = factura.id;
+    }
+
     orden.estado = estado;
     return this.ordenRepo.save(orden);
+  }
+
+  private async generarFacturaDesdeOS(orden: OrdenServicio, empresaId: string) {
+    const facturaRepo = this.ds.getRepository(Factura);
+    const detFactRepo = this.ds.getRepository(DetalleFactura);
+
+    const count = await facturaRepo.count({ where: { empresa_id: empresaId } });
+    const consecutivo = `FV-${String(count + 1).padStart(5, '0')}`;
+    const hoy = new Date();
+    const venc = new Date(hoy); venc.setDate(venc.getDate() + 30);
+
+    const costoManoObra = Number(orden.costo_mano_obra) || 0;
+    const costoRepuestos = Number(orden.costo_repuestos) || 0;
+    const subtotal = costoManoObra + costoRepuestos;
+    const iva = subtotal * 0.19;
+    const total = subtotal + iva;
+
+    const factura = await facturaRepo.save(facturaRepo.create({
+      empresa_id: empresaId,
+      consecutivo,
+      tipo: 'servicio',
+      tipo_documento: 'venta',
+      fecha: hoy,
+      fecha_vencimiento: venc,
+      cliente_id: orden.cliente_id,
+      descripcion: `Orden de servicio ${orden.consecutivo} - ${orden.tipo_servicio}`,
+      subtotal,
+      iva_pct: 19,
+      iva,
+      total,
+      saldo: total,
+      estado: 'pendiente',
+    }));
+
+    if (costoManoObra > 0) {
+      await detFactRepo.save(detFactRepo.create({
+        empresa_id: empresaId,
+        factura_id: factura.id,
+        descripcion: `Mano de obra - ${orden.consecutivo}`,
+        cantidad: 1,
+        precio_unitario: costoManoObra,
+        iva_pct: 19,
+        subtotal: costoManoObra,
+        iva: costoManoObra * 0.19,
+        total: costoManoObra * 1.19,
+      }));
+    }
+    if (costoRepuestos > 0) {
+      await detFactRepo.save(detFactRepo.create({
+        empresa_id: empresaId,
+        factura_id: factura.id,
+        descripcion: `Repuestos - ${orden.consecutivo}`,
+        cantidad: 1,
+        precio_unitario: costoRepuestos,
+        iva_pct: 19,
+        subtotal: costoRepuestos,
+        iva: costoRepuestos * 0.19,
+        total: costoRepuestos * 1.19,
+      }));
+    }
+    return factura;
   }
 
   async registrarHoras(ordenId: string, empresaId: string, dto: any) {
