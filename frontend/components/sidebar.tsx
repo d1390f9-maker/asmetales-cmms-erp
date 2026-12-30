@@ -9,7 +9,7 @@ import {
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
   Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight, Truck,
   FileBox, ShoppingBasket, Clock, Gauge, Search, CalendarRange,
-  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote, DollarSign, BarChart2, Key, Zap, Palette, Mail,
+  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote, DollarSign, BarChart2, Key, Zap, Palette, Mail, Server,
 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { useModulosHabilitados } from '@/lib/use-modulos';
@@ -42,6 +42,7 @@ const superAdminNav: NavItem[] = [
   { href: '/admin/tenants', label: 'Tenants', icon: Building2, modulo: 'tenants' },
   { href: '/admin/analytics', label: 'Analytics', icon: BarChart2, modulo: 'analytics' },
   { href: '/admin/plantillas', label: 'Plantillas', icon: Factory, modulo: 'plantillas' },
+  { href: '/admin/status', label: 'Estado Sistema', icon: Server, modulo: 'status' },
 ];
 
 const cmmsNav: NavItem[] = [
