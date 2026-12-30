@@ -1121,4 +1121,77 @@ export class DashboardService {
     }
     return Buffer.from(await wb.xlsx.writeBuffer());
   }
+
+  async getAlertas(empresaId: string) {
+    const alertas: { tipo: string; severidad: string; titulo: string; detalle: string; count?: number }[] = [];
+
+    const [facVencidas, otAbiertas, invBajo, pmVencidos, osRetrasadas] = await Promise.all([
+      this.ds.query(`
+        SELECT COUNT(*) as n, SUM(saldo) as monto
+        FROM facturas
+        WHERE empresa_id = $1 AND estado NOT IN ('pagada','anulada')
+          AND fecha_vencimiento < CURRENT_DATE
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT COUNT(*) as n FROM ordenes_trabajo
+        WHERE empresa_id = $1 AND estado IN ('abierta','en_progreso')
+          AND fecha_programada < CURRENT_DATE
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT COUNT(*) as n FROM inventario
+        WHERE empresa_id = $1 AND cantidad <= stock_minimo
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT COUNT(*) as n FROM planes_mantenimiento
+        WHERE empresa_id = $1 AND estado = 'activo'
+          AND proxima_ejecucion < CURRENT_DATE
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT COUNT(*) as n FROM ordenes_servicio
+        WHERE empresa_id = $1 AND estado IN ('programada','en_ejecucion')
+          AND fecha_fin IS NOT NULL AND fecha_fin::date < CURRENT_DATE
+      `, [empresaId]),
+    ]);
+
+    const nFac = Number(facVencidas[0]?.n) || 0;
+    if (nFac > 0) alertas.push({
+      tipo: 'cartera', severidad: 'alta', count: nFac,
+      titulo: `${nFac} factura${nFac > 1 ? 's' : ''} vencida${nFac > 1 ? 's' : ''}`,
+      detalle: `Monto pendiente: $${Math.round(Number(facVencidas[0]?.monto) || 0).toLocaleString('es-CO')}`,
+    });
+
+    const nOt = Number(otAbiertas[0]?.n) || 0;
+    if (nOt > 0) alertas.push({
+      tipo: 'mantenimiento', severidad: nOt > 5 ? 'alta' : 'media', count: nOt,
+      titulo: `${nOt} OT${nOt > 1 ? 's' : ''} abiertas vencidas`,
+      detalle: 'Órdenes de trabajo pasadas de fecha programada',
+    });
+
+    const nInv = Number(invBajo[0]?.n) || 0;
+    if (nInv > 0) alertas.push({
+      tipo: 'inventario', severidad: nInv > 10 ? 'alta' : 'media', count: nInv,
+      titulo: `${nInv} item${nInv > 1 ? 's' : ''} bajo stock mínimo`,
+      detalle: 'Productos con cantidad igual o menor al stock mínimo configurado',
+    });
+
+    const nPm = Number(pmVencidos[0]?.n) || 0;
+    if (nPm > 0) alertas.push({
+      tipo: 'pm', severidad: 'alta', count: nPm,
+      titulo: `${nPm} plan${nPm > 1 ? 'es' : ''} PM vencido${nPm > 1 ? 's' : ''}`,
+      detalle: 'Planes de mantenimiento con fecha de próxima ejecución vencida',
+    });
+
+    const nOs = Number(osRetrasadas[0]?.n) || 0;
+    if (nOs > 0) alertas.push({
+      tipo: 'operaciones', severidad: 'media', count: nOs,
+      titulo: `${nOs} OS retrasada${nOs > 1 ? 's' : ''}`,
+      detalle: 'Órdenes de servicio que superaron su fecha fin estimada',
+    });
+
+    return { alertas, total: alertas.length };
+  }
 }

@@ -108,7 +108,9 @@ export class OrdenesServicioService {
 
     const costoManoObra = Number(orden.costo_mano_obra) || 0;
     const costoRepuestos = Number(orden.costo_repuestos) || 0;
-    const subtotal = costoManoObra + costoRepuestos;
+    const costoHospedaje = Number(orden.costo_hospedaje) || 0;
+    const costoTransporte = Number(orden.costo_transporte) || 0;
+    const subtotal = costoManoObra + costoRepuestos + costoHospedaje + costoTransporte;
     const iva = subtotal * 0.19;
     const total = subtotal + iva;
 
@@ -153,6 +155,32 @@ export class OrdenesServicioService {
         subtotal: costoRepuestos,
         iva: costoRepuestos * 0.19,
         total: costoRepuestos * 1.19,
+      }));
+    }
+    if (costoHospedaje > 0) {
+      await detFactRepo.save(detFactRepo.create({
+        empresa_id: empresaId,
+        factura_id: factura.id,
+        descripcion: `Hospedaje ${orden.dias_hospedaje || 0} días - ${orden.consecutivo}${orden.hotel_nombre ? ` (${orden.hotel_nombre})` : ''}`,
+        cantidad: 1,
+        precio_unitario: costoHospedaje,
+        iva_pct: 19,
+        subtotal: costoHospedaje,
+        iva: costoHospedaje * 0.19,
+        total: costoHospedaje * 1.19,
+      }));
+    }
+    if (costoTransporte > 0) {
+      await detFactRepo.save(detFactRepo.create({
+        empresa_id: empresaId,
+        factura_id: factura.id,
+        descripcion: `Transporte - ${orden.consecutivo}`,
+        cantidad: 1,
+        precio_unitario: costoTransporte,
+        iva_pct: 19,
+        subtotal: costoTransporte,
+        iva: costoTransporte * 0.19,
+        total: costoTransporte * 1.19,
       }));
     }
     return factura;

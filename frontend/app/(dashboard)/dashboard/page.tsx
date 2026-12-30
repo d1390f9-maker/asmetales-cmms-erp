@@ -43,6 +43,7 @@ export default function DashboardPage() {
   const [osResumen, setOsResumen] = useState<OsResumen | null>(null);
   const [indicadores, setIndicadores] = useState<any>(null);
   const [actividad, setActividad] = useState<any[]>([]);
+  const [alertas, setAlertas] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'cmms' | 'erp' | 'salud'>('cmms');
 
@@ -52,6 +53,7 @@ export default function DashboardPage() {
       api.get('/ordenes-servicio/resumen').then((r) => setOsResumen(r.data)).catch(() => {}),
       api.get('/dashboard/indicadores').then((r) => setIndicadores(r.data)).catch(() => {}),
       api.get('/dashboard/actividad-reciente').then((r) => setActividad(r.data)).catch(() => {}),
+      api.get('/dashboard/alertas').then((r) => setAlertas(r.data?.alertas || [])).catch(() => {}),
     ]).finally(() => setLoading(false));
   }, []);
 
@@ -109,6 +111,25 @@ export default function DashboardPage() {
           </button>
         </div>
       </div>
+
+      {alertas.length > 0 && (
+        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4">
+          <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-red-800">
+            <AlertTriangle size={16} /> {alertas.length} Alerta{alertas.length > 1 ? 's' : ''} Activa{alertas.length > 1 ? 's' : ''}
+          </h3>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {alertas.map((a: any, i: number) => (
+              <div key={i} className={`rounded-lg border p-3 text-sm ${a.severidad === 'alta' ? 'border-red-300 bg-white' : 'border-amber-300 bg-white'}`}>
+                <div className="flex items-center gap-2">
+                  <span className={`inline-block h-2 w-2 rounded-full ${a.severidad === 'alta' ? 'bg-red-500' : 'bg-amber-500'}`} />
+                  <span className="font-semibold text-slate-800">{a.titulo}</span>
+                </div>
+                <p className="mt-1 text-xs text-slate-500">{a.detalle}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {tab === 'cmms' && (
         <>

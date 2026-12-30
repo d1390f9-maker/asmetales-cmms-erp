@@ -114,7 +114,18 @@ export default function OrdenesServicioPage() {
           <div><span className="text-slate-500">Horas Reales:</span> {detalle.horas_reales}h</div>
           <div><span className="text-slate-500">Costo Total:</span> <span className="font-bold text-green-700">{COP(Number(detalle.costo_total))}</span></div>
         </div>
-        <p className="text-sm text-slate-600">{detalle.descripcion}</p>
+        <p className="text-sm text-slate-600 mb-3">{detalle.descripcion}</p>
+        {Number(detalle.costo_total) > 0 && (
+          <div className="rounded-lg border border-green-200 bg-green-50 p-3">
+            <h4 className="text-xs font-semibold text-green-800 mb-2">Desglose de Costos</h4>
+            <div className="grid gap-1 text-xs sm:grid-cols-2 lg:grid-cols-4">
+              {Number((detalle as any).costo_mano_obra || 0) > 0 && <div className="flex justify-between"><span className="text-green-700">Mano de Obra</span><span className="font-semibold">{COP(Number((detalle as any).costo_mano_obra))}</span></div>}
+              {Number((detalle as any).costo_repuestos || 0) > 0 && <div className="flex justify-between"><span className="text-green-700">Repuestos</span><span className="font-semibold">{COP(Number((detalle as any).costo_repuestos))}</span></div>}
+              {Number(detalle.costo_hospedaje) > 0 && <div className="flex justify-between"><span className="text-green-700">Hospedaje</span><span className="font-semibold">{COP(Number(detalle.costo_hospedaje))}</span></div>}
+              {Number(detalle.costo_transporte) > 0 && <div className="flex justify-between"><span className="text-green-700">Transporte</span><span className="font-semibold">{COP(Number(detalle.costo_transporte))}</span></div>}
+            </div>
+          </div>
+        )}
         {(detalle.requiere_hospedaje || detalle.servicio_todo_costo) && (
           <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
             <h4 className="mb-2 text-sm font-semibold text-amber-800">Viáticos y Hospedaje</h4>
@@ -135,6 +146,7 @@ export default function OrdenesServicioPage() {
           <div className="mt-4 flex gap-2">
             {detalle.estado === 'programada' && <button onClick={() => cambiarEstado(detalle.id, 'en_ejecucion')} className="rounded bg-amber-600 px-3 py-1 text-xs text-white">Iniciar</button>}
             {detalle.estado === 'en_ejecucion' && <button onClick={() => cambiarEstado(detalle.id, 'completada')} className="rounded bg-green-600 px-3 py-1 text-xs text-white">Completar</button>}
+            {detalle.estado === 'completada' && <button onClick={() => { if (confirm(`¿Generar factura por ${COP(Number(detalle.costo_total))}?`)) cambiarEstado(detalle.id, 'facturada'); }} className="rounded bg-purple-600 px-3 py-1 text-xs text-white">Facturar</button>}
             {['programada', 'en_ejecucion'].includes(detalle.estado) && <button onClick={() => cambiarEstado(detalle.id, 'cancelada')} className="rounded bg-red-600 px-3 py-1 text-xs text-white">Cancelar</button>}
           </div>
         </PermisoGate>
