@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Cog, Wrench, CalendarClock, Users, DollarSign, FileText, AlertTriangle, Landmark, Package, Clock, TrendingUp, Activity, ClipboardList, Gauge, ShoppingCart, UserCheck, BarChart3 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Cog, Wrench, CalendarClock, Users, DollarSign, FileText, AlertTriangle, Landmark, Package, Clock, TrendingUp, Activity, ClipboardList, Gauge, ShoppingCart, UserCheck, BarChart3, Plus } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area } from 'recharts';
 import api from '@/lib/api';
 import StatCard from '@/components/ui/stat-card';
@@ -38,7 +39,15 @@ interface DashboardData {
 const ESTADO_COLORS: Record<string, string> = { abierta: '#f59e0b', en_proceso: '#3b82f6', cerrada: '#22c55e', cancelada: '#94a3b8' };
 const TIPO_COLORS: Record<string, string> = { Correctivo: '#ef4444', Preventivo: '#3b82f6', Predictivo: '#8b5cf6', Inspección: '#f59e0b' };
 
+const quickActions = [
+  { label: 'Nueva OS', href: '/ordenes-servicio', icon: ClipboardList, color: 'bg-blue-600 hover:bg-blue-700' },
+  { label: 'Nueva OT', href: '/ordenes-trabajo', icon: Wrench, color: 'bg-amber-600 hover:bg-amber-700' },
+  { label: 'Nueva Factura', href: '/facturacion', icon: FileText, color: 'bg-green-600 hover:bg-green-700' },
+  { label: 'Resumen Ejecutivo', href: '/resumen-ejecutivo', icon: BarChart3, color: 'bg-purple-600 hover:bg-purple-700' },
+];
+
 export default function DashboardPage() {
+  const router = useRouter();
   const [data, setData] = useState<DashboardData>({});
   const [osResumen, setOsResumen] = useState<OsResumen | null>(null);
   const [indicadores, setIndicadores] = useState<any>(null);
@@ -110,6 +119,14 @@ export default function DashboardPage() {
             Indicadores
           </button>
         </div>
+      </div>
+
+      <div className="mb-4 flex flex-wrap gap-2">
+        {quickActions.map(a => (
+          <button key={a.href} onClick={() => router.push(a.href)} className={`flex items-center gap-1.5 rounded-lg ${a.color} px-3 py-2 text-xs font-medium text-white shadow-sm transition`}>
+            <a.icon size={14} /> {a.label}
+          </button>
+        ))}
       </div>
 
       {alertas.length > 0 && (
