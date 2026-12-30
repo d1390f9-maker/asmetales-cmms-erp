@@ -1,15 +1,21 @@
 import { Controller, Get, Post, Put, Param, Body, Req, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { SuperAdminGuard } from '../../common/guards/super-admin.guard';
 import { EmpresasService } from './empresas.service';
+import { OnboardingService } from './onboarding.service';
 import { CreateEmpresaDto, UpdateEmpresaDto, UpdateConfigDianDto } from './dto/create-empresa.dto';
+import { OnboardingDto } from './dto/onboarding.dto';
 
 @ApiTags('Empresas')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('empresas')
 export class EmpresasController {
-  constructor(private readonly service: EmpresasService) {}
+  constructor(
+    private readonly service: EmpresasService,
+    private readonly onboarding: OnboardingService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Listar empresas' })
@@ -27,6 +33,20 @@ export class EmpresasController {
   @ApiOperation({ summary: 'Actualizar configuración DIAN de la empresa del usuario' })
   updateConfigDian(@Req() req: any, @Body() dto: UpdateConfigDianDto) {
     return this.service.update(req.user.empresa_id, dto as any);
+  }
+
+  @Get('tenants')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Listar todos los tenants (super admin)' })
+  listarTenants() {
+    return this.onboarding.listarTenants();
+  }
+
+  @Post('onboarding')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Crear nuevo tenant con wizard (super admin)' })
+  crearTenant(@Body() dto: OnboardingDto) {
+    return this.onboarding.crearTenant(dto);
   }
 
   @Get(':id')

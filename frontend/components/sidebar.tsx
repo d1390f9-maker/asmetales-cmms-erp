@@ -32,6 +32,10 @@ const adminNav: NavItem[] = [
   { href: '/admin/licencias', label: 'Licencias', icon: CreditCard, modulo: 'licencias' },
 ];
 
+const superAdminNav: NavItem[] = [
+  { href: '/admin/tenants', label: 'Tenants', icon: Building2, modulo: 'tenants' },
+];
+
 const cmmsNav: NavItem[] = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, modulo: 'dashboard' },
   { href: '/activos', label: 'Activos', icon: Cog, modulo: 'activos' },
@@ -251,6 +255,12 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
             <>
               <div className="my-2 border-t border-slate-700/50" />
               <NavSection title="ADMINISTRACIÓN" items={filteredAdmin} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
+            </>
+          )}
+          {userInfo.es_super_admin && (
+            <>
+              <div className="my-2 border-t border-slate-700/50" />
+              <NavSection title="SUPER ADMIN" items={superAdminNav} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
             </>
           )}
         </nav>

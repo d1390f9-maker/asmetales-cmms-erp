@@ -499,6 +499,10 @@ async function seed() {
   await seedConfiguracion(ds);
   console.log('Configuration keys seeded');
 
+  const { seedDemoTenants } = await import('../modules/empresas/seed-tenants-demo');
+  await seedDemoTenants(ds);
+  console.log('Demo tenants seeded');
+
   await ds.destroy();
   console.log('Seed completed successfully');
 }
