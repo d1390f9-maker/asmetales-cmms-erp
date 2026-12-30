@@ -29,6 +29,10 @@ export class FacturacionService {
   }
 
   async createFactura(empresaId: string, data: Record<string, any>) {
+    const tasa = Number(data.tasa_cambio) || 1;
+    if (tasa !== 1 && data.total != null) {
+      data.total_moneda_reporte = +(Number(data.total) * tasa).toFixed(2);
+    }
     const factura = this.facturasRepo.create({ ...data, empresa_id: empresaId });
     const saved = await this.facturasRepo.save(factura);
 

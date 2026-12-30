@@ -69,6 +69,16 @@ export class CreateFacturaDto {
   @IsOptional()
   @IsNumber()
   reteica_porcentaje?: number;
+
+  @ApiPropertyOptional({ example: 'COP' })
+  @IsOptional()
+  @IsString()
+  moneda_codigo?: string;
+
+  @ApiPropertyOptional({ example: 1 })
+  @IsOptional()
+  @IsNumber()
+  tasa_cambio?: number;
 }
 
 export class CreateDetalleFacturaDto {

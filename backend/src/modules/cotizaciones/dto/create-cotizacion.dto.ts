@@ -21,6 +21,8 @@ export class CreateCotizacionDto {
   @ApiProperty({ required: false }) @IsString() @IsOptional() vendedor?: string;
   @ApiProperty({ type: [DetalleLineaDto], required: false })
   @IsArray() @IsOptional() @ValidateNested({ each: true }) @Type(() => DetalleLineaDto) detalle?: DetalleLineaDto[];
+  @ApiProperty({ required: false, default: 'COP' }) @IsString() @IsOptional() moneda_codigo?: string;
+  @ApiProperty({ required: false, default: 1 }) @IsNumber() @IsOptional() tasa_cambio?: number;
   empresa_id?: string;
 }
 export class UpdateCotizacionDto {

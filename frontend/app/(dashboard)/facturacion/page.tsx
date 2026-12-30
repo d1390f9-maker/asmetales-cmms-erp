@@ -24,6 +24,7 @@ interface Factura {
   estado_dian: string | null;
   cufe: string | null;
   descripcion?: string;
+  moneda_codigo?: string;
   proveedor?: { id: string; nombre: string; nit: string };
 }
 
@@ -71,7 +72,7 @@ export default function FacturacionPage() {
   const [form, setForm] = useState({
     tipo: 'venta', tipo_documento: 'venta', fecha: '', dias_credito: 30,
     cliente_id: '', proveedor_id: '', descripcion: '', subtotal: 0, iva_pct: 19, retefuente_pct: 4,
-    reteiva_pct: 15, reteica_pct: 0, forma_pago: 'crédito',
+    reteiva_pct: 15, reteica_pct: 0, forma_pago: 'crédito', moneda_codigo: 'COP', tasa_cambio: 1,
   });
 
   const today = () => new Date().toISOString().slice(0, 10);
@@ -436,7 +437,7 @@ export default function FacturacionPage() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-slate-700">Fecha</label>
                   <input type="date" required value={form.fecha} onChange={e => setForm({...form, fecha: e.target.value})}
@@ -456,6 +457,21 @@ export default function FacturacionPage() {
                     <option value="transferencia">Transferencia</option>
                   </select>
                 </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Moneda</label>
+                  <select value={form.moneda_codigo} onChange={e => setForm({...form, moneda_codigo: e.target.value, tasa_cambio: e.target.value === currCode ? 1 : form.tasa_cambio})}
+                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
+                    <option value="COP">COP</option><option value="USD">USD</option><option value="EUR">EUR</option>
+                    <option value="MXN">MXN</option><option value="BRL">BRL</option><option value="PEN">PEN</option>
+                  </select>
+                </div>
+                {form.moneda_codigo !== currCode && (
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-700">Tasa → {currCode}</label>
+                    <input type="number" min={0} step={0.01} value={form.tasa_cambio} onChange={e => setForm({...form, tasa_cambio: Number(e.target.value)})}
+                      className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+                  </div>
+                )}
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">Descripcion</label>

@@ -85,6 +85,15 @@ export class Factura {
   @Column({ length: 50, nullable: true })
   estado_dian: string;
 
+  @Column({ length: 5, default: 'COP' })
+  moneda_codigo: string;
+
+  @Column({ type: 'decimal', precision: 12, scale: 6, default: 1 })
+  tasa_cambio: number;
+
+  @Column({ type: 'decimal', precision: 18, scale: 2, nullable: true })
+  total_moneda_reporte: number;
+
   @Column({ type: 'text', nullable: true })
   observaciones: string;
 

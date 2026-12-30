@@ -41,6 +41,15 @@ export class Cotizacion {
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
   total: number;
 
+  @Column({ length: 5, default: 'COP' })
+  moneda_codigo: string;
+
+  @Column({ type: 'decimal', precision: 12, scale: 6, default: 1 })
+  tasa_cambio: number;
+
+  @Column({ type: 'decimal', precision: 15, scale: 2, nullable: true })
+  total_moneda_reporte: number;
+
   @Column({ type: 'text', nullable: true })
   condiciones: string;
 
