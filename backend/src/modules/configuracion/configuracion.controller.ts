@@ -11,6 +11,7 @@ import {
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { ConfiguracionService } from './configuracion.service';
+import { FeatureFlagsService } from '../../common/services/feature-flags.service';
 import { LicenciasService } from '../licencias/licencias.service';
 
 @ApiTags('Configuración')
@@ -68,17 +69,19 @@ export class ContextoController {
   constructor(
     private readonly configService: ConfiguracionService,
     private readonly licenciasService: LicenciasService,
+    private readonly featureFlagsService: FeatureFlagsService,
   ) {}
 
   @Get('contexto')
-  @ApiOperation({ summary: 'Obtener contexto completo del usuario: módulos, permisos, config efectiva' })
+  @ApiOperation({ summary: 'Obtener contexto completo del usuario: módulos, permisos, config, feature flags' })
   async getContexto(@Request() req: any) {
     const user = req.user;
     const empresaId = user.empresa_id;
 
-    const [modulosHabilitados, config] = await Promise.all([
+    const [modulosHabilitados, config, featureFlags] = await Promise.all([
       this.licenciasService.getModulosHabilitados(empresaId),
       this.configService.getContextoEmpresa(empresaId),
+      this.featureFlagsService.getAll(empresaId),
     ]);
 
     return {
@@ -92,6 +95,7 @@ export class ContextoController {
       modulos: modulosHabilitados,
       permisos: user.permisos || [],
       config,
+      feature_flags: featureFlags,
     };
   }
 }

@@ -7,7 +7,9 @@ import {
   PlanModulo,
   SuscripcionExtra,
 } from './configuracion.entity';
+import { FeatureFlag } from '../../common/entities/feature-flag.entity';
 import { ConfiguracionService } from './configuracion.service';
+import { FeatureFlagsService } from '../../common/services/feature-flags.service';
 import { ConfiguracionController, ContextoController } from './configuracion.controller';
 
 @Global()
@@ -19,10 +21,11 @@ import { ConfiguracionController, ContextoController } from './configuracion.con
       TamanoEmpresa,
       PlanModulo,
       SuscripcionExtra,
+      FeatureFlag,
     ]),
   ],
   controllers: [ConfiguracionController, ContextoController],
-  providers: [ConfiguracionService],
-  exports: [ConfiguracionService],
+  providers: [ConfiguracionService, FeatureFlagsService],
+  exports: [ConfiguracionService, FeatureFlagsService],
 })
 export class ConfiguracionModule {}
