@@ -48,6 +48,7 @@ import { GeografiaModule } from './modules/geografia/geografia.module';
 import { I18nModule } from './modules/i18n/i18n.module';
 import { ApiKeysModule } from './modules/api-keys/api-keys.module';
 import { WebhooksModule } from './modules/webhooks/webhooks.module';
+import { EmailTemplatesModule } from './modules/email-templates/email-templates.module';
 
 @Module({
   imports: [
@@ -104,6 +105,7 @@ import { WebhooksModule } from './modules/webhooks/webhooks.module';
     I18nModule,
     ApiKeysModule,
     WebhooksModule,
+    EmailTemplatesModule,
   ],
 })
 export class AppModule {}
