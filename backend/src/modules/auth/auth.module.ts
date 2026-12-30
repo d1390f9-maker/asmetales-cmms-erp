@@ -6,6 +6,7 @@ import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { TwoFactorController } from './two-factor.controller';
 import { SessionsController } from './sessions.controller';
+import { PasswordResetController } from './password-reset.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { Usuario } from '../usuarios/usuario.entity';
 import { UserSession } from './session.entity';
@@ -27,7 +28,7 @@ import { UserSession } from './session.entity';
     TypeOrmModule.forFeature([Usuario, UserSession]),
   ],
   providers: [AuthService, JwtStrategy],
-  controllers: [AuthController, TwoFactorController, SessionsController],
+  controllers: [AuthController, TwoFactorController, SessionsController, PasswordResetController],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

@@ -43,6 +43,13 @@ export class Usuario {
   @Column({ default: false })
   two_factor_enabled: boolean;
 
+  @Column({ nullable: true })
+  @Exclude()
+  reset_token: string;
+
+  @Column({ type: 'timestamp', nullable: true })
+  reset_token_expires: Date;
+
   @Column('uuid', { nullable: true })
   cliente_id: string;
 
