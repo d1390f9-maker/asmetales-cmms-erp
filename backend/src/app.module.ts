@@ -50,6 +50,7 @@ import { ApiKeysModule } from './modules/api-keys/api-keys.module';
 import { WebhooksModule } from './modules/webhooks/webhooks.module';
 import { EmailTemplatesModule } from './modules/email-templates/email-templates.module';
 import { ReportesExportModule } from './modules/reportes/reportes-export.module';
+import { ChangelogModule } from './modules/changelog/changelog.module';
 
 @Module({
   imports: [
@@ -108,6 +109,7 @@ import { ReportesExportModule } from './modules/reportes/reportes-export.module'
     WebhooksModule,
     EmailTemplatesModule,
     ReportesExportModule,
+    ChangelogModule,
   ],
 })
 export class AppModule {}
