@@ -734,4 +734,89 @@ export class DashboardService {
       },
     };
   }
+
+  async getPresupuestoMantenimiento(empresaId: string) {
+    const [planes, costoHistorico] = await Promise.all([
+      this.ds.query(`
+        SELECT pm.id, pm.nombre, pm.tipo, pm.frecuencia_valor, pm.frecuencia_unidad,
+          pm.proxima_ejecucion, pm.costo_estimado,
+          a.nombre as activo_nombre, a.codigo as activo_codigo,
+          c.nombre as cliente_nombre
+        FROM planes_mantenimiento pm
+        LEFT JOIN activos_cmms a ON a.id = pm.activo_id
+        LEFT JOIN clientes c ON c.id = pm.cliente_id
+        WHERE pm.empresa_id = $1 AND pm.estado = 'activo'
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT a.id as activo_id, a.nombre as activo_nombre,
+          'correctivo' as tipo,
+          AVG(ot.costo_total) as costo_promedio,
+          COUNT(*) as cantidad_12m
+        FROM ordenes_trabajo ot
+        INNER JOIN activos_cmms a ON a.id = ot.activo_id
+        WHERE ot.empresa_id = $1 AND ot.tipo = 'correctivo'
+          AND ot.created_at >= CURRENT_DATE - INTERVAL '12 months'
+        GROUP BY a.id, a.nombre
+      `, [empresaId]),
+    ]);
+
+    const hoy = new Date();
+    const meses: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(hoy.getFullYear(), hoy.getMonth() + i, 1);
+      meses.push(d.toISOString().slice(0, 7));
+    }
+
+    const proyeccion = meses.map(mes => {
+      let preventivo = 0;
+      let correctivo = 0;
+      const mesFin = new Date(mes + '-01');
+      mesFin.setMonth(mesFin.getMonth() + 1);
+
+      planes.forEach((p: any) => {
+        if (!p.costo_estimado || !p.proxima_ejecucion) return;
+        const freqDias = p.frecuencia_unidad === 'dias' ? p.frecuencia_valor
+          : p.frecuencia_unidad === 'semanas' ? p.frecuencia_valor * 7
+          : p.frecuencia_unidad === 'meses' ? p.frecuencia_valor * 30
+          : p.frecuencia_valor * 365;
+
+        let fecha = new Date(p.proxima_ejecucion);
+        const mesInicio = new Date(mes + '-01');
+        while (fecha < mesInicio) fecha.setDate(fecha.getDate() + freqDias);
+        while (fecha < mesFin) {
+          if (fecha >= mesInicio) preventivo += Number(p.costo_estimado);
+          fecha.setDate(fecha.getDate() + freqDias);
+        }
+      });
+
+      costoHistorico.forEach((c: any) => {
+        const promMensual = (Number(c.costo_promedio) * Number(c.cantidad_12m)) / 12;
+        correctivo += promMensual;
+      });
+
+      return {
+        mes: new Date(mes + '-01').toLocaleDateString('es-CO', { month: 'short', year: '2-digit' }),
+        mes_iso: mes,
+        preventivo: Math.round(preventivo),
+        correctivo: Math.round(correctivo),
+        total: Math.round(preventivo + correctivo),
+      };
+    });
+
+    const totalPrev = proyeccion.reduce((s, m) => s + m.preventivo, 0);
+    const totalCorr = proyeccion.reduce((s, m) => s + m.correctivo, 0);
+
+    return {
+      proyeccion,
+      resumen: {
+        total_12_meses: totalPrev + totalCorr,
+        preventivo_12_meses: totalPrev,
+        correctivo_12_meses: totalCorr,
+        ratio_prev_corr: totalCorr > 0 ? Math.round((totalPrev / totalCorr) * 100) / 100 : 0,
+        planes_activos: planes.length,
+        equipos_correctivo: costoHistorico.length,
+      },
+    };
+  }
 }

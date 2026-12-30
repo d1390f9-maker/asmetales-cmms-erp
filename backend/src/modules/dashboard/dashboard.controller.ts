@@ -44,6 +44,9 @@ export class DashboardController {
   @Get('historial-repuestos') @ApiOperation({ summary: 'Historial de consumo de repuestos por equipo/cliente' })
   getHistorialRepuestos(@CurrentUser('empresa_id') eid: string) { return this.service.getHistorialRepuestos(eid); }
 
+  @Get('presupuesto-mantenimiento') @ApiOperation({ summary: 'Proyección de presupuesto de mantenimiento por equipo (12 meses)' })
+  getPresupuestoMantenimiento(@CurrentUser('empresa_id') eid: string) { return this.service.getPresupuestoMantenimiento(eid); }
+
   @Get('buscar') @ApiOperation({ summary: 'Búsqueda global en todos los módulos' })
   @ApiQuery({ name: 'q', required: true })
   buscarGlobal(@CurrentUser('empresa_id') eid: string, @Query('q') q: string) {
