@@ -47,6 +47,9 @@ export class DashboardController {
   @Get('presupuesto-mantenimiento') @ApiOperation({ summary: 'Proyección de presupuesto de mantenimiento por equipo (12 meses)' })
   getPresupuestoMantenimiento(@CurrentUser('empresa_id') eid: string) { return this.service.getPresupuestoMantenimiento(eid); }
 
+  @Get('viaticos') @ApiOperation({ summary: 'Resumen de viáticos y hospedaje por OS' })
+  getViaticos(@CurrentUser('empresa_id') eid: string) { return this.service.getViaticos(eid); }
+
   @Get('productividad-tecnicos/excel') @ApiOperation({ summary: 'Exportar productividad a Excel' })
   async exportProductividadExcel(@CurrentUser('empresa_id') eid: string, @Res() res: Response) {
     const buffer = await this.service.exportProductividadExcel(eid);

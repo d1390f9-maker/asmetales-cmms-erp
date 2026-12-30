@@ -86,6 +86,7 @@ const reportesNav: NavItem[] = [
   { href: '/productividad-tecnicos', label: 'Productividad Técnicos', icon: Activity, modulo: 'ordenes-servicio' },
   { href: '/historial-repuestos', label: 'Historial Repuestos', icon: FileBox, modulo: 'inventario' },
   { href: '/presupuesto-mto', label: 'Presupuesto Mto.', icon: DollarSign, modulo: 'planes-mantenimiento' },
+  { href: '/viaticos', label: 'Viáticos y Hospedaje', icon: CreditCard, modulo: 'ordenes-servicio' },
 ];
 
 const CLIENTE_CMMS_ALLOWED = new Set([

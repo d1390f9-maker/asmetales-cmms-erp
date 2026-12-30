@@ -8,7 +8,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
-interface OS { id: string; consecutivo: string; cliente_nombre: string; activo_nombre: string; tipo_servicio: string; descripcion: string; fecha_inicio: string; fecha_fin: string; estado: string; prioridad: string; horas_estimadas: number; horas_reales: number; costo_total: number; responsable: string; horas?: any[]; repuestos?: any[] }
+interface OS { id: string; consecutivo: string; cliente_nombre: string; activo_nombre: string; tipo_servicio: string; descripcion: string; fecha_inicio: string; fecha_fin: string; estado: string; prioridad: string; horas_estimadas: number; horas_reales: number; costo_total: number; costo_hospedaje: number; costo_transporte: number; costo_viaticos: number; responsable: string; requiere_hospedaje: boolean; dias_hospedaje: number; hotel_nombre: string; hotel_direccion: string; servicio_todo_costo: boolean; horas?: any[]; repuestos?: any[] }
 
 const estados = ['programada', 'en_ejecucion', 'completada', 'facturada', 'cancelada'];
 const prioridades = ['baja', 'normal', 'alta', 'urgente'];
@@ -19,7 +19,7 @@ export default function OrdenesServicioPage() {
   const [showForm, setShowForm] = useState(false);
   const [detalle, setDetalle] = useState<OS | null>(null);
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ cliente_nombre: '', activo_nombre: '', tipo_servicio: 'mantenimiento', descripcion: '', fecha_inicio: '', fecha_fin: '', prioridad: 'normal', responsable: '', horas_estimadas: 0, ubicacion: '' });
+  const [form, setForm] = useState({ cliente_nombre: '', activo_nombre: '', tipo_servicio: 'mantenimiento', descripcion: '', fecha_inicio: '', fecha_fin: '', prioridad: 'normal', responsable: '', horas_estimadas: 0, ubicacion: '', requiere_hospedaje: false, dias_hospedaje: 0, costo_hospedaje: 0, costo_transporte: 0, hotel_nombre: '', hotel_direccion: '', servicio_todo_costo: false });
   const [horaForm, setHoraForm] = useState({ tecnico_nombre: '', fecha: '', horas: 0, tipo_hora: 'normal', valor_hora: 0, actividad: '' });
   const [repForm, setRepForm] = useState({ descripcion: '', cantidad: 1, costo_unitario: 0 });
   const [showFilters, setShowFilters] = useState(false);
@@ -115,6 +115,22 @@ export default function OrdenesServicioPage() {
           <div><span className="text-slate-500">Costo Total:</span> <span className="font-bold text-green-700">{COP(Number(detalle.costo_total))}</span></div>
         </div>
         <p className="text-sm text-slate-600">{detalle.descripcion}</p>
+        {(detalle.requiere_hospedaje || detalle.servicio_todo_costo) && (
+          <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <h4 className="mb-2 text-sm font-semibold text-amber-800">Viáticos y Hospedaje</h4>
+            <div className="grid gap-2 text-sm sm:grid-cols-3">
+              {detalle.requiere_hospedaje && <>
+                <div><span className="text-amber-700">Días:</span> {detalle.dias_hospedaje}</div>
+                <div><span className="text-amber-700">Hospedaje:</span> {COP(Number(detalle.costo_hospedaje))}</div>
+                <div><span className="text-amber-700">Transporte:</span> {COP(Number(detalle.costo_transporte))}</div>
+                {detalle.hotel_nombre && <div><span className="text-amber-700">Hotel:</span> {detalle.hotel_nombre}</div>}
+                {detalle.hotel_direccion && <div className="sm:col-span-2"><span className="text-amber-700">Dirección:</span> {detalle.hotel_direccion}</div>}
+              </>}
+              {detalle.servicio_todo_costo && <div className="sm:col-span-3"><span className="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">Servicio a Todo Costo</span></div>}
+              {Number(detalle.costo_viaticos) > 0 && <div><span className="text-amber-700">Viáticos:</span> {COP(Number(detalle.costo_viaticos))}</div>}
+            </div>
+          </div>
+        )}
         <PermisoGate modulo="ordenes-servicio" accion="editar">
           <div className="mt-4 flex gap-2">
             {detalle.estado === 'programada' && <button onClick={() => cambiarEstado(detalle.id, 'en_ejecucion')} className="rounded bg-amber-600 px-3 py-1 text-xs text-white">Iniciar</button>}
@@ -281,6 +297,25 @@ export default function OrdenesServicioPage() {
             <div><label className="mb-1 block text-xs font-medium text-slate-600">Ubicación</label><input value={form.ubicacion} onChange={e => setForm({ ...form, ubicacion: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
             <div><label className="mb-1 block text-xs font-medium text-slate-600">Horas Estimadas</label><input type="number" value={form.horas_estimadas} onChange={e => setForm({ ...form, horas_estimadas: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
           </div>
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={form.requiere_hospedaje} onChange={e => setForm({ ...form, requiere_hospedaje: e.target.checked })} className="rounded" />
+              Requiere Hospedaje
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={form.servicio_todo_costo} onChange={e => setForm({ ...form, servicio_todo_costo: e.target.checked })} className="rounded" />
+              Servicio a Todo Costo
+            </label>
+          </div>
+          {form.requiere_hospedaje && (
+            <div className="mt-3 grid gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 sm:grid-cols-3">
+              <div><label className="mb-1 block text-xs font-medium text-amber-800">Días Hospedaje</label><input type="number" value={form.dias_hospedaje} onChange={e => setForm({ ...form, dias_hospedaje: Number(e.target.value) })} className="w-full rounded-lg border border-amber-300 px-3 py-2 text-sm" /></div>
+              <div><label className="mb-1 block text-xs font-medium text-amber-800">Costo Hospedaje</label><input type="number" value={form.costo_hospedaje} onChange={e => setForm({ ...form, costo_hospedaje: Number(e.target.value) })} className="w-full rounded-lg border border-amber-300 px-3 py-2 text-sm" /></div>
+              <div><label className="mb-1 block text-xs font-medium text-amber-800">Costo Transporte</label><input type="number" value={form.costo_transporte} onChange={e => setForm({ ...form, costo_transporte: Number(e.target.value) })} className="w-full rounded-lg border border-amber-300 px-3 py-2 text-sm" /></div>
+              <div><label className="mb-1 block text-xs font-medium text-amber-800">Hotel</label><input value={form.hotel_nombre} onChange={e => setForm({ ...form, hotel_nombre: e.target.value })} placeholder="Nombre del hotel" className="w-full rounded-lg border border-amber-300 px-3 py-2 text-sm" /></div>
+              <div className="sm:col-span-2"><label className="mb-1 block text-xs font-medium text-amber-800">Dirección Hotel</label><input value={form.hotel_direccion} onChange={e => setForm({ ...form, hotel_direccion: e.target.value })} placeholder="Dirección" className="w-full rounded-lg border border-amber-300 px-3 py-2 text-sm" /></div>
+            </div>
+          )}
           <div className="mt-4 flex justify-end"><button onClick={crear} disabled={loading || !form.descripcion || !form.fecha_inicio} className="rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50">Crear Orden</button></div>
         </div>
       )}
@@ -295,7 +330,7 @@ export default function OrdenesServicioPage() {
               <tr key={o.id} className="cursor-pointer hover:bg-slate-50" onClick={() => verDetalle(o.id)}>
                 <td className="px-4 py-3 font-mono font-medium">{o.consecutivo}</td>
                 <td className="px-4 py-3">{o.cliente_nombre || '-'}</td>
-                <td className="px-4 py-3 capitalize">{o.tipo_servicio}</td>
+                <td className="px-4 py-3 capitalize">{o.tipo_servicio}{(o as any).requiere_hospedaje && <span className="ml-1 inline-block h-2 w-2 rounded-full bg-amber-400" title="Con hospedaje" />}</td>
                 <td className="px-4 py-3">{o.fecha_inicio}</td>
                 <td className={`px-4 py-3 capitalize ${colorPrioridad(o.prioridad)}`}>{o.prioridad}</td>
                 <td className="px-4 py-3 text-right">{o.horas_reales}/{o.horas_estimadas}h</td>

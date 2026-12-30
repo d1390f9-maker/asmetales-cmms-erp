@@ -877,4 +877,83 @@ export class DashboardService {
     totRow.font = { bold: true };
     return Buffer.from(await wb.xlsx.writeBuffer());
   }
+
+  async getViaticos(empresaId: string) {
+    const [porCliente, porMes, detalle] = await Promise.all([
+      this.ds.query(`
+        SELECT os.cliente_nombre,
+          COUNT(*) as total_os,
+          SUM(os.costo_hospedaje) as hospedaje,
+          SUM(os.costo_transporte) as transporte,
+          SUM(os.costo_viaticos) as viaticos,
+          SUM(os.dias_hospedaje) as dias_total
+        FROM ordenes_servicio os
+        WHERE os.empresa_id = $1 AND os.requiere_hospedaje = true
+        GROUP BY os.cliente_nombre
+        ORDER BY hospedaje DESC
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT DATE_TRUNC('month', os.fecha_inicio::date) as mes,
+          SUM(os.costo_hospedaje) as hospedaje,
+          SUM(os.costo_transporte) as transporte,
+          SUM(os.costo_viaticos) as viaticos,
+          COUNT(*) as os_count
+        FROM ordenes_servicio os
+        WHERE os.empresa_id = $1 AND os.requiere_hospedaje = true
+          AND os.fecha_inicio >= CURRENT_DATE - INTERVAL '12 months'
+        GROUP BY DATE_TRUNC('month', os.fecha_inicio::date)
+        ORDER BY mes
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT os.consecutivo, os.cliente_nombre, os.activo_nombre,
+          os.fecha_inicio, os.dias_hospedaje, os.hotel_nombre,
+          os.costo_hospedaje, os.costo_transporte, os.costo_viaticos,
+          os.responsable, os.estado, os.servicio_todo_costo
+        FROM ordenes_servicio os
+        WHERE os.empresa_id = $1 AND os.requiere_hospedaje = true
+        ORDER BY os.fecha_inicio DESC
+        LIMIT 50
+      `, [empresaId]),
+    ]);
+
+    const totalHosp = porCliente.reduce((s: number, c: any) => s + Number(c.hospedaje), 0);
+    const totalTrans = porCliente.reduce((s: number, c: any) => s + Number(c.transporte), 0);
+    const totalViat = porCliente.reduce((s: number, c: any) => s + Number(c.viaticos), 0);
+    const totalDias = porCliente.reduce((s: number, c: any) => s + Number(c.dias_total), 0);
+
+    return {
+      por_cliente: porCliente.map((c: any) => ({
+        ...c,
+        total_os: Number(c.total_os),
+        hospedaje: Math.round(Number(c.hospedaje)),
+        transporte: Math.round(Number(c.transporte)),
+        viaticos: Math.round(Number(c.viaticos)),
+        dias_total: Number(c.dias_total),
+      })),
+      tendencia: porMes.map((m: any) => ({
+        mes: new Date(m.mes).toLocaleDateString('es-CO', { month: 'short', year: '2-digit' }),
+        hospedaje: Math.round(Number(m.hospedaje)),
+        transporte: Math.round(Number(m.transporte)),
+        viaticos: Math.round(Number(m.viaticos)),
+        os_count: Number(m.os_count),
+      })),
+      detalle: detalle.map((d: any) => ({
+        ...d,
+        costo_hospedaje: Math.round(Number(d.costo_hospedaje)),
+        costo_transporte: Math.round(Number(d.costo_transporte)),
+        costo_viaticos: Math.round(Number(d.costo_viaticos)),
+        dias_hospedaje: Number(d.dias_hospedaje),
+      })),
+      resumen: {
+        total_hospedaje: Math.round(totalHosp),
+        total_transporte: Math.round(totalTrans),
+        total_viaticos: Math.round(totalViat),
+        total_dias: totalDias,
+        total_os: porCliente.reduce((s: number, c: any) => s + Number(c.total_os), 0),
+        clientes: porCliente.length,
+      },
+    };
+  }
 }
