@@ -6,6 +6,7 @@ import { Wrench, Plus, X, Eye, Clock, AlertTriangle, CheckCircle, Filter, Chevro
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { exportOTPdf } from '@/lib/pdf-ot';
 import PermisoGate from '@/components/permiso-gate';
+import Pagination from '@/components/ui/pagination';
 
 interface OT {
   id: string;
@@ -119,6 +120,11 @@ export default function OrdenesTrabajoPage() {
     filters.prioridad !== 'todas' ? filters.prioridad : '',
     filters.estado !== 'todos' ? filters.estado : '',
   ].filter(Boolean).length;
+
+  const PAGE_SIZE = 25;
+  const [currentPage, setCurrentPage] = useState(1);
+  const paged = useMemo(() => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [filtered, currentPage]);
+  useEffect(() => { setCurrentPage(1); }, [filtered.length]);
 
   const clearFilters = () => setFilters({ consecutivo: '', activo: '', tipo: 'todos', prioridad: 'todas', estado: 'todos', tecnico: '', programada: '' });
 
@@ -351,7 +357,7 @@ export default function OrdenesTrabajoPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {filtered.map(o => (
+                {paged.map(o => (
                   <tr key={o.id} className="hover:bg-slate-50">
                     <td className="px-6 py-3 font-mono text-xs font-medium">{o.consecutivo}</td>
                     <td className="px-6 py-3">{o.activo?.nombre || '-'}</td>
@@ -378,6 +384,7 @@ export default function OrdenesTrabajoPage() {
             </table>
           </div>
         )}
+        <Pagination currentPage={currentPage} totalItems={filtered.length} pageSize={PAGE_SIZE} onPageChange={setCurrentPage} />
       </div>
 
       {/* Modal crear OT */}

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
 import { ShoppingCart, Plus, ChevronRight, X, Search, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
+import Pagination from '@/components/ui/pagination';
 
 interface OrdenCompra {
   id: string;
@@ -44,6 +45,15 @@ export default function ComprasPage() {
   });
 
   const today = () => new Date().toISOString().slice(0, 10);
+  const filtered = useMemo(() => {
+    if (!search) return ordenes;
+    const q = search.toLowerCase();
+    return ordenes.filter(o => (o.consecutivo || '').toLowerCase().includes(q) || (o.estado || '').toLowerCase().includes(q) || (o.forma_pago || '').toLowerCase().includes(q));
+  }, [ordenes, search]);
+  const PAGE_SIZE = 25;
+  const [currentPage, setCurrentPage] = useState(1);
+  const paged = useMemo(() => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [filtered, currentPage]);
+  useEffect(() => { setCurrentPage(1); }, [filtered.length]);
 
   useEffect(() => { setForm(f => ({ ...f, fecha: today() })); }, []);
 
@@ -200,11 +210,7 @@ export default function ComprasPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {ordenes.filter(o => {
-                  if (!search) return true;
-                  const q = search.toLowerCase();
-                  return (o.consecutivo || '').toLowerCase().includes(q) || (o.estado || '').toLowerCase().includes(q) || (o.forma_pago || '').toLowerCase().includes(q);
-                }).map((o) => (
+                {paged.map((o) => (
                   <tr key={o.id} className="hover:bg-slate-50">
                     <td className="px-6 py-3 font-mono text-xs font-medium">{o.consecutivo}</td>
                     <td className="px-6 py-3">{new Date(o.fecha).toLocaleDateString('es-CO')}</td>
@@ -224,6 +230,7 @@ export default function ComprasPage() {
             </table>
           </div>
         )}
+        <Pagination currentPage={currentPage} totalItems={filtered.length} pageSize={PAGE_SIZE} onPageChange={setCurrentPage} />
       </div>
 
       {showModal && (

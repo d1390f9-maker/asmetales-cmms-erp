@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
 import { Wallet, Plus, AlertTriangle, X, FileDown } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, Cell } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
+import Pagination from '@/components/ui/pagination';
 
 interface EdadCartera {
   cliente: string;
@@ -41,6 +42,10 @@ export default function CarteraPage() {
   });
 
   const today = () => new Date().toISOString().slice(0, 10);
+  const PAGE_SIZE = 25;
+  const [currentPage, setCurrentPage] = useState(1);
+  const paged = useMemo(() => cartera.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [cartera, currentPage]);
+  useEffect(() => { setCurrentPage(1); }, [cartera.length]);
 
   useEffect(() => { setForm(f => ({ ...f, fecha: today() })); }, []);
 
@@ -191,7 +196,7 @@ export default function CarteraPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {cartera.map((c, i) => (
+                {paged.map((c, i) => (
                   <tr key={i} className="cursor-pointer hover:bg-slate-50" onClick={() => selectFactura(c)}>
                     <td className="px-6 py-3 font-medium">{c.cliente}</td>
                     <td className="px-6 py-3 font-mono text-xs">{c.consecutivo}</td>
@@ -211,6 +216,7 @@ export default function CarteraPage() {
             </table>
           </div>
         )}
+        <Pagination currentPage={currentPage} totalItems={cartera.length} pageSize={PAGE_SIZE} onPageChange={setCurrentPage} />
       </div>
 
       {showModal && (
@@ -226,7 +232,7 @@ export default function CarteraPage() {
                 <select required value={form.factura_id} onChange={e => setForm({...form, factura_id: e.target.value})}
                   className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
                   <option value="">Seleccionar factura pendiente...</option>
-                  {cartera.map((c, i) => (
+                  {paged.map((c, i) => (
                     <option key={i} value={c.factura_id || ''}>{c.consecutivo} — {c.cliente} — Saldo: {formatCOP(Number(c.saldo))}</option>
                   ))}
                 </select>

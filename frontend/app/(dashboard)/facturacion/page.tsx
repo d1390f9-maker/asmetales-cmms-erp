@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import api from '@/lib/api';
 import { Receipt, Plus, FileText, X, Send, Download, Hash, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
+import Pagination from '@/components/ui/pagination';
 
 interface Factura {
   id: string;
@@ -64,6 +65,11 @@ export default function FacturacionPage() {
   });
 
   const today = () => new Date().toISOString().slice(0, 10);
+  const PAGE_SIZE = 25;
+  const [currentPage, setCurrentPage] = useState(1);
+  const displayedFacturas = useMemo(() => tabTipo ? facturas.filter(f => f.tipo_documento === tabTipo) : facturas, [facturas, tabTipo]);
+  const paged = useMemo(() => displayedFacturas.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [displayedFacturas, currentPage]);
+  useEffect(() => { setCurrentPage(1); }, [displayedFacturas.length]);
 
   useEffect(() => { setForm(f => ({ ...f, fecha: today() })); }, []);
 
@@ -319,7 +325,7 @@ export default function FacturacionPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {facturas.map((f) => (
+                {paged.map((f) => (
                   <tr key={f.id} className="hover:bg-slate-50">
                     <td className="px-6 py-3 font-mono text-xs font-medium">{f.consecutivo}</td>
                     <td className="px-6 py-3">
@@ -371,6 +377,7 @@ export default function FacturacionPage() {
             </table>
           </div>
         )}
+        <Pagination currentPage={currentPage} totalItems={displayedFacturas.length} pageSize={PAGE_SIZE} onPageChange={setCurrentPage} />
       </div>
 
       {showModal && (

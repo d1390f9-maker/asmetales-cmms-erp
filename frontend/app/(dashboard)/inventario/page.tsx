@@ -5,6 +5,7 @@ import api from '@/lib/api';
 import { Package, Plus, X, Search, ArrowUpCircle, AlertTriangle, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
+import Pagination from '@/components/ui/pagination';
 
 interface Producto { id: string; codigo: string; nombre: string; descripcion: string; categoria: string; unidad_medida: string; precio_unitario: number; precio_venta: number }
 interface Item {
@@ -161,6 +162,12 @@ export default function InventarioPage() {
     filters.estado !== 'todos' ? filters.estado : '',
     filters.criticidad !== 'todas' ? filters.criticidad : '',
   ].filter(Boolean).length;
+
+  const PAGE_SIZE = 30;
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const paged = useMemo(() => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [filtered, currentPage]);
+  useEffect(() => { setCurrentPage(1); }, [filtered.length]);
 
   const clearFilters = () => setFilters({ codigo: '', producto: '', descripcion: '', categoria: 'todas', bodega: 'todas', ubicacion: '', estado: 'todos', criticidad: 'todas' });
 
@@ -498,7 +505,7 @@ export default function InventarioPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {filtered.map(i => {
+                  {paged.map(i => {
                     const cant = Number(i.cantidad);
                     const min = Number(i.stock_minimo);
                     const max = Number(i.stock_maximo);
@@ -540,6 +547,7 @@ export default function InventarioPage() {
               </table>
             </div>
           )}
+          <Pagination currentPage={currentPage} totalItems={filtered.length} pageSize={PAGE_SIZE} onPageChange={setCurrentPage} />
         </div>
       )}
 

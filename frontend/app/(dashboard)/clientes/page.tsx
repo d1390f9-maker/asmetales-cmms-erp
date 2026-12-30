@@ -5,6 +5,7 @@ import api from '@/lib/api';
 import { Users, Globe, MapPin, Plus, Pencil, Trash2, X, Building2, Filter, RotateCcw, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
+import Pagination from '@/components/ui/pagination';
 
 interface Cliente {
   id: string;
@@ -71,6 +72,11 @@ export default function ClientesPage() {
     filters.ciudad !== 'todas' ? filters.ciudad : '',
     filters.pais !== 'todos' ? filters.pais : '',
   ].filter(Boolean).length;
+
+  const PAGE_SIZE = 25;
+  const [currentPage, setCurrentPage] = useState(1);
+  const paged = useMemo(() => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [filtered, currentPage]);
+  useEffect(() => { setCurrentPage(1); }, [filtered.length]);
 
   const nacionales = clientes.filter((c) => c.pais?.toLowerCase() === 'colombia').length;
   const internacionales = clientes.length - nacionales;
@@ -292,7 +298,7 @@ export default function ClientesPage() {
                     <p className="text-sm text-slate-500">No hay clientes que coincidan con los filtros</p>
                   </td>
                 </tr>
-              ) : filtered.map((c) => (
+              ) : paged.map((c) => (
                 <tr key={c.id} className="hover:bg-blue-50/30 transition-colors">
                   <td className="px-3 py-2.5 font-mono text-xs text-slate-600">{c.nit || '-'}</td>
                   <td className="px-3 py-2.5 font-medium text-slate-900">{c.nombre}</td>
@@ -323,9 +329,7 @@ export default function ClientesPage() {
           </table>
         </div>
 
-        <div className="flex-shrink-0 border-t border-slate-100 px-4 py-2">
-          <p className="text-[11px] text-slate-400">{filtered.length} de {clientes.length} clientes</p>
-        </div>
+        <Pagination currentPage={currentPage} totalItems={filtered.length} pageSize={PAGE_SIZE} onPageChange={setCurrentPage} />
       </div>
 
       {showModal && (
