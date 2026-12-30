@@ -1,6 +1,8 @@
 import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { databaseConfig } from '../config/database.config';
+import { seedPlanes } from '../modules/licencias/seed-planes';
+import { seedConfiguracion } from '../modules/configuracion/seed-configuracion';
 
 interface ClienteData {
   nombre: string;
@@ -489,6 +491,13 @@ async function seed() {
     }
   }
   console.log(`${empleadosDemo.length} employees seeded`);
+
+  // ── Planes, módulos, tamaños y configuración ─────────────────
+  await seedPlanes(ds);
+  console.log('Plans, modules, sizes and plan_modulos seeded');
+
+  await seedConfiguracion(ds);
+  console.log('Configuration keys seeded');
 
   await ds.destroy();
   console.log('Seed completed successfully');
