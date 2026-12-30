@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
-import { User, Mail, Shield, Lock, Save, CheckCircle } from 'lucide-react';
+import { User, Mail, Shield, Lock, Save, CheckCircle, Settings } from 'lucide-react';
 import api from '@/lib/api';
 import Input from '@/components/ui/input';
 import Button from '@/components/ui/button';
@@ -105,9 +105,14 @@ function PerfilContent() {
         <div className="text-xs text-gray-400">
           Miembro desde: {new Date(perfil.created_at).toLocaleDateString()}
         </div>
-        <a href="/perfil/seguridad" className="text-xs text-indigo-600 hover:underline flex items-center gap-1">
-          <Shield size={12} /> 2FA y sesiones activas →
-        </a>
+        <div className="flex gap-4">
+          <a href="/perfil/seguridad" className="text-xs text-indigo-600 hover:underline flex items-center gap-1">
+            <Shield size={12} /> Seguridad →
+          </a>
+          <a href="/perfil/preferencias" className="text-xs text-indigo-600 hover:underline flex items-center gap-1">
+            <Settings size={12} /> Preferencias →
+          </a>
+        </div>
       </div>
     </div>
   );

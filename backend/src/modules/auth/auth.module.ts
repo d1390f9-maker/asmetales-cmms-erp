@@ -7,9 +7,11 @@ import { AuthController } from './auth.controller';
 import { TwoFactorController } from './two-factor.controller';
 import { SessionsController } from './sessions.controller';
 import { PasswordResetController } from './password-reset.controller';
+import { PreferencesController } from './preferences.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { Usuario } from '../usuarios/usuario.entity';
 import { UserSession } from './session.entity';
+import { UserPreferences } from './user-preferences.entity';
 
 @Module({
   imports: [
@@ -25,10 +27,10 @@ import { UserSession } from './session.entity';
         return { secret, signOptions: { expiresIn: '8h' } };
       },
     }),
-    TypeOrmModule.forFeature([Usuario, UserSession]),
+    TypeOrmModule.forFeature([Usuario, UserSession, UserPreferences]),
   ],
   providers: [AuthService, JwtStrategy],
-  controllers: [AuthController, TwoFactorController, SessionsController, PasswordResetController],
+  controllers: [AuthController, TwoFactorController, SessionsController, PasswordResetController, PreferencesController],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}
