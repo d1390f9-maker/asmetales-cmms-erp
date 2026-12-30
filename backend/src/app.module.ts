@@ -43,6 +43,7 @@ import { NotificacionesModule } from './modules/notificaciones/notificaciones.mo
 import { BackupsModule } from './modules/backups/backups.module';
 import { ImportExportModule } from './modules/import-export/import-export.module';
 import { LicenciasModule } from './modules/licencias/licencias.module';
+import { ConfiguracionModule } from './modules/configuracion/configuracion.module';
 
 @Module({
   imports: [
@@ -94,6 +95,7 @@ import { LicenciasModule } from './modules/licencias/licencias.module';
     ImportExportModule,
     // SaaS / Multi-tenant
     LicenciasModule,
+    ConfiguracionModule,
   ],
 })
 export class AppModule {}

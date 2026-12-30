@@ -265,7 +265,7 @@ export default function BackupsPage() {
                               <p className="text-xs font-medium text-slate-500 uppercase">Restaurar</p>
                               <p className="text-xs text-slate-500 mt-1">Desde el servidor:</p>
                               <code className="block text-xs text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-900 p-2 rounded-lg mt-1 font-mono break-all">
-                                gunzip -c {b.ruta_archivo} | docker compose -f docker-compose.prod.yml exec -T postgres psql -U asmetales -d asmetales_prod
+                                gunzip -c {b.ruta_archivo} | docker compose -f docker-compose.prod.yml exec -T postgres psql -U $DB_USER -d $DB_NAME
                               </code>
                             </div>
                           </div>
@@ -355,10 +355,10 @@ export default function BackupsPage() {
                   Restaurar backup (reemplaza datos actuales)
                 </h3>
                 <code className="block text-sm bg-slate-900 text-green-400 p-3 rounded-lg font-mono whitespace-pre-wrap">
-{`cd /home/asmetales/asmetales-cmms-erp
-gunzip -c /var/backups/asm360/NOMBRE_BACKUP.sql.gz | \\
+{`cd $APP_DIR
+gunzip -c /var/backups/apeiron/NOMBRE_BACKUP.sql.gz | \\
   docker compose -f docker-compose.prod.yml exec -T postgres \\
-  psql -U asmetales -d asmetales_prod`}
+  psql -U $DB_USER -d $DB_NAME`}
                 </code>
               </div>
 
@@ -409,7 +409,7 @@ gunzip -c /var/backups/asm360/NOMBRE_BACKUP.sql.gz | \\
               <div className="mt-3">
                 <p className="text-xs text-green-600 dark:text-green-400 uppercase mb-1">Comando de restauración</p>
                 <code className="block text-xs bg-slate-900 text-green-400 p-2 rounded-lg font-mono break-all">
-                  gunzip -c {stats.ultimo_backup.ruta_archivo} | docker compose -f docker-compose.prod.yml exec -T postgres psql -U asmetales -d asmetales_prod
+                  gunzip -c {stats.ultimo_backup.ruta_archivo} | docker compose -f docker-compose.prod.yml exec -T postgres psql -U $DB_USER -d $DB_NAME
                 </code>
               </div>
             </div>

@@ -75,6 +75,27 @@ export class Empresa {
   @Column({ length: 50, nullable: true })
   numero_resolucion_vigente: string;
 
+  @Column({ length: 50, nullable: true, unique: true })
+  slug: string;
+
+  @Column({ length: 100, nullable: true, unique: true })
+  subdominio: string;
+
+  @Column({ length: 5, default: 'CO' })
+  pais_principal: string;
+
+  @Column({ length: 10, default: 'es-CO' })
+  idioma_default: string;
+
+  @Column({ length: 5, default: 'COP' })
+  moneda_reporte: string;
+
+  @Column({ length: 100, nullable: true })
+  plantilla_sector: string;
+
+  @Column({ length: 20, default: 'completado' })
+  estado_onboarding: string;
+
   @Column({ default: true })
   activa: boolean;
 

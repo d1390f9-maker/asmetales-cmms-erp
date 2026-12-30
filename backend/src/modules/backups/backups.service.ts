@@ -70,8 +70,8 @@ export class BackupsService {
     try {
       const dbHost = process.env.DB_HOST || 'localhost';
       const dbPort = process.env.DB_PORT || '5432';
-      const dbName = process.env.DB_NAME || 'asmetales_db';
-      const dbUser = process.env.DB_USER || 'asmetales';
+      const dbName = process.env.DB_NAME || 'apeiron_db';
+      const dbUser = process.env.DB_USER || 'apeiron';
 
       const execOpts: any = { shell: '/bin/sh', timeout: 300000, env: { ...process.env, PGPASSWORD: process.env.DB_PASSWORD || '' } };
       const cmd = `pg_dump -h ${dbHost} -p ${dbPort} -U ${dbUser} -d ${dbName} --no-owner --no-privileges | gzip > ${filePath}`;

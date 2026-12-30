@@ -88,7 +88,16 @@ export class LicenciasService {
     if (!sub) return [];
     const planModulos = sub.plan?.modulos_incluidos || [];
     const adicionales = sub.modulos_adicionales || [];
-    return [...new Set([...planModulos, ...adicionales])];
+    const all = [...new Set([...planModulos, ...adicionales])];
+    const { CLAVE_LEGACY_MAP } = require('./seed-planes');
+    const reverseLegacy = Object.fromEntries(Object.entries(CLAVE_LEGACY_MAP).map(([k, v]) => [v, k]));
+    const expanded: string[] = [];
+    for (const m of all) {
+      expanded.push(m);
+      if (CLAVE_LEGACY_MAP[m]) expanded.push(CLAVE_LEGACY_MAP[m]);
+      if (reverseLegacy[m]) expanded.push(reverseLegacy[m]);
+    }
+    return [...new Set(expanded)];
   }
 
   // ── Audit Log ────────────────────────────────────────

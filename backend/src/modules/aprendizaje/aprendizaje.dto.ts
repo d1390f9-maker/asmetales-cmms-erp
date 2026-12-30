@@ -50,7 +50,7 @@ export class CreateDocumentoTecnicoDto {
   @IsOptional()
   tamano_mb?: number;
 
-  @ApiPropertyOptional({ example: ['backhus', 'volteadora', 'compostaje'] })
+  @ApiPropertyOptional({ example: ['mantenimiento', 'hidráulica', 'preventivo'] })
   @IsArray()
   @IsOptional()
   tags?: string[];

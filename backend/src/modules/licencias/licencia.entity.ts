@@ -91,6 +91,15 @@ export class Suscripcion {
   @Column({ type: 'jsonb', default: [] })
   modulos_adicionales: string[];
 
+  @Column({ length: 20, nullable: true })
+  tamano_clave: string;
+
+  @Column({ default: false })
+  licencia_perpetua: boolean;
+
+  @Column({ type: 'date', nullable: true })
+  gracia_hasta: Date;
+
   @Column({ type: 'jsonb', nullable: true })
   metadata: Record<string, any>;
 
@@ -126,11 +135,29 @@ export class ModuloCatalogo {
   @Column({ length: 20, default: 'cmms' })
   categoria: string;
 
+  @Column({ length: 20, nullable: true })
+  grupo: string;
+
   @Column({ length: 50, nullable: true })
   icono: string;
 
   @Column({ length: 200, nullable: true })
   ruta_frontend: string;
+
+  @Column({ type: 'jsonb', default: [] })
+  depende_de: string[];
+
+  @Column({ default: false })
+  es_admin: boolean;
+
+  @Column({ length: 10, default: 'ga' })
+  estado: string;
+
+  @Column({ length: 10, nullable: true })
+  pais_requerido: string;
+
+  @Column({ type: 'jsonb', nullable: true })
+  nombre_i18n: Record<string, string>;
 
   @Column({ default: true })
   activo: boolean;

@@ -246,7 +246,7 @@ export default function AprendizajePage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Tags (separados por coma)</label>
-                  <input value={form.tags} onChange={e => setForm({...form, tags: e.target.value})} placeholder="backhus, compostaje" className="w-full mt-1 px-3 py-2 border rounded-lg bg-white dark:bg-slate-700 text-sm" />
+                  <input value={form.tags} onChange={e => setForm({...form, tags: e.target.value})} placeholder="mantenimiento, hidráulica" className="w-full mt-1 px-3 py-2 border rounded-lg bg-white dark:bg-slate-700 text-sm" />
                 </div>
               </div>
               <button onClick={guardar} disabled={!form.titulo} className="w-full py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 font-medium mt-2">
