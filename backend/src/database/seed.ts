@@ -503,6 +503,10 @@ async function seed() {
   await seedDemoTenants(ds);
   console.log('Demo tenants seeded');
 
+  const { seedGeografia } = await import('../modules/geografia/seed-geografia');
+  await seedGeografia(ds);
+  console.log('Geography, currencies, subdivisions and country packages seeded');
+
   await ds.destroy();
   console.log('Seed completed successfully');
 }

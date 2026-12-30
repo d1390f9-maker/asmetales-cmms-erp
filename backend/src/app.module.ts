@@ -44,6 +44,7 @@ import { BackupsModule } from './modules/backups/backups.module';
 import { ImportExportModule } from './modules/import-export/import-export.module';
 import { LicenciasModule } from './modules/licencias/licencias.module';
 import { ConfiguracionModule } from './modules/configuracion/configuracion.module';
+import { GeografiaModule } from './modules/geografia/geografia.module';
 
 @Module({
   imports: [
@@ -96,6 +97,7 @@ import { ConfiguracionModule } from './modules/configuracion/configuracion.modul
     // SaaS / Multi-tenant
     LicenciasModule,
     ConfiguracionModule,
+    GeografiaModule,
   ],
 })
 export class AppModule {}
