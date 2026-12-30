@@ -125,6 +125,8 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-4 text-center text-xs text-slate-500">
+          <a href="/registro" className="text-blue-400 hover:text-blue-300 transition">Crear cuenta</a>
+          <span className="mx-2 text-slate-600">·</span>
           Apeiron Suite v1.0
         </p>
       </div>

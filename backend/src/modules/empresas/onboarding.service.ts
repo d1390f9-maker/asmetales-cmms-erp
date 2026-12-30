@@ -122,9 +122,9 @@ export class OnboardingService {
       }
 
       return {
-        empresa: { id: empresa.id, slug: empresa.slug, razon_social: empresa.razon_social },
+        empresa: { id: empresa.id, slug: empresa.slug, razon_social: empresa.razon_social, nombre_comercial: empresa.nombre_comercial },
         admin: { id: adminUser.id, email: adminUser.email, nombre: adminUser.nombre },
-        suscripcion: { id: suscripcion.id, plan: plan.nombre, estado: suscripcion.estado, vence: suscripcion.fecha_fin },
+        suscripcion: { id: suscripcion.id, plan: plan.nombre, estado: suscripcion.estado, fecha_fin: suscripcion.fecha_fin },
       };
     });
   }
@@ -623,6 +623,37 @@ export class OnboardingService {
     }
 
     return { message: 'Datos demo generados', clientes: 5, activos: 4, ordenes_trabajo: 8, facturas: 6, productos: 5 };
+  }
+
+  async obtenerTenant(tenantId: string) {
+    const tenant = await this.empresaRepo.findOne({ where: { id: tenantId } });
+    if (!tenant) throw new NotFoundException('Tenant no encontrado');
+    return tenant;
+  }
+
+  async listarPlanes() {
+    return this.planRepo.find({
+      select: ['id', 'clave', 'nombre', 'descripcion', 'precio_suscripcion_mensual', 'modulos_incluidos'],
+      order: { precio_suscripcion_mensual: 'ASC' },
+    });
+  }
+
+  async obtenerMiSuscripcion(empresaId: string) {
+    const row = await this.ds.query(`
+      SELECT s.id, s.estado, s.fecha_inicio, s.fecha_fin, s.monto_mensual,
+             s.tamano_clave, s.modulos_adicionales,
+             p.clave AS plan_clave, p.nombre AS plan_nombre, p.descripcion AS plan_descripcion,
+             p.modulos_incluidos, p.precio_suscripcion_mensual,
+             e.razon_social, e.nombre_comercial, e.pais_principal, e.moneda_reporte,
+             e.estado_licencia, e.licencia_vence
+      FROM suscripciones s
+      JOIN planes p ON s.plan_id = p.id
+      JOIN empresas e ON e.id = s.empresa_id
+      WHERE s.empresa_id = $1
+      ORDER BY s.fecha_inicio DESC
+      LIMIT 1
+    `, [empresaId]);
+    return row[0] || null;
   }
 
   private addDays(date: Date, days: number): Date {

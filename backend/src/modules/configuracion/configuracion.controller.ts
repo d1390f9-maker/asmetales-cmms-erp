@@ -140,4 +140,25 @@ export class ContextoController {
       feature_flags: featureFlags,
     };
   }
+
+  @Get('suscripcion')
+  @ApiOperation({ summary: 'Mi suscripción actual: plan, estado, vencimiento, módulos' })
+  async getSuscripcion(@Request() req: any) {
+    const empresaId = req.user.empresa_id;
+    const rows = await this.ds.query(`
+      SELECT s.id, s.estado, s.fecha_inicio, s.fecha_fin, s.monto_mensual,
+             s.tamano_clave, s.modulos_adicionales,
+             p.clave AS plan_clave, p.nombre AS plan_nombre, p.descripcion AS plan_descripcion,
+             p.modulos_incluidos, p.precio_suscripcion_mensual,
+             e.razon_social, e.nombre_comercial, e.pais_principal, e.moneda_reporte,
+             e.estado_licencia, e.licencia_vence
+      FROM suscripciones s
+      JOIN planes p ON s.plan_id = p.id
+      JOIN empresas e ON e.id = s.empresa_id
+      WHERE s.empresa_id = $1
+      ORDER BY s.fecha_inicio DESC
+      LIMIT 1
+    `, [empresaId]);
+    return rows[0] || { error: 'Sin suscripción activa' };
+  }
 }

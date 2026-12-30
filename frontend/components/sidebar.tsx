@@ -30,6 +30,7 @@ const adminNav: NavItem[] = [
   { href: '/admin/import-export', label: 'Import/Export', icon: Upload, modulo: 'import-export' },
   { href: '/admin/audit-log', label: 'Auditoría', icon: Activity, modulo: 'audit-log' },
   { href: '/admin/licencias', label: 'Licencias', icon: CreditCard, modulo: 'licencias' },
+  { href: '/mi-cuenta', label: 'Mi Cuenta', icon: Building2, modulo: 'mi-cuenta' },
 ];
 
 const superAdminNav: NavItem[] = [
