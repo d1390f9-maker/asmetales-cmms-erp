@@ -1,12 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { Cotizacion, DetalleCotizacion } from './cotizacion.entity';
+import { Factura, DetalleFactura } from '../facturacion/facturacion.entity';
 import { CreateCotizacionDto, UpdateCotizacionDto } from './dto/create-cotizacion.dto';
 
 @Injectable()
 export class CotizacionesService {
   constructor(
+    private readonly ds: DataSource,
     @InjectRepository(Cotizacion) private readonly cotRepo: Repository<Cotizacion>,
     @InjectRepository(DetalleCotizacion) private readonly detRepo: Repository<DetalleCotizacion>,
   ) {}
@@ -85,5 +87,64 @@ export class CotizacionesService {
       }
     }
     return { recalculadas: updated, total: cots.length };
+  }
+
+  async convertirAFactura(cotId: string, empresaId: string) {
+    const cot = await this.cotRepo.findOne({ where: { id: cotId, empresa_id: empresaId } });
+    if (!cot) throw new NotFoundException('Cotización no encontrada');
+    if (cot.estado !== 'aprobada' && cot.estado !== 'borrador') throw new ConflictException('Solo cotizaciones en estado borrador o aprobada pueden convertirse en factura');
+
+    const facturaRepo = this.ds.getRepository(Factura);
+    const detFactRepo = this.ds.getRepository(DetalleFactura);
+
+    const existing = await facturaRepo.findOne({ where: { cotizacion_origen_id: cotId, empresa_id: empresaId } });
+    if (existing) throw new ConflictException(`Ya existe la factura ${existing.consecutivo} generada desde esta cotización`);
+
+    const count = await facturaRepo.count({ where: { empresa_id: empresaId } });
+    const consecutivo = `FV-${String(count + 1).padStart(5, '0')}`;
+    const hoy = new Date();
+    const venc = new Date(hoy); venc.setDate(venc.getDate() + 30);
+
+    const factura = await facturaRepo.save(facturaRepo.create({
+      empresa_id: empresaId,
+      consecutivo,
+      tipo: 'venta',
+      tipo_documento: 'venta',
+      fecha: hoy,
+      fecha_vencimiento: venc,
+      cliente_id: cot.cliente_id,
+      descripcion: `Generada desde cotización ${cot.consecutivo}`,
+      subtotal: cot.subtotal,
+      iva: cot.iva,
+      total: cot.total,
+      saldo: cot.total,
+      estado: 'pendiente',
+      moneda_codigo: cot.moneda_codigo || 'COP',
+      tasa_cambio: cot.tasa_cambio || 1,
+      cotizacion_origen_id: cotId,
+    }));
+
+    const detalles = await this.detRepo.find({ where: { cotizacion_id: cotId, empresa_id: empresaId } });
+    for (const d of detalles) {
+      const lineaSubtotal = Number(d.cantidad) * Number(d.precio_unitario);
+      const lineaIva = lineaSubtotal * Number(d.iva_pct || 19) / 100;
+      await detFactRepo.save(detFactRepo.create({
+        empresa_id: empresaId,
+        factura_id: factura.id,
+        producto_id: d.producto_id,
+        descripcion: d.descripcion,
+        cantidad: d.cantidad,
+        precio_unitario: d.precio_unitario,
+        iva_pct: d.iva_pct || 19,
+        subtotal: lineaSubtotal,
+        iva: lineaIva,
+        total: lineaSubtotal + lineaIva,
+      }));
+    }
+
+    cot.estado = 'facturada';
+    await this.cotRepo.save(cot);
+
+    return { factura_id: factura.id, consecutivo: factura.consecutivo, total: factura.total };
   }
 }

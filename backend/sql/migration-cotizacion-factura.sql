@@ -1,0 +1,3 @@
+BEGIN;
+ALTER TABLE facturas ADD COLUMN IF NOT EXISTS cotizacion_origen_id UUID;
+COMMIT;

@@ -28,4 +28,7 @@ export class CotizacionesController {
 
   @Post('recalcular-totales') @ApiOperation({ summary: 'Recalcular totales de todas las cotizaciones desde sus detalles' })
   recalcular(@CurrentUser('empresa_id') eid: string) { return this.service.recalcularTotales(eid); }
+
+  @Post(':id/convertir-factura') @ApiOperation({ summary: 'Convertir cotización aprobada en factura' })
+  convertirAFactura(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.convertirAFactura(id, eid); }
 }

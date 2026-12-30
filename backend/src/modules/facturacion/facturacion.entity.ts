@@ -94,6 +94,9 @@ export class Factura {
   @Column({ type: 'decimal', precision: 18, scale: 2, nullable: true })
   total_moneda_reporte: number;
 
+  @Column('uuid', { nullable: true })
+  cotizacion_origen_id: string;
+
   @Column({ type: 'text', nullable: true })
   observaciones: string;
 

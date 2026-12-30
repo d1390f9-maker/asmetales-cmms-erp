@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 import { NotFoundException } from '@nestjs/common';
 import { CotizacionesService } from './cotizaciones.service';
 import { Cotizacion, DetalleCotizacion } from './cotizacion.entity';
@@ -8,11 +9,13 @@ describe('CotizacionesService', () => {
   let service: CotizacionesService;
   const mockCotRepo = { find: jest.fn(), findOne: jest.fn(), count: jest.fn(), save: jest.fn(), create: jest.fn(), update: jest.fn() };
   const mockDetRepo = { find: jest.fn(), save: jest.fn(), create: jest.fn() };
+  const mockDs = { getRepository: jest.fn().mockReturnValue({ findOne: jest.fn(), count: jest.fn(), save: jest.fn(), create: jest.fn() }) };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CotizacionesService,
+        { provide: DataSource, useValue: mockDs },
         { provide: getRepositoryToken(Cotizacion), useValue: mockCotRepo },
         { provide: getRepositoryToken(DetalleCotizacion), useValue: mockDetRepo },
       ],

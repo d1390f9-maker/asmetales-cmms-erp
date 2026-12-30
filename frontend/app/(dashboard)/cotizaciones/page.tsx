@@ -397,6 +397,16 @@ export default function CotizacionesPage() {
                               <button onClick={() => cambiarEstado(c.id, 'rechazada')} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-red-700 bg-red-50 hover:bg-red-100">Rechazar</button>
                             </>
                           )}
+                          {(c.estado === 'aprobada' || c.estado === 'borrador') && (
+                            <button onClick={async () => {
+                              if (!confirm(`¿Generar factura desde ${c.consecutivo}?`)) return;
+                              try {
+                                const res = await api.post(`/cotizaciones/${c.id}/convertir-factura`);
+                                alert(`Factura ${res.data.consecutivo} creada por ${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(res.data.total)}`);
+                                load();
+                              } catch (err: any) { alert(err?.response?.data?.message || 'Error al facturar'); }
+                            }} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-blue-700 bg-blue-50 hover:bg-blue-100" title="Generar factura">Facturar</button>
+                          )}
                         </PermisoGate>
                       </div>
                     </td>
