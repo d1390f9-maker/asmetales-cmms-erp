@@ -1,11 +1,14 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { CuentaContable, AsientoContable, MovimientoContable } from './contabilidad.entity';
+import { Empresa } from '../empresas/empresa.entity';
+import { PaquetePais } from '../geografia/geografia.entity';
 
 @Injectable()
 export class ContabilidadService {
   constructor(
+    private readonly ds: DataSource,
     @InjectRepository(CuentaContable) private cuentasRepo: Repository<CuentaContable>,
     @InjectRepository(AsientoContable) private asientosRepo: Repository<AsientoContable>,
     @InjectRepository(MovimientoContable) private movimientosRepo: Repository<MovimientoContable>,
@@ -172,5 +175,35 @@ export class ContabilidadService {
         cuadra: Math.abs(sumSaldo(activos) - sumSaldo(pasivos) - sumSaldo(patrimonio)) < 0.01,
       },
     };
+  }
+
+  async inicializarPlanCuentasPais(empresaId: string) {
+    const existing = await this.cuentasRepo.count({ where: { empresa_id: empresaId } });
+    if (existing > 0) throw new ConflictException('El plan de cuentas ya tiene registros. Elimine las cuentas existentes primero.');
+
+    const empresa = await this.ds.getRepository(Empresa).findOne({ where: { id: empresaId } });
+    if (!empresa) throw new NotFoundException('Empresa no encontrada');
+    const paisCodigo = empresa.pais_principal || 'CO';
+
+    const paquete = await this.ds.getRepository(PaquetePais).findOne({
+      where: { pais_codigo: paisCodigo, activo: true },
+      order: { version: 'DESC' },
+    });
+    if (!paquete?.plan_cuentas_template?.length) throw new NotFoundException(`No hay template de plan de cuentas para ${paisCodigo}`);
+
+    const cuentas: CuentaContable[] = [];
+    for (const t of paquete.plan_cuentas_template) {
+      cuentas.push(this.cuentasRepo.create({
+        empresa_id: empresaId,
+        codigo: t.codigo,
+        nombre: t.nombre,
+        tipo: t.tipo || 'subcuenta',
+        naturaleza: t.naturaleza || 'debito',
+        nivel: t.nivel || 1,
+        activo: true,
+      }));
+    }
+    await this.cuentasRepo.save(cuentas);
+    return { pais: paisCodigo, cuentas_creadas: cuentas.length };
   }
 }

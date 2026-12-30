@@ -71,6 +71,11 @@ export class ContabilidadController {
     return this.service.createMovimiento(req.user.empresa_id, data);
   }
 
+  @Post('inicializar-puc')
+  inicializarPlanCuentas(@Req() req: any) {
+    return this.service.inicializarPlanCuentasPais(req.user.empresa_id);
+  }
+
   @Get('balance')
   getBalance(@Req() req: any) {
     return this.service.getBalanceGeneral(req.user.empresa_id);
