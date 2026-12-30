@@ -47,7 +47,7 @@ const TAMANOS = [
   { clave: 'grande', nombre: 'Grande', empleados_min: 201, empleados_max: 999999, multiplicador: 2.20, orden: 4 },
 ];
 
-const PLAN_MODULOS_MAP: Record<string, string[]> = {
+const PLAN_MODULOS_MAP: Record<string, string[] | 'ALL'> = {
   'cmms-starter': [
     'cmms.dashboard', 'cmms.activos', 'cmms.ot', 'cmms.planes-pm',
     'crm.clientes', 'cmms.inventario', 'cmms.cotizaciones', 'cmms.horometro',

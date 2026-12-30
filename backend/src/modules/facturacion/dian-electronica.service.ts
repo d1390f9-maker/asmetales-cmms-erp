@@ -117,7 +117,7 @@ export class DianElectronicaService {
         <cbc:ID schemeAgencyID="195" schemeAgencyName="CO, DIAN" schemeID="31" schemeName="NIT">${empresa?.nit || '900123456'}</cbc:ID>
       </cac:PartyIdentification>
       <cac:PartyName>
-        <cbc:Name>${empresa?.razon_social || 'Asmetales Ingeniería S.A.S.'}</cbc:Name>
+        <cbc:Name>${empresa?.razon_social || 'Empresa sin configurar'}</cbc:Name>
       </cac:PartyName>
       <cac:PhysicalLocation>
         <cac:Address>

@@ -6,7 +6,7 @@ export class CreateEmpresaDto {
   @IsString()
   nit: string;
 
-  @ApiProperty({ example: 'Asmetales Ingeniería S.A.S.' })
+  @ApiProperty({ example: 'Mi Empresa S.A.S.' })
   @IsString()
   razon_social: string;
 

@@ -14,7 +14,7 @@ export class CreateCuentaBancariaDto {
   @IsString()
   numero_cuenta: string;
 
-  @ApiPropertyOptional({ example: 'Asmetales Ingeniería S.A.S.' })
+  @ApiPropertyOptional({ example: 'Mi Empresa S.A.S.' })
   @IsOptional()
   @IsString()
   titular?: string;

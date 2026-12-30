@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsString, IsOptional, IsNumber, IsArray, IsBoolean } from 'class-validator';
 
 export class CreateDocumentoTecnicoDto {
-  @ApiProperty({ example: 'Manual de operación Backhus 17.50' })
+  @ApiProperty({ example: 'Manual de operación equipo industrial' })
   @IsString()
   titulo: string;
 
@@ -15,12 +15,12 @@ export class CreateDocumentoTecnicoDto {
   @IsString()
   tipo: string;
 
-  @ApiPropertyOptional({ example: 'Backhus 17.50' })
+  @ApiPropertyOptional({ example: 'Volteadora V-50' })
   @IsString()
   @IsOptional()
   modelo_equipo?: string;
 
-  @ApiPropertyOptional({ example: 'Backhus' })
+  @ApiPropertyOptional({ example: 'MarcaEquipo' })
   @IsString()
   @IsOptional()
   marca?: string;
