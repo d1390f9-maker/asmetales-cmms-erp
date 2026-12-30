@@ -49,6 +49,7 @@ import { I18nModule } from './modules/i18n/i18n.module';
 import { ApiKeysModule } from './modules/api-keys/api-keys.module';
 import { WebhooksModule } from './modules/webhooks/webhooks.module';
 import { EmailTemplatesModule } from './modules/email-templates/email-templates.module';
+import { ReportesExportModule } from './modules/reportes/reportes-export.module';
 
 @Module({
   imports: [
@@ -106,6 +107,7 @@ import { EmailTemplatesModule } from './modules/email-templates/email-templates.
     ApiKeysModule,
     WebhooksModule,
     EmailTemplatesModule,
+    ReportesExportModule,
   ],
 })
 export class AppModule {}
