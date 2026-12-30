@@ -10,10 +10,18 @@ interface Tenant {
   nombre_comercial: string;
   slug: string;
   pais_principal: string;
+  moneda_reporte: string;
+  idioma_default: string;
   estado_licencia: string;
   estado_onboarding: string;
   activa: boolean;
+  licencia_vence: string;
   created_at: string;
+  plan_nombre: string;
+  plan_clave: string;
+  tamano_clave: string;
+  suscripcion_estado: string;
+  usuarios_count: number;
 }
 
 const PLANES = [
@@ -146,6 +154,28 @@ export default function TenantsPage() {
         </button>
       </div>
 
+      {/* Stats */}
+      {!loading && tenants.length > 0 && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="bg-white rounded-xl border p-4 text-center">
+            <div className="text-2xl font-bold text-indigo-600">{tenants.length}</div>
+            <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">Tenants</div>
+          </div>
+          <div className="bg-white rounded-xl border p-4 text-center">
+            <div className="text-2xl font-bold text-green-600">{tenants.filter(t => t.activa).length}</div>
+            <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">Activos</div>
+          </div>
+          <div className="bg-white rounded-xl border p-4 text-center">
+            <div className="text-2xl font-bold text-blue-600">{tenants.reduce((s, t) => s + t.usuarios_count, 0)}</div>
+            <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">Usuarios Total</div>
+          </div>
+          <div className="bg-white rounded-xl border p-4 text-center">
+            <div className="text-2xl font-bold text-amber-600">{new Set(tenants.map(t => t.pais_principal)).size}</div>
+            <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">Países</div>
+          </div>
+        </div>
+      )}
+
       {success && (
         <div className="flex items-center gap-2 rounded-lg bg-green-50 border border-green-200 p-3 text-sm text-green-800">
           <CheckCircle size={16} /> {success}
@@ -159,12 +189,12 @@ export default function TenantsPage() {
             <thead>
               <tr className="border-b bg-gray-50/80">
                 <th className="sticky top-0 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-700">Empresa</th>
-                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-700">Slug</th>
                 <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">País</th>
+                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">Plan</th>
+                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">Tamaño</th>
+                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">Usuarios</th>
                 <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">Licencia</th>
-                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">Onboarding</th>
                 <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">Estado</th>
-                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-700">Creado</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -174,10 +204,26 @@ export default function TenantsPage() {
                 <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">No hay tenants registrados</td></tr>
               ) : tenants.map(t => (
                 <tr key={t.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 font-medium">{t.razon_social}</td>
-                  <td className="px-4 py-3 text-gray-500 font-mono text-xs">{t.slug}</td>
+                  <td className="px-4 py-3">
+                    <div className="font-medium">{t.razon_social}</div>
+                    <div className="text-xs text-gray-400 font-mono">{t.slug}</div>
+                  </td>
                   <td className="px-4 py-3 text-center">
                     <span className="inline-flex items-center gap-1 text-xs"><Globe size={12} /> {t.pais_principal}</span>
+                    <div className="text-[10px] text-gray-400">{t.moneda_reporte}</div>
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    {t.plan_nombre ? (
+                      <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
+                        PLANES.find(p => p.clave === t.plan_clave)?.color || 'bg-gray-100 text-gray-800'
+                      }`}>
+                        {t.plan_nombre}
+                      </span>
+                    ) : <span className="text-xs text-gray-400">—</span>}
+                  </td>
+                  <td className="px-4 py-3 text-center text-xs capitalize">{t.tamano_clave || '—'}</td>
+                  <td className="px-4 py-3 text-center">
+                    <span className="inline-flex items-center gap-1 text-xs"><Users size={12} /> {t.usuarios_count}</span>
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${estadoBadge(t.estado_licencia)}`}>
@@ -185,17 +231,9 @@ export default function TenantsPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${estadoBadge(t.estado_onboarding)}`}>
-                      {t.estado_onboarding}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-center">
                     {t.activa
                       ? <span className="text-green-600 text-xs font-medium">Activa</span>
                       : <span className="text-red-600 text-xs font-medium">Inactiva</span>}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-gray-500">
-                    {new Date(t.created_at).toLocaleDateString('es')}
                   </td>
                 </tr>
               ))}

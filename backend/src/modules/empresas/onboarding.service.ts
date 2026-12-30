@@ -121,15 +121,23 @@ export class OnboardingService {
   }
 
   async listarTenants() {
-    return this.empresaRepo
-      .createQueryBuilder('e')
-      .select([
-        'e.id', 'e.razon_social', 'e.nombre_comercial', 'e.slug',
-        'e.pais_principal', 'e.estado_licencia', 'e.estado_onboarding',
-        'e.activa', 'e.created_at',
-      ])
-      .orderBy('e.created_at', 'DESC')
-      .getMany();
+    const rows = await this.ds.query(`
+      SELECT e.id, e.razon_social, e.nombre_comercial, e.slug,
+             e.pais_principal, e.moneda_reporte, e.idioma_default,
+             e.estado_licencia, e.estado_onboarding, e.activa,
+             e.licencia_vence, e.created_at,
+             p.nombre AS plan_nombre, p.clave AS plan_clave,
+             s.tamano_clave, s.estado AS suscripcion_estado,
+             (SELECT count(*) FROM usuarios u WHERE u.empresa_id = e.id) AS usuarios_count
+        FROM empresas e
+        LEFT JOIN suscripciones s ON s.empresa_id = e.id
+        LEFT JOIN planes p ON p.id = s.plan_id
+       ORDER BY e.created_at DESC
+    `);
+    return rows.map((r: any) => ({
+      ...r,
+      usuarios_count: Number(r.usuarios_count),
+    }));
   }
 
   private generateSlug(name: string): string {
