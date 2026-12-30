@@ -35,6 +35,7 @@ const adminNav: NavItem[] = [
 const superAdminNav: NavItem[] = [
   { href: '/admin/plataforma', label: 'Plataforma', icon: Activity, modulo: 'plataforma' },
   { href: '/admin/tenants', label: 'Tenants', icon: Building2, modulo: 'tenants' },
+  { href: '/admin/plantillas', label: 'Plantillas', icon: Factory, modulo: 'plantillas' },
 ];
 
 const cmmsNav: NavItem[] = [

@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Put,
+  Post,
   Body,
   Param,
   Query,
@@ -10,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { SuperAdminGuard } from '../../common/guards/super-admin.guard';
 import { ConfiguracionService } from './configuracion.service';
 import { FeatureFlagsService } from '../../common/services/feature-flags.service';
 import { LicenciasService } from '../licencias/licencias.service';
@@ -58,6 +60,39 @@ export class ConfiguracionController {
       body.valor,
       req.user?.id,
     );
+  }
+
+  @Get('plantillas')
+  @ApiOperation({ summary: 'Listar plantillas sectoriales activas' })
+  findAllPlantillas() {
+    return this.configService.findAllPlantillas();
+  }
+
+  @Get('plantillas/:clave')
+  @ApiOperation({ summary: 'Obtener plantilla sectorial por clave' })
+  findPlantilla(@Param('clave') clave: string) {
+    return this.configService.findPlantilla(clave);
+  }
+
+  @Post('plantillas')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Crear plantilla sectorial (super admin)' })
+  createPlantilla(@Body() body: any) {
+    return this.configService.createPlantilla(body);
+  }
+
+  @Put('plantillas/:clave')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Actualizar plantilla sectorial (super admin)' })
+  updatePlantilla(@Param('clave') clave: string, @Body() body: any) {
+    return this.configService.updatePlantilla(clave, body);
+  }
+
+  @Post('plantillas/:clave/aplicar/:empresaId')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Aplicar plantilla a un tenant (super admin)' })
+  aplicarPlantilla(@Param('clave') clave: string, @Param('empresaId') empresaId: string) {
+    return this.configService.aplicarPlantilla(clave, empresaId);
   }
 }
 

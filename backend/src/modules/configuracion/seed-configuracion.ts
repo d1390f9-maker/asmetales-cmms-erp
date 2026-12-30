@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import { ConfigClave } from './configuracion.entity';
+import { ConfigClave, PlantillaSector } from './configuracion.entity';
 
 const CONFIG_CLAVES = [
   { clave: 'plataforma.nombre', tipo: 'string', descripcion: 'Nombre de la plataforma', capas: ['plataforma'], bloqueable: true, default_valor: 'Apeiron Suite' },
@@ -45,6 +45,99 @@ export async function seedConfiguracion(dataSource: DataSource) {
     }
   }
   console.log(`${CONFIG_CLAVES.length} config keys seeded`);
+
+  // ── Plantillas sectoriales ──
+  const plantillaRepo = dataSource.getRepository(PlantillaSector);
+  const PLANTILLAS: Partial<PlantillaSector>[] = [
+    {
+      clave: 'metalmecanica', nombre: 'Metalmecánica y Manufactura',
+      descripcion: 'Empresas de fabricación, mecanizado, soldadura y servicios metalmecánicos',
+      modulos_recomendados: ['activos', 'ot', 'planes-pm', 'inventario', 'produccion', 'cotizaciones', 'ordenes-servicio'],
+      config_defaults: { 'ot.aprobacion_monto_minimo': 500000, 'compras.aprobacion_monto_minimo': 1000000 },
+      paises_comunes: ['CO', 'MX', 'PE', 'EC', 'CL'],
+      orden: 1,
+    },
+    {
+      clave: 'alimentos', nombre: 'Alimentos y Bebidas',
+      descripcion: 'Plantas de procesamiento, agroindustria, cadenas de frío',
+      modulos_recomendados: ['activos', 'ot', 'planes-pm', 'inventario', 'produccion', 'contabilidad', 'facturacion'],
+      config_defaults: { 'ot.aprobacion_monto_minimo': 300000 },
+      paises_comunes: ['CO', 'MX', 'BR', 'AR', 'PE'],
+      orden: 2,
+    },
+    {
+      clave: 'energia', nombre: 'Energía y Utilities',
+      descripcion: 'Generación, transmisión, distribución eléctrica, gas, agua',
+      modulos_recomendados: ['activos', 'ot', 'planes-pm', 'contabilidad', 'facturacion', 'proyectos'],
+      config_defaults: { 'ot.aprobacion_monto_minimo': 2000000, 'compras.aprobacion_monto_minimo': 5000000 },
+      paises_comunes: ['CO', 'MX', 'CL', 'PE', 'EC'],
+      orden: 3,
+    },
+    {
+      clave: 'mineria', nombre: 'Minería y Extractiva',
+      descripcion: 'Explotación minera, canteras, extracción de hidrocarburos',
+      modulos_recomendados: ['activos', 'ot', 'planes-pm', 'inventario', 'proyectos', 'nomina'],
+      config_defaults: { 'ot.aprobacion_monto_minimo': 5000000, 'compras.aprobacion_monto_minimo': 10000000 },
+      paises_comunes: ['CO', 'CL', 'PE', 'MX'],
+      orden: 4,
+    },
+    {
+      clave: 'logistica', nombre: 'Logística y Transporte',
+      descripcion: 'Flotas, bodegas, cadena de suministro, distribución',
+      modulos_recomendados: ['activos', 'ot', 'inventario', 'facturacion', 'remisiones', 'contabilidad'],
+      config_defaults: {},
+      paises_comunes: ['CO', 'MX', 'BR', 'CL'],
+      orden: 5,
+    },
+    {
+      clave: 'construccion', nombre: 'Construcción e Infraestructura',
+      descripcion: 'Obras civiles, contratistas, alquiler de maquinaria',
+      modulos_recomendados: ['activos', 'ot', 'proyectos', 'compras', 'inventario', 'nomina'],
+      config_defaults: { 'compras.aprobacion_monto_minimo': 2000000 },
+      paises_comunes: ['CO', 'MX', 'PE', 'EC', 'PA'],
+      orden: 6,
+    },
+    {
+      clave: 'salud', nombre: 'Salud y Hospitalario',
+      descripcion: 'Hospitales, clínicas, laboratorios, equipos biomédicos',
+      modulos_recomendados: ['activos', 'ot', 'planes-pm', 'inventario', 'facturacion', 'contabilidad'],
+      config_defaults: { 'ot.aprobacion_monto_minimo': 100000 },
+      paises_comunes: ['CO', 'MX', 'CL', 'EC'],
+      orden: 7,
+    },
+    {
+      clave: 'hoteleria', nombre: 'Hotelería y Turismo',
+      descripcion: 'Hoteles, resorts, restaurantes, facilities',
+      modulos_recomendados: ['activos', 'ot', 'inventario', 'pos', 'facturacion', 'nomina'],
+      config_defaults: {},
+      paises_comunes: ['CO', 'MX', 'RD', 'CR', 'PA'],
+      orden: 8,
+    },
+    {
+      clave: 'educacion', nombre: 'Educación e Institucional',
+      descripcion: 'Universidades, colegios, campus, edificios institucionales',
+      modulos_recomendados: ['activos', 'ot', 'planes-pm', 'inventario', 'contabilidad', 'nomina'],
+      config_defaults: {},
+      paises_comunes: ['CO', 'MX', 'EC', 'PE'],
+      orden: 9,
+    },
+    {
+      clave: 'ambiental', nombre: 'Gestión Ambiental y Residuos',
+      descripcion: 'Compostaje, reciclaje, tratamiento de aguas, gestión de residuos sólidos',
+      modulos_recomendados: ['activos', 'ot', 'planes-pm', 'inventario', 'ordenes-servicio', 'proyectos', 'contabilidad'],
+      config_defaults: { 'ot.aprobacion_monto_minimo': 500000 },
+      paises_comunes: ['CO', 'MX', 'CL', 'PE', 'EC', 'BR'],
+      orden: 10,
+    },
+  ];
+
+  for (const p of PLANTILLAS) {
+    const exists = await plantillaRepo.findOne({ where: { clave: p.clave } });
+    if (!exists) {
+      await plantillaRepo.save(plantillaRepo.create(p));
+    }
+  }
+  console.log(`${PLANTILLAS.length} sector templates seeded`);
 }
 
 export { CONFIG_CLAVES };

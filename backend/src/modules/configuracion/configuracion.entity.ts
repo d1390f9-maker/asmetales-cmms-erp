@@ -89,6 +89,39 @@ export class TamanoEmpresa {
   orden: number;
 }
 
+@Entity('plantillas_sector')
+export class PlantillaSector {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ length: 50, unique: true })
+  clave: string;
+
+  @Column({ length: 100 })
+  nombre: string;
+
+  @Column({ type: 'text', nullable: true })
+  descripcion: string;
+
+  @Column({ type: 'jsonb', default: [] })
+  modulos_recomendados: string[];
+
+  @Column({ type: 'jsonb', default: {} })
+  config_defaults: Record<string, any>;
+
+  @Column({ type: 'jsonb', default: [] })
+  paises_comunes: string[];
+
+  @Column({ length: 20, default: 'activo' })
+  estado: string;
+
+  @Column({ type: 'int', default: 0 })
+  orden: number;
+
+  @CreateDateColumn()
+  created_at: Date;
+}
+
 @Entity('plan_modulos')
 @Index(['plan_clave', 'modulo_clave'], { unique: true })
 export class PlanModulo {

@@ -6,6 +6,7 @@ import {
   TamanoEmpresa,
   PlanModulo,
   SuscripcionExtra,
+  PlantillaSector,
 } from './configuracion.entity';
 import { FeatureFlag } from '../../common/entities/feature-flag.entity';
 import { ConfiguracionService } from './configuracion.service';
@@ -21,6 +22,7 @@ import { ConfiguracionController, ContextoController } from './configuracion.con
       TamanoEmpresa,
       PlanModulo,
       SuscripcionExtra,
+      PlantillaSector,
       FeatureFlag,
     ]),
   ],

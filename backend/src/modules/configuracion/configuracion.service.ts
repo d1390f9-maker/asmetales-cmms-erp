@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ConfigClave, ConfigValor, TamanoEmpresa } from './configuracion.entity';
+import { ConfigClave, ConfigValor, TamanoEmpresa, PlantillaSector } from './configuracion.entity';
 
 const CAPAS_ORDEN: string[] = [
   'plataforma',
@@ -22,6 +22,8 @@ export class ConfiguracionService {
     private readonly valorRepo: Repository<ConfigValor>,
     @InjectRepository(TamanoEmpresa)
     private readonly tamanoRepo: Repository<TamanoEmpresa>,
+    @InjectRepository(PlantillaSector)
+    private readonly plantillaRepo: Repository<PlantillaSector>,
   ) {}
 
   async findAllClaves() {
@@ -122,6 +124,36 @@ export class ConfiguracionService {
 
   async findAllTamanos() {
     return this.tamanoRepo.find({ order: { orden: 'ASC' } });
+  }
+
+  // ── Plantillas sectoriales ───────────────────────
+
+  async findAllPlantillas() {
+    return this.plantillaRepo.find({ where: { estado: 'activo' }, order: { orden: 'ASC' } });
+  }
+
+  async findPlantilla(clave: string) {
+    const p = await this.plantillaRepo.findOne({ where: { clave } });
+    if (!p) throw new NotFoundException(`Plantilla '${clave}' no encontrada`);
+    return p;
+  }
+
+  async createPlantilla(data: Partial<PlantillaSector>) {
+    return this.plantillaRepo.save(this.plantillaRepo.create(data));
+  }
+
+  async updatePlantilla(clave: string, data: Partial<PlantillaSector>) {
+    const p = await this.findPlantilla(clave);
+    Object.assign(p, data);
+    return this.plantillaRepo.save(p);
+  }
+
+  async aplicarPlantilla(clave: string, empresaId: string) {
+    const plantilla = await this.findPlantilla(clave);
+    for (const [k, v] of Object.entries(plantilla.config_defaults)) {
+      await this.setValor(k, 'empresa', empresaId, v).catch(() => {});
+    }
+    return { aplicados: Object.keys(plantilla.config_defaults).length, modulos_recomendados: plantilla.modulos_recomendados };
   }
 
   async getContextoEmpresa(empresaId: string): Promise<Record<string, any>> {
