@@ -2,10 +2,20 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { LogOut, User, Search, X, Bell, Globe } from 'lucide-react';
+import { LogOut, User, Search, X, Bell, Globe, FileText, Package, Wrench, Users2, ClipboardList, Boxes } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useSidebarCounts } from '@/lib/use-sidebar-counts';
 import { useI18n } from '@/lib/use-i18n';
+import api from '@/lib/api';
+
+const TIPO_ICONS: Record<string, { icon: any; label: string }> = {
+  cliente: { icon: Users2, label: 'Cliente' },
+  activo: { icon: Wrench, label: 'Activo' },
+  factura: { icon: FileText, label: 'Factura' },
+  orden_trabajo: { icon: ClipboardList, label: 'OT' },
+  producto: { icon: Package, label: 'Producto' },
+  orden_servicio: { icon: Boxes, label: 'OS' },
+};
 
 const LOCALES = [
   { code: 'es-CO', label: 'ES-CO', flag: '\uD83C\uDDE8\uD83C\uDDF4' },
@@ -94,8 +104,22 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [showAlerts, setShowAlerts] = useState(false);
+  const [apiResults, setApiResults] = useState<any[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    if (query.length >= 2) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => {
+        api.get(`/dashboard/buscar?q=${encodeURIComponent(query)}`).then(r => setApiResults(r.data)).catch(() => setApiResults([]));
+      }, 300);
+    } else {
+      setApiResults([]);
+    }
+    return () => clearTimeout(debounceRef.current);
+  }, [query]);
 
   useEffect(() => {
     if (searchOpen) inputRef.current?.focus();
@@ -143,26 +167,50 @@ export default function Header() {
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={e => { if (e.key === 'Escape') { setSearchOpen(false); setQuery(''); } if (e.key === 'Enter' && filtered.length > 0) navigate(filtered[0].href); }}
-            placeholder="Buscar módulo..."
+            placeholder="Buscar módulo, cliente, activo, factura..."
             className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-9 pr-9 text-sm outline-none focus:border-blue-500 focus:bg-white"
           />
           <button onClick={() => { setSearchOpen(false); setQuery(''); }} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
             <X size={16} />
           </button>
-          {filtered.length > 0 && (
-            <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
-              {filtered.map(i => (
-                <button key={i.href} onClick={() => navigate(i.href)} className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-blue-50">
-                  {i.label}
-                </button>
-              ))}
+          {(filtered.length > 0 || apiResults.length > 0) && (
+            <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-80 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+              {filtered.length > 0 && (
+                <>
+                  <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Módulos</div>
+                  {filtered.map(i => (
+                    <button key={i.href} onClick={() => navigate(i.href)} className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-slate-700 hover:bg-blue-50">
+                      {i.label}
+                    </button>
+                  ))}
+                </>
+              )}
+              {apiResults.length > 0 && (
+                <>
+                  <div className="border-t px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Resultados</div>
+                  {apiResults.map((r, i) => {
+                    const info = TIPO_ICONS[r._tipo] || { icon: Search, label: r._tipo };
+                    const Icon = info.icon;
+                    return (
+                      <button key={`${r._tipo}-${r.id}-${i}`} onClick={() => navigate(r._enlace)} className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-slate-700 hover:bg-blue-50">
+                        <Icon size={14} className="shrink-0 text-slate-400" />
+                        <div className="min-w-0 flex-1">
+                          <span className="font-medium">{r.nombre}</span>
+                          {r.codigo && <span className="ml-2 text-xs text-slate-400">{r.codigo}</span>}
+                        </div>
+                        <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">{info.label}</span>
+                      </button>
+                    );
+                  })}
+                </>
+              )}
             </div>
           )}
         </div>
       ) : (
         <button onClick={() => setSearchOpen(true)} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-400 hover:border-slate-300 hover:bg-white">
           <Search size={14} />
-          <span className="hidden sm:inline">Buscar módulo...</span>
+          <span className="hidden sm:inline">Buscar...</span>
           <kbd className="ml-2 hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-mono text-slate-400 sm:inline">/</kbd>
         </button>
       )}

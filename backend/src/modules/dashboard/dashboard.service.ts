@@ -225,4 +225,21 @@ export class DashboardService {
 
     return Buffer.from(await wb.xlsx.writeBuffer());
   }
+
+  async buscarGlobal(empresaId: string, q: string) {
+    if (!q || q.length < 2) return [];
+    const term = `%${q}%`;
+    const limit = 5;
+
+    const [clientes, activos, facturas, ordenes, productos, os] = await Promise.all([
+      this.ds.query(`SELECT id, nombre, documento, 'cliente' as _tipo, '/clientes' as _enlace FROM clientes WHERE empresa_id = $1 AND (nombre ILIKE $2 OR documento ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
+      this.ds.query(`SELECT id, nombre, codigo, 'activo' as _tipo, '/activos' as _enlace FROM activos_cmms WHERE empresa_id = $1 AND (nombre ILIKE $2 OR codigo ILIKE $2 OR serie ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
+      this.ds.query(`SELECT id, consecutivo as nombre, descripcion as codigo, 'factura' as _tipo, '/facturacion' as _enlace FROM facturas WHERE empresa_id = $1 AND (consecutivo ILIKE $2 OR descripcion ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
+      this.ds.query(`SELECT id, numero_ot as nombre, descripcion as codigo, 'orden_trabajo' as _tipo, '/ordenes-trabajo' as _enlace FROM ordenes_trabajo WHERE empresa_id = $1 AND (numero_ot ILIKE $2 OR descripcion ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
+      this.ds.query(`SELECT id, nombre, codigo, 'producto' as _tipo, '/inventario' as _enlace FROM productos WHERE empresa_id = $1 AND (nombre ILIKE $2 OR codigo ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
+      this.ds.query(`SELECT id, consecutivo as nombre, descripcion as codigo, 'orden_servicio' as _tipo, '/ordenes-servicio' as _enlace FROM ordenes_servicio WHERE empresa_id = $1 AND (consecutivo ILIKE $2 OR descripcion ILIKE $2 OR cliente_nombre ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
+    ]);
+
+    return [...clientes, ...activos, ...facturas, ...ordenes, ...productos, ...os];
+  }
 }

@@ -1,5 +1,5 @@
-import { Controller, Get, Res, UseGuards } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { Controller, Get, Query, Res, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { Response } from 'express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -21,5 +21,11 @@ export class DashboardController {
     const buffer = await this.service.exportRentabilidadExcel(eid);
     res.set({ 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename=rentabilidad-clientes.xlsx' });
     res.send(buffer);
+  }
+
+  @Get('buscar') @ApiOperation({ summary: 'Búsqueda global en todos los módulos' })
+  @ApiQuery({ name: 'q', required: true })
+  buscarGlobal(@CurrentUser('empresa_id') eid: string, @Query('q') q: string) {
+    return this.service.buscarGlobal(eid, q);
   }
 }
