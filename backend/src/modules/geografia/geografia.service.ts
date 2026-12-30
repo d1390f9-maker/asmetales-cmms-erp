@@ -156,4 +156,14 @@ export class GeografiaService {
     const p = await this.findPaquete(paisCodigo);
     return p.plan_cuentas_template;
   }
+
+  async getFacturacionElectronica(paisCodigo: string) {
+    const p = await this.findPaquete(paisCodigo);
+    return { pais: paisCodigo, ...p.facturacion_electronica };
+  }
+
+  async getRegulaciones(paisCodigo: string) {
+    const p = await this.findPaquete(paisCodigo);
+    return { pais: paisCodigo, ...p.regulaciones };
+  }
 }

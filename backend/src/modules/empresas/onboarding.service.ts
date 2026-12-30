@@ -15,7 +15,7 @@ import { Rol } from '../roles/rol.entity';
 import { Usuario } from '../usuarios/usuario.entity';
 import { Plan, Suscripcion, ModuloCatalogo } from '../licencias/licencia.entity';
 import { ConfigValor, TamanoEmpresa, PlantillaSector } from '../configuracion/configuracion.entity';
-import { Pais, Moneda, EntidadLegal } from '../geografia/geografia.entity';
+import { Pais, Moneda, EntidadLegal, PaquetePais } from '../geografia/geografia.entity';
 
 @Injectable()
 export class OnboardingService {
@@ -466,6 +466,26 @@ export class OnboardingService {
         por_pais: paisDistribution.map((r: any) => ({ ...r, cantidad: Number(r.cantidad) })),
       },
       recientes: recentTenants,
+    };
+  }
+
+  // ── Config fiscal del tenant ──────────────────────────
+
+  async getConfigFiscalTenant(empresaId: string) {
+    const empresa = await this.empresaRepo.findOne({ where: { id: empresaId } });
+    if (!empresa) throw new NotFoundException('Empresa no encontrada');
+    const paisCodigo = empresa.pais_principal || 'CO';
+    const paqueteRepo = this.ds.getRepository(PaquetePais);
+    const paquete = await paqueteRepo.findOne({
+      where: { pais_codigo: paisCodigo, activo: true },
+      order: { version: 'DESC' },
+    });
+    return {
+      pais: paisCodigo,
+      impuestos: paquete?.impuestos || {},
+      retenciones: paquete?.retenciones || {},
+      facturacion_electronica: paquete?.facturacion_electronica || {},
+      regulaciones: paquete?.regulaciones || {},
     };
   }
 

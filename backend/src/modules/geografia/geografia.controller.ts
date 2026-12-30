@@ -113,6 +113,18 @@ export class GeografiaController {
   getPlanCuentas(@Param('pais') pais: string) {
     return this.service.getPlanCuentasTemplate(pais.toUpperCase());
   }
+
+  @Get('paquetes/:pais/facturacion-electronica')
+  @UseGuards(JwtAuthGuard)
+  getFacturacionElectronica(@Param('pais') pais: string) {
+    return this.service.getFacturacionElectronica(pais.toUpperCase());
+  }
+
+  @Get('paquetes/:pais/regulaciones')
+  @UseGuards(JwtAuthGuard)
+  getRegulaciones(@Param('pais') pais: string) {
+    return this.service.getRegulaciones(pais.toUpperCase());
+  }
 }
 
 @Controller('entidades-legales')

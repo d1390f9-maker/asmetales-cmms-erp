@@ -38,6 +38,12 @@ export class EmpresasController {
     return this.service.findOne(req.user.empresa_id);
   }
 
+  @Get('mi-empresa/config-fiscal')
+  @ApiOperation({ summary: 'Config fiscal del país del tenant (impuestos, retenciones, facturación electrónica)' })
+  getConfigFiscal(@Req() req: any) {
+    return this.onboarding.getConfigFiscalTenant(req.user.empresa_id);
+  }
+
   @Put('configuracion-dian')
   @ApiOperation({ summary: 'Actualizar configuración DIAN de la empresa del usuario' })
   updateConfigDian(@Req() req: any, @Body() dto: UpdateConfigDianDto) {
