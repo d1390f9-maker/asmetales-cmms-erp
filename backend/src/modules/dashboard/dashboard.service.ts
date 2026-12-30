@@ -819,4 +819,62 @@ export class DashboardService {
       },
     };
   }
+
+  async exportProductividadExcel(empresaId: string): Promise<Buffer> {
+    const data = await this.getProductividadTecnicos(empresaId);
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Productividad Técnicos');
+    ws.columns = [
+      { header: 'Técnico', key: 'nombre', width: 30 },
+      { header: 'Total Horas', key: 'total_horas', width: 14 },
+      { header: 'Horas Normales', key: 'horas_normales', width: 15 },
+      { header: 'Horas Extra', key: 'horas_extra', width: 14 },
+      { header: 'Días Trabajados', key: 'dias_trabajados', width: 16 },
+      { header: 'h/día', key: 'productividad', width: 10 },
+      { header: 'OS Atendidas', key: 'os_atendidas', width: 14 },
+      { header: 'OS Completadas', key: 'os_completadas', width: 15 },
+      { header: 'h/OS', key: 'promedio_horas_os', width: 10 },
+      { header: 'Ingreso Generado', key: 'ingreso_generado', width: 20 },
+    ];
+    ws.getRow(1).font = { bold: true };
+    data.tecnicos.forEach((t: any) => ws.addRow(t));
+    return Buffer.from(await wb.xlsx.writeBuffer());
+  }
+
+  async exportCostoEquiposExcel(empresaId: string): Promise<Buffer> {
+    const data = await this.getCostoEquipos(empresaId);
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Costo por Equipo');
+    ws.columns = [
+      { header: 'Equipo', key: 'nombre', width: 30 },
+      { header: 'Código', key: 'codigo', width: 15 },
+      { header: 'Ubicación', key: 'ubicacion', width: 20 },
+      { header: 'OT', key: 'cantidad_ot', width: 8 },
+      { header: 'Costo OT', key: 'costo_ot', width: 18 },
+      { header: 'OS', key: 'cantidad_os', width: 8 },
+      { header: 'Costo OS', key: 'costo_os', width: 18 },
+      { header: 'Horas', key: 'horas_servicio', width: 10 },
+      { header: 'Total', key: 'total', width: 20 },
+    ];
+    ws.getRow(1).font = { bold: true };
+    data.equipos.forEach((e: any) => ws.addRow(e));
+    return Buffer.from(await wb.xlsx.writeBuffer());
+  }
+
+  async exportPresupuestoExcel(empresaId: string): Promise<Buffer> {
+    const data = await this.getPresupuestoMantenimiento(empresaId);
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Presupuesto Mantenimiento');
+    ws.columns = [
+      { header: 'Mes', key: 'mes', width: 15 },
+      { header: 'Preventivo', key: 'preventivo', width: 20 },
+      { header: 'Correctivo', key: 'correctivo', width: 20 },
+      { header: 'Total', key: 'total', width: 20 },
+    ];
+    ws.getRow(1).font = { bold: true };
+    data.proyeccion.forEach((m: any) => ws.addRow(m));
+    const totRow = ws.addRow({ mes: 'TOTAL', preventivo: data.resumen.preventivo_12_meses, correctivo: data.resumen.correctivo_12_meses, total: data.resumen.total_12_meses });
+    totRow.font = { bold: true };
+    return Buffer.from(await wb.xlsx.writeBuffer());
+  }
 }

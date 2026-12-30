@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { DollarSign, Wrench, Shield, TrendingUp } from 'lucide-react';
+import { DollarSign, Wrench, Shield, TrendingUp, Download } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, PieChart, Pie, Cell } from 'recharts';
 import api from '@/lib/api';
 
@@ -24,11 +24,21 @@ export default function PresupuestoMtoPage() {
     { name: 'Correctivo', value: resumen.correctivo_12_meses },
   ].filter(d => d.value > 0);
 
+  const exportExcel = () => {
+    const token = localStorage.getItem('token');
+    window.open(`${api.defaults.baseURL}/dashboard/presupuesto-mantenimiento/excel?token=${token}`, '_blank');
+  };
+
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Presupuesto de Mantenimiento</h1>
-        <p className="text-sm text-slate-500">Proyección 12 meses — preventivo (planes activos) + correctivo (promedio histórico)</p>
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Presupuesto de Mantenimiento</h1>
+          <p className="text-sm text-slate-500">Proyección 12 meses — preventivo (planes activos) + correctivo (promedio histórico)</p>
+        </div>
+        <button onClick={exportExcel} className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
+          <Download size={16} /> Exportar Excel
+        </button>
       </div>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

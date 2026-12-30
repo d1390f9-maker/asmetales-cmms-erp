@@ -47,6 +47,27 @@ export class DashboardController {
   @Get('presupuesto-mantenimiento') @ApiOperation({ summary: 'Proyección de presupuesto de mantenimiento por equipo (12 meses)' })
   getPresupuestoMantenimiento(@CurrentUser('empresa_id') eid: string) { return this.service.getPresupuestoMantenimiento(eid); }
 
+  @Get('productividad-tecnicos/excel') @ApiOperation({ summary: 'Exportar productividad a Excel' })
+  async exportProductividadExcel(@CurrentUser('empresa_id') eid: string, @Res() res: Response) {
+    const buffer = await this.service.exportProductividadExcel(eid);
+    res.set({ 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename=productividad-tecnicos.xlsx' });
+    res.send(buffer);
+  }
+
+  @Get('costo-equipos/excel') @ApiOperation({ summary: 'Exportar costo por equipo a Excel' })
+  async exportCostoEquiposExcel(@CurrentUser('empresa_id') eid: string, @Res() res: Response) {
+    const buffer = await this.service.exportCostoEquiposExcel(eid);
+    res.set({ 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename=costo-equipos.xlsx' });
+    res.send(buffer);
+  }
+
+  @Get('presupuesto-mantenimiento/excel') @ApiOperation({ summary: 'Exportar presupuesto de mantenimiento a Excel' })
+  async exportPresupuestoExcel(@CurrentUser('empresa_id') eid: string, @Res() res: Response) {
+    const buffer = await this.service.exportPresupuestoExcel(eid);
+    res.set({ 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename=presupuesto-mantenimiento.xlsx' });
+    res.send(buffer);
+  }
+
   @Get('buscar') @ApiOperation({ summary: 'Búsqueda global en todos los módulos' })
   @ApiQuery({ name: 'q', required: true })
   buscarGlobal(@CurrentUser('empresa_id') eid: string, @Query('q') q: string) {
