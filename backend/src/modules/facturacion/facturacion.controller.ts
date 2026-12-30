@@ -87,4 +87,11 @@ export class FacturacionController {
   enviarDian(@Param('id') id: string, @Req() req: any) {
     return this.dianService.enviarDian(id, req.user.empresa_id);
   }
+
+  @Get('facturas/export/excel')
+  async exportExcel(@Req() req: any, @Res() res: Response) {
+    const buffer = await this.service.exportFacturasExcel(req.user.empresa_id);
+    res.set({ 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename=facturas.xlsx' });
+    res.send(buffer);
+  }
 }

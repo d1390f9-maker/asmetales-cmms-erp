@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository, LessThanOrEqual } from 'typeorm';
+import * as ExcelJS from 'exceljs';
 import { Activo } from '../activos/activo.entity';
 import { OrdenTrabajo } from '../ordenes-trabajo/orden-trabajo.entity';
 import { PlanMantenimiento } from '../planes-mantenimiento/plan-mantenimiento.entity';
@@ -192,5 +193,36 @@ export class DashboardService {
         ? Math.round(((Number(r.total_facturado) - Number(r.costo_servicios)) / Number(r.total_facturado)) * 100)
         : 0,
     }));
+  }
+
+  async exportRentabilidadExcel(empresaId: string): Promise<Buffer> {
+    const data = await this.getRentabilidadClientes(empresaId);
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Rentabilidad Clientes');
+
+    ws.columns = [
+      { header: 'Cliente', key: 'nombre', width: 30 },
+      { header: 'OS', key: 'total_os', width: 8 },
+      { header: 'Facturado', key: 'total_facturado', width: 18 },
+      { header: 'Costo', key: 'costo_servicios', width: 18 },
+      { header: 'Margen', key: 'margen', width: 18 },
+      { header: 'Margen %', key: 'margen_pct', width: 10 },
+      { header: 'Pagado', key: 'total_pagado', width: 18 },
+      { header: 'Pendiente', key: 'saldo_pendiente', width: 18 },
+    ];
+
+    ws.getRow(1).font = { bold: true };
+    ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2563EB' } };
+    ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+
+    for (const c of data) {
+      ws.addRow(c);
+    }
+
+    ['total_facturado', 'costo_servicios', 'margen', 'total_pagado', 'saldo_pendiente'].forEach(k => {
+      ws.getColumn(k).numFmt = '#,##0';
+    });
+
+    return Buffer.from(await wb.xlsx.writeBuffer());
   }
 }

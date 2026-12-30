@@ -1,5 +1,6 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Controller, Get, Res, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { Response } from 'express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { DashboardService } from './dashboard.service';
@@ -14,4 +15,11 @@ export class DashboardController {
 
   @Get('rentabilidad-clientes') @ApiOperation({ summary: 'Rentabilidad por cliente (OS + Facturación + Cartera)' })
   getRentabilidadClientes(@CurrentUser('empresa_id') eid: string) { return this.service.getRentabilidadClientes(eid); }
+
+  @Get('rentabilidad-clientes/excel') @ApiOperation({ summary: 'Exportar rentabilidad a Excel' })
+  async exportRentabilidadExcel(@CurrentUser('empresa_id') eid: string, @Res() res: Response) {
+    const buffer = await this.service.exportRentabilidadExcel(eid);
+    res.set({ 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename=rentabilidad-clientes.xlsx' });
+    res.send(buffer);
+  }
 }

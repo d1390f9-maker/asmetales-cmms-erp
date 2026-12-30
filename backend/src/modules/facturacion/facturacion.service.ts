@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import * as ExcelJS from 'exceljs';
 import { Factura, DetalleFactura, ResolucionDian } from './facturacion.entity';
 import { AutoContabilizacionService } from '../contabilidad/auto-contabilizacion.service';
 
@@ -86,5 +87,47 @@ export class FacturacionService {
       .groupBy('f.estado')
       .getRawMany();
     return result;
+  }
+
+  async exportFacturasExcel(empresaId: string): Promise<Buffer> {
+    const facturas = await this.facturasRepo.find({
+      where: { empresa_id: empresaId },
+      order: { fecha: 'DESC' },
+    });
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Facturas');
+
+    ws.columns = [
+      { header: 'Consecutivo', key: 'consecutivo', width: 15 },
+      { header: 'Fecha', key: 'fecha', width: 12 },
+      { header: 'Vencimiento', key: 'fecha_vencimiento', width: 12 },
+      { header: 'Tipo', key: 'tipo_documento', width: 10 },
+      { header: 'Descripción', key: 'descripcion', width: 30 },
+      { header: 'Subtotal', key: 'subtotal', width: 15 },
+      { header: 'IVA', key: 'iva', width: 12 },
+      { header: 'Total', key: 'total', width: 15 },
+      { header: 'Saldo', key: 'saldo', width: 15 },
+      { header: 'Estado', key: 'estado', width: 12 },
+      { header: 'Moneda', key: 'moneda_codigo', width: 8 },
+    ];
+
+    ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2563EB' } };
+
+    for (const f of facturas) {
+      ws.addRow({
+        ...f,
+        subtotal: Number(f.subtotal),
+        iva: Number(f.iva),
+        total: Number(f.total),
+        saldo: Number(f.saldo),
+      });
+    }
+
+    ['subtotal', 'iva', 'total', 'saldo'].forEach(k => {
+      ws.getColumn(k).numFmt = '#,##0';
+    });
+
+    return Buffer.from(await wb.xlsx.writeBuffer());
   }
 }

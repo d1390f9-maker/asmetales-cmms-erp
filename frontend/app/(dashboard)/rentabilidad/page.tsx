@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { Download } from 'lucide-react';
 import api from '@/lib/api';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
@@ -50,7 +51,18 @@ export default function RentabilidadPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-slate-900">Rentabilidad por Cliente</h1>
-        <span className="text-sm text-slate-500">{data.length} clientes</span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-slate-500">{data.length} clientes</span>
+          <button onClick={async () => {
+            try {
+              const res = await api.get('/dashboard/rentabilidad-clientes/excel', { responseType: 'blob' });
+              const url = URL.createObjectURL(res.data);
+              const a = document.createElement('a'); a.href = url; a.download = 'rentabilidad-clientes.xlsx'; a.click(); URL.revokeObjectURL(url);
+            } catch { alert('Error descargando Excel'); }
+          }} className="flex items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-medium text-green-700 hover:bg-green-100">
+            <Download size={14} /> Excel
+          </button>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
