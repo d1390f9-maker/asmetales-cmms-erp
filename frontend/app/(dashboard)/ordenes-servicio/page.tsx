@@ -8,7 +8,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
 
-interface OS { id: string; consecutivo: string; cliente_nombre: string; activo_nombre: string; tipo_servicio: string; descripcion: string; fecha_inicio: string; fecha_fin: string; estado: string; prioridad: string; horas_estimadas: number; horas_reales: number; costo_total: number; costo_hospedaje: number; costo_transporte: number; costo_viaticos: number; responsable: string; requiere_hospedaje: boolean; dias_hospedaje: number; hotel_nombre: string; hotel_direccion: string; servicio_todo_costo: boolean; horas?: any[]; repuestos?: any[] }
+interface OS { id: string; consecutivo: string; cliente_nombre: string; activo_nombre: string; tipo_servicio: string; descripcion: string; fecha_inicio: string; fecha_fin: string; estado: string; prioridad: string; horas_estimadas: number; horas_reales: number; costo_mano_obra: number; costo_repuestos: number; costo_total: number; costo_hospedaje: number; costo_transporte: number; costo_viaticos: number; responsable: string; requiere_hospedaje: boolean; dias_hospedaje: number; hotel_nombre: string; hotel_direccion: string; servicio_todo_costo: boolean; num_tecnicos: number; horas?: any[]; repuestos?: any[] }
 
 const estados = ['programada', 'en_ejecucion', 'completada', 'facturada', 'cancelada'];
 const prioridades = ['baja', 'normal', 'alta', 'urgente'];
@@ -21,7 +21,8 @@ export default function OrdenesServicioPage() {
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ cliente_nombre: '', activo_nombre: '', tipo_servicio: 'mantenimiento', descripcion: '', fecha_inicio: '', fecha_fin: '', prioridad: 'normal', responsable: '', horas_estimadas: 0, ubicacion: '', requiere_hospedaje: false, dias_hospedaje: 0, costo_hospedaje: 0, costo_transporte: 0, hotel_nombre: '', hotel_direccion: '', servicio_todo_costo: false });
   const [horaForm, setHoraForm] = useState({ tecnico_nombre: '', fecha: '', horas: 0, tipo_hora: 'normal', valor_hora: 0, actividad: '' });
-  const [repForm, setRepForm] = useState({ descripcion: '', cantidad: 1, costo_unitario: 0 });
+  const [repForm, setRepForm] = useState({ descripcion: '', cantidad: 1, costo_unitario: 0, producto_id: '' });
+  const [productos, setProductos] = useState<any[]>([]);
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({ search: '', tipo: 'todos', estado: 'todos', prioridad: 'todas' });
 
@@ -43,12 +44,19 @@ export default function OrdenesServicioPage() {
     if (!w) return;
     const horasRows = (os.horas || []).map((h: any) => `<tr><td>${h.tecnico_nombre}</td><td>${h.fecha}</td><td class="r">${h.horas}h</td><td>${h.tipo_hora}</td><td class="r">${COP(Number(h.horas) * Number(h.valor_hora))}</td></tr>`).join('');
     const repRows = (os.repuestos || []).map((r: any) => `<tr><td>${r.descripcion}</td><td class="c">${r.cantidad}</td><td class="r">${COP(Number(r.costo_unitario))}</td><td class="r">${COP(Number(r.subtotal))}</td></tr>`).join('');
-    w.document.write(`<!DOCTYPE html><html><head><title>${os.consecutivo}</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px}h2{font-size:14px;margin-top:16px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px}.r{text-align:right}.c{text-align:center}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}.grid div{padding:6px;border:1px solid #eee;border-radius:4px}.grid span{font-size:11px;color:#666}</style></head><body><h1>Apeiron — Orden de Servicio ${os.consecutivo}</h1><div class="grid"><div><span>Cliente:</span> ${os.cliente_nombre}</div><div><span>Equipo:</span> ${os.activo_nombre || '-'}</div><div><span>Tipo:</span> ${os.tipo_servicio}</div><div><span>Estado:</span> ${os.estado}</div><div><span>Prioridad:</span> ${os.prioridad}</div><div><span>Responsable:</span> ${os.responsable || '-'}</div><div><span>Inicio:</span> ${os.fecha_inicio}</div><div><span>Fin:</span> ${os.fecha_fin || '-'}</div><div><span>Costo Total:</span> <strong>${COP(Number(os.costo_total))}</strong></div></div><p>${os.descripcion}</p>${horasRows ? `<h2>Horas</h2><table><thead><tr><th>Técnico</th><th>Fecha</th><th class="r">Horas</th><th>Tipo</th><th class="r">Valor</th></tr></thead><tbody>${horasRows}</tbody></table>` : ''}${repRows ? `<h2>Repuestos</h2><table><thead><tr><th>Descripción</th><th class="c">Cant.</th><th class="r">C. Unit.</th><th class="r">Subtotal</th></tr></thead><tbody>${repRows}</tbody></table>` : ''}</body></html>`);
+    const hospedajeHtml = os.requiere_hospedaje ? `<h2>Hospedaje y Viáticos</h2><div class="grid"><div><span>Hotel:</span> ${os.hotel_nombre || '-'}</div><div><span>Dirección:</span> ${os.hotel_direccion || '-'}</div><div><span>Días:</span> ${os.dias_hospedaje || 0}</div><div><span>Hospedaje:</span> ${COP(Number(os.costo_hospedaje) || 0)}</div><div><span>Transporte:</span> ${COP(Number(os.costo_transporte) || 0)}</div><div><span>Todo Costo:</span> ${os.servicio_todo_costo ? 'Sí' : 'No'}</div></div>` : '';
+    const costoMO = Number(os.costo_mano_obra) || 0;
+    const costoRep = Number(os.costo_repuestos) || 0;
+    const costoHosp = Number(os.costo_hospedaje) || 0;
+    const costoTrans = Number(os.costo_transporte) || 0;
+    const costoTotal = Number(os.costo_total) || 0;
+    const costoHtml = `<h2>Resumen de Costos</h2><table><tbody><tr><td>Mano de Obra</td><td class="r">${COP(costoMO)}</td></tr><tr><td>Repuestos</td><td class="r">${COP(costoRep)}</td></tr>${costoHosp ? `<tr><td>Hospedaje</td><td class="r">${COP(costoHosp)}</td></tr>` : ''}${costoTrans ? `<tr><td>Transporte</td><td class="r">${COP(costoTrans)}</td></tr>` : ''}<tr style="font-weight:bold;border-top:2px solid #333"><td>TOTAL</td><td class="r">${COP(costoTotal)}</td></tr></tbody></table>`;
+    w.document.write(`<!DOCTYPE html><html><head><title>${os.consecutivo}</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px}h2{font-size:14px;margin-top:16px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px}.r{text-align:right}.c{text-align:center}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}.grid div{padding:6px;border:1px solid #eee;border-radius:4px}.grid span{font-size:11px;color:#666}@media print{body{padding:10px}}</style></head><body><h1>Apeiron Suite — Orden de Servicio ${os.consecutivo}</h1><div class="grid"><div><span>Cliente:</span> ${os.cliente_nombre}</div><div><span>Equipo:</span> ${os.activo_nombre || '-'}</div><div><span>Tipo:</span> ${os.tipo_servicio}</div><div><span>Estado:</span> ${os.estado}</div><div><span>Prioridad:</span> ${os.prioridad}</div><div><span>Responsable:</span> ${os.responsable || '-'}</div><div><span>Inicio:</span> ${os.fecha_inicio}</div><div><span>Fin:</span> ${os.fecha_fin || '-'}</div><div><span>Técnicos:</span> ${os.num_tecnicos || '-'}</div></div><p>${os.descripcion}</p>${horasRows ? `<h2>Horas Registradas</h2><table><thead><tr><th>Técnico</th><th>Fecha</th><th class="r">Horas</th><th>Tipo</th><th class="r">Valor</th></tr></thead><tbody>${horasRows}</tbody></table>` : ''}${repRows ? `<h2>Repuestos / Materiales</h2><table><thead><tr><th>Descripción</th><th class="c">Cant.</th><th class="r">C. Unit.</th><th class="r">Subtotal</th></tr></thead><tbody>${repRows}</tbody></table>` : ''}${hospedajeHtml}${costoHtml}<div style="margin-top:40px;font-size:10px;color:#999;border-top:1px solid #eee;padding-top:8px">Generado por Apeiron Suite</div></body></html>`);
     w.document.close();
     w.print();
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); api.get('/inventario').then(r => setProductos(r.data || [])).catch(() => {}); }, []);
 
   const load = () => { api.get('/ordenes-servicio').then(r => setOrdenes(r.data)).catch(() => {}); };
 
@@ -77,8 +85,8 @@ export default function OrdenesServicioPage() {
 
   const registrarRepuesto = async () => {
     if (!detalle) return;
-    await api.post(`/ordenes-servicio/${detalle.id}/repuestos`, repForm);
-    setRepForm({ descripcion: '', cantidad: 1, costo_unitario: 0 });
+    await api.post(`/ordenes-servicio/${detalle.id}/repuestos`, { ...repForm, producto_id: repForm.producto_id || undefined });
+    setRepForm({ descripcion: '', cantidad: 1, costo_unitario: 0, producto_id: '' });
     verDetalle(detalle.id); load();
   };
 
@@ -178,7 +186,15 @@ export default function OrdenesServicioPage() {
       {/* Repuestos */}
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <h3 className="mb-3 text-lg font-semibold text-slate-800">Repuestos / Materiales</h3>
-        <div className="mb-3 grid gap-2 sm:grid-cols-4">
+        <div className="mb-3 grid gap-2 sm:grid-cols-5">
+          <select value={repForm.producto_id} onChange={e => {
+            const prod = productos.find((p: any) => p.id === e.target.value);
+            if (prod) setRepForm({ ...repForm, producto_id: prod.id, descripcion: prod.nombre || prod.descripcion || '', costo_unitario: Number(prod.precio || prod.costo || 0) });
+            else setRepForm({ ...repForm, producto_id: '', descripcion: '', costo_unitario: 0 });
+          }} className="rounded border px-2 py-1 text-sm">
+            <option value="">— Producto (manual) —</option>
+            {productos.map((p: any) => <option key={p.id} value={p.id}>{p.nombre || p.descripcion} ({p.cantidad ?? 0} disp.)</option>)}
+          </select>
           <input placeholder="Descripción" value={repForm.descripcion} onChange={e => setRepForm({ ...repForm, descripcion: e.target.value })} className="rounded border px-2 py-1 text-sm" />
           <input type="number" placeholder="Cant." value={repForm.cantidad} onChange={e => setRepForm({ ...repForm, cantidad: Number(e.target.value) })} className="rounded border px-2 py-1 text-sm" />
           <input type="number" placeholder="Costo unit." value={repForm.costo_unitario} onChange={e => setRepForm({ ...repForm, costo_unitario: Number(e.target.value) })} className="rounded border px-2 py-1 text-sm" />
