@@ -16,6 +16,7 @@ import { ConfiguracionService } from './configuracion.service';
 import { FeatureFlagsService } from '../../common/services/feature-flags.service';
 import { LicenciasService } from '../licencias/licencias.service';
 import { DataSource } from 'typeorm';
+import { UpdateBrandingDto } from '../empresas/dto/branding.dto';
 
 @ApiTags('Configuración')
 @ApiBearerAuth()
@@ -202,6 +203,33 @@ export class ContextoController {
     if (!body.nueva || body.nueva.length < 8) return { error: 'La nueva contraseña debe tener al menos 8 caracteres' };
     const hash = await bcrypt.hash(body.nueva, 10);
     await this.ds.query('UPDATE usuarios SET password_hash = $1 WHERE id = $2', [hash, userId]);
+    return { updated: true };
+  }
+
+  @Get('branding')
+  @ApiOperation({ summary: 'Obtener branding del tenant' })
+  async getBranding(@Request() req: any) {
+    const empresaId = req.user.empresa_id;
+    const rows = await this.ds.query(
+      `SELECT logo_url, favicon_url, color_primario, color_secundario, nombre_app FROM empresas WHERE id = $1`,
+      [empresaId],
+    );
+    return rows[0] || {};
+  }
+
+  @Put('branding')
+  @ApiOperation({ summary: 'Actualizar branding del tenant' })
+  async updateBranding(@Request() req: any, @Body() dto: UpdateBrandingDto) {
+    const empresaId = req.user.empresa_id;
+    const fields: string[] = [];
+    const params: any[] = [];
+    let idx = 1;
+    for (const [key, val] of Object.entries(dto)) {
+      if (val !== undefined) { fields.push(`${key} = $${idx++}`); params.push(val); }
+    }
+    if (fields.length === 0) return { updated: false };
+    params.push(empresaId);
+    await this.ds.query(`UPDATE empresas SET ${fields.join(', ')} WHERE id = $${idx}`, params);
     return { updated: true };
   }
 }

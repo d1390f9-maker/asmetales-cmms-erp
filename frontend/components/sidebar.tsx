@@ -9,7 +9,7 @@ import {
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
   Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight, Truck,
   FileBox, ShoppingBasket, Clock, Gauge, Search, CalendarRange,
-  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote, DollarSign, BarChart2, Key, Zap,
+  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote, DollarSign, BarChart2, Key, Zap, Palette,
 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { useModulosHabilitados } from '@/lib/use-modulos';
@@ -32,6 +32,7 @@ const adminNav: NavItem[] = [
   { href: '/admin/licencias', label: 'Licencias', icon: CreditCard, modulo: 'licencias' },
   { href: '/admin/api-keys', label: 'API Keys', icon: Key, modulo: 'api-keys' },
   { href: '/admin/webhooks', label: 'Webhooks', icon: Zap, modulo: 'webhooks' },
+  { href: '/admin/branding', label: 'Marca / Branding', icon: Palette, modulo: 'branding' },
   { href: '/mi-cuenta', label: 'Mi Cuenta', icon: Building2, modulo: 'mi-cuenta' },
 ];
 

@@ -33,6 +33,18 @@ export class Empresa {
   @Column({ length: 500, nullable: true })
   logo_url: string;
 
+  @Column({ length: 500, nullable: true })
+  favicon_url: string;
+
+  @Column({ length: 7, nullable: true })
+  color_primario: string;
+
+  @Column({ length: 7, nullable: true })
+  color_secundario: string;
+
+  @Column({ length: 100, nullable: true })
+  nombre_app: string;
+
   @Column({ length: 50, default: 'Responsable de IVA' })
   regimen_tributario: string;
 
