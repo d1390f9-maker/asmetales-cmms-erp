@@ -66,12 +66,10 @@ export default function PlanesPMPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({ activo: '', frecuencia: 'todas', estado: 'todos' });
 
-  useEffect(() => {
-    api.get('/planes-pm')
-      .then(r => setPlanes(r.data))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+  const loadPlanes = () => {
+    api.get('/planes-pm').then(r => setPlanes(r.data)).catch(() => {}).finally(() => setLoading(false));
+  };
+  useEffect(() => { loadPlanes(); }, []);
 
   const activos = useMemo(() =>
     [...new Set(planes.map(p => p.activo?.nombre).filter(Boolean))].sort() as string[], [planes]);
@@ -246,8 +244,18 @@ export default function PlanesPMPage() {
                       </table>
                     </div>
                   )}
-                  <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
-                    <span>Perfiles: <strong className="text-slate-700">OP</strong>=Operador, <strong className="text-slate-700">T1</strong>=Lubricador, <strong className="text-slate-700">T2</strong>=Mecánico, <strong className="text-slate-700">T3</strong>=Hidráulico, <strong className="text-slate-700">T4</strong>=Electromecánico, <strong className="text-slate-700">T5</strong>=Especialista fábrica</span>
+                  <div className="mt-3 flex items-center gap-4">
+                    <button onClick={async () => {
+                      if (!confirm(`¿Ejecutar "${pm.nombre}" y generar OT preventiva?`)) return;
+                      try {
+                        const res = await api.post(`/planes-pm/${pm.id}/ejecutar`);
+                        alert(`OT ${res.data.consecutivo} creada. Próxima ejecución: ${new Date(res.data.proxima_ejecucion).toLocaleDateString('es-CO')}`);
+                        loadPlanes();
+                      } catch (err: any) { alert(err?.response?.data?.message || 'Error'); }
+                    }} className="rounded bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">
+                      Ejecutar → OT
+                    </button>
+                    <span className="text-xs text-slate-500">Perfiles: <strong className="text-slate-700">OP</strong>=Operador, <strong className="text-slate-700">T1</strong>=Lubricador, <strong className="text-slate-700">T2</strong>=Mecánico, <strong className="text-slate-700">T3</strong>=Hidráulico, <strong className="text-slate-700">T4</strong>=Electromecánico, <strong className="text-slate-700">T5</strong>=Especialista fábrica</span>
                   </div>
                 </div>
               )}

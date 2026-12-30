@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThanOrEqual } from 'typeorm';
+import { Repository, LessThanOrEqual, DataSource } from 'typeorm';
 import { PlanMantenimiento } from './plan-mantenimiento.entity';
 import { Activo } from '../activos/activo.entity';
 import { CreatePmDto, UpdatePmDto } from './dto/create-pm.dto';
@@ -10,6 +10,7 @@ export class PlanesMantenimientoService {
   constructor(
     @InjectRepository(PlanMantenimiento) private readonly repo: Repository<PlanMantenimiento>,
     @InjectRepository(Activo) private readonly activoRepo: Repository<Activo>,
+    private readonly ds: DataSource,
   ) {}
 
   async findAll(empresaId: string, activoId?: string, clienteId?: string) {
@@ -94,5 +95,42 @@ export class PlanesMantenimientoService {
 
     const totalAnual = proyeccion.reduce((s, m) => s + m.total, 0);
     return { periodo_meses: meses, total_proyectado: Math.round(totalAnual), proyeccion_mensual: proyeccion };
+  }
+
+  async ejecutar(id: string, empresaId: string) {
+    const plan = await this.findOne(id, empresaId);
+    const otRepo = this.ds.getRepository('OrdenTrabajo');
+
+    const count = await otRepo.count({ where: { empresa_id: empresaId } });
+    const consecutivo = `OT-${String(count + 1).padStart(5, '0')}`;
+
+    const actividades = Array.isArray(plan.actividades)
+      ? plan.actividades.map((a: any) => typeof a === 'string' ? a : a.descripcion || a.nombre || '').filter(Boolean).join('; ')
+      : '';
+
+    const ot = await otRepo.save(otRepo.create({
+      empresa_id: empresaId,
+      consecutivo,
+      activo_id: plan.activo_id,
+      tipo: 'preventivo',
+      subtipo: plan.tipo || 'preventivo',
+      prioridad: 'normal',
+      descripcion: `PM: ${plan.nombre}${actividades ? ' — ' + actividades : ''}`,
+      procedimiento: plan.procedimiento || null,
+      estado: 'abierta',
+      costo_estimado: plan.costo_estimado || 0,
+    }));
+
+    plan.ultima_ejecucion = new Date();
+    let freqDays: number;
+    switch (plan.frecuencia_unidad) {
+      case 'semanas': freqDays = plan.frecuencia_valor * 7; break;
+      case 'meses': freqDays = plan.frecuencia_valor * 30; break;
+      default: freqDays = plan.frecuencia_valor;
+    }
+    plan.proxima_ejecucion = new Date(Date.now() + freqDays * 86400000);
+    await this.repo.save(plan);
+
+    return { ot_id: ot.id, consecutivo: ot.consecutivo, proxima_ejecucion: plan.proxima_ejecucion };
   }
 }

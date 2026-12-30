@@ -30,4 +30,7 @@ export class PlanesMantenimientoController {
 
   @Put(':id') @ApiOperation({ summary: 'Actualizar plan PM' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePmDto, @CurrentUser('empresa_id') eid: string) { return this.service.update(id, eid, dto); }
+
+  @Post(':id/ejecutar') @ApiOperation({ summary: 'Ejecutar PM — genera OT preventiva y actualiza próxima ejecución' })
+  ejecutar(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.ejecutar(id, eid); }
 }
