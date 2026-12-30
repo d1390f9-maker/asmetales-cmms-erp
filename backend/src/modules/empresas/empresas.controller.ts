@@ -43,6 +43,13 @@ export class EmpresasController {
     return this.service.update(req.user.empresa_id, dto as any);
   }
 
+  @Get('plataforma/stats')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Estadísticas de la plataforma (super admin)' })
+  estadisticasPlataforma() {
+    return this.onboarding.estadisticasPlataforma();
+  }
+
   @Get('tenants')
   @UseGuards(SuperAdminGuard)
   @ApiOperation({ summary: 'Listar todos los tenants (super admin)' })

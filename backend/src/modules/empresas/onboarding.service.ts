@@ -354,6 +354,88 @@ export class OnboardingService {
     return { modulos_adicionales: sub.modulos_adicionales };
   }
 
+  // ── Estadísticas de plataforma ─────────────────────
+
+  async estadisticasPlataforma() {
+    const [tenantStats] = await this.ds.query(`
+      SELECT
+        count(*) AS total_tenants,
+        count(*) FILTER (WHERE activa) AS activos,
+        count(*) FILTER (WHERE NOT activa) AS inactivos,
+        count(DISTINCT pais_principal) AS paises,
+        count(DISTINCT moneda_reporte) AS monedas
+      FROM empresas
+    `);
+
+    const [userStats] = await this.ds.query(`
+      SELECT
+        count(*) AS total_usuarios,
+        count(*) FILTER (WHERE activo) AS usuarios_activos
+      FROM usuarios
+    `);
+
+    const planDistribution = await this.ds.query(`
+      SELECT p.nombre, p.clave, count(s.id) AS cantidad
+        FROM suscripciones s
+        JOIN planes p ON p.id = s.plan_id
+       GROUP BY p.nombre, p.clave
+       ORDER BY cantidad DESC
+    `);
+
+    const tamanoDistribution = await this.ds.query(`
+      SELECT s.tamano_clave, count(*) AS cantidad
+        FROM suscripciones s
+       WHERE s.tamano_clave IS NOT NULL
+       GROUP BY s.tamano_clave
+       ORDER BY cantidad DESC
+    `);
+
+    const estadoDistribution = await this.ds.query(`
+      SELECT estado_licencia, count(*) AS cantidad
+        FROM empresas
+       GROUP BY estado_licencia
+       ORDER BY cantidad DESC
+    `);
+
+    const paisDistribution = await this.ds.query(`
+      SELECT pais_principal, count(*) AS cantidad
+        FROM empresas
+       GROUP BY pais_principal
+       ORDER BY cantidad DESC
+    `);
+
+    const recentTenants = await this.ds.query(`
+      SELECT e.id, e.razon_social, e.slug, e.pais_principal, e.created_at,
+             p.nombre AS plan_nombre
+        FROM empresas e
+        LEFT JOIN suscripciones s ON s.empresa_id = e.id
+        LEFT JOIN planes p ON p.id = s.plan_id
+       ORDER BY e.created_at DESC
+       LIMIT 5
+    `);
+
+    return {
+      tenants: {
+        total: Number(tenantStats.total_tenants),
+        activos: Number(tenantStats.activos),
+        inactivos: Number(tenantStats.inactivos),
+        paises: Number(tenantStats.paises),
+        monedas: Number(tenantStats.monedas),
+      },
+      usuarios: {
+        total: Number(userStats.total_usuarios),
+        activos: Number(userStats.usuarios_activos),
+      },
+      distribuciones: {
+        por_plan: planDistribution.map((r: any) => ({ ...r, cantidad: Number(r.cantidad) })),
+        por_tamano: tamanoDistribution.map((r: any) => ({ ...r, cantidad: Number(r.cantidad) })),
+        por_estado: estadoDistribution.map((r: any) => ({ ...r, cantidad: Number(r.cantidad) })),
+        por_pais: paisDistribution.map((r: any) => ({ ...r, cantidad: Number(r.cantidad) })),
+      },
+      recientes: recentTenants,
+    };
+  }
+
   // ── Privados ──────────────────────────────────────────
 
   private generateSlug(name: string): string {
