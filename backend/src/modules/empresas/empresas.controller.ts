@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import { JwtService } from '@nestjs/jwt';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { SuperAdminGuard } from '../../common/guards/super-admin.guard';
 import { EmpresasService } from './empresas.service';
@@ -24,6 +25,7 @@ export class EmpresasController {
   constructor(
     private readonly service: EmpresasService,
     private readonly onboarding: OnboardingService,
+    private readonly jwtService: JwtService,
   ) {}
 
   @Get()
@@ -160,6 +162,25 @@ export class EmpresasController {
     @Param('entidadId', ParseUUIDPipe) entidadId: string,
   ) {
     return this.onboarding.eliminarEntidadLegal(tenantId, entidadId);
+  }
+
+  @Post('tenants/:id/impersonar')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Generar JWT temporal para operar como admin de otro tenant (super admin)' })
+  async impersonarTenant(@Param('id', ParseUUIDPipe) tenantId: string, @Req() req: any) {
+    const tenant = await this.onboarding.obtenerTenant(tenantId);
+    const payload = {
+      sub: req.user.id,
+      email: req.user.email,
+      empresa_id: tenantId,
+      rol: 'Administrador',
+      es_super_admin: true,
+      cliente_id: null,
+    };
+    return {
+      access_token: this.jwtService.sign(payload),
+      tenant: { id: tenant.id, nombre_comercial: tenant.nombre_comercial, pais_principal: tenant.pais_principal, moneda_reporte: tenant.moneda_reporte },
+    };
   }
 
   @Get(':id')

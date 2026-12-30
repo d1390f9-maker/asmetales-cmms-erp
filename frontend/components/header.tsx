@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { useSidebarCounts } from '@/lib/use-sidebar-counts';
 import { useI18n } from '@/lib/use-i18n';
 import { useContextoEmpresa } from '@/lib/use-contexto';
+import TenantSwitcher from './tenant-switcher';
 import api from '@/lib/api';
 
 const TIPO_ICONS: Record<string, { icon: any; label: string }> = {
@@ -218,6 +219,7 @@ export default function Header() {
       )}
 
       <div className="flex items-center gap-3">
+        <TenantSwitcher />
         <LocaleSelector />
         <div className="relative" ref={alertRef}>
           <button onClick={() => setShowAlerts(!showAlerts)} className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700">
