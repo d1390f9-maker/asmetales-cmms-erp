@@ -7,6 +7,8 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import api from '@/lib/api';
 import StatCard from '@/components/ui/stat-card';
 import { useCurrency } from '@/lib/use-currency';
+import { useContextoEmpresa } from '@/lib/use-contexto';
+import OnboardingWizard from '@/components/onboarding-wizard';
 
 interface ErpData {
   facturacion: { total_facturas: number; total_facturado: number; facturado_pendiente: number; facturado_pagado: number; facturas_dian: number };
@@ -55,6 +57,19 @@ export default function DashboardPage() {
   const [alertas, setAlertas] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'cmms' | 'erp' | 'salud'>('cmms');
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const { contexto } = useContextoEmpresa();
+
+  useEffect(() => {
+    const key = `onboarding_done_${contexto?.empresa_id || ''}`;
+    if (contexto?.empresa_id && !localStorage.getItem(key)) setShowOnboarding(true);
+  }, [contexto?.empresa_id]);
+
+  const dismissOnboarding = () => {
+    setShowOnboarding(false);
+    const key = `onboarding_done_${contexto?.empresa_id || ''}`;
+    localStorage.setItem(key, '1');
+  };
 
   useEffect(() => {
     Promise.all([
@@ -73,6 +88,10 @@ export default function DashboardPage() {
       </div>
     );
   }
+
+  const onboardingEl = showOnboarding ? (
+    <OnboardingWizard empresaNombre={contexto?.empresa_nombre || ''} onDismiss={dismissOnboarding} />
+  ) : null;
 
   const erp = data.erp;
   const facturacionPie = erp ? [
@@ -103,6 +122,7 @@ export default function DashboardPage() {
 
   return (
     <div>
+      {onboardingEl}
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Dashboard</h1>
