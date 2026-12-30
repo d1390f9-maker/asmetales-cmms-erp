@@ -31,4 +31,7 @@ export class CotizacionesController {
 
   @Post(':id/convertir-factura') @ApiOperation({ summary: 'Convertir cotización aprobada en factura' })
   convertirAFactura(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.convertirAFactura(id, eid); }
+
+  @Post(':id/generar-os') @ApiOperation({ summary: 'Generar Orden de Servicio desde cotización aprobada' })
+  generarOS(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') eid: string) { return this.service.convertirAOS(id, eid); }
 }

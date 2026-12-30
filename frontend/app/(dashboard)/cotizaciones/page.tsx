@@ -407,6 +407,16 @@ export default function CotizacionesPage() {
                               } catch (err: any) { alert(err?.response?.data?.message || 'Error al facturar'); }
                             }} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-blue-700 bg-blue-50 hover:bg-blue-100" title="Generar factura">Facturar</button>
                           )}
+                          {['aprobada', 'borrador'].includes(c.estado) && (
+                            <button onClick={async () => {
+                              if (!confirm(`¿Generar Orden de Servicio desde ${c.consecutivo}?`)) return;
+                              try {
+                                const res = await api.post(`/cotizaciones/${c.id}/generar-os`);
+                                alert(`OS ${res.data.consecutivo} creada`);
+                                load();
+                              } catch (err: any) { alert(err?.response?.data?.message || 'Error al generar OS'); }
+                            }} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-green-700 bg-green-50 hover:bg-green-100" title="Generar OS">→ OS</button>
+                          )}
                         </PermisoGate>
                       </div>
                     </td>

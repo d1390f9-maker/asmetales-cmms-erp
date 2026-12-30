@@ -147,4 +147,35 @@ export class CotizacionesService {
 
     return { factura_id: factura.id, consecutivo: factura.consecutivo, total: factura.total };
   }
+
+  async convertirAOS(cotId: string, empresaId: string) {
+    const cot = await this.cotRepo.findOne({ where: { id: cotId, empresa_id: empresaId }, relations: ['cliente'] });
+    if (!cot) throw new NotFoundException('Cotización no encontrada');
+    if (!['aprobada', 'borrador'].includes(cot.estado)) throw new ConflictException('Solo cotizaciones aprobadas o borrador pueden generar OS');
+
+    const osRepo = this.ds.getRepository('OrdenServicio');
+    const clienteNombre = cot.cliente?.nombre || '';
+    const count = await osRepo.count({ where: { empresa_id: empresaId } });
+    const prefix = clienteNombre.substring(0, 3).toUpperCase().replace(/[^A-Z]/g, 'X');
+    const consecutivo = `OS-${prefix}-${String(count + 1).padStart(4, '0')}`;
+
+    const detalles = await this.detRepo.find({ where: { cotizacion_id: cotId, empresa_id: empresaId } });
+    const descItems = detalles.map(d => d.descripcion).filter(Boolean).join(', ');
+
+    const os = await osRepo.save(osRepo.create({
+      empresa_id: empresaId,
+      consecutivo,
+      cliente_id: cot.cliente_id,
+      cliente_nombre: clienteNombre,
+      tipo_servicio: 'mantenimiento',
+      descripcion: `Generada desde cotización ${cot.consecutivo}${descItems ? ': ' + descItems : ''}`,
+      fecha_inicio: new Date().toISOString().slice(0, 10),
+      estado: 'programada',
+      prioridad: 'normal',
+      costo_repuestos: Number(cot.subtotal) || 0,
+      costo_total: Number(cot.total) || 0,
+    }));
+
+    return { os_id: os.id, consecutivo: os.consecutivo };
+  }
 }
