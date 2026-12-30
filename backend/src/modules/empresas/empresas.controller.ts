@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards, ParseUUIDPipe, Inject } from '@nestjs/common';
+import { DataSource } from 'typeorm';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtService } from '@nestjs/jwt';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -26,6 +27,7 @@ export class EmpresasController {
     private readonly service: EmpresasService,
     private readonly onboarding: OnboardingService,
     private readonly jwtService: JwtService,
+    private readonly ds: DataSource,
   ) {}
 
   @Get()
@@ -206,5 +208,27 @@ export class EmpresasController {
   @ApiOperation({ summary: 'Actualizar empresa' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateEmpresaDto) {
     return this.service.update(id, dto);
+  }
+
+  @Get('tenants/analytics')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Analytics de la plataforma (super admin)' })
+  async platformAnalytics() {
+    const [tenantCount] = await this.ds.query(`SELECT COUNT(*) as total FROM empresas`);
+    const [userCount] = await this.ds.query(`SELECT COUNT(*) as total FROM usuarios`);
+    const planDist = await this.ds.query(`SELECT s.plan_key, COUNT(*) as count FROM suscripciones s GROUP BY s.plan_key ORDER BY count DESC`);
+    const tamDist = await this.ds.query(`SELECT s.tamano_key, COUNT(*) as count FROM suscripciones s GROUP BY s.tamano_key ORDER BY count DESC`);
+    const paisDist = await this.ds.query(`SELECT e.pais_principal as pais, COUNT(*) as count FROM empresas e WHERE e.pais_principal IS NOT NULL GROUP BY e.pais_principal ORDER BY count DESC`);
+    const recentTenants = await this.ds.query(`SELECT id, nombre_comercial, pais_principal, created_at FROM empresas ORDER BY created_at DESC LIMIT 10`);
+    const estadoSuscripciones = await this.ds.query(`SELECT s.estado, COUNT(*) as count FROM suscripciones s GROUP BY s.estado`);
+    return {
+      tenants_total: parseInt(tenantCount.total),
+      usuarios_total: parseInt(userCount.total),
+      distribucion_planes: planDist,
+      distribucion_tamanos: tamDist,
+      distribucion_paises: paisDist,
+      tenants_recientes: recentTenants,
+      estado_suscripciones: estadoSuscripciones,
+    };
   }
 }
