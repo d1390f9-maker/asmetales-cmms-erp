@@ -61,4 +61,16 @@ export class NotificacionesController {
   upsertAlerta(@Body() dto: UpsertAlertaConfigDto, @CurrentUser('empresa_id') eid: string) {
     return this.service.upsertAlertaConfig(eid, dto);
   }
+
+  @Post('ejecutar-verificacion')
+  @ApiOperation({ summary: 'Ejecutar verificación manual de alertas (PM, facturas, inventario, OTs)' })
+  async ejecutarVerificacion() {
+    await Promise.allSettled([
+      this.service.verificarAlertasPM(),
+      this.service.verificarFacturasVencer(),
+      this.service.verificarInventarioBajo(),
+      this.service.verificarOTPendientes(),
+    ]);
+    return { ejecutado: true, timestamp: new Date() };
+  }
 }

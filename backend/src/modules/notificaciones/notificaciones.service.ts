@@ -211,6 +211,48 @@ export class NotificacionesService {
   }
 
   @Cron(CronExpression.EVERY_DAY_AT_7AM)
+  async verificarOTPendientes() {
+    this.logger.log('Verificando OTs pendientes...');
+    try {
+      const alertas = await this.alertaRepo.find({
+        where: { tipo_alerta: 'ot_pendiente', activa: true },
+      });
+
+      for (const alerta of alertas) {
+        const ots = await this.notiRepo.manager.query(
+          `SELECT ot.id, ot.numero_ot, ot.descripcion, ot.fecha_programada, a.nombre as activo_nombre
+           FROM ordenes_trabajo ot
+           LEFT JOIN activos_cmms a ON a.id = ot.activo_id
+           WHERE ot.empresa_id = $1
+             AND ot.estado = 'abierta'
+             AND ot.fecha_programada <= NOW() - INTERVAL '${alerta.dias_anticipacion} days'`,
+          [alerta.empresa_id],
+        );
+
+        for (const ot of ots) {
+          const exists = await this.notiRepo.findOne({
+            where: { empresa_id: alerta.empresa_id, tipo: 'ot_pendiente', metadata: { ot_id: ot.id } as any, leida: false },
+          });
+          if (!exists) {
+            await this.crearNotificacion({
+              empresa_id: alerta.empresa_id,
+              tipo: 'ot_pendiente',
+              prioridad: 'alta',
+              titulo: `OT sin atender: ${ot.numero_ot}`,
+              mensaje: `La OT "${ot.descripcion}" para ${ot.activo_nombre || 'equipo'} programada para ${new Date(ot.fecha_programada).toLocaleDateString('es-CO')} no ha sido iniciada.`,
+              enlace: '/ordenes-trabajo',
+              canal: alerta.notificar_email ? 'email' : 'sistema',
+              metadata: { ot_id: ot.id },
+            });
+          }
+        }
+      }
+    } catch (err) {
+      this.logger.error(`Error en alertas OT: ${err.message}`);
+    }
+  }
+
+  @Cron(CronExpression.EVERY_DAY_AT_7AM)
   async verificarInventarioBajo() {
     this.logger.log('Verificando inventario bajo...');
     try {
