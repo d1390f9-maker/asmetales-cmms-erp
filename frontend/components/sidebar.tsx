@@ -9,7 +9,7 @@ import {
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
   Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight, Truck,
   FileBox, ShoppingBasket, Clock, Gauge, Search, CalendarRange,
-  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote, DollarSign,
+  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote, DollarSign, BarChart2,
 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { useModulosHabilitados } from '@/lib/use-modulos';
@@ -19,7 +19,7 @@ interface NavItem {
   href: string;
   label: string;
   icon: any;
-  modulo: string;
+  modulo?: string;
 }
 
 const adminNav: NavItem[] = [
@@ -87,6 +87,7 @@ const reportesNav: NavItem[] = [
   { href: '/historial-repuestos', label: 'Historial Repuestos', icon: FileBox, modulo: 'inventario' },
   { href: '/presupuesto-mto', label: 'Presupuesto Mto.', icon: DollarSign, modulo: 'planes-mantenimiento' },
   { href: '/viaticos', label: 'Viáticos y Hospedaje', icon: CreditCard, modulo: 'ordenes-servicio' },
+  { href: '/resumen-ejecutivo', label: 'Resumen Ejecutivo', icon: BarChart2 },
 ];
 
 const CLIENTE_CMMS_ALLOWED = new Set([
@@ -102,11 +103,11 @@ const CLIENTE_ERP_ALLOWED = new Set([
 function filterByPermisos(items: NavItem[], permisos: string[], isSuperAdmin: boolean): NavItem[] {
   if (isSuperAdmin) return items;
   if (permisos.length === 0) return items;
-  return items.filter(item => permisos.includes(`${item.modulo}:ver`));
+  return items.filter(item => !item.modulo || permisos.includes(`${item.modulo}:ver`));
 }
 
 function filterForCliente(items: NavItem[], allowed: Set<string>): NavItem[] {
-  return items.filter(item => allowed.has(item.modulo));
+  return items.filter(item => !item.modulo || allowed.has(item.modulo));
 }
 
 function NavSection({ title, items, pathname, onNavigate, collapsed, badges }: {
@@ -196,7 +197,7 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
     let items = filterByPermisos(cmmsNav, userInfo.permisos, userInfo.es_super_admin);
     if (isCliente) items = filterForCliente(items, CLIENTE_CMMS_ALLOWED);
     if (modulosHabilitados.length > 0 && !userInfo.es_super_admin) {
-      items = items.filter(i => modulosHabilitados.includes(i.modulo));
+      items = items.filter(i => !i.modulo || modulosHabilitados.includes(i.modulo));
     }
     return items;
   }, [userInfo.permisos, userInfo.es_super_admin, isCliente, modulosHabilitados]);
@@ -205,7 +206,7 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
     let items = filterByPermisos(erpNav, userInfo.permisos, userInfo.es_super_admin);
     if (isCliente) items = filterForCliente(items, CLIENTE_ERP_ALLOWED);
     if (modulosHabilitados.length > 0 && !userInfo.es_super_admin) {
-      items = items.filter(i => modulosHabilitados.includes(i.modulo));
+      items = items.filter(i => !i.modulo || modulosHabilitados.includes(i.modulo));
     }
     return items;
   }, [userInfo.permisos, userInfo.es_super_admin, isCliente, modulosHabilitados]);
@@ -214,7 +215,7 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
     if (isCliente) return [];
     let items = filterByPermisos(reportesNav, userInfo.permisos, userInfo.es_super_admin);
     if (modulosHabilitados.length > 0 && !userInfo.es_super_admin) {
-      items = items.filter(i => modulosHabilitados.includes(i.modulo));
+      items = items.filter(i => !i.modulo || modulosHabilitados.includes(i.modulo));
     }
     return items;
   }, [userInfo.permisos, userInfo.es_super_admin, isCliente, modulosHabilitados]);

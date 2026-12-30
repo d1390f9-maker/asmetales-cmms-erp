@@ -50,6 +50,9 @@ export class DashboardController {
   @Get('viaticos') @ApiOperation({ summary: 'Resumen de viáticos y hospedaje por OS' })
   getViaticos(@CurrentUser('empresa_id') eid: string) { return this.service.getViaticos(eid); }
 
+  @Get('resumen-ejecutivo') @ApiOperation({ summary: 'Resumen ejecutivo consolidado — vista gerencial' })
+  getResumenEjecutivo(@CurrentUser('empresa_id') eid: string) { return this.service.getResumenEjecutivo(eid); }
+
   @Get('productividad-tecnicos/excel') @ApiOperation({ summary: 'Exportar productividad a Excel' })
   async exportProductividadExcel(@CurrentUser('empresa_id') eid: string, @Res() res: Response) {
     const buffer = await this.service.exportProductividadExcel(eid);

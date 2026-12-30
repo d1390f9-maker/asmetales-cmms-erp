@@ -956,4 +956,107 @@ export class DashboardService {
       },
     };
   }
+
+  async getResumenEjecutivo(empresaId: string) {
+    const [osStats, otStats, facStats, carteraStats, inventarioStats, activosStats] = await Promise.all([
+      this.ds.query(`
+        SELECT COUNT(*) as total,
+          COUNT(*) FILTER (WHERE estado='en_ejecucion') as activas,
+          COUNT(*) FILTER (WHERE estado='completada' OR estado='facturada') as completadas,
+          SUM(costo_total) as ingreso_total,
+          SUM(horas_reales) as horas_total,
+          SUM(costo_hospedaje) + SUM(costo_transporte) as viaticos_total
+        FROM ordenes_servicio WHERE empresa_id = $1
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT COUNT(*) as total,
+          COUNT(*) FILTER (WHERE estado='abierta' OR estado='en_progreso') as abiertas,
+          COUNT(*) FILTER (WHERE tipo='preventivo') as preventivas,
+          COUNT(*) FILTER (WHERE tipo='correctivo') as correctivas,
+          AVG(CASE WHEN estado='completada' AND fecha_cierre IS NOT NULL
+            THEN EXTRACT(EPOCH FROM (fecha_cierre::timestamp - fecha_creacion::timestamp))/3600 END) as mttr_horas
+        FROM ordenes_trabajo WHERE empresa_id = $1
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT COUNT(*) as total,
+          SUM(total) as monto_total,
+          SUM(CASE WHEN estado='pagada' THEN total ELSE 0 END) as cobrado,
+          SUM(CASE WHEN estado!='pagada' AND estado!='anulada' THEN saldo ELSE 0 END) as pendiente,
+          COUNT(*) FILTER (WHERE fecha_vencimiento < CURRENT_DATE AND estado!='pagada' AND estado!='anulada') as vencidas
+        FROM facturas WHERE empresa_id = $1
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT SUM(CASE WHEN estado!='pagada' AND estado!='anulada' THEN saldo ELSE 0 END) as cartera_total,
+          SUM(CASE WHEN estado!='pagada' AND estado!='anulada' AND fecha_vencimiento < CURRENT_DATE THEN saldo ELSE 0 END) as cartera_vencida
+        FROM facturas WHERE empresa_id = $1
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT COUNT(*) as total_items,
+          SUM(cantidad * costo_unitario) as valor_inventario,
+          COUNT(*) FILTER (WHERE cantidad <= stock_minimo) as bajo_minimo
+        FROM inventario WHERE empresa_id = $1
+      `, [empresaId]),
+
+      this.ds.query(`
+        SELECT COUNT(*) as total,
+          COUNT(*) FILTER (WHERE estado='operativo') as operativos
+        FROM activos_cmms WHERE empresa_id = $1
+      `, [empresaId]),
+    ]);
+
+    const os = osStats[0] || {};
+    const ot = otStats[0] || {};
+    const fac = facStats[0] || {};
+    const cart = carteraStats[0] || {};
+    const inv = inventarioStats[0] || {};
+    const act = activosStats[0] || {};
+
+    const totalIngresos = Math.round(Number(fac.monto_total) || 0);
+    const totalCobrado = Math.round(Number(fac.cobrado) || 0);
+    const carteraTotal = Math.round(Number(cart.cartera_total) || 0);
+    const carteraVencida = Math.round(Number(cart.cartera_vencida) || 0);
+
+    return {
+      financiero: {
+        ingresos_facturados: totalIngresos,
+        cobrado: totalCobrado,
+        por_cobrar: carteraTotal,
+        cartera_vencida: carteraVencida,
+        pct_recaudo: totalIngresos > 0 ? Math.round(totalCobrado / totalIngresos * 100) : 0,
+        facturas_vencidas: Number(fac.vencidas) || 0,
+      },
+      operaciones: {
+        os_total: Number(os.total) || 0,
+        os_activas: Number(os.activas) || 0,
+        os_completadas: Number(os.completadas) || 0,
+        ingreso_servicios: Math.round(Number(os.ingreso_total) || 0),
+        horas_totales: Math.round(Number(os.horas_total) || 0),
+        viaticos_total: Math.round(Number(os.viaticos_total) || 0),
+      },
+      mantenimiento: {
+        ot_total: Number(ot.total) || 0,
+        ot_abiertas: Number(ot.abiertas) || 0,
+        preventivas: Number(ot.preventivas) || 0,
+        correctivas: Number(ot.correctivas) || 0,
+        mttr_horas: Number(Number(ot.mttr_horas || 0).toFixed(1)),
+        ratio_prev_corr: (Number(ot.correctivas) || 0) > 0
+          ? Number((Number(ot.preventivas) / Number(ot.correctivas)).toFixed(2)) : 0,
+      },
+      activos: {
+        total: Number(act.total) || 0,
+        operativos: Number(act.operativos) || 0,
+        disponibilidad: Number(act.total) > 0
+          ? Math.round(Number(act.operativos) / Number(act.total) * 100) : 0,
+      },
+      inventario: {
+        total_items: Number(inv.total_items) || 0,
+        valor: Math.round(Number(inv.valor_inventario) || 0),
+        bajo_minimo: Number(inv.bajo_minimo) || 0,
+      },
+    };
+  }
 }
