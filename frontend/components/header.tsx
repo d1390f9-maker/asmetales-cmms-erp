@@ -247,6 +247,9 @@ export default function Header() {
                   ))}
                 </div>
               )}
+              <button onClick={() => { setShowAlerts(false); router.push('/notificaciones'); }} className="block w-full border-t border-slate-100 px-4 py-2.5 text-center text-xs font-medium text-blue-600 hover:bg-blue-50">
+                Ver centro de notificaciones
+              </button>
             </div>
           )}
         </div>
@@ -258,12 +261,12 @@ export default function Header() {
             <span>{contexto.moneda}</span>
           </div>
         )}
-        <div className="flex items-center gap-2 text-sm text-slate-600">
+        <button onClick={() => router.push('/perfil')} className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-800 transition">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-600">
             <User size={16} />
           </div>
           <span className="hidden sm:inline">{user?.nombre || 'Usuario'}</span>
-        </div>
+        </button>
         <button
           onClick={logout}
           className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm text-slate-500 hover:bg-slate-100 hover:text-red-600"

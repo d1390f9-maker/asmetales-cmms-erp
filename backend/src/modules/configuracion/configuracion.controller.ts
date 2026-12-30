@@ -161,4 +161,47 @@ export class ContextoController {
     `, [empresaId]);
     return rows[0] || { error: 'Sin suscripción activa' };
   }
+
+  @Get('perfil')
+  @ApiOperation({ summary: 'Mi perfil de usuario' })
+  async getPerfil(@Request() req: any) {
+    const rows = await this.ds.query(`
+      SELECT u.id, u.nombre, u.email, u.cargo, u.activo, u.created_at,
+             r.nombre AS rol_nombre
+      FROM usuarios u
+      LEFT JOIN roles r ON u.rol_id = r.id
+      WHERE u.id = $1
+    `, [req.user.id || req.user.sub]);
+    return rows[0] || {};
+  }
+
+  @Put('perfil')
+  @ApiOperation({ summary: 'Actualizar mi nombre y cargo' })
+  async updatePerfil(@Request() req: any, @Body() body: { nombre?: string; cargo?: string }) {
+    const userId = req.user.id || req.user.sub;
+    const fields: string[] = [];
+    const params: any[] = [];
+    let idx = 1;
+    if (body.nombre) { fields.push(`nombre = $${idx++}`); params.push(body.nombre); }
+    if (body.cargo) { fields.push(`cargo = $${idx++}`); params.push(body.cargo); }
+    if (fields.length === 0) return { updated: false };
+    params.push(userId);
+    await this.ds.query(`UPDATE usuarios SET ${fields.join(', ')} WHERE id = $${idx}`, params);
+    return { updated: true };
+  }
+
+  @Put('cambiar-password')
+  @ApiOperation({ summary: 'Cambiar mi contraseña' })
+  async cambiarPassword(@Request() req: any, @Body() body: { actual: string; nueva: string }) {
+    const bcrypt = await import('bcrypt');
+    const userId = req.user.id || req.user.sub;
+    const rows = await this.ds.query('SELECT password_hash FROM usuarios WHERE id = $1', [userId]);
+    if (!rows[0]) return { error: 'Usuario no encontrado' };
+    const valid = await bcrypt.compare(body.actual, rows[0].password_hash);
+    if (!valid) return { error: 'Contraseña actual incorrecta' };
+    if (!body.nueva || body.nueva.length < 8) return { error: 'La nueva contraseña debe tener al menos 8 caracteres' };
+    const hash = await bcrypt.hash(body.nueva, 10);
+    await this.ds.query('UPDATE usuarios SET password_hash = $1 WHERE id = $2', [hash, userId]);
+    return { updated: true };
+  }
 }
