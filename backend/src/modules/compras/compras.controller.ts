@@ -50,4 +50,9 @@ export class ComprasController {
   createDetalle(@Body() data: CreateDetalleOrdenCompraDto, @Req() req: any) {
     return this.service.createDetalle(req.user.empresa_id, data);
   }
+
+  @Post('ordenes/:id/recibir')
+  recibirOrden(@Param('id') id: string, @Req() req: any) {
+    return this.service.recibirOrden(id, req.user.empresa_id);
+  }
 }
