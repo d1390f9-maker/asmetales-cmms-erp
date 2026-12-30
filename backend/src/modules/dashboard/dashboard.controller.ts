@@ -91,6 +91,20 @@ export class DashboardController {
     res.send(buffer);
   }
 
+  @Get('resumen-ejecutivo/excel') @ApiOperation({ summary: 'Exportar resumen ejecutivo a Excel' })
+  async exportResumenEjecutivoExcel(@CurrentUser('empresa_id') eid: string, @Res() res: Response) {
+    const buffer = await this.service.exportResumenEjecutivoExcel(eid);
+    res.set({ 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename=resumen-ejecutivo.xlsx' });
+    res.send(buffer);
+  }
+
+  @Get('alertas/excel') @ApiOperation({ summary: 'Exportar alertas a Excel' })
+  async exportAlertasExcel(@CurrentUser('empresa_id') eid: string, @Res() res: Response) {
+    const buffer = await this.service.exportAlertasExcel(eid);
+    res.set({ 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': 'attachment; filename=alertas-operativas.xlsx' });
+    res.send(buffer);
+  }
+
   @Get('buscar') @ApiOperation({ summary: 'Búsqueda global en todos los módulos' })
   @ApiQuery({ name: 'q', required: true })
   buscarGlobal(@CurrentUser('empresa_id') eid: string, @Query('q') q: string) {

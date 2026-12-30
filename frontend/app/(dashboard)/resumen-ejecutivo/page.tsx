@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { DollarSign, Activity, Wrench, Server, Package, AlertTriangle, TrendingUp, Clock, CheckCircle } from 'lucide-react';
+import { DollarSign, Activity, Wrench, Server, Package, AlertTriangle, TrendingUp, Clock, CheckCircle, Download } from 'lucide-react';
 import api from '@/lib/api';
 
 const COP = (n: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(n);
@@ -43,9 +43,14 @@ export default function ResumenEjecutivoPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Resumen Ejecutivo</h1>
-        <p className="text-sm text-slate-500">Vista consolidada de indicadores clave — nivel gerencial</p>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Resumen Ejecutivo</h1>
+          <p className="text-sm text-slate-500">Vista consolidada de indicadores clave — nivel gerencial</p>
+        </div>
+        <button onClick={() => { const a = document.createElement('a'); a.href = `${api.defaults.baseURL}/dashboard/resumen-ejecutivo/excel`; a.setAttribute('download', ''); document.body.appendChild(a); fetch(a.href, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }).then(r => r.blob()).then(b => { a.href = URL.createObjectURL(b); a.download = 'resumen-ejecutivo.xlsx'; a.click(); }); }} className="flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-2 text-sm font-medium text-white hover:bg-green-700">
+          <Download size={14} /> Excel
+        </button>
       </div>
 
       <div className="mb-6 rounded-xl border-2 border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 p-6 shadow-sm">

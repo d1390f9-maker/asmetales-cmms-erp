@@ -1194,4 +1194,46 @@ export class DashboardService {
 
     return { alertas, total: alertas.length };
   }
+
+  async exportResumenEjecutivoExcel(empresaId: string): Promise<Buffer> {
+    const data = await this.getResumenEjecutivo(empresaId);
+    const wb = new ExcelJS.Workbook();
+
+    const ws1 = wb.addWorksheet('Financiero');
+    ws1.addRow(['Indicador', 'Valor']);
+    ws1.getRow(1).font = { bold: true };
+    for (const [k, v] of Object.entries(data.financiero)) ws1.addRow([k, v]);
+
+    const ws2 = wb.addWorksheet('Operaciones');
+    ws2.addRow(['Indicador', 'Valor']);
+    ws2.getRow(1).font = { bold: true };
+    for (const [k, v] of Object.entries(data.operaciones)) ws2.addRow([k, v]);
+
+    const ws3 = wb.addWorksheet('Mantenimiento');
+    ws3.addRow(['Indicador', 'Valor']);
+    ws3.getRow(1).font = { bold: true };
+    for (const [k, v] of Object.entries(data.mantenimiento)) ws3.addRow([k, v]);
+
+    const ws4 = wb.addWorksheet('Activos');
+    ws4.addRow(['Indicador', 'Valor']);
+    ws4.getRow(1).font = { bold: true };
+    for (const [k, v] of Object.entries(data.activos)) ws4.addRow([k, v]);
+
+    const ws5 = wb.addWorksheet('Inventario');
+    ws5.addRow(['Indicador', 'Valor']);
+    ws5.getRow(1).font = { bold: true };
+    for (const [k, v] of Object.entries(data.inventario)) ws5.addRow([k, v]);
+
+    return Buffer.from(await wb.xlsx.writeBuffer());
+  }
+
+  async exportAlertasExcel(empresaId: string): Promise<Buffer> {
+    const { alertas } = await this.getAlertas(empresaId);
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Alertas');
+    ws.addRow(['Tipo', 'Severidad', 'Título', 'Detalle', 'Cantidad']);
+    ws.getRow(1).font = { bold: true };
+    for (const a of alertas) ws.addRow([a.tipo, a.severidad, a.titulo, a.detalle, a.count]);
+    return Buffer.from(await wb.xlsx.writeBuffer());
+  }
 }
