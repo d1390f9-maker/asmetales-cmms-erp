@@ -3,13 +3,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Empresa } from './empresa.entity';
 import { EmpresasService } from './empresas.service';
 import { EmpresasController } from './empresas.controller';
+import { TenantResolverController } from './tenant-resolver.controller';
 import { OnboardingService } from './onboarding.service';
 import { Plan } from '../licencias/licencia.entity';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Empresa, Plan])],
   providers: [EmpresasService, OnboardingService],
-  controllers: [EmpresasController],
+  controllers: [EmpresasController, TenantResolverController],
   exports: [EmpresasService, OnboardingService],
 })
 export class EmpresasModule {}
