@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Building2, Plus, X, CheckCircle, AlertTriangle, Globe, Users } from 'lucide-react';
 import api from '@/lib/api';
 
@@ -76,6 +77,7 @@ const initialForm = {
 };
 
 export default function TenantsPage() {
+  const router = useRouter();
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [loading, setLoading] = useState(true);
   const [showWizard, setShowWizard] = useState(false);
@@ -203,7 +205,7 @@ export default function TenantsPage() {
               ) : tenants.length === 0 ? (
                 <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">No hay tenants registrados</td></tr>
               ) : tenants.map(t => (
-                <tr key={t.id} className="hover:bg-gray-50">
+                <tr key={t.id} className="hover:bg-gray-50 cursor-pointer" onClick={() => router.push(`/admin/tenants/${t.id}`)}>
                   <td className="px-4 py-3">
                     <div className="font-medium">{t.razon_social}</div>
                     <div className="text-xs text-gray-400 font-mono">{t.slug}</div>

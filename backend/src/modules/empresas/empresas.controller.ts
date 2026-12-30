@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Param, Body, Req, UseGuards, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { SuperAdminGuard } from '../../common/guards/super-admin.guard';
@@ -6,6 +6,14 @@ import { EmpresasService } from './empresas.service';
 import { OnboardingService } from './onboarding.service';
 import { CreateEmpresaDto, UpdateEmpresaDto, UpdateConfigDianDto } from './dto/create-empresa.dto';
 import { OnboardingDto } from './dto/onboarding.dto';
+import {
+  UpdateTenantDto,
+  CambiarPlanDto,
+  ToggleActivoDto,
+  AgregarModulosExtrasDto,
+  CambiarEstadoSuscripcionDto,
+  ExtenderTrialDto,
+} from './dto/tenant-management.dto';
 
 @ApiTags('Empresas')
 @ApiBearerAuth()
@@ -47,6 +55,62 @@ export class EmpresasController {
   @ApiOperation({ summary: 'Crear nuevo tenant con wizard (super admin)' })
   crearTenant(@Body() dto: OnboardingDto) {
     return this.onboarding.crearTenant(dto);
+  }
+
+  @Get('tenants/:id')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Detalle completo de un tenant (super admin)' })
+  detalleTenant(@Param('id', ParseUUIDPipe) id: string) {
+    return this.onboarding.detalleTenant(id);
+  }
+
+  @Put('tenants/:id')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Actualizar datos de un tenant (super admin)' })
+  actualizarTenant(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTenantDto) {
+    return this.onboarding.actualizarTenant(id, dto);
+  }
+
+  @Put('tenants/:id/plan')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Cambiar plan de un tenant (super admin)' })
+  cambiarPlan(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CambiarPlanDto) {
+    return this.onboarding.cambiarPlan(id, dto);
+  }
+
+  @Put('tenants/:id/activar')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Activar/desactivar tenant (super admin)' })
+  toggleActivo(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ToggleActivoDto) {
+    return this.onboarding.toggleActivo(id, dto);
+  }
+
+  @Put('tenants/:id/suscripcion-estado')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Cambiar estado de suscripción (super admin)' })
+  cambiarEstadoSuscripcion(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CambiarEstadoSuscripcionDto) {
+    return this.onboarding.cambiarEstadoSuscripcion(id, dto);
+  }
+
+  @Put('tenants/:id/extender-trial')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Extender periodo de trial (super admin)' })
+  extenderTrial(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ExtenderTrialDto) {
+    return this.onboarding.extenderTrial(id, dto.dias);
+  }
+
+  @Post('tenants/:id/modulos-extras')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Agregar módulos extras a suscripción (super admin)' })
+  agregarModulosExtras(@Param('id', ParseUUIDPipe) id: string, @Body() dto: AgregarModulosExtrasDto) {
+    return this.onboarding.agregarModulosExtras(id, dto);
+  }
+
+  @Delete('tenants/:id/modulos-extras/:modulo')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Quitar módulo extra de suscripción (super admin)' })
+  quitarModuloExtra(@Param('id', ParseUUIDPipe) id: string, @Param('modulo') modulo: string) {
+    return this.onboarding.quitarModuloExtra(id, modulo);
   }
 
   @Get(':id')

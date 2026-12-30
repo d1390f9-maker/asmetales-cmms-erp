@@ -1,12 +1,19 @@
-import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { Empresa } from './empresa.entity';
 import { OnboardingDto } from './dto/onboarding.dto';
+import {
+  UpdateTenantDto,
+  CambiarPlanDto,
+  ToggleActivoDto,
+  AgregarModulosExtrasDto,
+  CambiarEstadoSuscripcionDto,
+} from './dto/tenant-management.dto';
 import { Rol } from '../roles/rol.entity';
 import { Usuario } from '../usuarios/usuario.entity';
-import { Plan, Suscripcion } from '../licencias/licencia.entity';
+import { Plan, Suscripcion, ModuloCatalogo } from '../licencias/licencia.entity';
 import { ConfigValor } from '../configuracion/configuracion.entity';
 
 @Injectable()
@@ -16,6 +23,8 @@ export class OnboardingService {
     @InjectRepository(Empresa) private readonly empresaRepo: Repository<Empresa>,
     @InjectRepository(Plan) private readonly planRepo: Repository<Plan>,
   ) {}
+
+  // ── Crear tenant ──────────────────────────────────────
 
   async crearTenant(dto: OnboardingDto) {
     const existing = await this.empresaRepo.findOne({
@@ -97,7 +106,6 @@ export class OnboardingService {
         modulos_adicionales: [],
       }));
 
-      const pais = dto.pais_principal || 'CO';
       const configDefaults: { clave: string; valor: any }[] = [
         { clave: 'finanzas.moneda_funcional', valor: dto.moneda_reporte || 'COP' },
         { clave: 'marca.nombre_comercial', valor: dto.nombre_comercial || dto.razon_social },
@@ -120,6 +128,8 @@ export class OnboardingService {
     });
   }
 
+  // ── Listar tenants ────────────────────────────────────
+
   async listarTenants() {
     const rows = await this.ds.query(`
       SELECT e.id, e.razon_social, e.nombre_comercial, e.slug,
@@ -128,6 +138,8 @@ export class OnboardingService {
              e.licencia_vence, e.created_at,
              p.nombre AS plan_nombre, p.clave AS plan_clave,
              s.tamano_clave, s.estado AS suscripcion_estado,
+             s.fecha_fin AS suscripcion_vence,
+             s.modulos_adicionales,
              (SELECT count(*) FROM usuarios u WHERE u.empresa_id = e.id) AS usuarios_count
         FROM empresas e
         LEFT JOIN suscripciones s ON s.empresa_id = e.id
@@ -139,6 +151,210 @@ export class OnboardingService {
       usuarios_count: Number(r.usuarios_count),
     }));
   }
+
+  // ── Detalle de un tenant ──────────────────────────────
+
+  async detalleTenant(tenantId: string) {
+    const empresa = await this.empresaRepo.findOne({ where: { id: tenantId } });
+    if (!empresa) throw new NotFoundException('Tenant no encontrado');
+
+    const suscripcion = await this.ds.getRepository(Suscripcion).findOne({
+      where: { empresa_id: tenantId },
+      relations: ['plan'],
+      order: { created_at: 'DESC' },
+    });
+
+    const usuarios = await this.ds.getRepository(Usuario)
+      .createQueryBuilder('u')
+      .leftJoinAndSelect('u.rol', 'r')
+      .where('u.empresa_id = :tenantId', { tenantId })
+      .select(['u.id', 'u.nombre', 'u.email', 'u.cargo', 'u.activo', 'u.created_at', 'r.nombre', 'r.color'])
+      .orderBy('u.created_at', 'ASC')
+      .getMany();
+
+    const roles = await this.ds.getRepository(Rol).find({
+      where: { empresa_id: tenantId },
+      order: { es_predefinido: 'DESC', nombre: 'ASC' },
+    });
+
+    const configs = await this.ds.getRepository(ConfigValor).find({
+      where: { capa: 'empresa', ref_id: tenantId },
+      order: { clave: 'ASC' },
+    });
+
+    const modulosCatalogo = await this.ds.getRepository(ModuloCatalogo).find({
+      where: { activo: true },
+      order: { grupo: 'ASC', orden: 'ASC' },
+    });
+
+    const modulosHabilitados: string[] = [];
+    if (suscripcion?.plan) {
+      modulosHabilitados.push(...(suscripcion.plan.modulos_incluidos || []));
+      modulosHabilitados.push(...(suscripcion.modulos_adicionales || []));
+    }
+
+    return {
+      empresa,
+      suscripcion: suscripcion ? {
+        id: suscripcion.id,
+        plan_id: suscripcion.plan_id,
+        plan_nombre: suscripcion.plan?.nombre,
+        plan_clave: suscripcion.plan?.clave,
+        estado: suscripcion.estado,
+        fecha_inicio: suscripcion.fecha_inicio,
+        fecha_fin: suscripcion.fecha_fin,
+        monto_mensual: suscripcion.monto_mensual,
+        tamano_clave: suscripcion.tamano_clave,
+        modulos_adicionales: suscripcion.modulos_adicionales,
+        licencia_perpetua: suscripcion.licencia_perpetua,
+      } : null,
+      usuarios,
+      roles,
+      configs,
+      modulos: {
+        catalogo: modulosCatalogo,
+        habilitados: [...new Set(modulosHabilitados)],
+      },
+    };
+  }
+
+  // ── Actualizar datos empresa ──────────────────────────
+
+  async actualizarTenant(tenantId: string, dto: UpdateTenantDto) {
+    const empresa = await this.empresaRepo.findOne({ where: { id: tenantId } });
+    if (!empresa) throw new NotFoundException('Tenant no encontrado');
+    Object.assign(empresa, dto);
+    return this.empresaRepo.save(empresa);
+  }
+
+  // ── Cambiar plan ──────────────────────────────────────
+
+  async cambiarPlan(tenantId: string, dto: CambiarPlanDto) {
+    const empresa = await this.empresaRepo.findOne({ where: { id: tenantId } });
+    if (!empresa) throw new NotFoundException('Tenant no encontrado');
+
+    const nuevoPlan = await this.planRepo.findOne({ where: { clave: dto.plan_clave } });
+    if (!nuevoPlan) throw new NotFoundException(`Plan "${dto.plan_clave}" no encontrado`);
+
+    const subRepo = this.ds.getRepository(Suscripcion);
+    const subActual = await subRepo.findOne({
+      where: { empresa_id: tenantId },
+      order: { created_at: 'DESC' },
+    });
+
+    if (subActual) {
+      subActual.plan_id = nuevoPlan.id;
+      subActual.monto_mensual = nuevoPlan.precio_suscripcion_mensual;
+      if (dto.tamano_clave) subActual.tamano_clave = dto.tamano_clave;
+      subActual.modulos_adicionales = [];
+      await subRepo.save(subActual);
+    }
+
+    return { mensaje: `Plan cambiado a ${nuevoPlan.nombre}`, plan: nuevoPlan.clave };
+  }
+
+  // ── Toggle activa/inactiva ────────────────────────────
+
+  async toggleActivo(tenantId: string, dto: ToggleActivoDto) {
+    const empresa = await this.empresaRepo.findOne({ where: { id: tenantId } });
+    if (!empresa) throw new NotFoundException('Tenant no encontrado');
+    empresa.activa = dto.activa;
+    if (!dto.activa) empresa.estado_licencia = 'suspendida';
+    await this.empresaRepo.save(empresa);
+    return { activa: empresa.activa, estado_licencia: empresa.estado_licencia };
+  }
+
+  // ── Cambiar estado suscripción ────────────────────────
+
+  async cambiarEstadoSuscripcion(tenantId: string, dto: CambiarEstadoSuscripcionDto) {
+    const subRepo = this.ds.getRepository(Suscripcion);
+    const sub = await subRepo.findOne({
+      where: { empresa_id: tenantId },
+      order: { created_at: 'DESC' },
+    });
+    if (!sub) throw new NotFoundException('Suscripción no encontrada');
+
+    sub.estado = dto.estado;
+    await subRepo.save(sub);
+
+    const empresa = await this.empresaRepo.findOne({ where: { id: tenantId } });
+    if (empresa) {
+      empresa.estado_licencia = dto.estado;
+      if (dto.estado === 'activa') empresa.activa = true;
+      await this.empresaRepo.save(empresa);
+    }
+
+    return { estado: sub.estado };
+  }
+
+  // ── Extender trial ────────────────────────────────────
+
+  async extenderTrial(tenantId: string, dias: number) {
+    if (dias < 1 || dias > 365) throw new BadRequestException('Días debe estar entre 1 y 365');
+
+    const subRepo = this.ds.getRepository(Suscripcion);
+    const sub = await subRepo.findOne({
+      where: { empresa_id: tenantId },
+      order: { created_at: 'DESC' },
+    });
+    if (!sub) throw new NotFoundException('Suscripción no encontrada');
+
+    const base = sub.fecha_fin ? new Date(sub.fecha_fin) : new Date();
+    sub.fecha_fin = this.addDays(base, dias);
+    if (sub.estado === 'cancelada' || sub.estado === 'suspendida') sub.estado = 'trial';
+    await subRepo.save(sub);
+
+    const empresa = await this.empresaRepo.findOne({ where: { id: tenantId } });
+    if (empresa) {
+      empresa.licencia_vence = sub.fecha_fin;
+      empresa.estado_licencia = sub.estado;
+      empresa.activa = true;
+      await this.empresaRepo.save(empresa);
+    }
+
+    return { nueva_fecha_fin: sub.fecha_fin, estado: sub.estado };
+  }
+
+  // ── Agregar módulos extras ────────────────────────────
+
+  async agregarModulosExtras(tenantId: string, dto: AgregarModulosExtrasDto) {
+    const moduloRepo = this.ds.getRepository(ModuloCatalogo);
+    for (const clave of dto.modulos) {
+      const existe = await moduloRepo.findOne({ where: { clave } });
+      if (!existe) throw new NotFoundException(`Módulo "${clave}" no encontrado en catálogo`);
+    }
+
+    const subRepo = this.ds.getRepository(Suscripcion);
+    const sub = await subRepo.findOne({
+      where: { empresa_id: tenantId },
+      order: { created_at: 'DESC' },
+    });
+    if (!sub) throw new NotFoundException('Suscripción no encontrada');
+
+    const actuales = sub.modulos_adicionales || [];
+    sub.modulos_adicionales = [...new Set([...actuales, ...dto.modulos])];
+    await subRepo.save(sub);
+
+    return { modulos_adicionales: sub.modulos_adicionales };
+  }
+
+  // ── Quitar módulo extra ───────────────────────────────
+
+  async quitarModuloExtra(tenantId: string, moduloClave: string) {
+    const subRepo = this.ds.getRepository(Suscripcion);
+    const sub = await subRepo.findOne({
+      where: { empresa_id: tenantId },
+      order: { created_at: 'DESC' },
+    });
+    if (!sub) throw new NotFoundException('Suscripción no encontrada');
+
+    sub.modulos_adicionales = (sub.modulos_adicionales || []).filter(m => m !== moduloClave);
+    await subRepo.save(sub);
+
+    return { modulos_adicionales: sub.modulos_adicionales };
+  }
+
+  // ── Privados ──────────────────────────────────────────
 
   private generateSlug(name: string): string {
     return name
