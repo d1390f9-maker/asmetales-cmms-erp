@@ -9,7 +9,7 @@ import {
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
   Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight, Truck,
   FileBox, ShoppingBasket, Clock, Gauge, Search, CalendarRange,
-  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote, DollarSign, BarChart2, Key, Zap, Palette, Mail, Server, FileSpreadsheet,
+  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote, DollarSign, BarChart2, Key, Zap, Palette, Mail, Server, FileSpreadsheet, HardDrive,
 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { useModulosHabilitados } from '@/lib/use-modulos';
@@ -36,6 +36,8 @@ const adminNav: NavItem[] = [
   { href: '/admin/email-templates', label: 'Email Templates', icon: Mail, modulo: 'email-templates' },
   { href: '/admin/exportar', label: 'Exportar CSV', icon: FileSpreadsheet, modulo: 'exportar' },
   { href: '/actividad', label: 'Actividad', icon: Activity, modulo: 'actividad' },
+  { href: '/admin/reportes-programados', label: 'Reportes Programados', icon: CalendarClock, modulo: 'reportes-programados' },
+  { href: '/admin/retencion', label: 'Retención de Datos', icon: Shield, modulo: 'retencion' },
   { href: '/mi-cuenta', label: 'Mi Cuenta', icon: Building2, modulo: 'mi-cuenta' },
 ];
 
@@ -45,6 +47,7 @@ const superAdminNav: NavItem[] = [
   { href: '/admin/analytics', label: 'Analytics', icon: BarChart2, modulo: 'analytics' },
   { href: '/admin/plantillas', label: 'Plantillas', icon: Factory, modulo: 'plantillas' },
   { href: '/admin/status', label: 'Estado Sistema', icon: Server, modulo: 'status' },
+  { href: '/admin/metering', label: 'Uso Plataforma', icon: HardDrive, modulo: 'metering' },
 ];
 
 const cmmsNav: NavItem[] = [

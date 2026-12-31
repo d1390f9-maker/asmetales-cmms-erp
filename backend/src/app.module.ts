@@ -56,6 +56,9 @@ import { CommentsModule } from './modules/comments/comments.module';
 import { TimelineModule } from './modules/timeline/timeline.module';
 import { SavedFiltersModule } from './modules/saved-filters/saved-filters.module';
 import { WidgetsModule } from './modules/widgets/widgets.module';
+import { ScheduledReportsModule } from './modules/scheduled-reports/scheduled-reports.module';
+import { MeteringModule } from './modules/metering/metering.module';
+import { DataRetentionModule } from './modules/data-retention/data-retention.module';
 
 @Module({
   imports: [
@@ -121,6 +124,9 @@ import { WidgetsModule } from './modules/widgets/widgets.module';
     TimelineModule,
     SavedFiltersModule,
     WidgetsModule,
+    ScheduledReportsModule,
+    MeteringModule,
+    DataRetentionModule,
   ],
 })
 export class AppModule {}
