@@ -11,11 +11,13 @@ import Footer from '@/components/footer';
 function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
+  const [hasImpersonation, setHasImpersonation] = useState(false);
 
   useEffect(() => {
     if (!localStorage.getItem('token')) router.replace('/login');
     const saved = localStorage.getItem('sidebar_collapsed');
     if (saved === 'true') setCollapsed(true);
+    setHasImpersonation(!!localStorage.getItem('original_token'));
   }, [router]);
 
   const toggleCollapse = () => {
@@ -26,7 +28,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex h-screen">
+    <div className={`flex h-screen ${hasImpersonation ? 'pt-8' : ''}`}>
       <Sidebar collapsed={collapsed} onToggleCollapse={toggleCollapse} />
       <div className={`flex flex-1 flex-col transition-all duration-300 ${collapsed ? 'lg:ml-16' : 'lg:ml-64'}`}>
         <Header />
