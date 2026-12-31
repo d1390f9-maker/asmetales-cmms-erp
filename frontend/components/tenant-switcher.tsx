@@ -48,10 +48,20 @@ export default function TenantSwitcher() {
   const [open, setOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [search, setSearch] = useState('');
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const isSuperAdmin = contexto?.usuario?.es_super_admin;
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const u = JSON.parse(raw);
+        setIsSuperAdmin(u.es_super_admin === true);
+      }
+    } catch {}
+  }, []);
+
   const impersonating = isImpersonating();
 
   useEffect(() => {

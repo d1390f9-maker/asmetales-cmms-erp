@@ -254,17 +254,15 @@ export default function Header() {
           )}
         </div>
 
-        {contexto?.empresa_nombre && (
-          <div className={`hidden items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs md:flex ${
-            isImpersonating() ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'
-          }`}>
-            <span className={`font-medium ${isImpersonating() ? 'text-amber-800' : 'text-slate-700'}`}>
-              {isImpersonating() ? contexto.empresa_nombre : 'Apeiron Suite'}
-            </span>
-            <span className={isImpersonating() ? 'text-amber-300' : 'text-slate-300'}>|</span>
-            <span>{isImpersonating() ? contexto.moneda : 'Plataforma'}</span>
-          </div>
-        )}
+        <div className={`hidden items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs md:flex ${
+          isImpersonating() ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'
+        }`}>
+          <span className={`font-medium ${isImpersonating() ? 'text-amber-800' : 'text-slate-700'}`}>
+            {isImpersonating() ? (contexto?.empresa_nombre || (user as any)?.empresa_nombre || 'Tenant') : 'Apeiron Suite'}
+          </span>
+          <span className={isImpersonating() ? 'text-amber-300' : 'text-slate-300'}>|</span>
+          <span>{isImpersonating() ? (contexto?.moneda || 'COP') : 'Plataforma'}</span>
+        </div>
         <button onClick={() => router.push('/perfil')} className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-800 transition">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-600">
             <User size={16} />
