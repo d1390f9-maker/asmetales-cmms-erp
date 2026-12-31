@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, Req, UseGuards, ParseIntPipe, NotFoundException } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CostCenter, CostAllocation } from './cost-center.entity';
@@ -24,6 +25,7 @@ class CreateAllocationDto {
 
 @Controller('cost-centers')
 @UseGuards(JwtAuthGuard)
+@RequiereModulo('contabilidad')
 export class CostCentersController {
   constructor(
     @InjectRepository(CostCenter) private readonly centerRepo: Repository<CostCenter>,

@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Put, Param, Body, Req, UseGuards, ParseIntPipe, NotFoundException } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SlaDefinition, SlaIncident } from './sla.entity';
@@ -31,6 +32,7 @@ class CreateSlaDto {
 
 @Controller('sla')
 @UseGuards(JwtAuthGuard)
+@RequiereModulo('sla')
 export class SlaController {
   constructor(
     @InjectRepository(SlaDefinition) private readonly slaRepo: Repository<SlaDefinition>,

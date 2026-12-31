@@ -1,12 +1,14 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ProveedoresService } from './proveedores.service';
 import { CreateProveedorDto, UpdateProveedorDto } from './dto/create-proveedor.dto';
 
 @ApiTags('Proveedores') @ApiBearerAuth() @UseGuards(JwtAuthGuard) @UseInterceptors(EmpresaInterceptor)
+@RequiereModulo('compras')
 @Controller('proveedores')
 export class ProveedoresController {
   constructor(private readonly service: ProveedoresService) {}

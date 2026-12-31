@@ -1,11 +1,13 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { CaracterizacionService } from './caracterizacion.service';
 
 @ApiTags('Caracterización Equipos')
 @ApiBearerAuth()
 @UseGuards(AuthGuard('jwt'))
+@RequiereModulo('inspecciones')
 @Controller('caracterizacion')
 export class CaracterizacionController {
   constructor(private readonly service: CaracterizacionService) {}

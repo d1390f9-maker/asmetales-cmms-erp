@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, Query, Req, UseGuards, ParseIntPipe, NotFoundException } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like } from 'typeorm';
 import { KbArticle, KbCategory } from './kb-article.entity';
@@ -22,6 +23,7 @@ class CreateArticleDto {
 
 @Controller('knowledge-base')
 @UseGuards(JwtAuthGuard)
+@RequiereModulo('knowledge-base')
 export class KnowledgeBaseController {
   constructor(
     @InjectRepository(KbArticle) private readonly articleRepo: Repository<KbArticle>,

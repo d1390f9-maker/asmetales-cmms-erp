@@ -1,12 +1,14 @@
 import { Controller, Get, Post, Put, Param, Body, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ActivosService } from './activos.service';
 import { CreateActivoDto, UpdateActivoDto } from './dto/create-activo.dto';
 
 @ApiTags('Activos CMMS') @ApiBearerAuth() @UseGuards(JwtAuthGuard) @UseInterceptors(EmpresaInterceptor)
+@RequiereModulo('activos')
 @Controller('activos')
 export class ActivosController {
   constructor(private readonly service: ActivosService) {}

@@ -1,12 +1,14 @@
 import { Controller, Get, Post, Put, Param, Body, Query, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { CotizacionesService } from './cotizaciones.service';
 import { CreateCotizacionDto, UpdateCotizacionDto } from './dto/create-cotizacion.dto';
 
 @ApiTags('Cotizaciones') @ApiBearerAuth() @UseGuards(JwtAuthGuard) @UseInterceptors(EmpresaInterceptor)
+@RequiereModulo('cotizaciones')
 @Controller('cotizaciones')
 export class CotizacionesController {
   constructor(private readonly service: CotizacionesService) {}

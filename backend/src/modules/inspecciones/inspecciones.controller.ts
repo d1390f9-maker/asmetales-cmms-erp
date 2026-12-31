@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Put, Param, Body, Query, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { InspeccionesService } from './inspecciones.service';
@@ -10,6 +11,7 @@ import { CreateInspeccionDto, UpdateEstadoDto } from './dto/create-inspeccion.dt
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @UseInterceptors(EmpresaInterceptor)
+@RequiereModulo('inspecciones')
 @Controller('inspecciones')
 export class InspeccionesController {
   constructor(private readonly service: InspeccionesService) {}

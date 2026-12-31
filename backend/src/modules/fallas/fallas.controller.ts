@@ -1,12 +1,14 @@
 import { Controller, Get, Post, Param, Body, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { FallasService } from './fallas.service';
 import { CreateFallaDto } from './dto/create-falla.dto';
 
 @ApiTags('Registros de Falla') @ApiBearerAuth() @UseGuards(JwtAuthGuard) @UseInterceptors(EmpresaInterceptor)
+@RequiereModulo('ot')
 @Controller('fallas')
 export class FallasController {
   constructor(private readonly service: FallasService) {}

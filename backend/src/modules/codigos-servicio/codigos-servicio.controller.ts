@@ -1,12 +1,14 @@
 import { Controller, Get, Post, Put, Delete, Param, Body, Query, UseGuards, UseInterceptors, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { CodigosServicioService } from './codigos-servicio.service';
 import { CreateCodigoServicioDto, UpdateCodigoServicioDto } from './dto/create-codigo-servicio.dto';
 
 @ApiTags('Codigos de Servicio') @ApiBearerAuth() @UseGuards(JwtAuthGuard) @UseInterceptors(EmpresaInterceptor)
+@RequiereModulo('ordenes-servicio')
 @Controller('codigos-servicio')
 export class CodigosServicioController {
   constructor(private readonly service: CodigosServicioService) {}

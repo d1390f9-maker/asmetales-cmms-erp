@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AprendizajeService } from './aprendizaje.service';
 import { CreateDocumentoTecnicoDto, UpdateDocumentoTecnicoDto } from './aprendizaje.dto';
@@ -8,6 +9,7 @@ import { CreateDocumentoTecnicoDto, UpdateDocumentoTecnicoDto } from './aprendiz
 @ApiTags('Aprendizaje')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@RequiereModulo('aprendizaje')
 @Controller('aprendizaje')
 export class AprendizajeController {
   constructor(private readonly service: AprendizajeService) {}
