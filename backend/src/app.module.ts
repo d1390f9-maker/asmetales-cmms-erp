@@ -59,6 +59,10 @@ import { WidgetsModule } from './modules/widgets/widgets.module';
 import { ScheduledReportsModule } from './modules/scheduled-reports/scheduled-reports.module';
 import { MeteringModule } from './modules/metering/metering.module';
 import { DataRetentionModule } from './modules/data-retention/data-retention.module';
+import { IpWhitelistModule } from './modules/ip-whitelist/ip-whitelist.module';
+import { BulkOperationsModule } from './modules/bulk-operations/bulk-operations.module';
+import { TagsModule } from './modules/tags/tags.module';
+import { SlaModule } from './modules/sla/sla.module';
 
 @Module({
   imports: [
@@ -127,6 +131,10 @@ import { DataRetentionModule } from './modules/data-retention/data-retention.mod
     ScheduledReportsModule,
     MeteringModule,
     DataRetentionModule,
+    IpWhitelistModule,
+    BulkOperationsModule,
+    TagsModule,
+    SlaModule,
   ],
 })
 export class AppModule {}

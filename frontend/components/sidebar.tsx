@@ -9,7 +9,7 @@ import {
   Archive, UserCheck, Building2, Factory, ShoppingBag, ClipboardCheck, FolderKanban,
   Shield, Tag, TrendingUp, History, ChevronLeft, ChevronRight, Truck,
   FileBox, ShoppingBasket, Clock, Gauge, Search, CalendarRange,
-  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote, DollarSign, BarChart2, Key, Zap, Palette, Mail, Server, FileSpreadsheet, HardDrive,
+  GraduationCap, Bell, Database, Upload, Activity, CreditCard, Banknote, DollarSign, BarChart2, Key, Zap, Palette, Mail, Server, FileSpreadsheet, HardDrive, Globe, Timer,
 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { useModulosHabilitados } from '@/lib/use-modulos';
@@ -48,6 +48,8 @@ const superAdminNav: NavItem[] = [
   { href: '/admin/plantillas', label: 'Plantillas', icon: Factory, modulo: 'plantillas' },
   { href: '/admin/status', label: 'Estado Sistema', icon: Server, modulo: 'status' },
   { href: '/admin/metering', label: 'Uso Plataforma', icon: HardDrive, modulo: 'metering' },
+  { href: '/admin/ip-whitelist', label: 'IP Whitelist', icon: Globe, modulo: 'ip-whitelist' },
+  { href: '/admin/sla', label: 'SLA', icon: Timer, modulo: 'sla' },
 ];
 
 const cmmsNav: NavItem[] = [
