@@ -49,6 +49,7 @@ import { I18nModule } from './modules/i18n/i18n.module';
 import { ApiKeysModule } from './modules/api-keys/api-keys.module';
 import { WebhooksModule } from './modules/webhooks/webhooks.module';
 import { EmailModule } from './modules/email/email.module';
+import { StorageModule } from './modules/storage/storage.module';
 import { EmailTemplatesModule } from './modules/email-templates/email-templates.module';
 import { ReportesExportModule } from './modules/reportes/reportes-export.module';
 import { ChangelogModule } from './modules/changelog/changelog.module';
@@ -132,6 +133,7 @@ import { ApprovalChainsModule } from './modules/approval-chains/approval-chains.
     ApiKeysModule,
     WebhooksModule,
     EmailModule,
+    StorageModule,
     EmailTemplatesModule,
     ReportesExportModule,
     ChangelogModule,
