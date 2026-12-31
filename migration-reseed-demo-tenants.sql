@@ -37,120 +37,102 @@ WHERE e.nit = '900123456-1'
   AND NOT EXISTS (SELECT 1 FROM suscripciones s WHERE s.empresa_id = e.id)
 ;
 
--- ── 3) Skip if demo tenants already exist ───────────────────
-DO $$
-BEGIN
-  IF (SELECT count(*) FROM empresas) > 1 THEN
-    RAISE NOTICE 'Demo tenants already exist (% empresas), skipping re-seed', (SELECT count(*) FROM empresas);
-    RETURN;
-  END IF;
-
-  RAISE NOTICE 'Creating 19 demo tenants...';
-
-  -- bcrypt hash for 'Demo2026*'
-  -- $2b$10$ma501kk.FfnVj.hVD0ze9etaaJQvQ4IXIBskx0ixtIzFhLjbbswHC
-
-  -- Helper: create_demo_tenant(razon, comercial, nit, pais, idioma, moneda, plan_clave, tamano, email, nombre_admin, ciudad, slug)
-  -- We use a temporary function for cleaner SQL
-END $$;
-
--- ── Create demo tenants one by one ──────────────────────────
--- Only runs if empresas count = 1
+-- ── 3) Create demo tenants (idempotent by NIT) ─────────────
 
 -- #002 — Mexico, CMMS Starter, Mediana
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Empacadora Ejemplo del Bajío S.A. de C.V.', 'Empacadora Bajío', 'EEB040101XY0', 'empacadora-bajio', 'empacadora-bajio', 'MX', 'es-MX', 'MXN', 'León', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = 'EEB040101XY0');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = 'EEB040101XY0');
 
 -- #003 — Ecuador, ERP Core, PYME
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Plásticos Amazonas Cía. Ltda.', 'Plásticos Amazonas', '1791234567001', 'plasticos-amazonas', 'plasticos-amazonas', 'EC', 'es-EC', 'USD', 'Quito', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '1791234567001');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '1791234567001');
 
 -- #004 — Uruguay, Industrial Pro, Micro
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Frigorifico Rioplatense S.A.', 'Frigo Rioplatense', '210012340018', 'frigo-rioplatense', 'frigo-rioplatense', 'UY', 'es-UY', 'UYU', 'Montevideo', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '210012340018');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '210012340018');
 
 -- #005 — Brasil, Enterprise+IA, Grande
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Siderúrgica Atlântica Ltda.', 'Siderúrgica Atlântica', '12345678000190', 'siderurgica-atlantica', 'siderurgica-atlantica', 'BR', 'pt-BR', 'BRL', 'São Paulo', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '12345678000190');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '12345678000190');
 
 -- #006 — Guatemala, CMMS Starter, PYME
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Textiles Quetzal S.A.', 'Textiles Quetzal', '1234567-K', 'textiles-quetzal', 'textiles-quetzal', 'GT', 'es-GT', 'GTQ', 'Ciudad de Guatemala', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '1234567-K');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '1234567-K');
 
 -- #007 — Surinam, ERP Core, Micro
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Paramaribo Wood Products N.V.', 'PWP Suriname', 'SR-98765', 'pwp-suriname', 'pwp-suriname', 'SR', 'nl-SR', 'SRD', 'Paramaribo', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = 'SR-98765');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = 'SR-98765');
 
 -- #008 — Chile, Industrial Pro, Mediana
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Minera Aconcagua SpA', 'Minera Aconcagua', '76543210-9', 'minera-aconcagua', 'minera-aconcagua', 'CL', 'es-CL', 'CLP', 'Santiago', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '76543210-9');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '76543210-9');
 
 -- #009 — Trinidad, CMMS Starter, Micro
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Caribbean Energy Services Ltd.', 'CES Trinidad', 'TT-20240001', 'ces-trinidad', 'ces-trinidad', 'TT', 'en-TT', 'TTD', 'Port of Spain', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = 'TT-20240001');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = 'TT-20240001');
 
 -- #010 — Costa Rica, ERP Core, PYME
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Cooperativa Agrícola Volcán Poás R.L.', 'CoopVolcán', '3101234567', 'coopvolcan', 'coopvolcan', 'CR', 'es-CR', 'CRC', 'San José', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '3101234567');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '3101234567');
 
 -- #011 — Perú, Industrial Pro, Grande
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Cementos del Pacífico S.A.C.', 'Cempac', '20123456789', 'cempac', 'cempac', 'PE', 'es-PE', 'PEN', 'Lima', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '20123456789');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '20123456789');
 
 -- #012 — Argentina, Enterprise+IA, Mediana
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Autopartista del Sur S.R.L.', 'Autopartista Sur', '30-71234567-8', 'autopartista-sur', 'autopartista-sur', 'AR', 'es-AR', 'ARS', 'Córdoba', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '30-71234567-8');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '30-71234567-8');
 
 -- #013 — Rep. Dominicana, CMMS Starter, PYME
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Plásticos Caribeños SRL', 'Plásticos Caribeños', '130-12345-6', 'plasticos-caribenos', 'plasticos-caribenos', 'DO', 'es-DO', 'DOP', 'Santo Domingo', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '130-12345-6');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '130-12345-6');
 
 -- #014 — Panamá, ERP Core, Mediana
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Logística Canal S.A.', 'LogiCanal', '155612345-2-2024', 'logicanal', 'logicanal', 'PA', 'es-PA', 'USD', 'Ciudad de Panamá', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '155612345-2-2024');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '155612345-2-2024');
 
 -- #015 — Jamaica, Industrial Pro, PYME
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Kingston Manufacturing Co. Ltd.', 'KMC Jamaica', 'JM-TRN-54321', 'kmc-jamaica', 'kmc-jamaica', 'JM', 'en-JM', 'JMD', 'Kingston', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = 'JM-TRN-54321');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = 'JM-TRN-54321');
 
 -- #016 — Bolivia, CMMS Starter, Micro
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Maquinaria Andina S.R.L.', 'MaqAndina', '1234567012', 'maqandina', 'maqandina', 'BO', 'es-BO', 'BOB', 'La Paz', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '1234567012');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '1234567012');
 
 -- #017 — Colombia, ERP Core, Grande
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Aceites del Magdalena S.A.S.', 'AceiMag', '900987654-3', 'aceimag', 'aceimag', 'CO', 'es-CO', 'COP', 'Barrancabermeja', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '900987654-3');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '900987654-3');
 
 -- #018 — Haití, CMMS Starter, Micro
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Atelier Mécanique Port-au-Prince S.A.', 'AMPP', 'HT-MF-00123', 'ampp', 'ampp', 'HT', 'fr-HT', 'HTG', 'Port-au-Prince', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = 'HT-MF-00123');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = 'HT-MF-00123');
 
 -- #019 — Paraguay, Industrial Pro, PYME
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Metalúrgica Guaraní S.A.', 'MetalGuaraní', '80012345-6', 'metalguarani', 'metalguarani', 'PY', 'es-PY', 'PYG', 'Asunción', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '80012345-6');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '80012345-6');
 
 -- #020 — Colombia, Enterprise+IA, PYME
 INSERT INTO empresas (id, razon_social, nombre_comercial, nit, slug, subdominio, pais_principal, idioma_default, moneda_reporte, ciudad, estado_onboarding, estado_licencia, licencia_vence, activa)
 SELECT gen_random_uuid(), 'Automatización Industrial Cauca S.A.S.', 'AutoIndCauca', '901234567-1', 'autoindcauca', 'autoindcauca', 'CO', 'es-CO', 'COP', 'Cali', 'completado', 'trial', CURRENT_DATE + 30, true
-WHERE (SELECT count(*) FROM empresas) <= 1 AND NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '901234567-1');
+WHERE NOT EXISTS (SELECT 1 FROM empresas WHERE nit = '901234567-1');
 
 -- ── 4) Create roles + admin users + suscripciones for each demo tenant ──
 
