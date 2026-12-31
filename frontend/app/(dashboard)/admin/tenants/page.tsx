@@ -87,12 +87,17 @@ export default function TenantsPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
+  const [loadError, setLoadError] = useState('');
+
   const loadTenants = async () => {
     try {
+      setLoadError('');
       const { data } = await api.get('/empresas/tenants');
       setTenants(data);
-    } catch {
-      /* empty */
+    } catch (e: any) {
+      const msg = e.response?.data?.message || e.message || 'Error al cargar tenants';
+      const status = e.response?.status;
+      setLoadError(status === 403 ? 'No tienes permisos de super administrador' : `Error ${status || ''}: ${msg}`);
     } finally {
       setLoading(false);
     }
@@ -175,6 +180,12 @@ export default function TenantsPage() {
             <div className="text-2xl font-bold text-amber-600">{new Set(tenants.map(t => t.pais_principal)).size}</div>
             <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">Países</div>
           </div>
+        </div>
+      )}
+
+      {loadError && (
+        <div className="flex items-center gap-2 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-800">
+          <AlertTriangle size={16} /> {loadError}
         </div>
       )}
 

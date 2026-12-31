@@ -75,6 +75,28 @@ export class EmpresasController {
     return this.onboarding.crearTenant(dto);
   }
 
+  @Get('tenants/analytics')
+  @UseGuards(SuperAdminGuard)
+  @ApiOperation({ summary: 'Analytics de la plataforma (super admin)' })
+  async platformAnalytics() {
+    const [tenantCount] = await this.ds.query(`SELECT COUNT(*) as total FROM empresas`);
+    const [userCount] = await this.ds.query(`SELECT COUNT(*) as total FROM usuarios`);
+    const planDist = await this.ds.query(`SELECT p.clave AS plan_clave, p.nombre, COUNT(*) as count FROM suscripciones s JOIN planes p ON p.id = s.plan_id GROUP BY p.clave, p.nombre ORDER BY count DESC`);
+    const tamDist = await this.ds.query(`SELECT s.tamano_clave, COUNT(*) as count FROM suscripciones s WHERE s.tamano_clave IS NOT NULL GROUP BY s.tamano_clave ORDER BY count DESC`);
+    const paisDist = await this.ds.query(`SELECT e.pais_principal as pais, COUNT(*) as count FROM empresas e WHERE e.pais_principal IS NOT NULL GROUP BY e.pais_principal ORDER BY count DESC`);
+    const recentTenants = await this.ds.query(`SELECT id, nombre_comercial, pais_principal, created_at FROM empresas ORDER BY created_at DESC LIMIT 10`);
+    const estadoSuscripciones = await this.ds.query(`SELECT s.estado, COUNT(*) as count FROM suscripciones s GROUP BY s.estado`);
+    return {
+      tenants_total: parseInt(tenantCount.total),
+      usuarios_total: parseInt(userCount.total),
+      distribucion_planes: planDist,
+      distribucion_tamanos: tamDist,
+      distribucion_paises: paisDist,
+      tenants_recientes: recentTenants,
+      estado_suscripciones: estadoSuscripciones,
+    };
+  }
+
   @Get('tenants/:id')
   @UseGuards(SuperAdminGuard)
   @ApiOperation({ summary: 'Detalle completo de un tenant (super admin)' })
@@ -210,25 +232,4 @@ export class EmpresasController {
     return this.service.update(id, dto);
   }
 
-  @Get('tenants/analytics')
-  @UseGuards(SuperAdminGuard)
-  @ApiOperation({ summary: 'Analytics de la plataforma (super admin)' })
-  async platformAnalytics() {
-    const [tenantCount] = await this.ds.query(`SELECT COUNT(*) as total FROM empresas`);
-    const [userCount] = await this.ds.query(`SELECT COUNT(*) as total FROM usuarios`);
-    const planDist = await this.ds.query(`SELECT s.plan_key, COUNT(*) as count FROM suscripciones s GROUP BY s.plan_key ORDER BY count DESC`);
-    const tamDist = await this.ds.query(`SELECT s.tamano_key, COUNT(*) as count FROM suscripciones s GROUP BY s.tamano_key ORDER BY count DESC`);
-    const paisDist = await this.ds.query(`SELECT e.pais_principal as pais, COUNT(*) as count FROM empresas e WHERE e.pais_principal IS NOT NULL GROUP BY e.pais_principal ORDER BY count DESC`);
-    const recentTenants = await this.ds.query(`SELECT id, nombre_comercial, pais_principal, created_at FROM empresas ORDER BY created_at DESC LIMIT 10`);
-    const estadoSuscripciones = await this.ds.query(`SELECT s.estado, COUNT(*) as count FROM suscripciones s GROUP BY s.estado`);
-    return {
-      tenants_total: parseInt(tenantCount.total),
-      usuarios_total: parseInt(userCount.total),
-      distribucion_planes: planDist,
-      distribucion_tamanos: tamDist,
-      distribucion_paises: paisDist,
-      tenants_recientes: recentTenants,
-      estado_suscripciones: estadoSuscripciones,
-    };
-  }
 }
