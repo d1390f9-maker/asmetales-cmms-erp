@@ -44,6 +44,8 @@ const adminNav: NavItem[] = [
   { href: '/admin/kpi-builder', label: 'KPIs', icon: Gauge, modulo: 'kpi-builder' },
   { href: '/admin/announcements', label: 'Comunicados', icon: Bell, modulo: 'announcements' },
   { href: '/admin/doc-templates', label: 'Plantillas Doc.', icon: FileSpreadsheet, modulo: 'doc-templates' },
+  { href: '/calendar', label: 'Calendario', icon: CalendarRange, modulo: 'calendar' },
+  { href: '/admin/cost-centers', label: 'Centros de Costo', icon: DollarSign, modulo: 'cost-centers' },
   { href: '/mi-cuenta', label: 'Mi Cuenta', icon: Building2, modulo: 'mi-cuenta' },
 ];
 

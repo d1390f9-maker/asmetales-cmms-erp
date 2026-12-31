@@ -70,6 +70,10 @@ import { KnowledgeBaseModule } from './modules/knowledge-base/knowledge-base.mod
 import { KpiBuilderModule } from './modules/kpi-builder/kpi-builder.module';
 import { AnnouncementsModule } from './modules/announcements/announcements.module';
 import { DocTemplatesModule } from './modules/doc-templates/doc-templates.module';
+import { CalendarModule } from './modules/calendar/calendar.module';
+import { CostCentersModule } from './modules/cost-centers/cost-centers.module';
+import { CustomDashboardsModule } from './modules/custom-dashboards/custom-dashboards.module';
+import { ApprovalChainsModule } from './modules/approval-chains/approval-chains.module';
 
 @Module({
   imports: [
@@ -149,6 +153,10 @@ import { DocTemplatesModule } from './modules/doc-templates/doc-templates.module
     KpiBuilderModule,
     AnnouncementsModule,
     DocTemplatesModule,
+    CalendarModule,
+    CostCentersModule,
+    CustomDashboardsModule,
+    ApprovalChainsModule,
   ],
 })
 export class AppModule {}
