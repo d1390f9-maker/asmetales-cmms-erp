@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { useSidebarCounts } from '@/lib/use-sidebar-counts';
 import { useI18n } from '@/lib/use-i18n';
 import { useContextoEmpresa } from '@/lib/use-contexto';
-import TenantSwitcher from './tenant-switcher';
+import TenantSwitcher, { isImpersonating } from './tenant-switcher';
 import api from '@/lib/api';
 
 const TIPO_ICONS: Record<string, { icon: any; label: string }> = {
@@ -255,10 +255,14 @@ export default function Header() {
         </div>
 
         {contexto?.empresa_nombre && (
-          <div className="hidden items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-500 md:flex">
-            <span className="font-medium text-slate-700">{contexto.empresa_nombre}</span>
-            <span className="text-slate-300">|</span>
-            <span>{contexto.moneda}</span>
+          <div className={`hidden items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs md:flex ${
+            isImpersonating() ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'
+          }`}>
+            <span className={`font-medium ${isImpersonating() ? 'text-amber-800' : 'text-slate-700'}`}>
+              {isImpersonating() ? contexto.empresa_nombre : 'Apeiron Suite'}
+            </span>
+            <span className={isImpersonating() ? 'text-amber-300' : 'text-slate-300'}>|</span>
+            <span>{isImpersonating() ? contexto.moneda : 'Plataforma'}</span>
           </div>
         )}
         <button onClick={() => router.push('/perfil')} className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-800 transition">

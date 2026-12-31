@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Building2, ChevronDown, Check, Search, ArrowLeft, Shield } from 'lucide-react';
+import { Building2, ChevronDown, Check, Search, ArrowLeft, Shield, LayoutDashboard } from 'lucide-react';
 import api from '@/lib/api';
 import { useContextoEmpresa, clearContextoCache } from '@/lib/use-contexto';
 
@@ -53,7 +53,6 @@ export default function TenantSwitcher() {
 
   const isSuperAdmin = contexto?.usuario?.es_super_admin;
   const impersonating = isImpersonating();
-  const originalUser = getOriginalUser();
 
   useEffect(() => {
     if (isSuperAdmin && tenants.length === 0) {
@@ -86,10 +85,12 @@ export default function TenantSwitcher() {
 
   if (!isSuperAdmin) return null;
 
-  const currentTenant = tenants.find(t => t.id === contexto?.empresa_id);
+  const viewingTenant = impersonating
+    ? tenants.find(t => t.id === contexto?.empresa_id)
+    : null;
 
   const switchTenant = async (tenantId: string) => {
-    if (tenantId === contexto?.empresa_id) { setOpen(false); setSearch(''); return; }
+    if (impersonating && tenantId === contexto?.empresa_id) { setOpen(false); setSearch(''); return; }
     setSwitching(true);
     try {
       if (!impersonating) {
@@ -115,7 +116,7 @@ export default function TenantSwitcher() {
     }
   };
 
-  const returnToOwn = () => {
+  const returnToPlatform = () => {
     const origToken = getOriginalToken();
     const origUser = getOriginalUser();
     if (origToken && origUser) {
@@ -134,15 +135,15 @@ export default function TenantSwitcher() {
         <div className="fixed top-0 left-0 right-0 z-[60] flex items-center justify-center gap-3 bg-amber-500 px-4 py-1.5 text-xs font-medium text-white shadow-md">
           <Shield size={14} />
           <span>
-            Visualizando como: <strong>{contexto?.empresa_nombre || currentTenant?.nombre_comercial}</strong>
-            {currentTenant && ` (${FLAG[currentTenant.pais_principal] || ''} ${currentTenant.pais_principal})`}
+            Visualizando tenant: <strong>{contexto?.empresa_nombre || viewingTenant?.nombre_comercial}</strong>
+            {viewingTenant && ` (${FLAG[viewingTenant.pais_principal] || ''} ${viewingTenant.pais_principal} · ${viewingTenant.moneda_reporte})`}
           </span>
           <button
-            onClick={returnToOwn}
-            className="ml-2 flex items-center gap-1 rounded bg-white/20 px-2 py-0.5 text-xs font-semibold hover:bg-white/30 transition"
+            onClick={returnToPlatform}
+            className="ml-2 flex items-center gap-1 rounded bg-white/20 px-2.5 py-0.5 text-xs font-semibold hover:bg-white/30 transition"
           >
             <ArrowLeft size={12} />
-            Volver a {originalUser?.empresa_nombre || 'mi cuenta'}
+            Volver a Plataforma
           </button>
         </div>
       )}
@@ -157,9 +158,13 @@ export default function TenantSwitcher() {
           }`}
           disabled={switching}
         >
-          <Building2 size={14} />
-          <span className="hidden sm:inline max-w-[140px] truncate">
-            {switching ? 'Cambiando...' : currentTenant?.nombre_comercial || 'Cambiar Tenant'}
+          {impersonating ? <Building2 size={14} /> : <LayoutDashboard size={14} />}
+          <span className="hidden sm:inline max-w-[160px] truncate">
+            {switching
+              ? 'Cambiando...'
+              : impersonating
+                ? viewingTenant?.nombre_comercial || 'Tenant'
+                : 'Seleccionar Tenant'}
           </span>
           <ChevronDown size={12} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
@@ -173,11 +178,11 @@ export default function TenantSwitcher() {
                 </h3>
                 {impersonating && (
                   <button
-                    onClick={returnToOwn}
-                    className="flex items-center gap-1 rounded bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-700 hover:bg-amber-200 transition"
+                    onClick={returnToPlatform}
+                    className="flex items-center gap-1 rounded bg-indigo-100 px-2 py-1 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-200 transition"
                   >
-                    <ArrowLeft size={10} />
-                    Mi cuenta
+                    <LayoutDashboard size={10} />
+                    Vista Plataforma
                   </button>
                 )}
               </div>
@@ -199,13 +204,13 @@ export default function TenantSwitcher() {
                 </div>
               ) : (
                 filtered.map(t => {
-                  const isCurrent = t.id === contexto?.empresa_id;
+                  const isViewing = impersonating && t.id === contexto?.empresa_id;
                   return (
                     <button
                       key={t.id}
                       onClick={() => switchTenant(t.id)}
                       className={`flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-indigo-50 transition ${
-                        isCurrent ? 'bg-indigo-50 border-l-2 border-indigo-500' : ''
+                        isViewing ? 'bg-amber-50 border-l-2 border-amber-500' : ''
                       }`}
                     >
                       <span className="text-lg shrink-0">{FLAG[t.pais_principal] || '\uD83C\uDFF3\uFE0F'}</span>
@@ -223,7 +228,7 @@ export default function TenantSwitcher() {
                           )}
                         </div>
                       </div>
-                      {isCurrent && <Check size={16} className="shrink-0 text-indigo-600" />}
+                      {isViewing && <Check size={16} className="shrink-0 text-amber-600" />}
                       {!t.activa && (
                         <span className="shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-[9px] font-medium text-red-600">
                           Inactivo
