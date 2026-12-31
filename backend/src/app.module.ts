@@ -66,6 +66,10 @@ import { SlaModule } from './modules/sla/sla.module';
 import { FormBuilderModule } from './modules/form-builder/form-builder.module';
 import { WorkflowsModule } from './modules/workflows/workflows.module';
 import { ThresholdAlertsModule } from './modules/threshold-alerts/threshold-alerts.module';
+import { KnowledgeBaseModule } from './modules/knowledge-base/knowledge-base.module';
+import { KpiBuilderModule } from './modules/kpi-builder/kpi-builder.module';
+import { AnnouncementsModule } from './modules/announcements/announcements.module';
+import { DocTemplatesModule } from './modules/doc-templates/doc-templates.module';
 
 @Module({
   imports: [
@@ -141,6 +145,10 @@ import { ThresholdAlertsModule } from './modules/threshold-alerts/threshold-aler
     FormBuilderModule,
     WorkflowsModule,
     ThresholdAlertsModule,
+    KnowledgeBaseModule,
+    KpiBuilderModule,
+    AnnouncementsModule,
+    DocTemplatesModule,
   ],
 })
 export class AppModule {}

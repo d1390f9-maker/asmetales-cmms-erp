@@ -40,6 +40,10 @@ const adminNav: NavItem[] = [
   { href: '/admin/retencion', label: 'Retención de Datos', icon: Shield, modulo: 'retencion' },
   { href: '/admin/workflows', label: 'Automatizaciones', icon: GitBranch, modulo: 'workflows' },
   { href: '/admin/alertas-umbral', label: 'Alertas Umbral', icon: AlertTriangle, modulo: 'alertas-umbral' },
+  { href: '/knowledge-base', label: 'Base de Conocimiento', icon: BookOpen, modulo: 'knowledge-base' },
+  { href: '/admin/kpi-builder', label: 'KPIs', icon: Gauge, modulo: 'kpi-builder' },
+  { href: '/admin/announcements', label: 'Comunicados', icon: Bell, modulo: 'announcements' },
+  { href: '/admin/doc-templates', label: 'Plantillas Doc.', icon: FileSpreadsheet, modulo: 'doc-templates' },
   { href: '/mi-cuenta', label: 'Mi Cuenta', icon: Building2, modulo: 'mi-cuenta' },
 ];
 
