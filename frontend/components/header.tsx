@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { LogOut, User, Search, X, Bell, Globe, FileText, Package, Wrench, Users2, ClipboardList, Boxes } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useSidebarCounts } from '@/lib/use-sidebar-counts';
-import { useI18n } from '@/lib/use-i18n';
+import { useTranslation } from '@/lib/i18n-context';
 import { useContextoEmpresa } from '@/lib/use-contexto';
 import TenantSwitcher, { isImpersonating } from './tenant-switcher';
 import api from '@/lib/api';
@@ -56,7 +56,7 @@ const SEARCH_ITEMS = [
 ];
 
 function LocaleSelector() {
-  const { locale, setLocale } = useI18n();
+  const { locale, setLocale } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const current = LOCALES.find(l => l.code === locale) || LOCALES[0];

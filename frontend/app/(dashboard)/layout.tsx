@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AuthProvider } from '@/lib/auth';
+import { I18nProvider } from '@/lib/i18n-context';
 import Sidebar from '@/components/sidebar';
 import Header from '@/components/header';
 import Breadcrumbs from '@/components/breadcrumbs';
@@ -45,7 +46,9 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
-      <DashboardShell>{children}</DashboardShell>
+      <I18nProvider>
+        <DashboardShell>{children}</DashboardShell>
+      </I18nProvider>
     </AuthProvider>
   );
 }

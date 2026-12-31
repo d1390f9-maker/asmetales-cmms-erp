@@ -14,99 +14,101 @@ import {
 import { useState, useEffect, useMemo } from 'react';
 import { useModulosHabilitados } from '@/lib/use-modulos';
 import { useSidebarCounts } from '@/lib/use-sidebar-counts';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface NavItem {
   href: string;
   label: string;
+  navKey?: string;
   icon: any;
   modulo?: string;
 }
 
 const adminNav: NavItem[] = [
-  { href: '/admin/usuarios', label: 'Usuarios', icon: Users, modulo: 'usuarios' },
-  { href: '/admin/roles', label: 'Roles y Permisos', icon: Shield, modulo: 'roles' },
-  { href: '/admin/configuracion-dian', label: 'Config. DIAN', icon: Settings, modulo: 'config-dian' },
-  { href: '/admin/backups', label: 'Backups', icon: Database, modulo: 'backups' },
-  { href: '/admin/import-export', label: 'Import/Export', icon: Upload, modulo: 'import-export' },
-  { href: '/admin/audit-log', label: 'Auditoría', icon: Activity, modulo: 'audit-log' },
-  { href: '/admin/licencias', label: 'Licencias', icon: CreditCard, modulo: 'licencias' },
-  { href: '/admin/api-keys', label: 'API Keys', icon: Key, modulo: 'api-keys' },
-  { href: '/admin/webhooks', label: 'Webhooks', icon: Zap, modulo: 'webhooks' },
-  { href: '/admin/branding', label: 'Marca / Branding', icon: Palette, modulo: 'branding' },
-  { href: '/admin/email-templates', label: 'Email Templates', icon: Mail, modulo: 'email-templates' },
-  { href: '/admin/exportar', label: 'Exportar CSV', icon: FileSpreadsheet, modulo: 'exportar' },
-  { href: '/actividad', label: 'Actividad', icon: Activity, modulo: 'actividad' },
-  { href: '/admin/reportes-programados', label: 'Reportes Programados', icon: CalendarClock, modulo: 'reportes-programados' },
-  { href: '/admin/retencion', label: 'Retención de Datos', icon: Shield, modulo: 'retencion' },
-  { href: '/admin/workflows', label: 'Automatizaciones', icon: GitBranch, modulo: 'workflows' },
-  { href: '/admin/alertas-umbral', label: 'Alertas Umbral', icon: AlertTriangle, modulo: 'alertas-umbral' },
-  { href: '/knowledge-base', label: 'Base de Conocimiento', icon: BookOpen, modulo: 'knowledge-base' },
-  { href: '/admin/kpi-builder', label: 'KPIs', icon: Gauge, modulo: 'kpi-builder' },
-  { href: '/admin/announcements', label: 'Comunicados', icon: Bell, modulo: 'announcements' },
-  { href: '/admin/doc-templates', label: 'Plantillas Doc.', icon: FileSpreadsheet, modulo: 'doc-templates' },
-  { href: '/calendar', label: 'Calendario', icon: CalendarRange, modulo: 'calendar' },
-  { href: '/admin/cost-centers', label: 'Centros de Costo', icon: DollarSign, modulo: 'cost-centers' },
-  { href: '/mi-cuenta', label: 'Mi Cuenta', icon: Building2, modulo: 'mi-cuenta' },
+  { href: '/admin/usuarios', label: 'Usuarios', navKey: 'nav.users', icon: Users, modulo: 'usuarios' },
+  { href: '/admin/roles', label: 'Roles y Permisos', navKey: 'nav.roles', icon: Shield, modulo: 'roles' },
+  { href: '/admin/configuracion-dian', label: 'Config. DIAN', navKey: 'nav.dian_config', icon: Settings, modulo: 'config-dian' },
+  { href: '/admin/backups', label: 'Backups', navKey: 'nav.backups', icon: Database, modulo: 'backups' },
+  { href: '/admin/import-export', label: 'Import/Export', navKey: 'nav.import_export', icon: Upload, modulo: 'import-export' },
+  { href: '/admin/audit-log', label: 'Auditoría', navKey: 'nav.audit_log', icon: Activity, modulo: 'audit-log' },
+  { href: '/admin/licencias', label: 'Licencias', navKey: 'nav.licenses', icon: CreditCard, modulo: 'licencias' },
+  { href: '/admin/api-keys', label: 'API Keys', navKey: 'nav.api_keys', icon: Key, modulo: 'api-keys' },
+  { href: '/admin/webhooks', label: 'Webhooks', navKey: 'nav.webhooks', icon: Zap, modulo: 'webhooks' },
+  { href: '/admin/branding', label: 'Marca / Branding', navKey: 'nav.branding', icon: Palette, modulo: 'branding' },
+  { href: '/admin/email-templates', label: 'Email Templates', navKey: 'nav.email_templates', icon: Mail, modulo: 'email-templates' },
+  { href: '/admin/exportar', label: 'Exportar CSV', navKey: 'nav.export_csv', icon: FileSpreadsheet, modulo: 'exportar' },
+  { href: '/actividad', label: 'Actividad', navKey: 'nav.activity', icon: Activity, modulo: 'actividad' },
+  { href: '/admin/reportes-programados', label: 'Reportes Programados', navKey: 'nav.scheduled_reports', icon: CalendarClock, modulo: 'reportes-programados' },
+  { href: '/admin/retencion', label: 'Retención de Datos', navKey: 'nav.data_retention', icon: Shield, modulo: 'retencion' },
+  { href: '/admin/workflows', label: 'Automatizaciones', navKey: 'nav.automations', icon: GitBranch, modulo: 'workflows' },
+  { href: '/admin/alertas-umbral', label: 'Alertas Umbral', navKey: 'nav.threshold_alerts', icon: AlertTriangle, modulo: 'alertas-umbral' },
+  { href: '/knowledge-base', label: 'Base de Conocimiento', navKey: 'nav.knowledge_base', icon: BookOpen, modulo: 'knowledge-base' },
+  { href: '/admin/kpi-builder', label: 'KPIs', navKey: 'nav.kpis', icon: Gauge, modulo: 'kpi-builder' },
+  { href: '/admin/announcements', label: 'Comunicados', navKey: 'nav.announcements', icon: Bell, modulo: 'announcements' },
+  { href: '/admin/doc-templates', label: 'Plantillas Doc.', navKey: 'nav.doc_templates', icon: FileSpreadsheet, modulo: 'doc-templates' },
+  { href: '/calendar', label: 'Calendario', navKey: 'nav.calendar', icon: CalendarRange, modulo: 'calendar' },
+  { href: '/admin/cost-centers', label: 'Centros de Costo', navKey: 'nav.cost_centers', icon: DollarSign, modulo: 'cost-centers' },
+  { href: '/mi-cuenta', label: 'Mi Cuenta', navKey: 'nav.my_account', icon: Building2, modulo: 'mi-cuenta' },
 ];
 
 const superAdminNav: NavItem[] = [
-  { href: '/admin/plataforma', label: 'Plataforma', icon: Activity, modulo: 'plataforma' },
-  { href: '/admin/tenants', label: 'Tenants', icon: Building2, modulo: 'tenants' },
-  { href: '/admin/analytics', label: 'Analytics', icon: BarChart2, modulo: 'analytics' },
-  { href: '/admin/plantillas', label: 'Plantillas', icon: Factory, modulo: 'plantillas' },
-  { href: '/admin/status', label: 'Estado Sistema', icon: Server, modulo: 'status' },
-  { href: '/admin/metering', label: 'Uso Plataforma', icon: HardDrive, modulo: 'metering' },
-  { href: '/admin/ip-whitelist', label: 'IP Whitelist', icon: Globe, modulo: 'ip-whitelist' },
-  { href: '/admin/sla', label: 'SLA', icon: Timer, modulo: 'sla' },
+  { href: '/admin/plataforma', label: 'Plataforma', navKey: 'nav.platform', icon: Activity, modulo: 'plataforma' },
+  { href: '/admin/tenants', label: 'Tenants', navKey: 'nav.tenants', icon: Building2, modulo: 'tenants' },
+  { href: '/admin/analytics', label: 'Analytics', navKey: 'nav.analytics', icon: BarChart2, modulo: 'analytics' },
+  { href: '/admin/plantillas', label: 'Plantillas', navKey: 'nav.templates', icon: Factory, modulo: 'plantillas' },
+  { href: '/admin/status', label: 'Estado Sistema', navKey: 'nav.system_status', icon: Server, modulo: 'status' },
+  { href: '/admin/metering', label: 'Uso Plataforma', navKey: 'nav.platform_usage', icon: HardDrive, modulo: 'metering' },
+  { href: '/admin/ip-whitelist', label: 'IP Whitelist', navKey: 'nav.ip_whitelist', icon: Globe, modulo: 'ip-whitelist' },
+  { href: '/admin/sla', label: 'SLA', navKey: 'nav.sla', icon: Timer, modulo: 'sla' },
 ];
 
 const cmmsNav: NavItem[] = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, modulo: 'dashboard' },
-  { href: '/activos', label: 'Activos', icon: Cog, modulo: 'activos' },
-  { href: '/ordenes-trabajo', label: 'Órdenes de Trabajo', icon: Wrench, modulo: 'ot' },
-  { href: '/planes-pm', label: 'Planes PM', icon: CalendarClock, modulo: 'planes-pm' },
-  { href: '/clientes', label: 'Clientes', icon: Users, modulo: 'clientes' },
-  { href: '/inventario', label: 'Inventario', icon: Package, modulo: 'inventario' },
-  { href: '/kardex', label: 'Kardex', icon: Archive, modulo: 'kardex' },
-  { href: '/cotizaciones', label: 'Cotizaciones', icon: FileText, modulo: 'cotizaciones' },
-  { href: '/codigos-servicio', label: 'Códigos de Servicio', icon: Tag, modulo: 'codigos-servicio' },
-  { href: '/presupuesto-pm', label: 'Presupuesto PM', icon: TrendingUp, modulo: 'presupuesto-pm' },
-  { href: '/consumo-repuestos', label: 'Consumo Repuestos', icon: History, modulo: 'consumo-repuestos' },
-  { href: '/remisiones', label: 'Remisiones', icon: FileBox, modulo: 'remisiones' },
-  { href: '/oc-clientes', label: 'OC Clientes', icon: ShoppingBasket, modulo: 'oc-clientes' },
-  { href: '/registro-horas', label: 'Registro Horas', icon: Clock, modulo: 'registro-horas' },
-  { href: '/inspecciones', label: 'Inspecciones 360°', icon: Search, modulo: 'inspecciones' },
-  { href: '/horometro', label: 'Horómetro', icon: Gauge, modulo: 'horometro' },
-  { href: '/matriz-pm', label: 'Matriz Programación PM', icon: CalendarRange, modulo: 'matriz-pm' },
-  { href: '/proveedores', label: 'Proveedores', icon: Truck, modulo: 'proveedores' },
-  { href: '/portal-cliente', label: 'Portal Cliente', icon: Users, modulo: 'portal-cliente' },
-  { href: '/aprendizaje', label: 'Aprendizaje Técnico', icon: GraduationCap, modulo: 'aprendizaje' },
-  { href: '/notificaciones', label: 'Notificaciones', icon: Bell, modulo: 'notificaciones' },
+  { href: '/dashboard', label: 'Dashboard', navKey: 'nav.dashboard', icon: LayoutDashboard, modulo: 'dashboard' },
+  { href: '/activos', label: 'Activos', navKey: 'nav.assets', icon: Cog, modulo: 'activos' },
+  { href: '/ordenes-trabajo', label: 'Órdenes de Trabajo', navKey: 'nav.work_orders', icon: Wrench, modulo: 'ot' },
+  { href: '/planes-pm', label: 'Planes PM', navKey: 'nav.pm_plans', icon: CalendarClock, modulo: 'planes-pm' },
+  { href: '/clientes', label: 'Clientes', navKey: 'nav.clients', icon: Users, modulo: 'clientes' },
+  { href: '/inventario', label: 'Inventario', navKey: 'nav.inventory', icon: Package, modulo: 'inventario' },
+  { href: '/kardex', label: 'Kardex', navKey: 'nav.kardex', icon: Archive, modulo: 'kardex' },
+  { href: '/cotizaciones', label: 'Cotizaciones', navKey: 'nav.quotes', icon: FileText, modulo: 'cotizaciones' },
+  { href: '/codigos-servicio', label: 'Códigos de Servicio', navKey: 'nav.service_codes', icon: Tag, modulo: 'codigos-servicio' },
+  { href: '/presupuesto-pm', label: 'Presupuesto PM', navKey: 'nav.pm_budget', icon: TrendingUp, modulo: 'presupuesto-pm' },
+  { href: '/consumo-repuestos', label: 'Consumo Repuestos', navKey: 'nav.spare_parts_usage', icon: History, modulo: 'consumo-repuestos' },
+  { href: '/remisiones', label: 'Remisiones', navKey: 'nav.shipping', icon: FileBox, modulo: 'remisiones' },
+  { href: '/oc-clientes', label: 'OC Clientes', navKey: 'nav.client_pos', icon: ShoppingBasket, modulo: 'oc-clientes' },
+  { href: '/registro-horas', label: 'Registro Horas', navKey: 'nav.time_tracking', icon: Clock, modulo: 'registro-horas' },
+  { href: '/inspecciones', label: 'Inspecciones 360°', navKey: 'nav.inspections', icon: Search, modulo: 'inspecciones' },
+  { href: '/horometro', label: 'Horómetro', navKey: 'nav.hourmeter', icon: Gauge, modulo: 'horometro' },
+  { href: '/matriz-pm', label: 'Matriz Programación PM', navKey: 'nav.pm_matrix', icon: CalendarRange, modulo: 'matriz-pm' },
+  { href: '/proveedores', label: 'Proveedores', navKey: 'nav.suppliers', icon: Truck, modulo: 'proveedores' },
+  { href: '/portal-cliente', label: 'Portal Cliente', navKey: 'nav.client_portal', icon: Users, modulo: 'portal-cliente' },
+  { href: '/aprendizaje', label: 'Aprendizaje Técnico', navKey: 'nav.technical_learning', icon: GraduationCap, modulo: 'aprendizaje' },
+  { href: '/notificaciones', label: 'Notificaciones', navKey: 'nav.notifications', icon: Bell, modulo: 'notificaciones' },
 ];
 
 const erpNav: NavItem[] = [
-  { href: '/contabilidad', label: 'Contabilidad', icon: BookOpen, modulo: 'contabilidad' },
-  { href: '/balance-prueba', label: 'Balance de Prueba', icon: Scale, modulo: 'contabilidad' },
-  { href: '/facturacion', label: 'Facturación', icon: Receipt, modulo: 'facturacion' },
-  { href: '/cartera', label: 'Cartera', icon: Wallet, modulo: 'cartera' },
-  { href: '/compras', label: 'Compras', icon: ShoppingCart, modulo: 'compras' },
-  { href: '/tesoreria', label: 'Tesorería', icon: Landmark, modulo: 'tesoreria' },
-  { href: '/conciliacion', label: 'Conciliación', icon: CheckSquare, modulo: 'tesoreria' },
-  { href: '/nomina', label: 'Nómina', icon: UserCheck, modulo: 'nomina' },
-  { href: '/activos-fijos', label: 'Activos Fijos', icon: Building2, modulo: 'activos-fijos' },
-  { href: '/produccion', label: 'Producción/BOM', icon: Factory, modulo: 'produccion' },
-  { href: '/pos', label: 'Punto de Venta', icon: ShoppingBag, modulo: 'pos' },
-  { href: '/ordenes-servicio', label: 'Órdenes de Servicio', icon: ClipboardCheck, modulo: 'ordenes-servicio' },
-  { href: '/proyectos', label: 'Proyectos', icon: FolderKanban, modulo: 'proyectos' },
+  { href: '/contabilidad', label: 'Contabilidad', navKey: 'nav.accounting', icon: BookOpen, modulo: 'contabilidad' },
+  { href: '/balance-prueba', label: 'Balance de Prueba', navKey: 'nav.trial_balance', icon: Scale, modulo: 'contabilidad' },
+  { href: '/facturacion', label: 'Facturación', navKey: 'nav.invoicing', icon: Receipt, modulo: 'facturacion' },
+  { href: '/cartera', label: 'Cartera', navKey: 'nav.portfolio', icon: Wallet, modulo: 'cartera' },
+  { href: '/compras', label: 'Compras', navKey: 'nav.purchases', icon: ShoppingCart, modulo: 'compras' },
+  { href: '/tesoreria', label: 'Tesorería', navKey: 'nav.treasury', icon: Landmark, modulo: 'tesoreria' },
+  { href: '/conciliacion', label: 'Conciliación', navKey: 'nav.reconciliation', icon: CheckSquare, modulo: 'tesoreria' },
+  { href: '/nomina', label: 'Nómina', navKey: 'nav.payroll', icon: UserCheck, modulo: 'nomina' },
+  { href: '/activos-fijos', label: 'Activos Fijos', navKey: 'nav.fixed_assets', icon: Building2, modulo: 'activos-fijos' },
+  { href: '/produccion', label: 'Producción/BOM', navKey: 'nav.production', icon: Factory, modulo: 'produccion' },
+  { href: '/pos', label: 'Punto de Venta', navKey: 'nav.pos', icon: ShoppingBag, modulo: 'pos' },
+  { href: '/ordenes-servicio', label: 'Órdenes de Servicio', navKey: 'nav.service_orders', icon: ClipboardCheck, modulo: 'ordenes-servicio' },
+  { href: '/proyectos', label: 'Proyectos', navKey: 'nav.projects', icon: FolderKanban, modulo: 'proyectos' },
 ];
 
 const reportesNav: NavItem[] = [
-  { href: '/rentabilidad', label: 'Rentabilidad', icon: TrendingUp, modulo: 'ordenes-servicio' },
-  { href: '/flujo-caja', label: 'Flujo de Caja', icon: Banknote, modulo: 'tesoreria' },
-  { href: '/costo-equipos', label: 'Costo por Equipo', icon: Gauge, modulo: 'activos' },
-  { href: '/cumplimiento-pm', label: 'Cumplimiento PM', icon: CalendarRange, modulo: 'planes-mantenimiento' },
-  { href: '/productividad-tecnicos', label: 'Productividad Técnicos', icon: Activity, modulo: 'ordenes-servicio' },
-  { href: '/historial-repuestos', label: 'Historial Repuestos', icon: FileBox, modulo: 'inventario' },
+  { href: '/rentabilidad', label: 'Rentabilidad', navKey: 'reports.profitability', icon: TrendingUp, modulo: 'ordenes-servicio' },
+  { href: '/flujo-caja', label: 'Flujo de Caja', navKey: 'reports.cash_flow', icon: Banknote, modulo: 'tesoreria' },
+  { href: '/costo-equipos', label: 'Costo por Equipo', navKey: 'reports.equipment_cost', icon: Gauge, modulo: 'activos' },
+  { href: '/cumplimiento-pm', label: 'Cumplimiento PM', navKey: 'reports.pm_compliance', icon: CalendarRange, modulo: 'planes-mantenimiento' },
+  { href: '/productividad-tecnicos', label: 'Productividad Técnicos', navKey: 'reports.technician_productivity', icon: Activity, modulo: 'ordenes-servicio' },
+  { href: '/historial-repuestos', label: 'Historial Repuestos', navKey: 'reports.spare_parts_history', icon: FileBox, modulo: 'inventario' },
   { href: '/presupuesto-mto', label: 'Presupuesto Mto.', icon: DollarSign, modulo: 'planes-mantenimiento' },
   { href: '/viaticos', label: 'Viáticos y Hospedaje', icon: CreditCard, modulo: 'ordenes-servicio' },
   { href: '/resumen-ejecutivo', label: 'Resumen Ejecutivo', icon: BarChart2 },
@@ -140,6 +142,7 @@ function NavSection({ title, items, pathname, onNavigate, collapsed, badges }: {
   collapsed: boolean;
   badges?: Record<string, number>;
 }) {
+  const { t } = useTranslation();
   if (items.length === 0) return null;
   return (
     <div>
@@ -148,12 +151,13 @@ function NavSection({ title, items, pathname, onNavigate, collapsed, badges }: {
       </div>
       {items.map((item) => {
         const active = pathname.startsWith(item.href);
+        const displayLabel = item.navKey ? t(item.navKey, item.label) : item.label;
         return (
           <Link
             key={item.href}
             href={item.href}
             onClick={onNavigate}
-            title={collapsed ? item.label : undefined}
+            title={collapsed ? displayLabel : undefined}
             className={`group relative flex items-center rounded-lg text-sm font-medium transition-colors ${
               collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3 py-2.5'
             } ${
@@ -163,7 +167,7 @@ function NavSection({ title, items, pathname, onNavigate, collapsed, badges }: {
             }`}
           >
             <item.icon size={18} />
-            {!collapsed && <span className="flex-1">{item.label}</span>}
+            {!collapsed && <span className="flex-1">{displayLabel}</span>}
             {!collapsed && badges && badges[item.href] > 0 && (
               <span className="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">
                 {badges[item.href] > 99 ? '99+' : badges[item.href]}
@@ -176,7 +180,7 @@ function NavSection({ title, items, pathname, onNavigate, collapsed, badges }: {
             )}
             {collapsed && (
               <span className="pointer-events-none absolute left-full ml-2 hidden whitespace-nowrap rounded-md bg-slate-800 px-2.5 py-1.5 text-xs text-white shadow-lg group-hover:block z-50">
-                {item.label}
+                {displayLabel}
               </span>
             )}
           </Link>
@@ -188,6 +192,7 @@ function NavSection({ title, items, pathname, onNavigate, collapsed, badges }: {
 
 export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: boolean; onToggleCollapse?: () => void }) {
   const pathname = usePathname();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [userInfo, setUserInfo] = useState<{ es_super_admin: boolean; permisos: string[]; cliente_id?: string | null; rol?: string }>({
     es_super_admin: false,
@@ -281,37 +286,37 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
           {!isCollapsed && (
             <div className="flex flex-col">
               <span className="text-sm font-bold leading-tight">Apeiron Suite</span>
-              <span className="text-[10px] text-slate-400">{isCliente ? 'Portal Cliente' : 'Industrial Suite'}</span>
+              <span className="text-[10px] text-slate-400">{isCliente ? t('nav.client_portal', 'Portal Cliente') : 'Industrial Suite'}</span>
             </div>
           )}
         </div>
 
         <nav className={`flex-1 space-y-1 overflow-y-auto py-2 ${isCollapsed ? 'px-1' : 'px-3'}`}>
           {filteredCmms.length > 0 && (
-            <NavSection title={isCliente ? 'MI PORTAL' : 'CMMS'} items={filteredCmms} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} badges={badges} />
+            <NavSection title={isCliente ? t('sidebar.cmms', 'MI PORTAL') : t('sidebar.cmms', 'CMMS')} items={filteredCmms} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} badges={badges} />
           )}
           {filteredErp.length > 0 && (
             <>
               <div className="my-2 border-t border-slate-700/50" />
-              <NavSection title={isCliente ? 'SEGUIMIENTO' : 'ERP'} items={filteredErp} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} badges={badges} />
+              <NavSection title={isCliente ? t('sidebar.erp', 'SEGUIMIENTO') : t('sidebar.erp', 'ERP')} items={filteredErp} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} badges={badges} />
             </>
           )}
           {filteredReportes.length > 0 && (
             <>
               <div className="my-2 border-t border-slate-700/50" />
-              <NavSection title="REPORTES" items={filteredReportes} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
+              <NavSection title={t('sidebar.reports', 'REPORTES')} items={filteredReportes} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
             </>
           )}
           {isAdmin && filteredAdmin.length > 0 && (
             <>
               <div className="my-2 border-t border-slate-700/50" />
-              <NavSection title="ADMINISTRACIÓN" items={filteredAdmin} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
+              <NavSection title={t('sidebar.admin', 'ADMINISTRACIÓN')} items={filteredAdmin} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
             </>
           )}
           {userInfo.es_super_admin && (
             <>
               <div className="my-2 border-t border-slate-700/50" />
-              <NavSection title="SUPER ADMIN" items={superAdminNav} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
+              <NavSection title={t('sidebar.super_admin', 'SUPER ADMIN')} items={superAdminNav} pathname={pathname} onNavigate={() => setOpen(false)} collapsed={isCollapsed} />
             </>
           )}
         </nav>
@@ -323,9 +328,9 @@ export default function Sidebar({ collapsed, onToggleCollapse }: { collapsed?: b
               className={`hidden lg:flex w-full items-center text-slate-400 hover:bg-slate-800 hover:text-white transition-colors ${
                 isCollapsed ? 'justify-center px-2 py-3' : 'gap-3 px-6 py-3'
               }`}
-              title={isCollapsed ? 'Expandir menú' : 'Colapsar menú'}
+              title={isCollapsed ? t('sidebar.expand', 'Expandir menú') : t('sidebar.collapse', 'Colapsar menú')}
             >
-              {isCollapsed ? <ChevronRight size={16} /> : <><ChevronLeft size={16} /><span className="text-xs">Colapsar</span></>}
+              {isCollapsed ? <ChevronRight size={16} /> : <><ChevronLeft size={16} /><span className="text-xs">{t('sidebar.collapse', 'Colapsar')}</span></>}
             </button>
           )}
           {!isCollapsed && (

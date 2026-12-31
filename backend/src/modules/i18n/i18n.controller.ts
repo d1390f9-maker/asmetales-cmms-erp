@@ -1,6 +1,8 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import { I18nService } from './i18n.service';
 
+@SkipThrottle()
 @Controller('i18n')
 export class I18nController {
   constructor(private readonly i18nService: I18nService) {}
