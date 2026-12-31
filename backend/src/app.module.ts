@@ -63,6 +63,9 @@ import { IpWhitelistModule } from './modules/ip-whitelist/ip-whitelist.module';
 import { BulkOperationsModule } from './modules/bulk-operations/bulk-operations.module';
 import { TagsModule } from './modules/tags/tags.module';
 import { SlaModule } from './modules/sla/sla.module';
+import { FormBuilderModule } from './modules/form-builder/form-builder.module';
+import { WorkflowsModule } from './modules/workflows/workflows.module';
+import { ThresholdAlertsModule } from './modules/threshold-alerts/threshold-alerts.module';
 
 @Module({
   imports: [
@@ -135,6 +138,9 @@ import { SlaModule } from './modules/sla/sla.module';
     BulkOperationsModule,
     TagsModule,
     SlaModule,
+    FormBuilderModule,
+    WorkflowsModule,
+    ThresholdAlertsModule,
   ],
 })
 export class AppModule {}
