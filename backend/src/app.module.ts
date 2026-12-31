@@ -51,6 +51,11 @@ import { WebhooksModule } from './modules/webhooks/webhooks.module';
 import { EmailTemplatesModule } from './modules/email-templates/email-templates.module';
 import { ReportesExportModule } from './modules/reportes/reportes-export.module';
 import { ChangelogModule } from './modules/changelog/changelog.module';
+import { AttachmentsModule } from './modules/attachments/attachments.module';
+import { CommentsModule } from './modules/comments/comments.module';
+import { TimelineModule } from './modules/timeline/timeline.module';
+import { SavedFiltersModule } from './modules/saved-filters/saved-filters.module';
+import { WidgetsModule } from './modules/widgets/widgets.module';
 
 @Module({
   imports: [
@@ -110,6 +115,12 @@ import { ChangelogModule } from './modules/changelog/changelog.module';
     EmailTemplatesModule,
     ReportesExportModule,
     ChangelogModule,
+    // Enterprise features
+    AttachmentsModule,
+    CommentsModule,
+    TimelineModule,
+    SavedFiltersModule,
+    WidgetsModule,
   ],
 })
 export class AppModule {}

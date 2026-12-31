@@ -35,6 +35,7 @@ const adminNav: NavItem[] = [
   { href: '/admin/branding', label: 'Marca / Branding', icon: Palette, modulo: 'branding' },
   { href: '/admin/email-templates', label: 'Email Templates', icon: Mail, modulo: 'email-templates' },
   { href: '/admin/exportar', label: 'Exportar CSV', icon: FileSpreadsheet, modulo: 'exportar' },
+  { href: '/actividad', label: 'Actividad', icon: Activity, modulo: 'actividad' },
   { href: '/mi-cuenta', label: 'Mi Cuenta', icon: Building2, modulo: 'mi-cuenta' },
 ];
 
