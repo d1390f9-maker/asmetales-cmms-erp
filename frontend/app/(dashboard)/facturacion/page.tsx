@@ -147,12 +147,12 @@ export default function FacturacionPage() {
     }
   }
 
-  const totalFacturado = facturas.reduce((s, f) => s + Number(f.total), 0);
-  const totalPendiente = facturas.reduce((s, f) => s + Number(f.saldo), 0);
+  const totalFacturado = displayedFacturas.reduce((s, f) => s + Number(f.total), 0);
+  const totalPendiente = displayedFacturas.reduce((s, f) => s + Number(f.saldo), 0);
 
   const exportCsv = () => {
     const header = 'Consecutivo,Tipo,Fecha,Vencimiento,Subtotal,IVA,Retefuente,Total,Saldo,Estado,CUFE\n';
-    const rows = facturas.map(f =>
+    const rows = displayedFacturas.map(f =>
       `"${f.consecutivo}","${f.tipo_documento}","${new Date(f.fecha).toLocaleDateString('es-CO')}","${new Date(f.fecha_vencimiento).toLocaleDateString('es-CO')}",${Number(f.subtotal)},${Number(f.iva)},${Number(f.retefuente)},${Number(f.total)},${Number(f.saldo)},"${f.estado}","${f.cufe || ''}"`
     ).join('\n');
     const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
@@ -235,10 +235,10 @@ export default function FacturacionPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         {[
-          { label: 'Total Facturas', value: facturas.length.toString(), color: 'text-blue-600' },
+          { label: 'Total Facturas', value: displayedFacturas.length.toString(), color: 'text-blue-600' },
           { label: 'Facturado', value: formatCOP(totalFacturado), color: 'text-green-600' },
           { label: 'Saldo Pendiente', value: formatCOP(totalPendiente), color: 'text-red-600' },
-          { label: `Enviadas ${taxAuth}`, value: facturas.filter(f => f.cufe).length.toString(), color: 'text-purple-600' },
+          { label: `Enviadas ${taxAuth}`, value: displayedFacturas.filter(f => f.cufe).length.toString(), color: 'text-purple-600' },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
             <p className="text-xs text-slate-500">{s.label}</p>
@@ -247,10 +247,10 @@ export default function FacturacionPage() {
         ))}
       </div>
 
-      {facturas.length > 0 && (
+      {displayedFacturas.length > 0 && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {(() => {
-            const statusData = Object.entries(facturas.reduce((acc, f) => { acc[f.estado] = (acc[f.estado] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
+            const statusData = Object.entries(displayedFacturas.reduce((acc, f) => { acc[f.estado] = (acc[f.estado] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
             const COLORS: Record<string, string> = { borrador: '#94a3b8', emitida: '#3b82f6', pagada: '#10b981', parcial: '#f59e0b', anulada: '#ef4444', vencida: '#dc2626' };
             return (
               <div className="rounded-xl border bg-white p-4 shadow-sm">
@@ -277,7 +277,7 @@ export default function FacturacionPage() {
             </div>
           </div>
           {(() => {
-            const byType = Object.entries(facturas.reduce((acc, f) => {
+            const byType = Object.entries(displayedFacturas.reduce((acc, f) => {
               acc[f.tipo_documento] = (acc[f.tipo_documento] || 0) + Number(f.total);
               return acc;
             }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
@@ -303,7 +303,7 @@ export default function FacturacionPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
           <div className="flex items-center gap-3">
             <h2 className="font-semibold text-slate-900">Facturas</h2>
-            {facturas.length > 0 && (
+            {displayedFacturas.length > 0 && (
               <button onClick={exportCsv} className="flex items-center gap-1 rounded-lg border border-green-300 bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 hover:bg-green-100">
                 <FileDown size={12} /> CSV
               </button>
