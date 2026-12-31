@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Param, Body, Query, Req, Res, UseGu
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
+import { RequierePermiso } from '../../common/guards/permissions.guard';
 import { AuditInterceptor, Auditar } from '../../common/interceptors/audit.interceptor';
 import { FacturacionService } from './facturacion.service';
 import { DianElectronicaService } from './dian-electronica.service';
@@ -21,7 +22,7 @@ export class FacturacionController {
     private readonly dianService: DianElectronicaService,
   ) {}
 
-  @Get('facturas')
+  @Get('facturas') @RequierePermiso('facturacion:ver')
   findAll(@Req() req: any, @Query('tipo_documento') tipo?: string) {
     return this.service.findAllFacturas(req.user.empresa_id, tipo, req.user.cliente_id || undefined);
   }
@@ -31,17 +32,17 @@ export class FacturacionController {
     return this.service.findFacturaById(id, req.user.empresa_id);
   }
 
-  @Post('facturas')
+  @Post('facturas') @RequierePermiso('facturacion:crear')
   create(@Body() data: CreateFacturaDto, @Req() req: any) {
     return this.service.createFactura(req.user.empresa_id, data);
   }
 
-  @Put('facturas/:id')
+  @Put('facturas/:id') @RequierePermiso('facturacion:editar')
   update(@Param('id') id: string, @Body() data: Partial<CreateFacturaDto>, @Req() req: any) {
     return this.service.updateFactura(id, req.user.empresa_id, data);
   }
 
-  @Delete('facturas/:id')
+  @Delete('facturas/:id') @RequierePermiso('facturacion:eliminar')
   deleteFactura(@Param('id') id: string, @Req() req: any) {
     return this.service.deleteFactura(id, req.user.empresa_id);
   }
@@ -83,7 +84,7 @@ export class FacturacionController {
     res.send(xml);
   }
 
-  @Post('facturas/:id/enviar-dian')
+  @Post('facturas/:id/enviar-dian') @RequierePermiso('facturacion:enviar_dian')
   enviarDian(@Param('id') id: string, @Req() req: any) {
     return this.dianService.enviarDian(id, req.user.empresa_id);
   }

@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Param, Body, UseGuards, UseIntercep
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { SuperAdminGuard } from '../../common/guards/super-admin.guard';
+import { RequierePermiso } from '../../common/guards/permissions.guard';
 import { EmpresaInterceptor } from '../../common/interceptors/empresa.interceptor';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { UsuariosService } from './usuarios.service';
@@ -16,18 +17,21 @@ export class UsuariosController {
   constructor(private readonly service: UsuariosService) {}
 
   @Get()
+  @RequierePermiso('usuarios:ver')
   @ApiOperation({ summary: 'Listar usuarios de la empresa' })
   findAll(@CurrentUser('empresa_id') empresaId: string) {
     return this.service.findAll(empresaId);
   }
 
   @Get(':id')
+  @RequierePermiso('usuarios:ver')
   @ApiOperation({ summary: 'Obtener usuario' })
   findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') empresaId: string) {
     return this.service.findOne(id, empresaId);
   }
 
   @Post()
+  @RequierePermiso('usuarios:crear')
   @ApiOperation({ summary: 'Crear usuario' })
   create(@Body() dto: CreateUsuarioDto, @CurrentUser('empresa_id') eid: string) {
     dto.empresa_id = eid;
@@ -35,6 +39,7 @@ export class UsuariosController {
   }
 
   @Put(':id')
+  @RequierePermiso('usuarios:editar')
   @ApiOperation({ summary: 'Actualizar usuario' })
   update(
     @Param('id', ParseUUIDPipe) id: string,
@@ -45,12 +50,14 @@ export class UsuariosController {
   }
 
   @Delete(':id')
+  @RequierePermiso('usuarios:eliminar')
   @ApiOperation({ summary: 'Desactivar usuario' })
   remove(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') empresaId: string) {
     return this.service.remove(id, empresaId);
   }
 
   @Put(':id/toggle-active')
+  @RequierePermiso('usuarios:editar')
   @ApiOperation({ summary: 'Activar/desactivar usuario' })
   toggleActive(@Param('id', ParseUUIDPipe) id: string, @CurrentUser('empresa_id') empresaId: string) {
     return this.service.toggleActive(id, empresaId);
@@ -64,6 +71,7 @@ export class UsuariosController {
   }
 
   @Put(':id/reset-password')
+  @RequierePermiso('usuarios:editar')
   @ApiOperation({ summary: 'Resetear contraseña' })
   resetPassword(
     @Param('id', ParseUUIDPipe) id: string,

@@ -37,6 +37,7 @@ export class AuthService {
       email: user.email,
       empresa_id: user.empresa_id,
       rol: user.rol?.nombre || null,
+      rol_id: user.rol_id || null,
       es_super_admin: user.es_super_admin ?? false,
       cliente_id: user.cliente_id || null,
     };

@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Param, Body, Req, Query, UseGuards,
 import { ApiTags, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RequiereModulo } from '../../common/guards/modulo-habilitado.guard';
+import { RequierePermiso } from '../../common/guards/permissions.guard';
 import { AuditInterceptor, Auditar } from '../../common/interceptors/audit.interceptor';
 import { ContabilidadService } from './contabilidad.service';
 import { CreateCuentaContableDto, CreateAsientoDto, CreateMovimientoDto } from './dto/create-cuenta.dto';
@@ -12,6 +13,7 @@ import { CreateCuentaContableDto, CreateAsientoDto, CreateMovimientoDto } from '
 @UseInterceptors(AuditInterceptor)
 @Auditar('contabilidad')
 @RequiereModulo('contabilidad')
+@RequierePermiso('contabilidad:ver')
 @Controller('contabilidad')
 export class ContabilidadController {
   constructor(private readonly service: ContabilidadService) {}
@@ -26,17 +28,17 @@ export class ContabilidadController {
     return this.service.findCuentaById(id, req.user.empresa_id);
   }
 
-  @Post('cuentas')
+  @Post('cuentas') @RequierePermiso('contabilidad:crear')
   createCuenta(@Body() data: CreateCuentaContableDto, @Req() req: any) {
     return this.service.createCuenta(req.user.empresa_id, data);
   }
 
-  @Put('cuentas/:id')
+  @Put('cuentas/:id') @RequierePermiso('contabilidad:editar')
   updateCuenta(@Param('id') id: string, @Body() data: Partial<CreateCuentaContableDto>, @Req() req: any) {
     return this.service.updateCuenta(id, req.user.empresa_id, data);
   }
 
-  @Delete('cuentas/:id')
+  @Delete('cuentas/:id') @RequierePermiso('contabilidad:eliminar')
   deleteCuenta(@Param('id') id: string, @Req() req: any) {
     return this.service.deleteCuenta(id, req.user.empresa_id);
   }
@@ -51,12 +53,12 @@ export class ContabilidadController {
     return this.service.findAsientoById(id, req.user.empresa_id);
   }
 
-  @Post('asientos')
+  @Post('asientos') @RequierePermiso('contabilidad:crear')
   createAsiento(@Body() data: CreateAsientoDto, @Req() req: any) {
     return this.service.createAsiento(req.user.empresa_id, data);
   }
 
-  @Delete('asientos/:id')
+  @Delete('asientos/:id') @RequierePermiso('contabilidad:eliminar')
   deleteAsiento(@Param('id') id: string, @Req() req: any) {
     return this.service.deleteAsiento(id, req.user.empresa_id);
   }
