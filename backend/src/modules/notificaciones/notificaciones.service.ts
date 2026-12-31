@@ -1,31 +1,21 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThanOrEqual, IsNull } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { Notificacion, AlertaConfig } from './notificaciones.entity';
-import * as nodemailer from 'nodemailer';
+import { EmailService } from '../email/email.service';
 
 @Injectable()
 export class NotificacionesService {
   private readonly logger = new Logger(NotificacionesService.name);
-  private transporter: nodemailer.Transporter;
 
   constructor(
     @InjectRepository(Notificacion)
     private notiRepo: Repository<Notificacion>,
     @InjectRepository(AlertaConfig)
     private alertaRepo: Repository<AlertaConfig>,
-  ) {
-    this.transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || 'smtp.gmail.com',
-      port: parseInt(process.env.SMTP_PORT || '587'),
-      secure: false,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
-  }
+    private readonly emailService: EmailService,
+  ) {}
 
   async findAll(empresaId: string, query?: { tipo?: string; leida?: string; limite?: number }) {
     const where: any = { empresa_id: empresaId };
@@ -94,33 +84,22 @@ export class NotificacionesService {
   }
 
   private async enviarEmail(noti: Notificacion) {
-    if (!process.env.SMTP_USER) {
-      this.logger.warn('SMTP no configurado, email no enviado');
-      return;
-    }
-    try {
-      await this.transporter.sendMail({
-        from: `"ASM·360°" <${process.env.SMTP_USER}>`,
-        to: (noti.metadata as any)?.email_destino || process.env.SMTP_USER,
-        subject: `[ASM·360°] ${noti.titulo}`,
-        html: `
-          <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
-            <div style="background:#2563eb;color:white;padding:20px;border-radius:8px 8px 0 0;">
-              <h2 style="margin:0;">ASM·360° Suite</h2>
-            </div>
-            <div style="padding:20px;border:1px solid #e2e8f0;border-radius:0 0 8px 8px;">
-              <h3 style="color:#0f172a;">${noti.titulo}</h3>
-              <p style="color:#475569;">${noti.mensaje}</p>
-              ${noti.enlace ? `<a href="${noti.enlace}" style="display:inline-block;padding:10px 20px;background:#2563eb;color:white;border-radius:6px;text-decoration:none;">Ver en ASM·360°</a>` : ''}
-              <hr style="margin:20px 0;border:none;border-top:1px solid #e2e8f0;">
-              <p style="color:#94a3b8;font-size:12px;">Este es un mensaje automático del sistema ASM·360°</p>
-            </div>
-          </div>
-        `,
-      });
+    const destino = (noti.metadata as any)?.email_destino;
+    if (!destino) return;
+
+    const result = await this.emailService.sendEmail({
+      to: destino,
+      tipo: noti.tipo || 'generico',
+      empresa_id: noti.empresa_id,
+      variables: {
+        titulo: noti.titulo,
+        mensaje: noti.mensaje,
+        enlace: noti.enlace || '',
+      },
+    });
+
+    if (result.sent) {
       await this.notiRepo.update(noti.id, { enviada: true, enviada_en: new Date() });
-    } catch (err) {
-      this.logger.error(`Error enviando email: ${err.message}`);
     }
   }
 

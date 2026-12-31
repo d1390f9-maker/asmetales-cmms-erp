@@ -5,6 +5,7 @@ import { IsEmail, IsString, MinLength } from 'class-validator';
 import * as crypto from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { Throttle } from '@nestjs/throttler';
+import { EmailService } from '../email/email.service';
 
 class RequestResetDto {
   @IsEmail()
@@ -23,7 +24,10 @@ class ResetPasswordDto {
 @ApiTags('Auth')
 @Controller('auth')
 export class PasswordResetController {
-  constructor(private readonly ds: DataSource) {}
+  constructor(
+    private readonly ds: DataSource,
+    private readonly emailService: EmailService,
+  ) {}
 
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
@@ -31,18 +35,29 @@ export class PasswordResetController {
   @ApiOperation({ summary: 'Solicitar reset de contraseña' })
   async requestReset(@Body() dto: RequestResetDto) {
     const [user] = await this.ds.query(
-      `SELECT id, email FROM usuarios WHERE email = $1 AND activo = true`,
+      `SELECT id, email, empresa_id FROM usuarios WHERE email = $1 AND activo = true`,
       [dto.email],
     );
 
     if (user) {
       const token = crypto.randomBytes(32).toString('hex');
-      const expires = new Date(Date.now() + 3600000); // 1 hour
+      const expires = new Date(Date.now() + 3600000);
 
       await this.ds.query(
         `UPDATE usuarios SET reset_token = $1, reset_token_expires = $2 WHERE id = $3`,
         [token, expires, user.id],
       );
+
+      const baseUrl = process.env.FRONTEND_URL || process.env.APP_URL || 'https://asm360.com.co';
+      await this.emailService.sendEmail({
+        to: user.email,
+        tipo: 'reset_password',
+        empresa_id: user.empresa_id,
+        variables: {
+          email: user.email,
+          reset_url: `${baseUrl}/reset-password?token=${token}`,
+        },
+      });
     }
 
     return { message: 'Si el email existe, recibirás instrucciones para restablecer tu contraseña.' };
