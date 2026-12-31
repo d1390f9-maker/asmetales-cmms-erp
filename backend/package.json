@@ -10,9 +10,10 @@
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "jest",
-    "migration:generate": "typeorm-ts-node-commonjs migration:generate",
+    "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/config/data-source.ts",
     "migration:run": "typeorm-ts-node-commonjs migration:run -d src/config/data-source.ts",
     "migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/config/data-source.ts",
+    "migration:show": "typeorm-ts-node-commonjs migration:show -d src/config/data-source.ts",
     "seed": "ts-node src/database/seed.ts",
     "seed:production": "ts-node src/database/seed-production.ts",
     "seed:demo": "ts-node src/database/seed.ts"
