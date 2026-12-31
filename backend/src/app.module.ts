@@ -50,6 +50,7 @@ import { ApiKeysModule } from './modules/api-keys/api-keys.module';
 import { WebhooksModule } from './modules/webhooks/webhooks.module';
 import { EmailModule } from './modules/email/email.module';
 import { StorageModule } from './modules/storage/storage.module';
+import { QueueModule } from './modules/queue/queue.module';
 import { EmailTemplatesModule } from './modules/email-templates/email-templates.module';
 import { ReportesExportModule } from './modules/reportes/reportes-export.module';
 import { ChangelogModule } from './modules/changelog/changelog.module';
@@ -134,6 +135,7 @@ import { ApprovalChainsModule } from './modules/approval-chains/approval-chains.
     WebhooksModule,
     EmailModule,
     StorageModule,
+    QueueModule,
     EmailTemplatesModule,
     ReportesExportModule,
     ChangelogModule,

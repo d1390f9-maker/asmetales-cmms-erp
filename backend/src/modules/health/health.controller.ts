@@ -13,11 +13,27 @@ export class HealthController {
   @ApiOperation({ summary: 'Health check público' })
   async check() {
     const dbOk = this.dataSource.isInitialized;
+    let redisOk = false;
+    try {
+      const Redis = require('ioredis');
+      const client = new Redis({
+        host: process.env.REDIS_HOST || 'localhost',
+        port: parseInt(process.env.REDIS_PORT || '6379', 10),
+        password: process.env.REDIS_PASSWORD || undefined,
+        connectTimeout: 2000,
+        lazyConnect: true,
+      });
+      await client.connect();
+      await client.ping();
+      redisOk = true;
+      client.disconnect();
+    } catch {}
     return {
       status: dbOk ? 'ok' : 'degraded',
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
       database: dbOk ? 'connected' : 'disconnected',
+      redis: redisOk ? 'connected' : 'disconnected',
       version: process.env.npm_package_version || '0.1.0',
     };
   }
