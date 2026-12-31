@@ -5,6 +5,7 @@ import api from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import PermisoGate from '@/components/permiso-gate';
 import { Shield, UserPlus, Pencil, KeyRound, ToggleLeft, ToggleRight, X, Search } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Rol {
   id: string;
@@ -50,6 +51,7 @@ export default function AdminUsuariosPage() {
   const [error, setError] = useState('');
 
   const isSuperAdmin = user?.es_super_admin === true;
+  const { t } = useTranslation();
 
   const [filtroNombre, setFiltroNombre] = useState('');
   const [filtroEmail, setFiltroEmail] = useState('');
@@ -168,14 +170,14 @@ export default function AdminUsuariosPage() {
   return (
     <div className="flex flex-col h-[calc(100vh-4rem)]">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Gestión de Usuarios</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t('admin.user_management', 'Gestión de Usuarios')}</h1>
         <PermisoGate modulo="usuarios" accion="crear">
         <button
           onClick={openCreate}
           className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
           <UserPlus size={16} />
-          Nuevo Usuario
+          {t('admin.new_user', 'Nuevo Usuario')}
         </button>
         </PermisoGate>
       </div>
@@ -183,7 +185,7 @@ export default function AdminUsuariosPage() {
       <div className="mb-3 flex flex-wrap gap-2 flex-shrink-0">
         <div className="relative">
           <Search size={14} className="absolute left-2.5 top-2.5 text-slate-400" />
-          <input placeholder="Nombre" value={filtroNombre} onChange={(e) => setFiltroNombre(e.target.value)} className="rounded-lg border border-slate-300 py-2 pl-8 pr-3 text-xs outline-none focus:border-blue-500 w-36" />
+          <input placeholder={t('admin.name', 'Nombre')} value={filtroNombre} onChange={(e) => setFiltroNombre(e.target.value)} className="rounded-lg border border-slate-300 py-2 pl-8 pr-3 text-xs outline-none focus:border-blue-500 w-36" />
         </div>
         <div className="relative">
           <Search size={14} className="absolute left-2.5 top-2.5 text-slate-400" />
@@ -191,20 +193,20 @@ export default function AdminUsuariosPage() {
         </div>
         <div className="relative">
           <Search size={14} className="absolute left-2.5 top-2.5 text-slate-400" />
-          <input placeholder="Cargo" value={filtroCargo} onChange={(e) => setFiltroCargo(e.target.value)} className="rounded-lg border border-slate-300 py-2 pl-8 pr-3 text-xs outline-none focus:border-blue-500 w-36" />
+          <input placeholder={t('admin.position', 'Cargo')} value={filtroCargo} onChange={(e) => setFiltroCargo(e.target.value)} className="rounded-lg border border-slate-300 py-2 pl-8 pr-3 text-xs outline-none focus:border-blue-500 w-36" />
         </div>
         <select value={filtroRol} onChange={(e) => setFiltroRol(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-blue-500">
-          <option value="">Todos los roles</option>
+          <option value="">{t('admin.all_roles', 'Todos los roles')}</option>
           {rolesUnicos.map((r) => <option key={r} value={r}>{r}</option>)}
         </select>
         <select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-blue-500">
-          <option value="">Todos los estados</option>
-          <option value="activo">Activo</option>
-          <option value="inactivo">Inactivo</option>
-          <option value="super_admin">Super Admin</option>
+          <option value="">{t('admin.all_statuses', 'Todos los estados')}</option>
+          <option value="activo">{t('admin.active', 'Activo')}</option>
+          <option value="inactivo">{t('admin.inactive', 'Inactivo')}</option>
+          <option value="super_admin">{t('admin.super_admin', 'Super Admin')}</option>
         </select>
         {(filtroNombre || filtroEmail || filtroCargo || filtroRol || filtroEstado) && (
-          <button onClick={() => { setFiltroNombre(''); setFiltroEmail(''); setFiltroCargo(''); setFiltroRol(''); setFiltroEstado(''); }} className="rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50">Limpiar</button>
+          <button onClick={() => { setFiltroNombre(''); setFiltroEmail(''); setFiltroCargo(''); setFiltroRol(''); setFiltroEstado(''); }} className="rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50">{t('admin.clear', 'Limpiar')}</button>
         )}
       </div>
 
@@ -212,15 +214,15 @@ export default function AdminUsuariosPage() {
         <table className="w-full text-sm min-w-[900px]">
           <thead className="sticky top-0 z-10 border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
             <tr>
-              <th className="px-4 py-3">Nombre</th>
-              <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Cargo</th>
-              <th className="px-4 py-3">Rol</th>
-              <th className="px-4 py-3">Cliente</th>
-              <th className="px-4 py-3">Estado</th>
-              <th className="px-4 py-3">Super Admin</th>
-              <th className="px-4 py-3">Último acceso</th>
-              <th className="px-4 py-3">Acciones</th>
+              <th className="px-4 py-3">{t('admin.name', 'Nombre')}</th>
+              <th className="px-4 py-3">{t('admin.email', 'Email')}</th>
+              <th className="px-4 py-3">{t('admin.position', 'Cargo')}</th>
+              <th className="px-4 py-3">{t('admin.role', 'Rol')}</th>
+              <th className="px-4 py-3">{t('admin.client', 'Cliente')}</th>
+              <th className="px-4 py-3">{t('admin.status', 'Estado')}</th>
+              <th className="px-4 py-3">{t('admin.super_admin', 'Super Admin')}</th>
+              <th className="px-4 py-3">{t('admin.last_access', 'Último acceso')}</th>
+              <th className="px-4 py-3">{t('admin.actions', 'Acciones')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
