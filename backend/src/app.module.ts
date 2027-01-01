@@ -79,6 +79,13 @@ import { CalendarModule } from './modules/calendar/calendar.module';
 import { CostCentersModule } from './modules/cost-centers/cost-centers.module';
 import { CustomDashboardsModule } from './modules/custom-dashboards/custom-dashboards.module';
 import { ApprovalChainsModule } from './modules/approval-chains/approval-chains.module';
+import { ConfiabilidadModule } from './modules/confiabilidad/confiabilidad.module';
+import { ScoringRiesgoModule } from './modules/scoring-riesgo/scoring-riesgo.module';
+import { PredictivoModule } from './modules/predictivo/predictivo.module';
+import { NlpFallasModule } from './modules/nlp-fallas/nlp-fallas.module';
+import { ForecastingModule } from './modules/forecasting/forecasting.module';
+import { AnomaliasModule } from './modules/anomalias/anomalias.module';
+import { ApmBachhusModule } from './modules/apm-backhus/apm-backhus.module';
 
 @Module({
   imports: [
@@ -165,6 +172,14 @@ import { ApprovalChainsModule } from './modules/approval-chains/approval-chains.
     CostCentersModule,
     CustomDashboardsModule,
     ApprovalChainsModule,
+    // IA / Confiabilidad
+    ConfiabilidadModule,
+    ScoringRiesgoModule,
+    PredictivoModule,
+    NlpFallasModule,
+    ForecastingModule,
+    AnomaliasModule,
+    ApmBachhusModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: TenantThrottlerGuard },
