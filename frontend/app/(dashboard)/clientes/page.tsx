@@ -6,6 +6,7 @@ import { Users, Globe, MapPin, Plus, Pencil, Trash2, X, Building2, Filter, Rotat
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
 import Pagination from '@/components/ui/pagination';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Cliente {
   id: string;
@@ -42,6 +43,8 @@ export default function ClientesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+
+  const { t } = useTranslation();
 
   const load = useCallback(async () => {
     try {
@@ -113,7 +116,7 @@ export default function ClientesPage() {
       setShowModal(false);
       await load();
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Error al guardar');
+      setError(err?.response?.data?.message || t('common.save_error', 'Error al guardar'));
     }
     setSaving(false);
   };
@@ -124,7 +127,7 @@ export default function ClientesPage() {
       await api.delete(`/clientes/${c.id}`);
       await load();
     } catch (err: any) {
-      alert(err?.response?.data?.message || 'Error al eliminar');
+      alert(err?.response?.data?.message || t('common.delete_error', 'Error al eliminar'));
     }
   };
 
@@ -154,7 +157,7 @@ export default function ClientesPage() {
             {filtered.length > 0 && (
               <button onClick={() => {
                 const header = 'NIT,Nombre,Contacto,Email,Teléfono,Ciudad,País,Tipo Doc.,Régimen,Estado\n';
-                const rows = filtered.map(c => `"${c.nit}","${c.nombre}","${c.contacto}","${c.email}","${c.telefono}","${c.ciudad}","${c.pais}","${c.tipo_documento}","${c.regimen_tributario || ''}","${c.activo ? 'Activo' : 'Inactivo'}"`).join('\n');
+                const rows = filtered.map(c => `"${c.nit}","${c.nombre}","${c.contacto}","${c.email}","${c.telefono}","${c.ciudad}","${c.pais}","${c.tipo_documento}","${c.regimen_tributario || ''}","${c.activo ? t('common.active', 'Activo') : t('common.inactive', 'Inactivo')}"`).join('\n');
                 const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
                 const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `clientes-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
               }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2.5 text-sm font-medium text-green-700 hover:bg-green-100">
@@ -244,13 +247,13 @@ export default function ClientesPage() {
             <thead className="sticky top-0 z-10">
               <tr className="border-b bg-slate-50 text-left text-[11px] font-semibold uppercase text-slate-500">
                 <th className="px-3 py-2.5 bg-slate-50 w-[120px]">NIT</th>
-                <th className="px-3 py-2.5 bg-slate-50">Nombre</th>
+                <th className="px-3 py-2.5 bg-slate-50">{t('common.name', t('common.name', 'Nombre'))}</th>
                 <th className="px-3 py-2.5 bg-slate-50 w-[130px]">Contacto</th>
                 <th className="px-3 py-2.5 bg-slate-50 w-[150px]">Email</th>
                 <th className="px-3 py-2.5 bg-slate-50 w-[120px]">Teléfono</th>
                 <th className="px-3 py-2.5 bg-slate-50 w-[120px]">Ciudad</th>
                 <th className="px-3 py-2.5 bg-slate-50 w-[100px]">País</th>
-                <th className="px-3 py-2.5 bg-slate-50 w-[80px] text-right">Acciones</th>
+                <th className="px-3 py-2.5 bg-slate-50 w-[80px] text-right">{t('common.actions', t('common.actions', 'Acciones'))}</th>
               </tr>
               <tr className="border-b bg-slate-50/80">
                 <th className="px-3 py-1.5 bg-slate-50/80">
@@ -276,14 +279,14 @@ export default function ClientesPage() {
                 <th className="px-3 py-1.5 bg-slate-50/80">
                   <select value={filters.ciudad} onChange={e => setF('ciudad', e.target.value)}
                     className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-normal outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400/30">
-                    <option value="todas">Todas</option>
+                    <option value="todas">{t('common.all_f', t('common.all_f', 'Todas'))}</option>
                     {ciudades_list.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </th>
                 <th className="px-3 py-1.5 bg-slate-50/80">
                   <select value={filters.pais} onChange={e => setF('pais', e.target.value)}
                     className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-normal outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400/30">
-                    <option value="todos">Todos</option>
+                    <option value="todos">{t('common.all', t('common.all', 'Todos'))}</option>
                     {paises_list.map(p => <option key={p} value={p}>{p}</option>)}
                   </select>
                 </th>
@@ -371,7 +374,7 @@ export default function ClientesPage() {
                 </div>
               </div>
 
-              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Ubicación</h3>
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{t('common.location', t('common.location', 'Ubicación'))}</h3>
               <div className="mb-5 grid grid-cols-3 gap-4">
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-slate-700">País</label>
@@ -429,7 +432,7 @@ export default function ClientesPage() {
                   className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Observaciones</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.notes', t('common.notes', 'Observaciones'))}</label>
                 <textarea value={form.observaciones} onChange={(e) => set('observaciones', e.target.value)} rows={2}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
               </div>
@@ -441,7 +444,7 @@ export default function ClientesPage() {
               </button>
               <button onClick={handleSave} disabled={saving || !form.nombre}
                 className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors">
-                {saving ? 'Guardando...' : editingId ? 'Actualizar' : 'Crear Cliente'}
+                {saving ? t('common.saving', 'Guardando...') : editingId ? t('common.update', 'Actualizar') : 'Crear Cliente'}
               </button>
             </div>
           </div>

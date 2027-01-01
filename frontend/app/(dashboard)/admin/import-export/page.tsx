@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { Upload, Download, FileSpreadsheet, ArrowRight, CheckCircle, AlertCircle, Table, FileDown } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface ModuloConfig {
   modulo: string;
@@ -28,6 +29,7 @@ export default function ImportExportPage() {
   const [exportando, setExportando] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/import-export/modulos').then(r => {
       setModulos(r.data);

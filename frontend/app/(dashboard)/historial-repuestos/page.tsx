@@ -5,6 +5,7 @@ import { Package, DollarSign, Wrench, Hash, Download } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 export default function HistorialRepuestosPage() {
@@ -13,6 +14,7 @@ export default function HistorialRepuestosPage() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'equipos' | 'repuestos'>('equipos');
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/dashboard/historial-repuestos').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, []);
@@ -109,9 +111,9 @@ export default function HistorialRepuestosPage() {
               <thead>
                 <tr className="border-b bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <th className="p-3">Equipo</th>
-                  <th className="p-3">Código</th>
+                  <th className="p-3">{t('common.code', t('common.code', 'Código'))}</th>
                   <th className="p-3 text-right">Items</th>
-                  <th className="p-3 text-right">Cantidad</th>
+                  <th className="p-3 text-right">{t('common.quantity', t('common.quantity', 'Cantidad'))}</th>
                   <th className="p-3 text-right">Costo Total</th>
                 </tr>
               </thead>

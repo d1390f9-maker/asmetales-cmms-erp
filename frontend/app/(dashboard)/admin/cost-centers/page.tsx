@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { DollarSign, Plus, Trash2, X } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 export default function CostCentersPage() {
   const [centers, setCenters] = useState<any[]>([]);
@@ -10,6 +11,7 @@ export default function CostCentersPage() {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ codigo: '', nombre: '', descripcion: '', presupuesto: 0 });
 
+  const { t } = useTranslation();
   const load = () => {
     api.get('/cost-centers').then(r => setCenters(r.data)).catch(() => {});
     api.get('/cost-centers/summary').then(r => setSummary(r.data)).catch(() => {});

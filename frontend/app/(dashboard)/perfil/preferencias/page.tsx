@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from 'react';
 import { Settings, Globe, Bell, Clock, Save } from 'lucide-react';
 import api from '@/lib/api';
 import Button from '@/components/ui/button';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Prefs {
   idioma: string; tema: string; timezone: string;
@@ -46,6 +47,7 @@ function PreferenciasContent() {
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState('');
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/me/preferencias').then(r => setPrefs({ ...DEFAULTS, ...r.data })).finally(() => setLoading(false));
   }, []);

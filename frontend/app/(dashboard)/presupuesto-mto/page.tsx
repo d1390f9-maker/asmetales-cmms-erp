@@ -5,6 +5,7 @@ import { DollarSign, Wrench, Shield, TrendingUp, Download } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, PieChart, Pie, Cell } from 'recharts';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 export default function PresupuestoMtoPage() {
@@ -12,6 +13,7 @@ export default function PresupuestoMtoPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/dashboard/presupuesto-mantenimiento').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, []);
@@ -119,7 +121,7 @@ export default function PresupuestoMtoPage() {
               <th className="p-3">Mes</th>
               <th className="p-3 text-right">Preventivo</th>
               <th className="p-3 text-right">Correctivo</th>
-              <th className="p-3 text-right">Total</th>
+              <th className="p-3 text-right">{t('common.total', t('common.total', 'Total'))}</th>
               <th className="p-3 text-right">% Preventivo</th>
             </tr>
           </thead>

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { AlertTriangle, Plus, Trash2, X, Bell } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 const METRICAS = [
   { value: 'ordenes_vencidas', label: 'OTs Vencidas' },
@@ -36,6 +37,7 @@ export default function AlertasUmbralPage() {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ nombre: '', metrica: 'ordenes_vencidas', operador: '>', valor_umbral: 0, severidad: 'media', notificar_a: [] as string[] });
 
+  const { t } = useTranslation();
   const load = () => {
     api.get('/threshold-alerts').then(r => setAlerts(r.data)).catch(() => {});
     api.get('/threshold-alerts/dashboard').then(r => setDashboard(r.data)).catch(() => {});

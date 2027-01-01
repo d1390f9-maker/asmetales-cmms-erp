@@ -5,6 +5,7 @@ import { History, Package, Search, FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Activo { id: string; nombre: string; codigo?: string; }
 interface Cliente { id: string; nombre: string; }
@@ -33,6 +34,7 @@ export default function ConsumoRepuestosPage() {
   const [totalConsumo, setTotalConsumo] = useState(0);
   const [loading, setLoading] = useState(false);
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/activos').then(r => setActivos(r.data)).catch(() => {});
     api.get('/clientes').then(r => setClientes(r.data)).catch(() => {});
@@ -70,7 +72,7 @@ export default function ConsumoRepuestosPage() {
   const exportCsv = () => {
     const header = 'Referencia,Fecha,Descripción,Cantidad,Costo Unitario,Subtotal,Todo Costo\n';
     const rows = repuestos.map(r =>
-      `"${r.os_consecutivo || r.ot_consecutivo || '-'}","${(r.os_fecha || r.ot_fecha || '').slice(0, 10)}","${(r.descripcion || '').replace(/"/g, '""')}",${r.cantidad},${Number(r.costo_unitario)},${Number(r.subtotal || r.cantidad * r.costo_unitario)},${r.todo_costo ? 'Sí' : 'No'}`
+      `"${r.os_consecutivo || r.ot_consecutivo || '-'}","${(r.os_fecha || r.ot_fecha || '').slice(0, 10)}","${(r.descripcion || '').replace(/"/g, '""')}",${r.cantidad},${Number(r.costo_unitario)},${Number(r.subtotal || r.cantidad * r.costo_unitario)},${r.todo_costo ? t('common.yes', 'Sí') : t('common.no', 'No')}`
     ).join('\n');
     const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
@@ -156,8 +158,8 @@ export default function ConsumoRepuestosPage() {
               <thead className="sticky top-0 z-10 border-b bg-slate-50">
                 <tr>
                   <th className="px-4 py-3 text-left font-medium text-slate-600">Referencia</th>
-                  <th className="px-4 py-3 text-left font-medium text-slate-600">Descripción</th>
-                  <th className="px-4 py-3 text-right font-medium text-slate-600">Cantidad</th>
+                  <th className="px-4 py-3 text-left font-medium text-slate-600">{t('common.description', t('common.description', 'Descripción'))}</th>
+                  <th className="px-4 py-3 text-right font-medium text-slate-600">{t('common.quantity', t('common.quantity', 'Cantidad'))}</th>
                   <th className="px-4 py-3 text-right font-medium text-slate-600">Costo Unit.</th>
                   <th className="px-4 py-3 text-right font-medium text-slate-600">Subtotal</th>
                   <th className="px-4 py-3 text-center font-medium text-slate-600">Todo Costo</th>
@@ -174,7 +176,7 @@ export default function ConsumoRepuestosPage() {
                     <td className="px-4 py-3 text-right">{r.cantidad}</td>
                     <td className="px-4 py-3 text-right">{fmt(Number(r.costo_unitario))}</td>
                     <td className="px-4 py-3 text-right font-medium">{fmt(Number(r.subtotal || r.cantidad * r.costo_unitario))}</td>
-                    <td className="px-4 py-3 text-center">{r.todo_costo ? <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-700">Sí</span> : '—'}</td>
+                    <td className="px-4 py-3 text-center">{r.todo_costo ? <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-700">{t('common.yes', 'Sí')}</span> : '—'}</td>
                   </tr>
                 ))}
               </tbody>

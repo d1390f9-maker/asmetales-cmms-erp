@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { FileSpreadsheet, Plus, Trash2, X, Eye, Copy } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 export default function DocTemplatesPage() {
   const [templates, setTemplates] = useState<any[]>([]);
@@ -10,6 +11,7 @@ export default function DocTemplatesPage() {
   const [preview, setPreview] = useState<any>(null);
   const [form, setForm] = useState({ nombre: '', tipo: 'factura', modulo: 'facturacion', contenido_html: '', es_default: false });
 
+  const { t } = useTranslation();
   const load = () => api.get('/doc-templates').then(r => setTemplates(r.data)).catch(() => {});
   useEffect(() => { load(); }, []);
 
@@ -60,12 +62,12 @@ export default function DocTemplatesPage() {
           <table className="w-full text-sm">
             <thead className="sticky top-0 border-b border-slate-200 bg-slate-50 text-xs font-medium uppercase text-slate-500">
               <tr>
-                <th className="px-4 py-3 text-left">Nombre</th>
-                <th className="px-4 py-3 text-left">Tipo</th>
+                <th className="px-4 py-3 text-left">{t('common.name', t('common.name', 'Nombre'))}</th>
+                <th className="px-4 py-3 text-left">{t('common.type', t('common.type', 'Tipo'))}</th>
                 <th className="px-4 py-3 text-left">Módulo</th>
                 <th className="px-4 py-3 text-center">Default</th>
-                <th className="px-4 py-3 text-center">Estado</th>
-                <th className="px-4 py-3 text-center">Acciones</th>
+                <th className="px-4 py-3 text-center">{t('common.status', t('common.status', 'Estado'))}</th>
+                <th className="px-4 py-3 text-center">{t('common.actions', t('common.actions', 'Acciones'))}</th>
               </tr>
             </thead>
             <tbody>
@@ -75,7 +77,7 @@ export default function DocTemplatesPage() {
                   <td className="px-4 py-3 text-slate-500">{t.tipo}</td>
                   <td className="px-4 py-3 text-slate-500">{t.modulo}</td>
                   <td className="px-4 py-3 text-center">{t.es_default ? '✓' : '–'}</td>
-                  <td className="px-4 py-3 text-center"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${t.activo ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'}`}>{t.activo ? 'Activo' : 'Inactivo'}</span></td>
+                  <td className="px-4 py-3 text-center"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${t.activo ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'}`}>{t.activo ? t('common.active', 'Activo') : t('common.inactive', 'Inactivo')}</span></td>
                   <td className="flex items-center justify-center gap-2 px-4 py-3">
                     <button onClick={() => renderPreview(t.id)} className="text-slate-400 hover:text-blue-500"><Eye size={14} /></button>
                     <button onClick={() => remove(t.id)} className="text-slate-400 hover:text-red-500"><Trash2 size={14} /></button>
@@ -111,7 +113,7 @@ export default function DocTemplatesPage() {
               </label>
             </div>
             <div className="mt-5 flex gap-3">
-              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Cancelar</button>
+              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{t('common.cancel', t('common.cancel', 'Cancelar'))}</button>
               <button onClick={create} disabled={!form.nombre || !form.contenido_html} className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">Crear Plantilla</button>
             </div>
           </div>

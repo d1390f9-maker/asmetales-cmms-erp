@@ -5,6 +5,7 @@ import { User, Mail, Shield, Lock, Save, CheckCircle, Settings } from 'lucide-re
 import api from '@/lib/api';
 import Input from '@/components/ui/input';
 import Button from '@/components/ui/button';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Perfil {
   id: number; nombre: string; email: string; cargo: string; activo: boolean; created_at: string; rol_nombre: string;
@@ -23,6 +24,7 @@ function PerfilContent() {
   const [passMsg, setPassMsg] = useState('');
   const [passOk, setPassOk] = useState(false);
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/me/perfil').then(r => {
       setPerfil(r.data);

@@ -5,6 +5,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 interface DetalleMes { plan_id: string; plan_nombre: string; activo_nombre: string; costo: number }
@@ -19,6 +20,7 @@ export default function PresupuestoPMPage() {
   const [meses, setMeses] = useState(12);
   const [expandido, setExpandido] = useState<string | null>(null);
 
+  const { t } = useTranslation();
   useEffect(() => { load(); }, [meses]);
 
   const load = () => { api.get(`/planes-pm/presupuesto?meses=${meses}`).then(r => setData(r.data)).catch(() => {}); };

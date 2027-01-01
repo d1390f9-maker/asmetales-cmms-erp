@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from 'react';
 import { BarChart2, Users, Building2, Globe, TrendingUp } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Analytics {
   tenants_total: number; usuarios_total: number;
@@ -17,6 +18,7 @@ function AnalyticsContent() {
   const [data, setData] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/empresas/tenants/analytics').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, []);

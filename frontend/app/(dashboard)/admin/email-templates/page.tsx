@@ -5,6 +5,7 @@ import { Mail, Plus, Eye, Save, Variable, ChevronDown, ChevronUp } from 'lucide-
 import api from '@/lib/api';
 import Button from '@/components/ui/button';
 import Input from '@/components/ui/input';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface TplType { tipo: string; label: string; variables: string[]; }
 interface Template { id: number; tipo: string; asunto: string; cuerpo_html: string; activo: boolean; }
@@ -21,6 +22,7 @@ function EmailTemplatesContent() {
   const [previewHtml, setPreviewHtml] = useState('');
   const [expandVars, setExpandVars] = useState(false);
 
+  const { t } = useTranslation();
   const cargar = () => {
     setLoading(true);
     Promise.all([
@@ -90,8 +92,8 @@ function EmailTemplatesContent() {
               className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm font-mono" placeholder="<h2>Hola {{nombre}}</h2><p>...</p>" />
           </div>
           <div className="flex gap-2">
-            <Button onClick={crear} disabled={!newTipo || !newAsunto || !newBody}>Crear</Button>
-            <button onClick={() => setCreating(false)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-500 hover:bg-gray-50">Cancelar</button>
+            <Button onClick={crear} disabled={!newTipo || !newAsunto || !newBody}>{t('common.create', t('common.create', 'Crear'))}</Button>
+            <button onClick={() => setCreating(false)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-500 hover:bg-gray-50">{t('common.cancel', t('common.cancel', 'Cancelar'))}</button>
           </div>
         </div>
       )}
@@ -100,7 +102,7 @@ function EmailTemplatesContent() {
         <div className="rounded-xl border-2 border-indigo-200 bg-white p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-gray-900">Vista Previa</h3>
-            <button onClick={() => setPreviewHtml('')} className="text-xs text-gray-400 hover:text-gray-600">Cerrar</button>
+            <button onClick={() => setPreviewHtml('')} className="text-xs text-gray-400 hover:text-gray-600">{t('common.close', t('common.close', 'Cerrar'))}</button>
           </div>
           <div className="rounded-lg border border-gray-100 p-4" dangerouslySetInnerHTML={{ __html: previewHtml }} />
         </div>
@@ -124,7 +126,7 @@ function EmailTemplatesContent() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-600 font-medium">{tipoInfo?.label || tpl.tipo}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tpl.activo ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{tpl.activo ? 'Activa' : 'Inactiva'}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tpl.activo ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{tpl.activo ? t('common.active_f', 'Activa') : t('common.inactive_f', 'Inactiva')}</span>
                     </div>
                     {editing === tpl.id ? (
                       <div className="mt-2 space-y-2">
@@ -144,7 +146,7 @@ function EmailTemplatesContent() {
                   </div>
                   <div className="flex items-center gap-1 ml-2">
                     <button onClick={() => preview(tpl.id)} className="rounded-lg p-1.5 text-blue-400 hover:bg-blue-50 hover:text-blue-600 transition" title="Vista previa"><Eye size={14} /></button>
-                    <button onClick={() => setEditing(tpl.id)} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 transition text-xs">Editar</button>
+                    <button onClick={() => setEditing(tpl.id)} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 transition text-xs">{t('common.edit', t('common.edit', 'Editar'))}</button>
                   </div>
                 </div>
               </div>

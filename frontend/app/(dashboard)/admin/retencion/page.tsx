@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Shield, Plus, Trash2, X } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 const ENTIDADES = [
   'audit_log', 'activity_timeline', 'comments', 'attachments',
@@ -15,6 +16,7 @@ export default function RetencionPage() {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ entidad: 'audit_log', dias_retencion: 365, auto_eliminar: false, archivar_antes: true });
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/data-retention').then(r => setPolicies(r.data)).catch(() => {});
   }, []);
@@ -67,7 +69,7 @@ export default function RetencionPage() {
                   </p>
                 </div>
                 <button onClick={() => toggleActive(p.id, p.activa)} className={`rounded px-2 py-1 text-xs font-medium ${p.activa ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'}`}>
-                  {p.activa ? 'Activa' : 'Pausada'}
+                  {p.activa ? t('common.active_f', 'Activa') : 'Pausada'}
                 </button>
                 <button onClick={() => remove(p.id)} className="rounded p-1.5 text-slate-400 hover:text-red-500">
                   <Trash2 size={14} />
@@ -103,8 +105,8 @@ export default function RetencionPage() {
               </label>
             </div>
             <div className="mt-5 flex gap-3">
-              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Cancelar</button>
-              <button onClick={create} className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Crear</button>
+              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{t('common.cancel', t('common.cancel', 'Cancelar'))}</button>
+              <button onClick={create} className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">{t('common.create', t('common.create', 'Crear'))}</button>
             </div>
           </div>
         </div>

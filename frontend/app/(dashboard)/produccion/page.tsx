@@ -6,6 +6,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 interface BOMDetalle { id: string; producto_nombre: string; cantidad: number; unidad: string; costo_unitario: number }
@@ -26,6 +27,7 @@ export default function ProduccionPage() {
   const [newItem, setNewItem] = useState({ producto_id: '', producto_nombre: '', cantidad: 1, unidad: 'unidad', costo_unitario: 0 });
   const [ordenForm, setOrdenForm] = useState({ bom_id: '', cantidad: 1, fecha: '', responsable: '' });
 
+  const { t } = useTranslation();
   useEffect(() => {
     setOrdenForm(f => ({ ...f, fecha: new Date().toISOString().slice(0, 10) }));
   }, []);
@@ -85,7 +87,7 @@ export default function ProduccionPage() {
         <button onClick={() => {
           if (tab === 'bom') {
             const header = 'Código,Nombre,Descripción,Cant. Producida,Activo\n';
-            const rows = boms.map(b => `"${b.codigo}","${b.nombre}","${(b.descripcion || '').replace(/"/g, '""')}",${b.cantidad_producida},"${b.activo ? 'Sí' : 'No'}"`).join('\n');
+            const rows = boms.map(b => `"${b.codigo}","${b.nombre}","${(b.descripcion || '').replace(/"/g, '""')}",${b.cantidad_producida},"${b.activo ? t('common.yes', 'Sí') : t('common.no', 'No')}"`).join('\n');
             const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bom-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
           } else {
@@ -155,7 +157,7 @@ export default function ProduccionPage() {
           <PermisoGate modulo="produccion" accion="crear">
             <div className="mb-4 flex justify-end">
               <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-                {showForm ? 'Cancelar' : '+ Nueva BOM'}
+                {showForm ? t('common.cancel', 'Cancelar') : '+ Nueva BOM'}
               </button>
             </div>
           </PermisoGate>
@@ -165,11 +167,11 @@ export default function ProduccionPage() {
               <h2 className="mb-4 text-lg font-semibold text-slate-900">Nueva Lista de Materiales</h2>
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Código</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('common.code', t('common.code', 'Código'))}</label>
                   <input value={bomForm.codigo} onChange={e => setBomForm({ ...bomForm, codigo: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Nombre</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('common.name', t('common.name', 'Nombre'))}</label>
                   <input value={bomForm.nombre} onChange={e => setBomForm({ ...bomForm, nombre: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
@@ -201,7 +203,7 @@ export default function ProduccionPage() {
                         <td className="py-1 text-right"><button onClick={() => removeItem(i)} className="text-red-500 text-xs">x</button></td>
                       </tr>
                     ))}
-                    <tr className="border-t"><td colSpan={3} className="py-1 font-bold">Total</td><td className="py-1 text-right font-bold">{COP(costoTotal(bomForm.detalles))}</td><td></td></tr>
+                    <tr className="border-t"><td colSpan={3} className="py-1 font-bold">{t('common.total', t('common.total', 'Total'))}</td><td className="py-1 text-right font-bold">{COP(costoTotal(bomForm.detalles))}</td><td></td></tr>
                   </tbody>
                 </table>
               )}
@@ -220,7 +222,7 @@ export default function ProduccionPage() {
                   <th className="px-4 py-3">Nombre</th>
                   <th className="px-4 py-3 text-center">Materiales</th>
                   <th className="px-4 py-3 text-right">Costo Est.</th>
-                  <th className="px-4 py-3">Acciones</th>
+                  <th className="px-4 py-3">{t('common.actions', t('common.actions', 'Acciones'))}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -256,7 +258,7 @@ export default function ProduccionPage() {
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-4 py-3">Material</th>
-                  <th className="px-4 py-3 text-right">Cantidad</th>
+                  <th className="px-4 py-3 text-right">{t('common.quantity', t('common.quantity', 'Cantidad'))}</th>
                   <th className="px-4 py-3 text-right">Costo Unit.</th>
                   <th className="px-4 py-3 text-right">Subtotal</th>
                 </tr>
@@ -302,11 +304,11 @@ export default function ProduccionPage() {
                   <input type="number" value={ordenForm.cantidad} onChange={e => setOrdenForm({ ...ordenForm, cantidad: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Fecha</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('common.date', t('common.date', 'Fecha'))}</label>
                   <input type="date" value={ordenForm.fecha} onChange={e => setOrdenForm({ ...ordenForm, fecha: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Responsable</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('common.responsible', t('common.responsible', 'Responsable'))}</label>
                   <input value={ordenForm.responsable} onChange={e => setOrdenForm({ ...ordenForm, responsable: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
               </div>
@@ -325,7 +327,7 @@ export default function ProduccionPage() {
                   <th className="px-4 py-3 text-right">Cantidad</th>
                   <th className="px-4 py-3 text-right">Costo Est.</th>
                   <th className="px-4 py-3">Responsable</th>
-                  <th className="px-4 py-3">Estado</th>
+                  <th className="px-4 py-3">{t('common.status', t('common.status', 'Estado'))}</th>
                   <th className="px-4 py-3">Acciones</th>
                 </tr>
               </thead>
@@ -354,7 +356,7 @@ export default function ProduccionPage() {
                         <div className="flex gap-1">
                           {o.estado === 'pendiente' && <button onClick={() => cambiarEstado(o.id, 'en_proceso')} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-200">Iniciar</button>}
                           {o.estado === 'en_proceso' && <button onClick={() => cambiarEstado(o.id, 'completada')} className="rounded bg-green-100 px-2 py-1 text-xs text-green-700 hover:bg-green-200">Completar</button>}
-                          {(o.estado === 'pendiente' || o.estado === 'en_proceso') && <button onClick={() => cambiarEstado(o.id, 'cancelada')} className="rounded bg-red-100 px-2 py-1 text-xs text-red-700 hover:bg-red-200">Cancelar</button>}
+                          {(o.estado === 'pendiente' || o.estado === 'en_proceso') && <button onClick={() => cambiarEstado(o.id, 'cancelada')} className="rounded bg-red-100 px-2 py-1 text-xs text-red-700 hover:bg-red-200">{t('common.cancel', 'Cancelar')}</button>}
                         </div>
                       </PermisoGate>
                     </td>

@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 const fdt = (d: string | null) => d ? new Date(d).toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }) : '-';
 const fnum = (n: number) => Number(n).toFixed(1);
@@ -29,6 +30,7 @@ export default function RegistroHorasPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({ empleado: '', centro: '', desde: '', hasta: '' });
 
+  const { t } = useTranslation();
   useEffect(() => {
     Promise.all([
       api.get('/registro-horas').then(r => setData(r.data)),
@@ -58,7 +60,7 @@ export default function RegistroHorasPage() {
       r.fecha_hora_inicio || '', r.fecha_hora_final || '',
       r.horas_trabajadas, r.horas_extras_nocturnas_tempranas, r.horas_extras_diurnas_tempranas,
       r.horas_extras_diurnas_tardias, r.horas_extras_nocturnas_tardias, r.horas_trabajadas_festivo,
-      r.hospedaje ? 'Sí' : 'No',
+      r.hospedaje ? t('common.yes', 'Sí') : t('common.no', 'No'),
     ].join(',')).join('\n');
     const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -149,9 +151,9 @@ export default function RegistroHorasPage() {
           <table className="min-w-[700px] w-full text-sm">
             <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
               <tr className="text-left text-slate-500 text-xs uppercase">
-                <th className="px-4 py-3">Empleado</th><th className="px-4 py-3">Tipo</th>
+                <th className="px-4 py-3">Empleado</th><th className="px-4 py-3">{t('common.type', t('common.type', 'Tipo'))}</th>
                 <th className="px-4 py-3">Fecha Salida</th><th className="px-4 py-3 text-right">Horas</th>
-                <th className="px-4 py-3">Fecha Regreso</th><th className="px-4 py-3 text-center">Aprobado</th>
+                <th className="px-4 py-3">Fecha Regreso</th><th className="px-4 py-3 text-center">{t('common.approved', t('common.approved', 'Aprobado'))}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

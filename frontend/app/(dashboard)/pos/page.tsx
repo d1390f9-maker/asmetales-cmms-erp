@@ -5,6 +5,7 @@ import { Search, FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 interface Item { producto_id: string; descripcion: string; cantidad: number; precio_unitario: number; iva_pct: number; descuento: number }
@@ -19,6 +20,7 @@ export default function POSPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const { t } = useTranslation();
   const [items, setItems] = useState<Item[]>([]);
   const [newItem, setNewItem] = useState({ descripcion: '', cantidad: 1, precio_unitario: 0 });
   const [clienteNombre, setClienteNombre] = useState('');

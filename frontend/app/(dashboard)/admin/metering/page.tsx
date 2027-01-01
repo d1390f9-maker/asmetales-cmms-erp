@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { BarChart2, Users, HardDrive, Database, RefreshCw } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 function formatMB(mb: number): string {
   if (mb < 1) return `${Math.round(mb * 1024)} KB`;
@@ -15,6 +16,7 @@ export default function MeteringPage() {
   const [myUsage, setMyUsage] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
+  const { t } = useTranslation();
   const load = () => {
     setLoading(true);
     Promise.all([

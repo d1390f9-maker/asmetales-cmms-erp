@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Cliente { id: string; nombre: string }
 interface Activo { id: string; codigo: string; nombre: string; horometro: number; cliente_id: string }
@@ -58,6 +59,7 @@ export default function InspeccionesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const { t } = useTranslation();
   useEffect(() => {
     Promise.all([
       api.get('/inspecciones').then(r => setData(r.data)),
@@ -182,7 +184,7 @@ export default function InspeccionesPage() {
         ['Inspector', insp.inspector || '-'],
         ['Horas Equipo', `${Number(insp.horas_equipo).toLocaleString()} h`],
         ['Calificación', insp.calificacion_global != null ? `${insp.calificacion_global}/10` : '-'],
-        ['Observaciones', insp.observaciones_generales || '-'],
+        [t('common.notes', 'Observaciones'), insp.observaciones_generales || '-'],
       ],
       theme: 'plain', styles: { fontSize: 9, cellPadding: 2 },
       columnStyles: { 0: { fontStyle: 'bold', cellWidth: 40, textColor: [100, 116, 139] }, 1: { textColor: [15, 23, 42] } },
@@ -196,7 +198,7 @@ export default function InspeccionesPage() {
       doc.text(cat.toUpperCase(), m, y); y += 2;
       autoTable(doc, {
         startY: y, margin: { left: m, right: m },
-        head: [['Punto', 'Estado', 'Observación', 'Acción']],
+        head: [['Punto', t('common.status', 'Estado'), 'Observación', 'Acción']],
         body: items.map(d => [d.punto_inspeccion, ESTADOS_PUNTO.find(e => e.value === d.estado)?.label || d.estado, d.observacion || '-', d.requiere_accion ? 'REQUIERE' : '-']),
         theme: 'striped', styles: { fontSize: 8, cellPadding: 2 },
         headStyles: { fillColor: [30, 64, 175], textColor: 255, fontSize: 7 },
@@ -265,8 +267,8 @@ export default function InspeccionesPage() {
           <table className="min-w-[700px] w-full text-sm">
             <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
               <tr className="text-left text-slate-500 text-xs uppercase">
-                <th className="px-4 py-3">Categoría</th><th className="px-4 py-3">Punto de Inspección</th>
-                <th className="px-4 py-3 text-center">Estado</th><th className="px-4 py-3">Observación</th>
+                <th className="px-4 py-3">{t('common.category', t('common.category', 'Categoría'))}</th><th className="px-4 py-3">Punto de Inspección</th>
+                <th className="px-4 py-3 text-center">{t('common.status', 'Estado')}</th><th className="px-4 py-3">Observación</th>
                 <th className="px-4 py-3 text-center">Acción</th>
               </tr>
             </thead>
@@ -365,8 +367,8 @@ export default function InspeccionesPage() {
 
         {error && <p className="text-red-600 text-sm mb-2">{error}</p>}
         <div className="flex gap-2">
-          <button onClick={() => setView('list')} className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Cancelar</button>
-          <button onClick={handleSave} disabled={saving || !selActivo} className="rounded-lg bg-blue-600 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">{saving ? 'Guardando...' : 'Crear Inspección'}</button>
+          <button onClick={() => setView('list')} className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{t('common.cancel', t('common.cancel', 'Cancelar'))}</button>
+          <button onClick={handleSave} disabled={saving || !selActivo} className="rounded-lg bg-blue-600 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">{saving ? t('common.saving', 'Guardando...') : 'Crear Inspección'}</button>
         </div>
       </div>
       </PermisoGate>
@@ -386,7 +388,7 @@ export default function InspeccionesPage() {
 
       {resumen && (
         <div className="mb-4 grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">Total</p><p className="text-2xl font-bold text-slate-900">{resumen.total}</p></div>
+          <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">{t('common.total', t('common.total', 'Total'))}</p><p className="text-2xl font-bold text-slate-900">{resumen.total}</p></div>
           <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">Completadas</p><p className="text-2xl font-bold text-green-700">{resumen.completadas}</p></div>
           <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">En Proceso</p><p className="text-2xl font-bold text-blue-700">{resumen.en_proceso}</p></div>
           <div className="rounded-xl bg-white border border-slate-200 p-4"><p className="text-xs text-slate-500 uppercase">Borradores</p><p className="text-2xl font-bold text-amber-600">{resumen.borradores}</p></div>
@@ -405,9 +407,9 @@ export default function InspeccionesPage() {
           <input placeholder="Buscar por consecutivo, equipo, inspector..." value={filters.buscar} onChange={e => setFilters({ ...filters, buscar: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
           <select value={filters.estado} onChange={e => setFilters({ ...filters, estado: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
             <option value="">Todos los estados</option>
-            <option value="borrador">Borrador</option>
+            <option value="borrador">{t('common.draft', t('common.draft', 'Borrador'))}</option>
             <option value="en_proceso">En Proceso</option>
-            <option value="completada">Completada</option>
+            <option value="completada">{t('common.completed_f', t('common.completed_f', 'Completada'))}</option>
           </select>
         </div>
       )}
@@ -417,7 +419,7 @@ export default function InspeccionesPage() {
           <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
             <tr className="text-left text-slate-500 text-xs uppercase">
               <th className="px-4 py-3">Consecutivo</th><th className="px-4 py-3">Equipo</th>
-              <th className="px-4 py-3">Cliente</th><th className="px-4 py-3">Fecha</th>
+              <th className="px-4 py-3">Cliente</th><th className="px-4 py-3">{t('common.date', t('common.date', 'Fecha'))}</th>
               <th className="px-4 py-3 text-right">Horas</th><th className="px-4 py-3 text-center">Estado</th>
               <th className="px-4 py-3 text-center">Condición</th><th className="px-4 py-3 text-center">Calif.</th>
             </tr>

@@ -5,6 +5,7 @@ import PermisoGate from '@/components/permiso-gate';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
 import { Search, Download, Filter, ChevronDown, ChevronUp } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 interface Empleado { id: string; cedula: string; nombre: string; cargo: string; salario_base: number; activo: boolean }
@@ -32,6 +33,8 @@ export default function NominaPage() {
   const [empSearch, setEmpSearch] = useState('');
   const [empCargo, setEmpCargo] = useState('todos');
   const [empEstado, setEmpEstado] = useState('todos');
+
+  const { t } = useTranslation();
 
   const cargos = useMemo(() => Array.from(new Set(empleados.map(e => e.cargo).filter(Boolean))).sort(), [empleados]);
   const filteredEmpleados = useMemo(() => empleados.filter(e => {
@@ -153,7 +156,7 @@ export default function NominaPage() {
             <div className="flex items-center gap-2">
               <button onClick={() => {
                 const header = 'Cédula,Nombre,Cargo,Salario Base,Estado\n';
-                const rows = filteredEmpleados.map(e => `"${e.cedula}","${e.nombre}","${e.cargo}",${e.salario_base},"${e.activo ? 'Activo' : 'Inactivo'}"`).join('\n');
+                const rows = filteredEmpleados.map(e => `"${e.cedula}","${e.nombre}","${e.cargo}",${e.salario_base},"${e.activo ? t('common.active', 'Activo') : t('common.inactive', 'Inactivo')}"`).join('\n');
                 const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
                 const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `empleados-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
               }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
@@ -161,7 +164,7 @@ export default function NominaPage() {
               </button>
               <PermisoGate permiso="nomina:crear">
                 <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-                  {showForm ? 'Cancelar' : '+ Nuevo Empleado'}
+                  {showForm ? t('common.cancel', 'Cancelar') : '+ Nuevo Empleado'}
                 </button>
               </PermisoGate>
             </div>
@@ -171,7 +174,7 @@ export default function NominaPage() {
             <div className="mb-4 rounded-xl border bg-slate-50/50 p-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Buscar</label>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('common.search', t('common.search', 'Buscar'))}</label>
                   <div className="relative">
                     <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
                     <input value={empSearch} onChange={e => setEmpSearch(e.target.value)} placeholder="Nombre o cédula..." className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-sm outline-none focus:border-blue-500" />
@@ -180,15 +183,15 @@ export default function NominaPage() {
                 <div>
                   <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Cargo</label>
                   <select value={empCargo} onChange={e => setEmpCargo(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
-                    <option value="todos">Todos</option>
+                    <option value="todos">{t('common.all', t('common.all', 'Todos'))}</option>
                     {cargos.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Estado</label>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('common.status', t('common.status', 'Estado'))}</label>
                   <select value={empEstado} onChange={e => setEmpEstado(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
                     <option value="todos">Todos</option>
-                    <option value="activo">Activo</option>
+                    <option value="activo">{t('common.active', 'Activo')}</option>
                     <option value="retirado">Retirado</option>
                   </select>
                 </div>
@@ -205,7 +208,7 @@ export default function NominaPage() {
                   <input value={empForm.cedula} onChange={e => setEmpForm({ ...empForm, cedula: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Nombre</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('common.name', t('common.name', 'Nombre'))}</label>
                   <input value={empForm.nombre} onChange={e => setEmpForm({ ...empForm, nombre: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
@@ -321,7 +324,7 @@ export default function NominaPage() {
                   <th className="px-4 py-3 text-right">Deducciones</th>
                   <th className="px-4 py-3 text-right">Neto</th>
                   <th className="px-4 py-3">Estado</th>
-                  <th className="px-4 py-3">Acciones</th>
+                  <th className="px-4 py-3">{t('common.actions', t('common.actions', 'Acciones'))}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

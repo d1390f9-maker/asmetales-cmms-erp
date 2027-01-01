@@ -4,6 +4,7 @@ import { useState, Suspense } from 'react';
 import { Download, FileSpreadsheet, CheckCircle } from 'lucide-react';
 import api from '@/lib/api';
 import Button from '@/components/ui/button';
+import { useTranslation } from '@/lib/i18n-context';
 
 const MODULES = [
   { key: 'activos', label: 'Activos', icon: '🔧' },

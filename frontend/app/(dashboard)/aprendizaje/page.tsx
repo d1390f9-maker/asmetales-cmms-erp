@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Search, Plus, X, BookOpen, FileText, Video, Settings, Download, Eye, Trash2, GraduationCap } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Documento {
   id: number;
@@ -48,6 +49,7 @@ export default function AprendizajePage() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ titulo: '', descripcion: '', tipo: 'manual', modelo_equipo: '', marca: '', categoria: 'general', url_archivo: '', nombre_archivo: '', formato: 'pdf', tags: '' });
 
+  const { t } = useTranslation();
   const cargar = async () => {
     setLoading(true);
     try {
@@ -206,18 +208,18 @@ export default function AprendizajePage() {
                 <input value={form.titulo} onChange={e => setForm({...form, titulo: e.target.value})} className="w-full mt-1 px-3 py-2 border rounded-lg bg-white dark:bg-slate-700 text-sm" />
               </div>
               <div>
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Descripción</label>
+                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t('common.description', t('common.description', 'Descripción'))}</label>
                 <textarea value={form.descripcion} onChange={e => setForm({...form, descripcion: e.target.value})} rows={2} className="w-full mt-1 px-3 py-2 border rounded-lg bg-white dark:bg-slate-700 text-sm" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Tipo</label>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t('common.type', t('common.type', 'Tipo'))}</label>
                   <select value={form.tipo} onChange={e => setForm({...form, tipo: e.target.value})} className="w-full mt-1 px-3 py-2 border rounded-lg bg-white dark:bg-slate-700 text-sm">
                     {TIPOS.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Categoría</label>
+                  <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t('common.category', t('common.category', 'Categoría'))}</label>
                   <select value={form.categoria} onChange={e => setForm({...form, categoria: e.target.value})} className="w-full mt-1 px-3 py-2 border rounded-lg bg-white dark:bg-slate-700 text-sm">
                     {CATEGORIAS.map(c => <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}
                   </select>

@@ -5,6 +5,7 @@ import { Plane, Hotel, Car, Calendar, Download } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 export default function ViaticosPage() {
@@ -13,6 +14,7 @@ export default function ViaticosPage() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'clientes' | 'detalle'>('clientes');
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/dashboard/viaticos').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, []);
@@ -112,7 +114,7 @@ export default function ViaticosPage() {
                   <th className="p-3 text-right">Hospedaje</th>
                   <th className="p-3 text-right">Transporte</th>
                   <th className="p-3 text-right">Viáticos</th>
-                  <th className="p-3 text-right">Total</th>
+                  <th className="p-3 text-right">{t('common.total', t('common.total', 'Total'))}</th>
                 </tr>
               </thead>
               <tbody>
@@ -139,7 +141,7 @@ export default function ViaticosPage() {
                   <th className="p-3 text-right">Días</th>
                   <th className="p-3 text-right">Hospedaje</th>
                   <th className="p-3 text-right">Transporte</th>
-                  <th className="p-3">Estado</th>
+                  <th className="p-3">{t('common.status', t('common.status', 'Estado'))}</th>
                 </tr>
               </thead>
               <tbody>

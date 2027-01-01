@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 import { Settings, Building2, FileCheck, Save, Shield, Check } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface EmpresaDian {
   id: string;
@@ -59,6 +60,7 @@ export default function ConfiguracionDianPage() {
     numero_resolucion_vigente: '',
   });
 
+  const { t } = useTranslation();
   const load = useCallback(async () => {
     try {
       const res = await api.get('/empresas/mi-empresa');

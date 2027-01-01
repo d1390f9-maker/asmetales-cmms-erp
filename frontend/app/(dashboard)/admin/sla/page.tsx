@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Timer, Plus, X } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 export default function SlaPage() {
   const [slas, setSlas] = useState<any[]>([]);
@@ -10,6 +11,7 @@ export default function SlaPage() {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ nombre: '', tipo_servicio: '', tiempo_respuesta_horas: 4, tiempo_resolucion_horas: 24, objetivo_cumplimiento: 95 });
 
+  const { t } = useTranslation();
   const load = () => {
     api.get('/sla').then(r => setSlas(r.data)).catch(() => {});
     api.get('/sla/dashboard').then(r => setDashboard(r.data)).catch(() => {});
@@ -81,12 +83,12 @@ export default function SlaPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
-                  <th className="px-5 py-3">Nombre</th>
+                  <th className="px-5 py-3">{t('common.name', t('common.name', 'Nombre'))}</th>
                   <th className="px-3 py-3">Tipo Servicio</th>
                   <th className="px-3 py-3 text-right">Respuesta (h)</th>
                   <th className="px-3 py-3 text-right">Resolución (h)</th>
                   <th className="px-3 py-3 text-right">Objetivo</th>
-                  <th className="px-3 py-3">Estado</th>
+                  <th className="px-3 py-3">{t('common.status', t('common.status', 'Estado'))}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -136,8 +138,8 @@ export default function SlaPage() {
               </div>
             </div>
             <div className="mt-5 flex gap-3">
-              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Cancelar</button>
-              <button onClick={create} disabled={!form.nombre} className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">Crear</button>
+              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{t('common.cancel', t('common.cancel', 'Cancelar'))}</button>
+              <button onClick={create} disabled={!form.nombre} className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">{t('common.create', t('common.create', 'Crear'))}</button>
             </div>
           </div>
         </div>

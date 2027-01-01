@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { CreditCard, Package, CheckCircle, AlertTriangle, Clock, RefreshCcw, ChevronDown, ChevronUp } from 'lucide-react';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Plan {
   id: string;
@@ -61,6 +62,7 @@ export default function LicenciasPage() {
   const [loading, setLoading] = useState(true);
   const [expandedPlan, setExpandedPlan] = useState<string | null>(null);
 
+  const { t } = useTranslation();
   useEffect(() => {
     setLoading(true);
     Promise.all([

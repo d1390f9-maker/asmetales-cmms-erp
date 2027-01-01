@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from 'react';
 import { Activity, Clock, User, Filter } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface AuditEntry {
   id: number; entidad: string; operacion: string; entidad_id: string;
@@ -15,6 +16,7 @@ function ActividadContent() {
   const [filtroEntidad, setFiltroEntidad] = useState('');
   const [filtroOperacion, setFiltroOperacion] = useState('');
 
+  const { t } = useTranslation();
   useEffect(() => {
     setLoading(true);
     const params = new URLSearchParams();
@@ -54,7 +56,7 @@ function ActividadContent() {
         <select value={filtroEntidad} onChange={e => setFiltroEntidad(e.target.value)}
           className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-700 bg-white">
           <option value="">Todas las entidades</option>
-          {['OrdenTrabajo', 'Activo', 'Factura', 'Usuario', 'Producto', 'Cliente'].map(e => <option key={e} value={e}>{e}</option>)}
+          {['OrdenTrabajo', t('common.active', 'Activo'), 'Factura', 'Usuario', 'Producto', 'Cliente'].map(e => <option key={e} value={e}>{e}</option>)}
         </select>
         <select value={filtroOperacion} onChange={e => setFiltroOperacion(e.target.value)}
           className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-700 bg-white">

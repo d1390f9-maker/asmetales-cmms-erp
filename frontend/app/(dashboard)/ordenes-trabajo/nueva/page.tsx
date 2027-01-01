@@ -10,6 +10,7 @@ import api from '@/lib/api';
 import Input from '@/components/ui/input';
 import Select from '@/components/ui/select';
 import Button from '@/components/ui/button';
+import { useTranslation } from '@/lib/i18n-context';
 
 const schema = z.object({
   activo_id: z.string().min(1, 'Requerido'),
@@ -24,6 +25,7 @@ type FormData = z.infer<typeof schema>;
 
 export default function NuevaOTPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const {
     register,
     handleSubmit,

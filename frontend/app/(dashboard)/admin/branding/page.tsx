@@ -5,6 +5,7 @@ import { Palette, Save } from 'lucide-react';
 import api from '@/lib/api';
 import Button from '@/components/ui/button';
 import Input from '@/components/ui/input';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Branding {
   logo_url: string; favicon_url: string;
@@ -17,6 +18,7 @@ function BrandingContent() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/me/branding').then(r => setBrand({ ...brand, ...r.data })).catch(() => {}).finally(() => setLoading(false));
   }, []);
@@ -79,7 +81,7 @@ function BrandingContent() {
 
         <div className="flex items-center gap-3 pt-2">
           <Button onClick={guardar} disabled={saving} className="flex items-center gap-1">
-            <Save size={14} /> {saving ? 'Guardando...' : 'Guardar Cambios'}
+            <Save size={14} /> {saving ? t('common.saving', 'Guardando...') : 'Guardar Cambios'}
           </Button>
           {saved && <span className="text-sm text-green-600 font-medium">Cambios guardados</span>}
         </div>

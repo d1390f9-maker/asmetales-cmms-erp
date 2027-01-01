@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { DollarSign, Activity, Wrench, Server, Package, AlertTriangle, TrendingUp, Clock, CheckCircle, Download } from 'lucide-react';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
+import { useTranslation } from '@/lib/i18n-context';
 
 const pct = (n: number) => `${n}%`;
 
@@ -33,6 +34,7 @@ export default function ResumenEjecutivoPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/dashboard/resumen-ejecutivo').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, []);

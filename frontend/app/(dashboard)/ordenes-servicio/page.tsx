@@ -6,6 +6,7 @@ import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 import { Search, Download, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 interface OS { id: string; consecutivo: string; cliente_nombre: string; activo_nombre: string; tipo_servicio: string; descripcion: string; fecha_inicio: string; fecha_fin: string; estado: string; prioridad: string; horas_estimadas: number; horas_reales: number; costo_mano_obra: number; costo_repuestos: number; costo_total: number; costo_hospedaje: number; costo_transporte: number; costo_viaticos: number; responsable: string; requiere_hospedaje: boolean; dias_hospedaje: number; hotel_nombre: string; hotel_direccion: string; servicio_todo_costo: boolean; num_tecnicos: number; horas?: any[]; repuestos?: any[] }
@@ -27,6 +28,7 @@ export default function OrdenesServicioPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({ search: '', tipo: 'todos', estado: 'todos', prioridad: 'todas' });
 
+  const { t } = useTranslation();
   const filtered = useMemo(() => ordenes.filter(o => {
     if (filters.search) {
       const s = filters.search.toLowerCase();

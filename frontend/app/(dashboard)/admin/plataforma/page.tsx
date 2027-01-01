@@ -7,6 +7,7 @@ import {
   TrendingUp, ArrowRight, Package,
 } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface PlatformStats {
   tenants: { total: number; activos: number; inactivos: number; paises: number; monedas: number };
@@ -47,6 +48,7 @@ export default function PlataformaPage() {
   const [data, setData] = useState<PlatformStats | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/empresas/plataforma/stats')
       .then(r => setData(r.data))

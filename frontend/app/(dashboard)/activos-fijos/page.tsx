@@ -6,6 +6,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 interface ActivoFijo {
@@ -32,6 +33,7 @@ export default function ActivosFijosPage() {
   const [depHistorial, setDepHistorial] = useState<{ activo: ActivoFijo; items: Depreciacion[] } | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     codigo: '', nombre: '', categoria: 'maquinaria', marca: '', modelo: '', ubicacion: '',
     valor_adquisicion: 0, valor_residual: 0, vida_util_meses: 60, fecha_adquisicion: '',

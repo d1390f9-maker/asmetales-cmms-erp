@@ -6,6 +6,7 @@ import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 import { FileDown } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from 'recharts';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 interface Producto { id: string; codigo: string; nombre: string; producto_id: string; producto?: { id: string; codigo: string; nombre: string } }
@@ -19,6 +20,7 @@ export default function KardexPage() {
   const [kardex, setKardex] = useState<KardexData | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/inventario').then(r => setItems(r.data)).catch(() => {});
   }, []);
@@ -130,9 +132,9 @@ export default function KardexPage() {
               <table className="w-full text-sm min-w-[640px]">
                 <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
                   <tr>
-                    <th className="px-4 py-3">Fecha</th>
-                    <th className="px-4 py-3">Tipo</th>
-                    <th className="px-4 py-3 text-right">Cantidad</th>
+                    <th className="px-4 py-3">{t('common.date', t('common.date', 'Fecha'))}</th>
+                    <th className="px-4 py-3">{t('common.type', t('common.type', 'Tipo'))}</th>
+                    <th className="px-4 py-3 text-right">{t('common.quantity', t('common.quantity', 'Cantidad'))}</th>
                     <th className="px-4 py-3 text-right">Costo Unit.</th>
                     <th className="px-4 py-3">Referencia</th>
                     <th className="px-4 py-3 text-right">Saldo</th>

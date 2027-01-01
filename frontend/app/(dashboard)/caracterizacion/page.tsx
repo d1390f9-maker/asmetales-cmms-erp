@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Search, Plus, X, Settings, Eye } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Configuracion {
   id: string;
@@ -34,6 +35,7 @@ export default function CaracterizacionPage() {
     observaciones: '', cotizacion_ref: '', detalles_cotizados: '', cotizacion_actualizada: '',
   });
 
+  const { t } = useTranslation();
   useEffect(() => {
     Promise.all([
       api.get('/caracterizacion').then(r => setData(r.data)),

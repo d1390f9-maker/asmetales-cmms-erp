@@ -5,6 +5,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { Download } from 'lucide-react';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 interface ClienteRent {
@@ -24,6 +25,7 @@ export default function RentabilidadPage() {
   const [data, setData] = useState<ClienteRent[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/dashboard/rentabilidad-clientes')
       .then(r => setData(r.data))
@@ -116,7 +118,7 @@ export default function RentabilidadPage() {
             <div className="text-right">Costo</div>
             <div className="text-right">Margen</div>
             <div className="text-right">Pagado</div>
-            <div className="text-right">Pendiente</div>
+            <div className="text-right">{t('common.pending', t('common.pending', 'Pendiente'))}</div>
           </div>
         </div>
         <div className="divide-y divide-slate-100">

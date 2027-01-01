@@ -6,6 +6,7 @@ import {
   CheckCircle, Edit3, Plus, Save, X,
 } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Plantilla {
   id: string;
@@ -27,6 +28,7 @@ export default function PlantillasPage() {
   const [form, setForm] = useState<Partial<Plantilla>>({});
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
+  const { t } = useTranslation();
   const load = () => {
     api.get('/configuracion/plantillas')
       .then(r => setPlantillas(r.data))
@@ -58,7 +60,7 @@ export default function PlantillasPage() {
       setEditing('');
       load();
     } catch (e: any) {
-      flash('err', e.response?.data?.message || 'Error al guardar');
+      flash('err', e.response?.data?.message || t('common.save_error', 'Error al guardar'));
     }
   };
 
@@ -110,7 +112,7 @@ export default function PlantillasPage() {
                   {isEditing ? (
                     <>
                       <div>
-                        <label className="text-xs font-semibold text-gray-600 uppercase">Nombre</label>
+                        <label className="text-xs font-semibold text-gray-600 uppercase">{t('common.name', t('common.name', 'Nombre'))}</label>
                         <input
                           type="text"
                           value={form.nombre || ''}
@@ -119,7 +121,7 @@ export default function PlantillasPage() {
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-semibold text-gray-600 uppercase">Descripción</label>
+                        <label className="text-xs font-semibold text-gray-600 uppercase">{t('common.description', t('common.description', 'Descripción'))}</label>
                         <textarea
                           value={form.descripcion || ''}
                           onChange={e => setForm({ ...form, descripcion: e.target.value })}

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Clock, Wrench, FileText, Package, Users2, ClipboardList, Boxes, RefreshCw } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 const TIPO_ICONS: Record<string, any> = {
   orden_trabajo: Wrench,
@@ -38,6 +39,7 @@ export default function ActividadPage() {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const { t } = useTranslation();
   const load = () => {
     setLoading(true);
     api.get('/timeline/recent')

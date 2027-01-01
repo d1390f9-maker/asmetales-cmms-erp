@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Gauge, Plus, Trash2, X, BarChart2, TrendingUp } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 export default function KpiBuilderPage() {
   const [kpis, setKpis] = useState<any[]>([]);
@@ -11,6 +12,7 @@ export default function KpiBuilderPage() {
   const [tab, setTab] = useState<'dashboard' | 'definitions'>('dashboard');
   const [form, setForm] = useState({ nombre: '', descripcion: '', modulo: '', metrica: '', agregacion: 'sum', meta: 0, unidad: 'unidad', color: '#3b82f6' });
 
+  const { t } = useTranslation();
   const load = () => {
     api.get('/kpis').then(r => setKpis(r.data)).catch(() => {});
     api.get('/kpis/dashboard').then(r => setDashboard(r.data)).catch(() => {});

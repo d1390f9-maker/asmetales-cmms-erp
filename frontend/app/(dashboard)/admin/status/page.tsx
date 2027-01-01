@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from 'react';
 import { Activity, Server, Database, HardDrive, Clock, Cpu, RefreshCw } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface HealthData {
   status: string; timestamp: string; uptime_seconds: number; uptime_human: string;
@@ -16,6 +17,7 @@ function StatusContent() {
   const [loading, setLoading] = useState(true);
   const [lastRefresh, setLastRefresh] = useState(new Date());
 
+  const { t } = useTranslation();
   const cargar = () => {
     setLoading(true);
     api.get('/health/detailed').then(r => { setData(r.data); setLastRefresh(new Date()); }).catch(() => {}).finally(() => setLoading(false));

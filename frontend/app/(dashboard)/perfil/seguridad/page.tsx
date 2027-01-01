@@ -5,6 +5,7 @@ import { Shield, Smartphone, Monitor, LogOut, QrCode, CheckCircle, XCircle } fro
 import api from '@/lib/api';
 import Button from '@/components/ui/button';
 import Input from '@/components/ui/input';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Session {
   id: number; ip_address: string; user_agent: string; dispositivo: string;
@@ -21,6 +22,7 @@ function SeguridadContent() {
   const [disableCode, setDisableCode] = useState('');
   const [msg, setMsg] = useState('');
 
+  const { t } = useTranslation();
   const cargar = () => {
     setLoading(true);
     Promise.all([
@@ -100,7 +102,7 @@ function SeguridadContent() {
             </div>
           </div>
           <span className={`rounded-full px-3 py-1 text-xs font-medium ${twoFaStatus.enabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-            {twoFaStatus.enabled ? 'Activo' : 'Inactivo'}
+            {twoFaStatus.enabled ? t('common.active', 'Activo') : t('common.inactive', 'Inactivo')}
           </span>
         </div>
 

@@ -6,6 +6,7 @@ import { useCurrency } from '@/lib/use-currency';
 import { Landmark, Plus, Building2, X, Search, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface CuentaBancaria {
   id: string;
@@ -34,6 +35,7 @@ export default function TesoreriaPage() {
     banco: '', tipo_cuenta: 'Corriente', numero_cuenta: '', titular: '', saldo: 0,
   });
 
+  const { t } = useTranslation();
   const loadData = useCallback(async () => {
     setLoading(true);
     try {

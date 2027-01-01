@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo, Fragment, useCallback } from 'react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
 import { Search, Filter, ChevronDown, ChevronUp, Plus, AlertTriangle, CheckCircle, Clock, Activity } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Actividad {
   n: number;
@@ -112,6 +113,7 @@ export default function MatrizPMPage() {
   const [activeHorizon, setActiveHorizon] = useState('');
   const [nowMs, setNowMs] = useState(0);
 
+  const { t } = useTranslation();
   useEffect(() => {
     setNowMs(Date.now());
     Promise.all([
@@ -319,7 +321,7 @@ export default function MatrizPMPage() {
             </button>
           );
         })}
-        {activeHorizon && <button onClick={() => setActiveHorizon('')} className="text-xs text-red-500 hover:underline">Limpiar</button>}
+        {activeHorizon && <button onClick={() => setActiveHorizon('')} className="text-xs text-red-500 hover:underline">{t('common.clear', t('common.clear', 'Limpiar'))}</button>}
       </div>
 
       {/* Filters */}
@@ -347,7 +349,7 @@ export default function MatrizPMPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Estado</label>
+              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('common.status', t('common.status', 'Estado'))}</label>
               <select value={filters.estado} onChange={e => setFilters({ ...filters, estado: e.target.value as '' | EstadoPM })}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
                 <option value="">Todos los estados</option>
@@ -503,7 +505,7 @@ export default function MatrizPMPage() {
                                         <thead className="bg-slate-100 text-left uppercase text-slate-500">
                                           <tr>
                                             <th className="px-2 py-1 w-8">#</th>
-                                            <th className="px-2 py-1">Código</th>
+                                            <th className="px-2 py-1">{t('common.code', t('common.code', 'Código'))}</th>
                                             <th className="px-2 py-1">Actividad</th>
                                             <th className="px-2 py-1">Sistema</th>
                                             <th className="px-2 py-1 text-right">Min</th>
@@ -524,7 +526,7 @@ export default function MatrizPMPage() {
                                         </tbody>
                                         <tfoot className="bg-slate-100 font-medium">
                                           <tr>
-                                            <td className="px-2 py-1" colSpan={4}>Total</td>
+                                            <td className="px-2 py-1" colSpan={4}>{t('common.total', t('common.total', 'Total'))}</td>
                                             <td className="px-2 py-1 text-right">{totalMin} min</td>
                                             <td className="px-2 py-1"></td>
                                           </tr>

@@ -6,6 +6,7 @@ import { useCurrency } from '@/lib/use-currency';
 import { FileText, Plus, X, Eye, Send, Pencil, Trash2, Search, ChevronDown, Package, Download, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Cotizacion {
   id: string;
@@ -66,6 +67,7 @@ export default function CotizacionesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     cliente_id: '', proveedor_id: '', tipo_documento: 'venta', fecha: '', vigencia: '', condiciones: '', observaciones: '', vendedor: '',
   });

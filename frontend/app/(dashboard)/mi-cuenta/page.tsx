@@ -5,6 +5,7 @@ import { Building2, CreditCard, Calendar, Package, Shield, Globe } from 'lucide-
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
 import { useContextoEmpresa } from '@/lib/use-contexto';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Suscripcion {
   id: string;
@@ -45,6 +46,7 @@ function MiCuentaContent() {
   const { fmt: formatMoney } = useCurrency();
   const { contexto } = useContextoEmpresa();
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/me/suscripcion').then(r => setSub(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, []);
@@ -88,7 +90,7 @@ function MiCuentaContent() {
           </div>
           <div className="space-y-1 text-xs text-gray-600">
             <div className="flex justify-between">
-              <span>Estado</span>
+              <span>{t('common.status', t('common.status', 'Estado'))}</span>
               <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ESTADO_BADGE[sub.estado] || 'bg-gray-100 text-gray-700'}`}>{sub.estado}</span>
             </div>
             <div className="flex justify-between"><span>Módulos</span><span className="font-medium">{totalModulos}</span></div>

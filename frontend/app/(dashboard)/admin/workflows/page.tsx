@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Workflow, Plus, Trash2, Play, Pause, X } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 const TRIGGER_EVENTS = [
   { value: 'crear', label: 'Al crear' },
@@ -32,6 +33,7 @@ export default function WorkflowsPage() {
     trigger_evento: 'crear', condiciones: [] as any[], acciones: [] as any[],
   });
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/workflows').then(r => setWorkflows(r.data)).catch(() => {});
   }, []);

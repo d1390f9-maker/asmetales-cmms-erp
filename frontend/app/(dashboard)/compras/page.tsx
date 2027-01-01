@@ -7,6 +7,7 @@ import { ShoppingCart, Plus, ChevronRight, X, Search, FileDown } from 'lucide-re
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
 import Pagination from '@/components/ui/pagination';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface OrdenCompra {
   id: string;
@@ -43,6 +44,7 @@ export default function ComprasPage() {
     fecha_entrega_esperada: '', forma_pago: 'crédito', dias_credito: 30, estado: 'borrador',
   });
 
+  const { t } = useTranslation();
   const today = () => new Date().toISOString().slice(0, 10);
   const filtered = useMemo(() => {
     if (!search) return ordenes;

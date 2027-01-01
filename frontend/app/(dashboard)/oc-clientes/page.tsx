@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 const fdate = (d: string | null) => d ? new Date(d).toLocaleDateString('es-CO') : '-';
 
@@ -30,6 +31,7 @@ export default function OcClientesPage() {
   const [selOc, setSelOc] = useState<OcCliente | null>(null);
   const [detalle, setDetalle] = useState<DetalleOC[]>([]);
 
+  const { t } = useTranslation();
   useEffect(() => { api.get('/oc-clientes').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false)); }, []);
 
   const filtered = useMemo(() => data.filter(o => {
@@ -65,9 +67,9 @@ export default function OcClientesPage() {
       startY: y, margin: { left: m, right: m },
       body: [
         ['Consecutivo', oc.consecutivo], ['Cliente', oc.cliente?.nombre || '-'],
-        ['Fecha', fdate(oc.fecha)], ['Moneda', oc.moneda],
-        ['Subtotal', COP(Number(oc.subtotal))], ['IVA', COP(Number(oc.iva))], ['Total', COP(Number(oc.total))],
-        ['Ref. Cotización', oc.cotizacion_ref || '-'], ['Observaciones', oc.observaciones || '-'],
+        [t('common.date', 'Fecha'), fdate(oc.fecha)], ['Moneda', oc.moneda],
+        ['Subtotal', COP(Number(oc.subtotal))], ['IVA', COP(Number(oc.iva))], [t('common.total', 'Total'), COP(Number(oc.total))],
+        ['Ref. Cotización', oc.cotizacion_ref || '-'], [t('common.notes', 'Observaciones'), oc.observaciones || '-'],
       ],
       theme: 'plain', styles: { fontSize: 9, cellPadding: 2 },
       columnStyles: { 0: { fontStyle: 'bold', cellWidth: 42, textColor: [100, 116, 139] }, 1: { textColor: [15, 23, 42] } },
@@ -76,7 +78,7 @@ export default function OcClientesPage() {
     if (detalle.length) {
       autoTable(doc, {
         startY: y, margin: { left: m, right: m },
-        head: [['#', 'Descripción', 'Cant.', 'P. Unitario', 'Subtotal']],
+        head: [['#', t('common.description', 'Descripción'), 'Cant.', 'P. Unitario', 'Subtotal']],
         body: detalle.map((d, i) => [(i + 1).toString(), d.descripcion, Number(d.cantidad).toString(), COP(Number(d.precio_unitario)), COP(Number(d.subtotal))]),
         theme: 'striped', styles: { fontSize: 8, cellPadding: 2 },
         headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255] },
@@ -128,7 +130,7 @@ export default function OcClientesPage() {
           <select value={filters.estado} onChange={e => setFilters({ ...filters, estado: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
             <option value="todos">Todos los estados</option>
             <option value="recibida">Recibida</option><option value="en_proceso">En proceso</option>
-            <option value="completada">Completada</option><option value="cancelada">Cancelada</option>
+            <option value="completada">{t('common.completed_f', t('common.completed_f', 'Completada'))}</option><option value="cancelada">{t('common.cancelled_f', t('common.cancelled_f', 'Cancelada'))}</option>
           </select>
           <input type="date" value={filters.desde} onChange={e => setFilters({ ...filters, desde: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
           <input type="date" value={filters.hasta} onChange={e => setFilters({ ...filters, hasta: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
@@ -140,9 +142,9 @@ export default function OcClientesPage() {
           <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
             <tr className="text-left text-slate-500 text-xs uppercase">
               <th className="px-4 py-3">Consecutivo</th><th className="px-4 py-3">Cliente</th>
-              <th className="px-4 py-3">Fecha</th><th className="px-4 py-3">Moneda</th>
-              <th className="px-4 py-3 text-right">Total</th><th className="px-4 py-3">Estado</th>
-              <th className="px-4 py-3">Acciones</th>
+              <th className="px-4 py-3">{t('common.date', 'Fecha')}</th><th className="px-4 py-3">Moneda</th>
+              <th className="px-4 py-3 text-right">{t('common.total', 'Total')}</th><th className="px-4 py-3">{t('common.status', t('common.status', 'Estado'))}</th>
+              <th className="px-4 py-3">{t('common.actions', t('common.actions', 'Acciones'))}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -159,7 +161,7 @@ export default function OcClientesPage() {
                 <td className="px-4 py-2 text-right font-medium">{COP(Number(o.total))}</td>
                 <td className="px-4 py-2"><span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${estadoColor[o.estado] || 'bg-slate-100 text-slate-700'}`}>{o.estado}</span></td>
                 <td className="px-4 py-2 flex gap-1">
-                  <button onClick={() => openDetail(o)} className="rounded bg-slate-100 px-2 py-1 text-xs text-slate-700 hover:bg-slate-200">Detalle</button>
+                  <button onClick={() => openDetail(o)} className="rounded bg-slate-100 px-2 py-1 text-xs text-slate-700 hover:bg-slate-200">{t('common.detail', t('common.detail', 'Detalle'))}</button>
                   <PermisoGate permiso="oc-clientes:ver">
                     <button onClick={() => { openDetail(o).then(() => setTimeout(() => exportPdf(o), 300)); }} className="rounded bg-slate-100 px-2 py-1 text-xs text-slate-700 hover:bg-slate-200">PDF</button>
                   </PermisoGate>
@@ -185,7 +187,7 @@ export default function OcClientesPage() {
             </div>
             {detalle.length > 0 && (
               <table className="w-full text-sm border-collapse">
-                <thead><tr className="bg-slate-50 text-xs text-slate-500 uppercase"><th className="px-3 py-2 text-left">Descripción</th><th className="px-3 py-2 text-right">Cant.</th><th className="px-3 py-2 text-right">P. Unit.</th><th className="px-3 py-2 text-right">Subtotal</th></tr></thead>
+                <thead><tr className="bg-slate-50 text-xs text-slate-500 uppercase"><th className="px-3 py-2 text-left">{t('common.description', 'Descripción')}</th><th className="px-3 py-2 text-right">Cant.</th><th className="px-3 py-2 text-right">P. Unit.</th><th className="px-3 py-2 text-right">Subtotal</th></tr></thead>
                 <tbody className="divide-y divide-slate-100">
                   {detalle.map(d => (
                     <tr key={d.id}><td className="px-3 py-2">{d.descripcion}</td><td className="px-3 py-2 text-right">{Number(d.cantidad)}</td><td className="px-3 py-2 text-right">{COP(Number(d.precio_unitario))}</td><td className="px-3 py-2 text-right">{COP(Number(d.subtotal))}</td></tr>

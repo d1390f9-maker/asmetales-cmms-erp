@@ -5,6 +5,7 @@ import { Search, FileDown } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 interface CuentaBancaria { id: string; banco: string; tipo_cuenta: string; numero_cuenta: string; saldo: number }
@@ -24,6 +25,7 @@ export default function ConciliacionPage() {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/tesoreria/cuentas').then(r => setCuentas(r.data)).catch(() => {});
   }, []);
@@ -73,7 +75,7 @@ export default function ConciliacionPage() {
         {conciliacion && conciliacion.pendientes.detalle.length > 0 && (
           <button onClick={() => {
             const header = 'Fecha,Tipo,Descripción,Débito,Crédito,Referencia,Estado\n';
-            const rows = conciliacion.pendientes.detalle.map(m => `"${new Date(m.fecha).toLocaleDateString('es-CO')}","${m.tipo}","${(m.descripcion || '').replace(/"/g, '""')}",${Number(m.debito)},${Number(m.credito)},"${m.referencia || ''}","${m.conciliado ? 'Conciliado' : 'Pendiente'}"`).join('\n');
+            const rows = conciliacion.pendientes.detalle.map(m => `"${new Date(m.fecha).toLocaleDateString('es-CO')}","${m.tipo}","${(m.descripcion || '').replace(/"/g, '""')}",${Number(m.debito)},${Number(m.credito)},"${m.referencia || ''}","${m.conciliado ? 'Conciliado' : t('common.pending', 'Pendiente')}"`).join('\n');
             const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `conciliacion-pendientes-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
           }} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
@@ -171,9 +173,9 @@ export default function ConciliacionPage() {
                   <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
                     <tr>
                       <th className="px-4 py-3 w-10"></th>
-                      <th className="px-4 py-3">Fecha</th>
-                      <th className="px-4 py-3">Tipo</th>
-                      <th className="px-4 py-3">Descripción</th>
+                      <th className="px-4 py-3">{t('common.date', t('common.date', 'Fecha'))}</th>
+                      <th className="px-4 py-3">{t('common.type', t('common.type', 'Tipo'))}</th>
+                      <th className="px-4 py-3">{t('common.description', t('common.description', 'Descripción'))}</th>
                       <th className="px-4 py-3">Referencia</th>
                       <th className="px-4 py-3 text-right">Débito</th>
                       <th className="px-4 py-3 text-right">Crédito</th>

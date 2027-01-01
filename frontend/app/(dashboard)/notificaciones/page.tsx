@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Bell, Check, CheckCheck, Settings, AlertTriangle, Wrench, Receipt, Package, Info, Clock } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Notificacion {
   id: number;
@@ -50,6 +51,7 @@ export default function NotificacionesPage() {
   const [tab, setTab] = useState<'todas' | 'no-leidas' | 'config'>('todas');
   const [configs, setConfigs] = useState<AlertaConfig[]>([]);
 
+  const { t } = useTranslation();
   const cargar = async () => {
     setLoading(true);
     try {
@@ -133,7 +135,7 @@ export default function NotificacionesPage() {
 
       <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg w-fit">
         {[
-          { key: 'todas' as const, label: 'Todas' },
+          { key: 'todas' as const, label: t('common.all_f', 'Todas') },
           { key: 'no-leidas' as const, label: `No leídas (${noLeidas})` },
           { key: 'config' as const, label: 'Configuración' },
         ].map(t => (

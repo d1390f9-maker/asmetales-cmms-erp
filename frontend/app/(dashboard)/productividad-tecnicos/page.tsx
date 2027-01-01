@@ -5,6 +5,7 @@ import { Users2, Clock, DollarSign, ClipboardList, TrendingUp, Download } from '
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 export default function ProductividadTecnicosPage() {
@@ -14,6 +15,7 @@ export default function ProductividadTecnicosPage() {
   const [sortKey, setSortKey] = useState('total_horas');
   const [sortAsc, setSortAsc] = useState(false);
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/dashboard/productividad-tecnicos').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, []);

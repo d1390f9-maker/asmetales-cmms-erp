@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { BookOpen, Plus, Search, Eye, Trash2, X } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 export default function KnowledgeBasePage() {
   const [articles, setArticles] = useState<any[]>([]);
@@ -13,6 +14,7 @@ export default function KnowledgeBasePage() {
   const [selectedArticle, setSelectedArticle] = useState<any>(null);
   const [form, setForm] = useState({ titulo: '', contenido: '', categoria_id: 0, estado: 'publicado', tags: [] as string[], es_publico: false });
 
+  const { t } = useTranslation();
   const load = () => {
     const params = new URLSearchParams();
     if (search) params.set('q', search);
@@ -114,13 +116,13 @@ export default function KnowledgeBasePage() {
                   {categories.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
                 </select>
                 <select value={form.estado} onChange={e => setForm({ ...form, estado: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                  <option value="borrador">Borrador</option>
+                  <option value="borrador">{t('common.draft', t('common.draft', 'Borrador'))}</option>
                   <option value="publicado">Publicado</option>
                 </select>
               </div>
             </div>
             <div className="mt-5 flex gap-3">
-              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Cancelar</button>
+              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{t('common.cancel', t('common.cancel', 'Cancelar'))}</button>
               <button onClick={create} disabled={!form.titulo || !form.contenido} className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">Publicar</button>
             </div>
           </div>

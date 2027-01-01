@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { Shield, Search, RefreshCcw, User, Calendar, Activity, Filter } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface AuditEntry {
   id: number;
@@ -38,6 +39,7 @@ export default function AuditLogPage() {
   const [limit, setLimit] = useState(100);
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
+  const { t } = useTranslation();
   const load = () => {
     setLoading(true);
     api.get(`/licencias/audit?limit=${limit}`)
@@ -103,9 +105,9 @@ export default function AuditLogPage() {
         <select value={filterAction} onChange={e => setFilterAction(e.target.value)}
           className="rounded-lg border px-3 py-2 text-sm">
           <option value="">Todas las acciones</option>
-          <option value="crear">Crear</option>
-          <option value="actualizar">Actualizar</option>
-          <option value="eliminar">Eliminar</option>
+          <option value="crear">{t('common.create', t('common.create', 'Crear'))}</option>
+          <option value="actualizar">{t('common.update', t('common.update', 'Actualizar'))}</option>
+          <option value="eliminar">{t('common.delete', t('common.delete', 'Eliminar'))}</option>
         </select>
         <select value={limit} onChange={e => setLimit(Number(e.target.value))}
           className="rounded-lg border px-3 py-2 text-sm">
@@ -121,7 +123,7 @@ export default function AuditLogPage() {
           <table className="w-full text-sm">
             <thead className="sticky top-0 z-10 border-b bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
-                <th className="px-4 py-3 text-left">Fecha</th>
+                <th className="px-4 py-3 text-left">{t('common.date', t('common.date', 'Fecha'))}</th>
                 <th className="px-4 py-3 text-left">Usuario</th>
                 <th className="px-4 py-3 text-left">Acción</th>
                 <th className="px-4 py-3 text-left">Entidad</th>

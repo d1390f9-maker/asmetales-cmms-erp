@@ -5,6 +5,7 @@ import { Wrench, DollarSign, Clock, ClipboardList, TrendingUp, ChevronDown, Chev
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
+import { useTranslation } from '@/lib/i18n-context';
 
 const PIE_COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316', '#ec4899'];
 
@@ -16,6 +17,7 @@ export default function CostoEquiposPage() {
   const [sortAsc, setSortAsc] = useState(false);
   const [search, setSearch] = useState('');
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/dashboard/costo-equipos').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, []);
@@ -127,8 +129,8 @@ export default function CostoEquiposPage() {
             <thead>
               <tr className="border-b bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <th className="p-3">Equipo</th>
-                <th className="p-3">Código</th>
-                <th className="p-3">Ubicación</th>
+                <th className="p-3">{t('common.code', t('common.code', 'Código'))}</th>
+                <th className="p-3">{t('common.location', t('common.location', 'Ubicación'))}</th>
                 <th className="p-3 text-right cursor-pointer select-none" onClick={() => toggleSort('cantidad_ot')}>OT <SortIcon k="cantidad_ot" /></th>
                 <th className="p-3 text-right cursor-pointer select-none" onClick={() => toggleSort('costo_ot')}>Costo OT <SortIcon k="costo_ot" /></th>
                 <th className="p-3 text-right cursor-pointer select-none" onClick={() => toggleSort('cantidad_os')}>OS <SortIcon k="cantidad_os" /></th>

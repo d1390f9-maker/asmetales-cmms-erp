@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Proveedor {
   id: string;
@@ -33,6 +34,7 @@ export default function ProveedoresPage() {
     nit: '', nombre: '', contacto: '', email: '', telefono: '', ciudad: '', estado: 'todos',
   });
 
+  const { t } = useTranslation();
   useEffect(() => { load(); }, []);
 
   const load = () => {

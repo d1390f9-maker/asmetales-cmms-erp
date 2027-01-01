@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from 'recharts';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Cliente { id: string; nombre: string }
 interface Activo { id: string; codigo: string; nombre: string; horometro: number; cliente_id: string; cliente?: Cliente }
@@ -38,6 +39,7 @@ export default function HorometroPage() {
   const [error, setError] = useState('');
   const [activoInfo, setActivoInfo] = useState<Activo | null>(null);
 
+  const { t } = useTranslation();
   useEffect(() => {
     setFechaLectura(new Date().toISOString().slice(0, 16));
     Promise.all([
@@ -263,8 +265,8 @@ export default function HorometroPage() {
               <tr className="text-left text-slate-500 text-xs uppercase">
                 <th className="px-4 py-3">Equipo</th><th className="px-4 py-3">Cliente</th>
                 <th className="px-4 py-3 text-right">Horas</th><th className="px-4 py-3 text-right">Anterior</th>
-                <th className="px-4 py-3">Fecha</th><th className="px-4 py-3 text-center">Prom/día</th>
-                <th className="px-4 py-3">Observaciones</th>
+                <th className="px-4 py-3">{t('common.date', t('common.date', 'Fecha'))}</th><th className="px-4 py-3 text-center">Prom/día</th>
+                <th className="px-4 py-3">{t('common.notes', t('common.notes', 'Observaciones'))}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -337,8 +339,8 @@ export default function HorometroPage() {
             </div>
 
             <div className="mt-4 flex justify-end gap-2">
-              <button onClick={() => setShowModal(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Cancelar</button>
-              <button onClick={handleSave} disabled={saving || !selActivo || !horas} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">{saving ? 'Guardando...' : 'Registrar'}</button>
+              <button onClick={() => setShowModal(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{t('common.cancel', t('common.cancel', 'Cancelar'))}</button>
+              <button onClick={handleSave} disabled={saving || !selActivo || !horas} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">{saving ? t('common.saving', 'Guardando...') : 'Registrar'}</button>
             </div>
           </div>
         </div>

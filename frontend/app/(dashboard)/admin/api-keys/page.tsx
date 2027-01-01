@@ -5,6 +5,7 @@ import { Key, Plus, Trash2, Copy, CheckCircle, AlertTriangle } from 'lucide-reac
 import api from '@/lib/api';
 import Button from '@/components/ui/button';
 import Input from '@/components/ui/input';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface ApiKeyItem {
   id: number; nombre: string; key_prefix: string; permisos: string[];
@@ -19,6 +20,7 @@ function ApiKeysContent() {
   const [newKey, setNewKey] = useState('');
   const [copied, setCopied] = useState(false);
 
+  const { t } = useTranslation();
   const cargar = () => {
     setLoading(true);
     api.get('/api-keys').then(r => setKeys(r.data)).catch(() => {}).finally(() => setLoading(false));
@@ -86,7 +88,7 @@ function ApiKeysContent() {
             </div>
             <div className="flex items-end gap-2">
               <Button onClick={crear} disabled={!nombre.trim()}>Generar</Button>
-              <button onClick={() => setShowCreate(false)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-500 hover:bg-gray-50">Cancelar</button>
+              <button onClick={() => setShowCreate(false)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-500 hover:bg-gray-50">{t('common.cancel', t('common.cancel', 'Cancelar'))}</button>
             </div>
           </div>
         </div>
@@ -105,10 +107,10 @@ function ApiKeysContent() {
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
               <tr>
-                <th className="px-4 py-3 text-left">Nombre</th>
+                <th className="px-4 py-3 text-left">{t('common.name', t('common.name', 'Nombre'))}</th>
                 <th className="px-4 py-3 text-left">Prefijo</th>
                 <th className="px-4 py-3 text-left">Permisos</th>
-                <th className="px-4 py-3 text-left">Estado</th>
+                <th className="px-4 py-3 text-left">{t('common.status', t('common.status', 'Estado'))}</th>
                 <th className="px-4 py-3 text-left">Uso</th>
                 <th className="px-4 py-3 text-left">Creada</th>
                 <th className="px-4 py-3"></th>
@@ -123,7 +125,7 @@ function ApiKeysContent() {
                     <div className="flex gap-1">{(k.permisos || []).map(p => <span key={p} className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-600">{p}</span>)}</div>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${k.activa ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{k.activa ? 'Activa' : 'Revocada'}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${k.activa ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{k.activa ? t('common.active_f', 'Activa') : 'Revocada'}</span>
                   </td>
                   <td className="px-4 py-3 text-xs text-gray-500">{k.uso_total} llamadas</td>
                   <td className="px-4 py-3 text-xs text-gray-400">{new Date(k.created_at).toLocaleDateString()}</td>

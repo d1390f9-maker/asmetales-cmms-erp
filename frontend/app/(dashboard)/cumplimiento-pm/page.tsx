@@ -5,6 +5,7 @@ import { CalendarClock, AlertTriangle, CheckCircle2, Clock, XCircle } from 'luci
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
+import { useTranslation } from '@/lib/i18n-context';
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; icon: any }> = {
   al_dia: { label: 'Al día', color: '#10b981', bg: 'bg-green-100 text-green-800', icon: CheckCircle2 },
@@ -20,6 +21,7 @@ export default function CumplimientoPMPage() {
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<string>('');
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/dashboard/cumplimiento-pm').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, []);
@@ -121,7 +123,7 @@ export default function CumplimientoPMPage() {
               <th className="p-3">Frecuencia</th>
               <th className="p-3">Próx. Ejecución</th>
               <th className="p-3 text-right">Días</th>
-              <th className="p-3">Estado</th>
+              <th className="p-3">{t('common.status', t('common.status', 'Estado'))}</th>
               <th className="p-3 text-right">OT Prev.</th>
               <th className="p-3 text-right">Costo Est.</th>
             </tr>

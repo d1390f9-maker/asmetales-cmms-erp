@@ -5,6 +5,7 @@ import { Webhook, Plus, Trash2, Play, Pause, Zap } from 'lucide-react';
 import api from '@/lib/api';
 import Button from '@/components/ui/button';
 import Input from '@/components/ui/input';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface WebhookItem {
   id: number; url: string; eventos: string[]; activo: boolean;
@@ -129,5 +130,6 @@ function WebhooksContent() {
 }
 
 export default function WebhooksPage() {
+  const { t } = useTranslation();
   return <Suspense fallback={<div className="flex h-64 items-center justify-center text-gray-400">Cargando...</div>}><WebhooksContent /></Suspense>;
 }

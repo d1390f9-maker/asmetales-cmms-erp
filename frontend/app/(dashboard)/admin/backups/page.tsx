@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Database, Play, Trash2, Settings, CheckCircle, XCircle, Clock, HardDrive, RefreshCcw, AlertTriangle, FolderOpen, RotateCcw, ChevronDown, ChevronUp, Download, Info } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Backup {
   id: number;
@@ -43,6 +44,7 @@ export default function BackupsPage() {
   const [tab, setTab] = useState<'historial' | 'config' | 'restaurar'>('historial');
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
+  const { t } = useTranslation();
   const cargar = async () => {
     setLoading(true);
     try {
@@ -141,7 +143,7 @@ export default function BackupsPage() {
                 <p className="text-xs text-slate-400">{stats.ultimo_backup.tamano_mb} MB · {formatDuration(stats.ultimo_backup.duracion_segundos)}</p>
               </div>
             ) : (
-              <p className="text-sm font-medium text-amber-600">Ninguno</p>
+              <p className="text-sm font-medium text-amber-600">{t('common.none', t('common.none', 'Ninguno'))}</p>
             )}
           </div>
           <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
@@ -286,12 +288,12 @@ export default function BackupsPage() {
           <h2 className="text-lg font-semibold flex items-center gap-2"><Settings className="w-5 h-5" /> Configuración de Backups Automáticos</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Estado</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{t('common.status', t('common.status', 'Estado'))}</label>
               <div className="mt-1">
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input type="checkbox" checked={config.activo} onChange={e => updateConfig({ activo: e.target.checked })} className="sr-only peer" />
                   <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
-                  <span className="ml-3 text-sm text-slate-600 dark:text-slate-400">{config.activo ? 'Activo' : 'Inactivo'}</span>
+                  <span className="ml-3 text-sm text-slate-600 dark:text-slate-400">{config.activo ? t('common.active', 'Activo') : t('common.inactive', 'Inactivo')}</span>
                 </label>
               </div>
             </div>
@@ -390,7 +392,7 @@ gunzip -c /var/backups/apeiron/NOMBRE_BACKUP.sql.gz | \\
               </h3>
               <div className="mt-2 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                 <div>
-                  <p className="text-xs text-green-600 dark:text-green-400 uppercase">Fecha</p>
+                  <p className="text-xs text-green-600 dark:text-green-400 uppercase">{t('common.date', t('common.date', 'Fecha'))}</p>
                   <p className="font-medium text-green-900 dark:text-green-200">{new Date(stats.ultimo_backup.created_at).toLocaleString('es-CO')}</p>
                 </div>
                 <div>
@@ -402,7 +404,7 @@ gunzip -c /var/backups/apeiron/NOMBRE_BACKUP.sql.gz | \\
                   <p className="font-medium text-green-900 dark:text-green-200">{stats.ultimo_backup.tablas_respaldadas || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-green-600 dark:text-green-400 uppercase">Ubicación</p>
+                  <p className="text-xs text-green-600 dark:text-green-400 uppercase">{t('common.location', t('common.location', 'Ubicación'))}</p>
                   <p className="font-medium text-green-900 dark:text-green-200 font-mono text-xs break-all">{stats.ultimo_backup.ruta_archivo}</p>
                 </div>
               </div>

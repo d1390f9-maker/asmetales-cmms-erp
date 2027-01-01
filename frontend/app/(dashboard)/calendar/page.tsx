@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { CalendarRange, Plus, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 export default function CalendarPage() {
   const [events, setEvents] = useState<any[]>([]);
@@ -10,6 +11,7 @@ export default function CalendarPage() {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ titulo: '', tipo: 'mantenimiento', inicio: '', fin: '', descripcion: '', color: '#3b82f6' });
 
+  const { t } = useTranslation();
   useEffect(() => { setCurrentDate(new Date()); }, []);
 
   if (!currentDate) return <div className="p-6 text-center text-slate-400">Cargando calendario...</div>;
@@ -119,8 +121,8 @@ export default function CalendarPage() {
               </div>
             </div>
             <div className="mt-5 flex gap-3">
-              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Cancelar</button>
-              <button onClick={create} disabled={!form.titulo || !form.inicio || !form.fin} className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">Crear</button>
+              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{t('common.cancel', t('common.cancel', 'Cancelar'))}</button>
+              <button onClick={create} disabled={!form.titulo || !form.inicio || !form.fin} className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">{t('common.create', t('common.create', 'Crear'))}</button>
             </div>
           </div>
         </div>

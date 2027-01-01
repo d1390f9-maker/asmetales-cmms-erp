@@ -5,6 +5,7 @@ import { FileDown } from 'lucide-react';
 import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 const fdate = (d: string | null) => d ? new Date(d).toLocaleDateString('es-CO') : '-';
 
@@ -24,6 +25,7 @@ export default function RemisionesPage() {
   const [tabTipo, setTabTipo] = useState<string>('');
   const [filters, setFilters] = useState({ consecutivo: '', cliente: '', guia: '', desde: '', hasta: '' });
 
+  const { t } = useTranslation();
   useEffect(() => {
     setLoading(true);
     const params = tabTipo ? `?tipo_documento=${tabTipo}` : '';
@@ -57,10 +59,10 @@ export default function RemisionesPage() {
     autoTable(doc, {
       startY: y, margin: { left: m, right: m },
       body: [
-        ['Consecutivo', rem.consecutivo], ['Tipo', rem.tipo_documento === 'compra' ? 'Compra (Proveedor)' : 'Venta (Cliente)'], [rem.tipo_documento === 'compra' ? 'Proveedor' : 'Cliente', rem.tipo_documento === 'compra' ? rem.proveedor?.nombre || '-' : rem.cliente?.nombre || '-'],
-        ['Fecha', fdate(rem.fecha)], ['Fecha Entrega', fdate(rem.fecha_entrega)],
+        ['Consecutivo', rem.consecutivo], [t('common.type', 'Tipo'), rem.tipo_documento === 'compra' ? 'Compra (Proveedor)' : 'Venta (Cliente)'], [rem.tipo_documento === 'compra' ? 'Proveedor' : 'Cliente', rem.tipo_documento === 'compra' ? rem.proveedor?.nombre || '-' : rem.cliente?.nombre || '-'],
+        [t('common.date', 'Fecha'), fdate(rem.fecha)], ['Fecha Entrega', fdate(rem.fecha_entrega)],
         ['Guía Transporte', rem.guia_transporte || '-'], ['Proveedor Transporte', rem.proveedor_transporte || '-'],
-        ['Observaciones', rem.observaciones || '-'],
+        [t('common.notes', 'Observaciones'), rem.observaciones || '-'],
       ],
       theme: 'plain', styles: { fontSize: 9, cellPadding: 2 },
       columnStyles: { 0: { fontStyle: 'bold', cellWidth: 45, textColor: [100, 116, 139] }, 1: { textColor: [15, 23, 42] } },
@@ -76,7 +78,7 @@ export default function RemisionesPage() {
         <div className="flex items-center gap-3">
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Remisiones</h1>
           <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs">
-            {[{ label: 'Todos', value: '' }, { label: 'Clientes', value: 'venta' }, { label: 'Proveedores', value: 'compra' }].map(t => (
+            {[{ label: t('common.all', 'Todos'), value: '' }, { label: 'Clientes', value: 'venta' }, { label: 'Proveedores', value: 'compra' }].map(t => (
               <button key={t.value} onClick={() => setTabTipo(t.value)} className={`px-3 py-1.5 font-medium transition-colors ${tabTipo === t.value ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>
                 {t.label}
               </button>
@@ -137,12 +139,12 @@ export default function RemisionesPage() {
           <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
             <tr className="text-left text-slate-500 text-xs uppercase">
               <th className="px-4 py-3">Consecutivo</th>
-              <th className="px-4 py-3">Tipo</th>
+              <th className="px-4 py-3">{t('common.type', 'Tipo')}</th>
               <th className="px-4 py-3">Cliente / Proveedor</th>
-              <th className="px-4 py-3">Fecha</th>
+              <th className="px-4 py-3">{t('common.date', 'Fecha')}</th>
               <th className="px-4 py-3">Fecha Entrega</th>
               <th className="px-4 py-3">Guía Transporte</th>
-              <th className="px-4 py-3">Acciones</th>
+              <th className="px-4 py-3">{t('common.actions', t('common.actions', 'Acciones'))}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">

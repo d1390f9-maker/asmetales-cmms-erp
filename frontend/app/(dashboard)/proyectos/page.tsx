@@ -6,6 +6,7 @@ import { useCurrency } from '@/lib/use-currency';
 import PermisoGate from '@/components/permiso-gate';
 import { Search, Download, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { useTranslation } from '@/lib/i18n-context';
 
 
 interface Proyecto { id: string; codigo: string; nombre: string; descripcion: string; cliente_nombre: string; fecha_inicio: string; fecha_fin_estimada: string; fecha_fin_real: string; estado: string; presupuesto: number; costo_real: number; avance: number; responsable: string; tareas?: Tarea[] }
@@ -26,6 +27,7 @@ export default function ProyectosPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({ search: '', estado: 'todos', responsable: '' });
 
+  const { t } = useTranslation();
   const filtered = useMemo(() => proyectos.filter(p => {
     if (filters.search) {
       const s = filters.search.toLowerCase();

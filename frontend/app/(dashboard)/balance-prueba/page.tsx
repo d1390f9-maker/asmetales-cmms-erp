@@ -5,6 +5,7 @@ import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
 import { Scale, ChevronRight, CheckCircle, AlertTriangle, Download } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface FilaBalance {
   cuenta_id: string;
@@ -48,6 +49,8 @@ export default function BalancePruebaPage() {
   const [libroMayor, setLibroMayor] = useState<{ cuenta: any; lineas: LibroMayorLinea[] } | null>(null);
   const [loadingLibro, setLoadingLibro] = useState(false);
 
+  const { t } = useTranslation();
+
   const loadBalance = useCallback(async () => {
     setLoading(true);
     try {
@@ -75,7 +78,7 @@ export default function BalancePruebaPage() {
     const w = window.open('', '_blank');
     if (!w) return;
     const rows = filas.map(f => `<tr><td class="mono">${f.codigo}</td><td>${f.nombre}</td><td>${f.tipo}</td><td class="r mono">${fmt(f.total_debito)}</td><td class="r mono">${fmt(f.total_credito)}</td><td class="r mono b ${f.saldo >= 0 ? '' : 'red'}">${fmt(f.saldo)}</td></tr>`).join('');
-    w.document.write(`<!DOCTYPE html><html><head><title>Balance de Prueba — Apeiron</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px;text-transform:uppercase}.r{text-align:right}.b{font-weight:bold}.mono{font-family:monospace}.red{color:#dc2626}.green{color:#16a34a}.summary{display:flex;gap:16px;margin:12px 0}.summary div{padding:8px 16px;border:1px solid #ddd;border-radius:6px}tfoot td{font-weight:bold;background:#f5f5f5}</style></head><body><h1>Apeiron — Balance de Prueba</h1><p>Generado: ${new Date().toLocaleDateString('es-CO')}</p><div class="summary"><div>Total Débitos: <span class="b">${fmt(totales.debito)}</span></div><div>Total Créditos: <span class="b">${fmt(totales.credito)}</span></div><div>Estado: <span class="${cuadre ? 'green' : 'red'} b">${cuadre ? 'Cuadra' : 'Descuadre: ' + fmt(Math.abs(totales.debito - totales.credito))}</span></div></div><table><thead><tr><th>Código</th><th>Cuenta</th><th>Tipo</th><th class="r">Débito</th><th class="r">Crédito</th><th class="r">Saldo</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">TOTALES</td><td class="r mono">${fmt(totales.debito)}</td><td class="r mono">${fmt(totales.credito)}</td><td class="r mono">${fmt(totales.debito - totales.credito)}</td></tr></tfoot></table></body></html>`);
+    w.document.write(`<!DOCTYPE html><html><head><title>Balance de Prueba — Apeiron</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px;text-transform:uppercase}.r{text-align:right}.b{font-weight:bold}.mono{font-family:monospace}.red{color:#dc2626}.green{color:#16a34a}.summary{display:flex;gap:16px;margin:12px 0}.summary div{padding:8px 16px;border:1px solid #ddd;border-radius:6px}tfoot td{font-weight:bold;background:#f5f5f5}</style></head><body><h1>Apeiron — Balance de Prueba</h1><p>Generado: ${new Date().toLocaleDateString('es-CO')}</p><div class="summary"><div>Total Débitos: <span class="b">${fmt(totales.debito)}</span></div><div>Total Créditos: <span class="b">${fmt(totales.credito)}</span></div><div>Estado: <span class="${cuadre ? 'green' : 'red'} b">${cuadre ? 'Cuadra' : 'Descuadre: ' + fmt(Math.abs(totales.debito - totales.credito))}</span></div></div><table><thead><tr><th>{t('common.code', t('common.code', 'Código'))}</th><th>Cuenta</th><th>{t('common.type', t('common.type', 'Tipo'))}</th><th class="r">Débito</th><th class="r">Crédito</th><th class="r">Saldo</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">TOTALES</td><td class="r mono">${fmt(totales.debito)}</td><td class="r mono">${fmt(totales.credito)}</td><td class="r mono">${fmt(totales.debito - totales.credito)}</td></tr></tfoot></table></body></html>`);
     w.document.close();
     w.print();
   }
@@ -115,7 +118,7 @@ export default function BalancePruebaPage() {
               <p className="text-xl font-bold text-red-600">{fmt(totales.credito)}</p>
             </div>
             <div className="rounded-xl border bg-white p-4 shadow-sm">
-              <p className="text-xs text-slate-500">Estado</p>
+              <p className="text-xs text-slate-500">{t('common.status', t('common.status', 'Estado'))}</p>
               <div className="flex items-center gap-2">
                 {cuadre ? (
                   <><CheckCircle size={20} className="text-green-500" /><span className="text-lg font-bold text-green-600">Cuadra</span></>
@@ -204,10 +207,10 @@ export default function BalancePruebaPage() {
                 <table className="w-full text-sm min-w-[640px]">
                   <thead className="sticky top-0 z-10 border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                     <tr>
-                      <th className="px-6 py-3">Fecha</th>
+                      <th className="px-6 py-3">{t('common.date', t('common.date', 'Fecha'))}</th>
                       <th className="px-6 py-3">Asiento</th>
                       <th className="px-6 py-3">Referencia</th>
-                      <th className="px-6 py-3">Descripción</th>
+                      <th className="px-6 py-3">{t('common.description', t('common.description', 'Descripción'))}</th>
                       <th className="px-6 py-3 text-right">Débito</th>
                       <th className="px-6 py-3 text-right">Crédito</th>
                       <th className="px-6 py-3 text-right">Saldo</th>

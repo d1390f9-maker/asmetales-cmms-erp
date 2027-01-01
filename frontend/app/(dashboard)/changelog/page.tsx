@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from 'react';
 import { History, Sparkles, Bug, Wrench, Shield, Zap } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Entry {
   id: number; version: string; titulo: string; descripcion: string;
@@ -21,6 +22,7 @@ function ChangelogContent() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const { t } = useTranslation();
   useEffect(() => {
     api.get('/changelog').then(r => setEntries(r.data)).finally(() => setLoading(false));
   }, []);
