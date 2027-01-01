@@ -87,7 +87,7 @@ export default function EntityPanel({ entidadTipo, entidadId, className = '' }: 
 
   const downloadFile = (id: number, nombre: string) => {
     const token = localStorage.getItem('token');
-    const url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4100/api'}/attachments/${id}/download`;
+    const url = `${process.env.NEXT_PUBLIC_API_URL || '/api'}/attachments/${id}/download`;
     const a = document.createElement('a');
     a.href = url;
     a.download = nombre;

@@ -15,7 +15,7 @@ export default function PortalAccesoPage() {
     setError('');
     setLoading(true);
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4100/api';
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
       const res = await fetch(`${baseUrl}/portal-cliente/verificar?token=${encodeURIComponent(token.trim())}`);
       if (!res.ok) throw new Error('Token inválido');
       router.push(`/portal/${token.trim()}`);

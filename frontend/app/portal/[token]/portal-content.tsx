@@ -24,7 +24,7 @@ const TABS = [
 
 type TabKey = typeof TABS[number]['key'];
 
-const BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4100/api';
+const BASE = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 function StatusBadge({ status }: { status: string }) {
   const colors: Record<string, string> = {

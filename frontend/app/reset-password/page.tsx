@@ -6,7 +6,7 @@ import { ClipboardList, CheckCircle, XCircle, ArrowLeft } from 'lucide-react';
 import Button from '@/components/ui/button';
 import Input from '@/components/ui/input';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4100/api';
+const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 function ResetContent() {
   const params = useSearchParams();
