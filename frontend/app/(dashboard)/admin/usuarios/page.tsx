@@ -110,7 +110,7 @@ export default function AdminUsuariosPage() {
         await api.put(`/usuarios/${editingId}`, payload);
       } else {
         if (!form.password || form.password.length < 6) {
-          setError('La contraseña debe tener mínimo 6 caracteres');
+          setError(t('admin.password_min_chars', 'La contraseña debe tener mínimo 6 caracteres'));
           setSaving(false);
           return;
         }
@@ -119,7 +119,7 @@ export default function AdminUsuariosPage() {
       setShowModal(false);
       await load();
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Error al guardar');
+      setError(err?.response?.data?.message || t('admin.save_error', 'Error al guardar'));
     }
     setSaving(false);
   };
@@ -245,19 +245,19 @@ export default function AdminUsuariosPage() {
                       u.activo ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                     }`}
                   >
-                    {u.activo ? 'Activo' : 'Inactivo'}
+                    {u.activo ? t('admin.active', 'Activo') : t('admin.inactive', 'Inactivo')}
                   </span>
                 </td>
                 <td className="px-4 py-3">
                   {u.es_super_admin && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700">
                       <Shield size={12} />
-                      Super Admin
+                      {t('admin.super_admin', 'Super Admin')}
                     </span>
                   )}
                 </td>
                 <td className="px-4 py-3 text-xs text-slate-500">
-                  {u.ultimo_acceso ? new Date(u.ultimo_acceso).toLocaleString('es-CO') : 'Nunca'}
+                  {u.ultimo_acceso ? new Date(u.ultimo_acceso).toLocaleString() : t('admin.never', 'Nunca')}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-1">
@@ -265,21 +265,21 @@ export default function AdminUsuariosPage() {
                     <button
                       onClick={() => openEdit(u)}
                       className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue-600"
-                      title="Editar"
+                      title={t('admin.edit', 'Editar')}
                     >
                       <Pencil size={14} />
                     </button>
                     <button
                       onClick={() => toggleActive(u.id)}
                       className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-orange-600"
-                      title={u.activo ? 'Desactivar' : 'Activar'}
+                      title={u.activo ? t('admin.deactivate', 'Desactivar') : t('admin.activate', 'Activar')}
                     >
                       {u.activo ? <ToggleRight size={14} /> : <ToggleLeft size={14} />}
                     </button>
                     <button
                       onClick={() => openResetPassword(u.id)}
                       className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-purple-600"
-                      title="Resetear contraseña"
+                      title={t('admin.reset_password', 'Resetear contraseña')}
                     >
                       <KeyRound size={14} />
                     </button>
@@ -290,7 +290,7 @@ export default function AdminUsuariosPage() {
                         className={`rounded p-1.5 hover:bg-slate-100 ${
                           u.es_super_admin ? 'text-amber-500 hover:text-amber-700' : 'text-slate-400 hover:text-amber-600'
                         }`}
-                        title={u.es_super_admin ? 'Quitar Super Admin' : 'Hacer Super Admin'}
+                        title={u.es_super_admin ? t('admin.remove_super_admin', 'Quitar Super Admin') : t('admin.make_super_admin', 'Hacer Super Admin')}
                       >
                         <Shield size={14} />
                       </button>
@@ -302,7 +302,7 @@ export default function AdminUsuariosPage() {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-400 flex-shrink-0">{filteredUsuarios.length} de {usuarios.length} usuarios</p>
+      <p className="mt-2 text-xs text-slate-400 flex-shrink-0">{filteredUsuarios.length} {t('admin.of', 'de')} {usuarios.length} {t('admin.users_count', 'usuarios')}</p>
 
       {/* Modal crear/editar */}
       {showModal && (
@@ -310,7 +310,7 @@ export default function AdminUsuariosPage() {
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-bold text-slate-900">
-                {editingId ? 'Editar Usuario' : 'Nuevo Usuario'}
+                {editingId ? t('admin.edit_user', 'Editar Usuario') : t('admin.new_user', 'Nuevo Usuario')}
               </h2>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">
                 <X size={20} />
@@ -319,7 +319,7 @@ export default function AdminUsuariosPage() {
             {error && <p className="mb-3 rounded-lg bg-red-50 p-2 text-sm text-red-600">{error}</p>}
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Nombre *</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">{t('admin.name', 'Nombre')} *</label>
                 <input
                   value={form.nombre}
                   onChange={(e) => setForm({ ...form, nombre: e.target.value })}
@@ -327,7 +327,7 @@ export default function AdminUsuariosPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Email *</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">{t('admin.email', 'Email')} *</label>
                 <input
                   type="email"
                   value={form.email}
@@ -337,7 +337,7 @@ export default function AdminUsuariosPage() {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Contraseña {editingId ? '(dejar vacío para no cambiar)' : '*'}
+                  {t('admin.password', 'Contraseña')} {editingId ? t('admin.password_leave_empty', '(dejar vacío para no cambiar)') : '*'}
                 </label>
                 <input
                   type="password"
@@ -347,35 +347,35 @@ export default function AdminUsuariosPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Rol</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">{t('admin.role', 'Rol')}</label>
                 <select
                   value={form.rol_id}
                   onChange={(e) => setForm({ ...form, rol_id: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 >
-                  <option value="">Sin rol</option>
+                  <option value="">{t('admin.no_role', 'Sin rol')}</option>
                   {roles.map((r) => (
                     <option key={r.id} value={r.id}>{r.nombre}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Cliente vinculado</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">{t('admin.linked_client', 'Cliente vinculado')}</label>
                 <select
                   value={form.cliente_id}
                   onChange={(e) => setForm({ ...form, cliente_id: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 >
-                  <option value="">Sin cliente (usuario interno)</option>
+                  <option value="">{t('admin.no_client', 'Sin cliente (usuario interno)')}</option>
                   {clientes.map((c) => (
                     <option key={c.id} value={c.id}>{c.nombre} {c.nit ? `- ${c.nit}` : ''}</option>
                   ))}
                 </select>
-                <p className="mt-1 text-xs text-slate-400">Si se vincula un cliente, el usuario solo ve datos de ese cliente</p>
+                <p className="mt-1 text-xs text-slate-400">{t('admin.client_note', 'Si se vincula un cliente, el usuario solo ve datos de ese cliente')}</p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Teléfono</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{t('admin.phone', 'Teléfono')}</label>
                   <input
                     value={form.telefono}
                     onChange={(e) => setForm({ ...form, telefono: e.target.value })}
@@ -383,7 +383,7 @@ export default function AdminUsuariosPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Cargo</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{t('admin.position', 'Cargo')}</label>
                   <input
                     value={form.cargo}
                     onChange={(e) => setForm({ ...form, cargo: e.target.value })}
@@ -397,14 +397,14 @@ export default function AdminUsuariosPage() {
                 onClick={() => setShowModal(false)}
                 className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
-                Cancelar
+                {t('admin.cancel', 'Cancelar')}
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving || !form.nombre || !form.email}
                 className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
               >
-                {saving ? 'Guardando...' : editingId ? 'Actualizar' : 'Crear'}
+                {saving ? t('admin.saving', 'Guardando...') : editingId ? t('admin.update', 'Actualizar') : t('admin.create', 'Crear')}
               </button>
             </div>
           </div>
@@ -416,13 +416,13 @@ export default function AdminUsuariosPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-slate-900">Resetear Contraseña</h2>
+              <h2 className="text-lg font-bold text-slate-900">{t('admin.reset_password', 'Resetear Contraseña')}</h2>
               <button onClick={() => setShowResetModal(false)} className="text-slate-400 hover:text-slate-600">
                 <X size={20} />
               </button>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Nueva contraseña (mín. 6 caracteres)</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">{t('admin.new_password', 'Nueva contraseña (mín. 6 caracteres)')}</label>
               <input
                 type="password"
                 value={newPassword}
@@ -435,14 +435,14 @@ export default function AdminUsuariosPage() {
                 onClick={() => setShowResetModal(false)}
                 className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
-                Cancelar
+                {t('admin.cancel', 'Cancelar')}
               </button>
               <button
                 onClick={handleResetPassword}
                 disabled={newPassword.length < 6}
                 className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-50"
               >
-                Resetear
+                {t('admin.reset', 'Resetear')}
               </button>
             </div>
           </div>

@@ -6,6 +6,7 @@ import { Plus, Cog, Filter, ChevronDown, ChevronUp, FileDown } from 'lucide-reac
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Activo {
   id: string;
@@ -29,6 +30,7 @@ const estadoColors: Record<string, { bg: string; text: string }> = {
 };
 
 export default function ActivosPage() {
+  const { t } = useTranslation();
   const [activos, setActivos] = useState<Activo[]>([]);
   const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
@@ -77,11 +79,11 @@ export default function ActivosPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Activos</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t('assets.title', 'Activos')}</h1>
         <div className="flex items-center gap-2">
           {filtered.length > 0 && (
             <button onClick={() => {
-              const header = 'Código,Nombre,Marca,Modelo,Tipo,Estado,Ubicación,Horómetro\n';
+              const header = `${t('assets.asset_code', 'Código')},${t('common.name', 'Nombre')},${t('assets.brand', 'Marca')},${t('assets.model', 'Modelo')},${t('common.type', 'Tipo')},${t('common.status', 'Estado')},${t('assets.location', 'Ubicación')},${t('assets.hourmeter', 'Horómetro')}\n`;
               const rows = filtered.map(a => `"${a.codigo}","${a.nombre}","${a.marca}","${a.modelo}","${a.tipo}","${a.estado}","${a.ubicacion}",${a.horometro || 0}`).join('\n');
               const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
               const a2 = document.createElement('a'); a2.href = URL.createObjectURL(blob); a2.download = `activos-${new Date().toISOString().slice(0, 10)}.csv`; a2.click();
@@ -92,7 +94,7 @@ export default function ActivosPage() {
           <PermisoGate modulo="activos" accion="crear">
             <button onClick={() => router.push('/activos/nuevo')}
               className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-              <Plus size={16} /> Nuevo Activo
+              <Plus size={16} /> {t('assets.new_asset', 'Nuevo Activo')}
             </button>
           </PermisoGate>
         </div>
@@ -101,17 +103,17 @@ export default function ActivosPage() {
       {activos.length > 0 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <p className="text-xs text-slate-500">Total Activos</p>
+            <p className="text-xs text-slate-500">{t('assets.total_assets', 'Total Activos')}</p>
             <p className="text-2xl font-bold text-blue-600">{activos.length}</p>
           </div>
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <p className="text-xs text-slate-500">Operativos</p>
+            <p className="text-xs text-slate-500">{t('assets.operational', 'Operativos')}</p>
             <p className="text-2xl font-bold text-green-600">{activos.filter(a => a.estado === 'operativo').length}</p>
           </div>
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <h3 className="mb-1 text-xs text-slate-500">Por Tipo</h3>
+            <h3 className="mb-1 text-xs text-slate-500">{t('assets.by_type', 'Por Tipo')}</h3>
             {(() => {
-              const typeData = Object.entries(activos.reduce((acc, a) => { acc[a.tipo || 'Sin tipo'] = (acc[a.tipo || 'Sin tipo'] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
+              const typeData = Object.entries(activos.reduce((acc, a) => { acc[a.tipo || t('assets.no_type', 'Sin tipo')] = (acc[a.tipo || t('assets.no_type', 'Sin tipo')] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
               const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
               return (
                 <ResponsiveContainer width="100%" height={70}>
@@ -119,14 +121,14 @@ export default function ActivosPage() {
                     <Pie data={typeData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={30} innerRadius={15}>
                       {typeData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                     </Pie>
-                    <Tooltip formatter={(v) => [Number(v), 'Activos']} />
+                    <Tooltip formatter={(v) => [Number(v), t('assets.title', 'Activos')]} />
                   </PieChart>
                 </ResponsiveContainer>
               );
             })()}
           </div>
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <h3 className="mb-1 text-xs text-slate-500">Por Estado</h3>
+            <h3 className="mb-1 text-xs text-slate-500">{t('assets.by_status', 'Por Estado')}</h3>
             {(() => {
               const statusData = Object.entries(activos.reduce((acc, a) => { acc[a.estado] = (acc[a.estado] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
               const COLORS: Record<string, string> = { operativo: '#10b981', en_mantenimiento: '#f59e0b', fuera_servicio: '#ef4444', baja: '#94a3b8' };
@@ -136,7 +138,7 @@ export default function ActivosPage() {
                     <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={30} innerRadius={15}>
                       {statusData.map((d, i) => <Cell key={i} fill={COLORS[d.name] || '#6b7280'} />)}
                     </Pie>
-                    <Tooltip formatter={(v) => [Number(v), 'Activos']} />
+                    <Tooltip formatter={(v) => [Number(v), t('assets.title', 'Activos')]} />
                   </PieChart>
                 </ResponsiveContainer>
               );
@@ -148,19 +150,19 @@ export default function ActivosPage() {
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="flex items-center justify-between border-b px-6 py-4">
           <h2 className="font-semibold text-slate-900">
-            Activos
-            {activeFilterCount > 0 && <span className="ml-2 text-xs font-normal text-slate-500">({filtered.length} de {activos.length})</span>}
+            {t('assets.title', 'Activos')}
+            {activeFilterCount > 0 && <span className="ml-2 text-xs font-normal text-slate-500">({filtered.length} {t('common.of', 'de')} {activos.length})</span>}
           </h2>
           <div className="flex items-center gap-2">
             <button onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                 activeFilterCount > 0 ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
               }`}>
-              <Filter size={14} /> Filtros
+              <Filter size={14} /> {t('common.filter', 'Filtros')}
               {activeFilterCount > 0 && <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">{activeFilterCount}</span>}
               {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
-            {activeFilterCount > 0 && <button onClick={clearFilters} className="text-xs text-slate-500 hover:text-red-600">Limpiar</button>}
+            {activeFilterCount > 0 && <button onClick={clearFilters} className="text-xs text-slate-500 hover:text-red-600">{t('common.clear', 'Limpiar')}</button>}
           </div>
         </div>
 
@@ -168,51 +170,51 @@ export default function ActivosPage() {
           <div className="border-b bg-slate-50/50 px-6 py-4">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
               <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Código</label>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('assets.asset_code', 'Código')}</label>
                 <input value={filters.codigo} onChange={e => setFilters({...filters, codigo: e.target.value})}
-                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder={t('common.search', 'Buscar...')} />
               </div>
               <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Nombre</label>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('common.name', 'Nombre')}</label>
                 <input value={filters.nombre} onChange={e => setFilters({...filters, nombre: e.target.value})}
-                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder={t('common.search', 'Buscar...')} />
               </div>
               <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Marca</label>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('assets.brand', 'Marca')}</label>
                 <select value={filters.marca} onChange={e => setFilters({...filters, marca: e.target.value})}
                   className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
-                  <option value="todas">Todas</option>
+                  <option value="todas">{t('assets.all_brands', 'Todas')}</option>
                   {marcas.map(m => <option key={m} value={m}>{m}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Modelo</label>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('assets.model', 'Modelo')}</label>
                 <select value={filters.modelo} onChange={e => setFilters({...filters, modelo: e.target.value})}
                   className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
-                  <option value="todas">Todos</option>
+                  <option value="todas">{t('common.all', 'Todos')}</option>
                   {modelos.map(m => <option key={m} value={m}>{m}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Tipo</label>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('common.type', 'Tipo')}</label>
                 <select value={filters.tipo} onChange={e => setFilters({...filters, tipo: e.target.value})}
                   className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
-                  <option value="todos">Todos</option>
-                  {tipos.map(t => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
+                  <option value="todos">{t('common.all', 'Todos')}</option>
+                  {tipos.map(tp => <option key={tp} value={tp}>{tp.replace(/_/g, ' ')}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Estado</label>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('common.status', 'Estado')}</label>
                 <select value={filters.estado} onChange={e => setFilters({...filters, estado: e.target.value})}
                   className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
-                  <option value="todos">Todos</option>
-                  {estados.map(e => <option key={e} value={e}>{e.replace(/_/g, ' ')}</option>)}
+                  <option value="todos">{t('common.all', 'Todos')}</option>
+                  {estados.map(es => <option key={es} value={es}>{es.replace(/_/g, ' ')}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Ubicación</label>
+                <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('assets.location', 'Ubicación')}</label>
                 <input value={filters.ubicacion} onChange={e => setFilters({...filters, ubicacion: e.target.value})}
-                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
+                  className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder={t('common.search', 'Buscar...')} />
               </div>
             </div>
           </div>
@@ -221,22 +223,22 @@ export default function ActivosPage() {
         {filtered.length === 0 ? (
           <div className="p-8 text-center">
             <Cog size={48} className="mx-auto text-slate-300" />
-            <p className="mt-2 text-slate-500">{activeFilterCount > 0 ? 'No hay activos que coincidan con los filtros' : 'No hay activos registrados'}</p>
-            {activeFilterCount > 0 && <button onClick={clearFilters} className="mt-2 text-sm text-blue-600 hover:underline">Limpiar filtros</button>}
+            <p className="mt-2 text-slate-500">{activeFilterCount > 0 ? t('assets.no_matching_filters', 'No hay activos que coincidan con los filtros') : t('assets.no_assets', 'No hay activos registrados')}</p>
+            {activeFilterCount > 0 && <button onClick={clearFilters} className="mt-2 text-sm text-blue-600 hover:underline">{t('assets.clear_filters', 'Limpiar filtros')}</button>}
           </div>
         ) : (
           <div className="overflow-auto max-h-[calc(100vh-320px)]">
             <table className="w-full text-sm min-w-[640px]">
               <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
-                  <th className="px-4 py-3 bg-slate-50">Código</th>
-                  <th className="px-4 py-3 bg-slate-50">Nombre</th>
-                  <th className="px-4 py-3 bg-slate-50">Marca</th>
-                  <th className="px-4 py-3 bg-slate-50">Modelo</th>
-                  <th className="px-4 py-3 bg-slate-50">Tipo</th>
-                  <th className="px-4 py-3 bg-slate-50">Estado</th>
-                  <th className="px-4 py-3 bg-slate-50">Ubicación</th>
-                  <th className="px-4 py-3 bg-slate-50">Horómetro</th>
+                  <th className="px-4 py-3 bg-slate-50">{t('assets.asset_code', 'Código')}</th>
+                  <th className="px-4 py-3 bg-slate-50">{t('common.name', 'Nombre')}</th>
+                  <th className="px-4 py-3 bg-slate-50">{t('assets.brand', 'Marca')}</th>
+                  <th className="px-4 py-3 bg-slate-50">{t('assets.model', 'Modelo')}</th>
+                  <th className="px-4 py-3 bg-slate-50">{t('common.type', 'Tipo')}</th>
+                  <th className="px-4 py-3 bg-slate-50">{t('common.status', 'Estado')}</th>
+                  <th className="px-4 py-3 bg-slate-50">{t('assets.location', 'Ubicación')}</th>
+                  <th className="px-4 py-3 bg-slate-50">{t('assets.hourmeter', 'Horómetro')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -260,7 +262,7 @@ export default function ActivosPage() {
           </div>
         )}
         <div className="border-t px-4 py-2.5">
-          <p className="text-[11px] text-slate-400">{filtered.length} de {activos.length} activos</p>
+          <p className="text-[11px] text-slate-400">{filtered.length} {t('common.of', 'de')} {activos.length} {t('assets.assets_count', 'activos')}</p>
         </div>
       </div>
     </div>

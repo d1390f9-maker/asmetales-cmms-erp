@@ -5,6 +5,7 @@ import api from '@/lib/api';
 import { useCurrency } from '@/lib/use-currency';
 import { BookOpen, Plus, X, FileText, Calculator, BookMarked, Search, Pencil, Trash2, Check, AlertCircle, FileDown, TrendingUp } from 'lucide-react';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Cuenta {
   id: string;
@@ -85,6 +86,7 @@ const TABS: { key: Tab; label: string; icon: React.ReactNode }[] = [
 
 export default function ContabilidadPage() {
   const { fmt: formatCOP } = useCurrency();
+  const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('cuentas');
   const [cuentas, setCuentas] = useState<Cuenta[]>([]);
   const [asientos, setAsientos] = useState<Asiento[]>([]);
@@ -306,8 +308,8 @@ export default function ContabilidadPage() {
         <div className="flex items-center gap-3">
           <BookOpen size={28} className="text-blue-600" />
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Contabilidad</h1>
-            <p className="text-sm text-slate-500">Plan de cuentas NIIF, asientos y reportes contables</p>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t('accounting.title', 'Contabilidad')}</h1>
+            <p className="text-sm text-slate-500">{t('accounting.subtitle', 'Plan de cuentas NIIF, asientos y reportes contables')}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -346,7 +348,7 @@ export default function ContabilidadPage() {
               <div className="flex items-center gap-2">
                 {cuentas.length === 0 && (
                   <button onClick={async () => {
-                    if (!confirm('¿Inicializar el plan de cuentas con el template de tu país? Esto creará todas las cuentas base.')) return;
+                    if (!confirm(t('accounting.confirm_init_puc', '¿Inicializar el plan de cuentas con el template de tu país? Esto creará todas las cuentas base.'))) return;
                     try {
                       const res = await api.post('/contabilidad/inicializar-puc');
                       alert(`Plan de cuentas inicializado: ${res.data.cuentas_creadas} cuentas creadas (${res.data.pais})`);
@@ -355,11 +357,11 @@ export default function ContabilidadPage() {
                       alert(err?.response?.data?.message || 'Error al inicializar');
                     }
                   }} className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 transition-colors">
-                    <BookOpen size={16} /> Inicializar PUC País
+                    <BookOpen size={16} /> {t('accounting.init_puc', 'Inicializar PUC País')}
                   </button>
                 )}
                 <button onClick={openCreateCuenta} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-                  <Plus size={16} /> Nueva Cuenta
+                  <Plus size={16} /> {t('accounting.new_account', 'Nueva Cuenta')}
                 </button>
               </div>
             </PermisoGate>
@@ -367,7 +369,7 @@ export default function ContabilidadPage() {
           {tab === 'asientos' && (
             <PermisoGate modulo="contabilidad" accion="crear">
               <button onClick={openCreateAsiento} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-                <Plus size={16} /> Nuevo Asiento
+                <Plus size={16} /> {t('accounting.new_entry', 'Nuevo Asiento')}
               </button>
             </PermisoGate>
           )}
@@ -377,10 +379,10 @@ export default function ContabilidadPage() {
       {/* KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         {[
-          { label: 'Cuentas Activas', value: cuentas.filter(c => c.activo).length.toString(), color: 'text-blue-600' },
-          { label: 'Asientos del Período', value: asientos.length.toString(), color: 'text-emerald-600' },
-          { label: 'Total Débitos', value: formatCOP(balanceTotales.debito), color: 'text-violet-600' },
-          { label: 'Total Créditos', value: formatCOP(balanceTotales.credito), color: 'text-orange-600' },
+          { label: t('accounting.active_accounts', 'Cuentas Activas'), value: cuentas.filter(c => c.activo).length.toString(), color: 'text-blue-600' },
+          { label: t('accounting.period_entries', 'Asientos del Período'), value: asientos.length.toString(), color: 'text-emerald-600' },
+          { label: t('accounting.total_debits', 'Total Débitos'), value: formatCOP(balanceTotales.debito), color: 'text-violet-600' },
+          { label: t('accounting.total_credits', 'Total Créditos'), value: formatCOP(balanceTotales.credito), color: 'text-orange-600' },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <p className="text-xs text-slate-500">{s.label}</p>
@@ -391,15 +393,15 @@ export default function ContabilidadPage() {
 
       {/* Tabs */}
       <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
-        {TABS.map((t) => (
+        {TABS.map((tb) => (
           <button
-            key={t.key}
-            onClick={() => setTab(t.key)}
+            key={tb.key}
+            onClick={() => setTab(tb.key)}
             className={`flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
-              tab === t.key ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              tab === tb.key ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            {t.icon} {t.label}
+            {tb.icon} {t(`accounting.tab_${tb.key}`, tb.label)}
           </button>
         ))}
       </div>
@@ -408,13 +410,13 @@ export default function ContabilidadPage() {
       {tab === 'cuentas' && (
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <h2 className="font-semibold text-slate-900">Plan de Cuentas PUC</h2>
+            <h2 className="font-semibold text-slate-900">{t('accounting.chart_of_accounts', 'Plan de Cuentas PUC')}</h2>
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar por código o nombre..."
+                placeholder={t('accounting.search_by_code_name', 'Buscar por código o nombre...')}
                 className="rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-72"
               />
             </div>
@@ -422,21 +424,21 @@ export default function ContabilidadPage() {
           {filteredCuentas.length === 0 ? (
             <div className="p-8 text-center">
               <BookOpen size={48} className="mx-auto text-slate-300" />
-              <p className="mt-2 text-slate-500">No hay cuentas registradas</p>
-              <p className="text-xs text-slate-400">Usa &quot;Inicializar PUC País&quot; para cargar el plan de cuentas de tu país, o crea cuentas manualmente</p>
+              <p className="mt-2 text-slate-500">{t('accounting.no_accounts', 'No hay cuentas registradas')}</p>
+              <p className="text-xs text-slate-400">{t('accounting.no_accounts_hint', 'Usa "Inicializar PUC País" para cargar el plan de cuentas de tu país, o crea cuentas manualmente')}</p>
             </div>
           ) : (
             <div className="overflow-auto max-h-[calc(100vh-380px)]">
               <table className="w-full text-sm min-w-[640px]">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                   <tr>
-                    <th className="px-6 py-3 bg-slate-50">Código</th>
-                    <th className="px-6 py-3 bg-slate-50">Nombre</th>
-                    <th className="px-6 py-3 bg-slate-50">Tipo</th>
-                    <th className="px-6 py-3 bg-slate-50">Naturaleza</th>
-                    <th className="px-6 py-3 bg-slate-50">Grupo NIIF</th>
-                    <th className="px-6 py-3 bg-slate-50 text-center">Nivel</th>
-                    <th className="px-6 py-3 bg-slate-50 text-right">Acciones</th>
+                    <th className="px-6 py-3 bg-slate-50">{t('common.code', 'Código')}</th>
+                    <th className="px-6 py-3 bg-slate-50">{t('common.name', 'Nombre')}</th>
+                    <th className="px-6 py-3 bg-slate-50">{t('common.type', 'Tipo')}</th>
+                    <th className="px-6 py-3 bg-slate-50">{t('accounting.nature', 'Naturaleza')}</th>
+                    <th className="px-6 py-3 bg-slate-50">{t('accounting.niif_group', 'Grupo NIIF')}</th>
+                    <th className="px-6 py-3 bg-slate-50 text-center">{t('accounting.level', 'Nivel')}</th>
+                    <th className="px-6 py-3 bg-slate-50 text-right">{t('common.actions', 'Acciones')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -477,25 +479,25 @@ export default function ContabilidadPage() {
       {tab === 'asientos' && (
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-6 py-4">
-            <h2 className="font-semibold text-slate-900">Asientos Contables</h2>
+            <h2 className="font-semibold text-slate-900">{t('accounting.journal_entries', 'Asientos Contables')}</h2>
           </div>
           {asientos.length === 0 ? (
             <div className="p-8 text-center">
               <FileText size={48} className="mx-auto text-slate-300" />
-              <p className="mt-2 text-slate-500">No hay asientos contables</p>
-              <p className="text-xs text-slate-400">Los asientos se crean manualmente o por auto-contabilización</p>
+              <p className="mt-2 text-slate-500">{t('accounting.no_entries', 'No hay asientos contables')}</p>
+              <p className="text-xs text-slate-400">{t('accounting.no_entries_hint', 'Los asientos se crean manualmente o por auto-contabilización')}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm min-w-[640px]">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                   <tr>
-                    <th className="px-6 py-3">No.</th>
-                    <th className="px-6 py-3">Fecha</th>
-                    <th className="px-6 py-3">Tipo</th>
-                    <th className="px-6 py-3">Descripción</th>
-                    <th className="px-6 py-3">Referencia</th>
-                    <th className="px-6 py-3">Estado</th>
+                    <th className="px-6 py-3">{t('common.number_short', 'No.')}</th>
+                    <th className="px-6 py-3">{t('common.date', 'Fecha')}</th>
+                    <th className="px-6 py-3">{t('common.type', 'Tipo')}</th>
+                    <th className="px-6 py-3">{t('common.description', 'Descripción')}</th>
+                    <th className="px-6 py-3">{t('common.reference', 'Referencia')}</th>
+                    <th className="px-6 py-3">{t('common.status', 'Estado')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -524,31 +526,31 @@ export default function ContabilidadPage() {
       {tab === 'balance' && (
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <h2 className="font-semibold text-slate-900">Balance de Prueba</h2>
+            <h2 className="font-semibold text-slate-900">{t('accounting.trial_balance', 'Balance de Prueba')}</h2>
             <div className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
               balanceCuadre ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
             }`}>
               {balanceCuadre ? <Check size={14} /> : <AlertCircle size={14} />}
-              {balanceCuadre ? 'Cuadre OK' : 'Descuadrado'}
+              {balanceCuadre ? t('accounting.balanced', 'Cuadre OK') : t('accounting.unbalanced', 'Descuadrado')}
             </div>
           </div>
           {balanceFilas.length === 0 ? (
             <div className="p-8 text-center">
               <Calculator size={48} className="mx-auto text-slate-300" />
-              <p className="mt-2 text-slate-500">Sin movimientos contables</p>
-              <p className="text-xs text-slate-400">Crea asientos contables aprobados para ver el balance</p>
+              <p className="mt-2 text-slate-500">{t('accounting.no_movements', 'Sin movimientos contables')}</p>
+              <p className="text-xs text-slate-400">{t('accounting.no_movements_hint', 'Crea asientos contables aprobados para ver el balance')}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm min-w-[640px]">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                   <tr>
-                    <th className="px-6 py-3">Código</th>
-                    <th className="px-6 py-3">Nombre</th>
-                    <th className="px-6 py-3">Tipo</th>
-                    <th className="px-6 py-3 text-right">Débitos</th>
-                    <th className="px-6 py-3 text-right">Créditos</th>
-                    <th className="px-6 py-3 text-right">Saldo</th>
+                    <th className="px-6 py-3">{t('common.code', 'Código')}</th>
+                    <th className="px-6 py-3">{t('common.name', 'Nombre')}</th>
+                    <th className="px-6 py-3">{t('common.type', 'Tipo')}</th>
+                    <th className="px-6 py-3 text-right">{t('accounting.debits', 'Débitos')}</th>
+                    <th className="px-6 py-3 text-right">{t('accounting.credits', 'Créditos')}</th>
+                    <th className="px-6 py-3 text-right">{t('accounting.balance', 'Saldo')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -571,7 +573,7 @@ export default function ContabilidadPage() {
                 </tbody>
                 <tfoot className="border-t-2 border-slate-300 bg-slate-50 font-bold">
                   <tr>
-                    <td className="px-6 py-3" colSpan={3}>TOTALES</td>
+                    <td className="px-6 py-3" colSpan={3}>{t('common.totals', 'TOTALES')}</td>
                     <td className="px-6 py-3 text-right font-mono">{formatCOP(balanceTotales.debito)}</td>
                     <td className="px-6 py-3 text-right font-mono">{formatCOP(balanceTotales.credito)}</td>
                     <td className="px-6 py-3 text-right font-mono">
@@ -589,13 +591,13 @@ export default function ContabilidadPage() {
       {tab === 'libro' && (
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center gap-4 border-b border-slate-100 px-6 py-4">
-            <h2 className="font-semibold text-slate-900">Libro Mayor</h2>
+            <h2 className="font-semibold text-slate-900">{t('accounting.general_ledger', 'Libro Mayor')}</h2>
             <select
               value={libroCuentaId}
               onChange={(e) => setLibroCuentaId(e.target.value)}
               className="flex-1 max-w-md rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             >
-              <option value="">Seleccionar cuenta...</option>
+              <option value="">{t('accounting.select_account', 'Seleccionar cuenta...')}</option>
               {cuentasMovimiento.map((c) => (
                 <option key={c.id} value={c.id}>{c.codigo} - {c.nombre}</option>
               ))}
@@ -604,12 +606,12 @@ export default function ContabilidadPage() {
           {!libroCuentaId ? (
             <div className="p-8 text-center">
               <BookMarked size={48} className="mx-auto text-slate-300" />
-              <p className="mt-2 text-slate-500">Selecciona una cuenta para ver su libro mayor</p>
+              <p className="mt-2 text-slate-500">{t('accounting.select_account_hint', 'Selecciona una cuenta para ver su libro mayor')}</p>
             </div>
           ) : libroLineas.length === 0 ? (
             <div className="p-8 text-center">
               <BookMarked size={48} className="mx-auto text-slate-300" />
-              <p className="mt-2 text-slate-500">Sin movimientos para esta cuenta</p>
+              <p className="mt-2 text-slate-500">{t('accounting.no_account_movements', 'Sin movimientos para esta cuenta')}</p>
             </div>
           ) : (
             <>
@@ -625,13 +627,13 @@ export default function ContabilidadPage() {
                 <table className="w-full text-sm min-w-[640px]">
                   <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                     <tr>
-                      <th className="px-6 py-3">Fecha</th>
-                      <th className="px-6 py-3">Asiento</th>
-                      <th className="px-6 py-3">Referencia</th>
-                      <th className="px-6 py-3">Descripción</th>
-                      <th className="px-6 py-3 text-right">Débito</th>
-                      <th className="px-6 py-3 text-right">Crédito</th>
-                      <th className="px-6 py-3 text-right">Saldo</th>
+                      <th className="px-6 py-3">{t('common.date', 'Fecha')}</th>
+                      <th className="px-6 py-3">{t('accounting.entry', 'Asiento')}</th>
+                      <th className="px-6 py-3">{t('common.reference', 'Referencia')}</th>
+                      <th className="px-6 py-3">{t('common.description', 'Descripción')}</th>
+                      <th className="px-6 py-3 text-right">{t('accounting.debit', 'Débito')}</th>
+                      <th className="px-6 py-3 text-right">{t('accounting.credit', 'Crédito')}</th>
+                      <th className="px-6 py-3 text-right">{t('accounting.balance', 'Saldo')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-50">
@@ -659,20 +661,20 @@ export default function ContabilidadPage() {
       {tab === 'resultados' && (
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-wrap items-center gap-4 border-b border-slate-100 px-6 py-4">
-            <h2 className="font-semibold text-slate-900">Estado de Resultados</h2>
+            <h2 className="font-semibold text-slate-900">{t('accounting.income_statement', 'Estado de Resultados')}</h2>
             <div className="flex items-center gap-2 ml-auto">
-              <label className="text-xs text-slate-500">Desde</label>
+              <label className="text-xs text-slate-500">{t('common.from', 'Desde')}</label>
               <input type="date" value={edoDesde} onChange={e => setEdoDesde(e.target.value)} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
-              <label className="text-xs text-slate-500">Hasta</label>
+              <label className="text-xs text-slate-500">{t('common.to', 'Hasta')}</label>
               <input type="date" value={edoHasta} onChange={e => setEdoHasta(e.target.value)} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
             </div>
           </div>
           {!edoResultados ? (
-            <div className="p-8 text-center text-slate-400">Cargando...</div>
+            <div className="p-8 text-center text-slate-400">{t('common.loading', 'Cargando...')}</div>
           ) : edoResultados.detalle.length === 0 ? (
             <div className="p-8 text-center">
               <TrendingUp size={48} className="mx-auto text-slate-300" />
-              <p className="mt-2 text-slate-500">Sin movimientos en el período</p>
+              <p className="mt-2 text-slate-500">{t('accounting.no_period_movements', 'Sin movimientos en el período')}</p>
             </div>
           ) : (
             <div className="p-6 space-y-6">
@@ -682,7 +684,7 @@ export default function ContabilidadPage() {
                 const total = items.reduce((s: number, d: any) => s + d.saldo, 0);
                 return (
                   <div key={tipo}>
-                    <h3 className="text-sm font-bold uppercase text-slate-600 mb-2">{tipo === 'ingreso' ? 'Ingresos' : tipo === 'costo' ? 'Costos' : 'Gastos'}</h3>
+                    <h3 className="text-sm font-bold uppercase text-slate-600 mb-2">{tipo === 'ingreso' ? t('accounting.revenues', 'Ingresos') : tipo === 'costo' ? t('accounting.costs', 'Costos') : t('accounting.expenses', 'Gastos')}</h3>
                     <div className="space-y-1">
                       {items.map((d: any) => (
                         <div key={d.codigo} className="flex items-center justify-between py-1 px-2 rounded hover:bg-slate-50">
@@ -692,7 +694,7 @@ export default function ContabilidadPage() {
                       ))}
                     </div>
                     <div className="flex justify-between border-t border-slate-200 mt-2 pt-2 px-2">
-                      <span className="text-sm font-semibold">Total {tipo === 'ingreso' ? 'Ingresos' : tipo === 'costo' ? 'Costos' : 'Gastos'}</span>
+                      <span className="text-sm font-semibold">{t('common.total', 'Total')} {tipo === 'ingreso' ? t('accounting.revenues', 'Ingresos') : tipo === 'costo' ? t('accounting.costs', 'Costos') : t('accounting.expenses', 'Gastos')}</span>
                       <span className="font-mono text-sm font-bold">{formatCOP(total)}</span>
                     </div>
                   </div>
@@ -700,11 +702,11 @@ export default function ContabilidadPage() {
               })}
               <div className="border-t-2 border-slate-300 pt-4 space-y-2">
                 <div className="flex justify-between px-2">
-                  <span className="font-semibold text-slate-700">Utilidad Bruta</span>
+                  <span className="font-semibold text-slate-700">{t('accounting.gross_profit', 'Utilidad Bruta')}</span>
                   <span className={`font-mono font-bold ${edoResultados.resumen.utilidad_bruta >= 0 ? 'text-green-700' : 'text-red-600'}`}>{formatCOP(edoResultados.resumen.utilidad_bruta)}</span>
                 </div>
                 <div className="flex justify-between px-2">
-                  <span className="font-bold text-lg text-slate-900">Utilidad Operacional</span>
+                  <span className="font-bold text-lg text-slate-900">{t('accounting.operating_profit', 'Utilidad Operacional')}</span>
                   <span className={`font-mono font-bold text-lg ${edoResultados.resumen.utilidad_operacional >= 0 ? 'text-green-700' : 'text-red-600'}`}>{formatCOP(edoResultados.resumen.utilidad_operacional)}</span>
                 </div>
               </div>
@@ -719,7 +721,7 @@ export default function ContabilidadPage() {
           <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <h3 className="text-lg font-bold text-slate-900">
-                {editingCuenta ? 'Editar Cuenta Contable' : 'Nueva Cuenta Contable'}
+                {editingCuenta ? t('accounting.edit_account', 'Editar Cuenta Contable') : t('accounting.new_account_title', 'Nueva Cuenta Contable')}
               </h3>
               <button onClick={() => setShowCuentaModal(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
                 <X size={20} />
@@ -728,58 +730,58 @@ export default function ContabilidadPage() {
             <form onSubmit={handleCuentaSubmit} className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Código PUC *</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('accounting.puc_code', 'Código PUC')} *</label>
                   <input required value={cuentaForm.codigo} onChange={e => setCuentaForm({ ...cuentaForm, codigo: e.target.value })}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="110505" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Nivel *</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('accounting.level', 'Nivel')} *</label>
                   <input type="number" min={1} max={6} required value={cuentaForm.nivel} onChange={e => setCuentaForm({ ...cuentaForm, nivel: Number(e.target.value) })}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
                 </div>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Nombre *</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.name', 'Nombre')} *</label>
                 <input required value={cuentaForm.nombre} onChange={e => setCuentaForm({ ...cuentaForm, nombre: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="Caja general" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Tipo</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.type', 'Tipo')}</label>
                   <select value={cuentaForm.tipo} onChange={e => setCuentaForm({ ...cuentaForm, tipo: e.target.value })}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="activo">Activo</option>
-                    <option value="pasivo">Pasivo</option>
-                    <option value="patrimonio">Patrimonio</option>
-                    <option value="ingreso">Ingreso</option>
-                    <option value="gasto">Gasto</option>
-                    <option value="costo">Costo</option>
+                    <option value="activo">{t('accounting.type_asset', 'Activo')}</option>
+                    <option value="pasivo">{t('accounting.type_liability', 'Pasivo')}</option>
+                    <option value="patrimonio">{t('accounting.type_equity', 'Patrimonio')}</option>
+                    <option value="ingreso">{t('accounting.type_revenue', 'Ingreso')}</option>
+                    <option value="gasto">{t('accounting.type_expense', 'Gasto')}</option>
+                    <option value="costo">{t('accounting.type_cost', 'Costo')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Naturaleza</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('accounting.nature', 'Naturaleza')}</label>
                   <select value={cuentaForm.naturaleza} onChange={e => setCuentaForm({ ...cuentaForm, naturaleza: e.target.value })}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="debito">Débito</option>
-                    <option value="credito">Crédito</option>
+                    <option value="debito">{t('accounting.debit', 'Débito')}</option>
+                    <option value="credito">{t('accounting.credit', 'Crédito')}</option>
                   </select>
                 </div>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Grupo NIIF</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('accounting.niif_group', 'Grupo NIIF')}</label>
                 <input value={cuentaForm.grupo_niif} onChange={e => setCuentaForm({ ...cuentaForm, grupo_niif: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="Efectivo" />
               </div>
               <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input type="checkbox" checked={cuentaForm.permite_movimiento} onChange={e => setCuentaForm({ ...cuentaForm, permite_movimiento: e.target.checked })}
                   className="rounded border-slate-300" />
-                Permite movimiento (cuenta auxiliar)
+                {t('accounting.allows_movement', 'Permite movimiento (cuenta auxiliar)')}
               </label>
               {cuentaError && <p className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{cuentaError}</p>}
               <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setShowCuentaModal(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button type="button" onClick={() => setShowCuentaModal(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">{t('common.cancel', 'Cancelar')}</button>
                 <button type="submit" disabled={cuentaSaving} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors">
-                  {cuentaSaving ? 'Guardando...' : editingCuenta ? 'Actualizar' : 'Crear Cuenta'}
+                  {cuentaSaving ? t('common.saving', 'Guardando...') : editingCuenta ? t('common.update', 'Actualizar') : t('accounting.create_account', 'Crear Cuenta')}
                 </button>
               </div>
             </form>
@@ -792,7 +794,7 @@ export default function ContabilidadPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
           <div className="w-full max-w-3xl rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <h3 className="text-lg font-bold text-slate-900">Nuevo Asiento Contable</h3>
+              <h3 className="text-lg font-bold text-slate-900">{t('accounting.new_entry_title', 'Nuevo Asiento Contable')}</h3>
               <button onClick={() => setShowAsientoModal(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
                 <X size={20} />
               </button>
@@ -800,28 +802,28 @@ export default function ContabilidadPage() {
             <form onSubmit={handleAsientoSubmit} className="p-6 space-y-5">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Tipo *</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.type', 'Tipo')} *</label>
                   <select value={asientoForm.tipo} onChange={e => setAsientoForm({ ...asientoForm, tipo: e.target.value })}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="diario">Diario</option>
-                    <option value="ajuste">Ajuste</option>
-                    <option value="cierre">Cierre</option>
-                    <option value="apertura">Apertura</option>
+                    <option value="diario">{t('accounting.journal', 'Diario')}</option>
+                    <option value="ajuste">{t('accounting.adjustment', 'Ajuste')}</option>
+                    <option value="cierre">{t('accounting.closing', 'Cierre')}</option>
+                    <option value="apertura">{t('accounting.opening', 'Apertura')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Fecha *</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.date', 'Fecha')} *</label>
                   <input type="date" required value={asientoForm.fecha} onChange={e => setAsientoForm({ ...asientoForm, fecha: e.target.value })}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Referencia</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.reference', 'Referencia')}</label>
                   <input value={asientoForm.referencia} onChange={e => setAsientoForm({ ...asientoForm, referencia: e.target.value })}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="FV-001" />
                 </div>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Descripción *</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.description', 'Descripción')} *</label>
                 <input required value={asientoForm.descripcion} onChange={e => setAsientoForm({ ...asientoForm, descripcion: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="Registro de ventas del día" />
               </div>
@@ -829,19 +831,19 @@ export default function ContabilidadPage() {
               {/* Movimientos */}
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <label className="text-sm font-semibold text-slate-700">Movimientos</label>
+                  <label className="text-sm font-semibold text-slate-700">{t('accounting.movements', 'Movimientos')}</label>
                   <button type="button" onClick={addMovimiento} className="flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50">
-                    <Plus size={12} /> Línea
+                    <Plus size={12} /> {t('accounting.line', 'Línea')}
                   </button>
                 </div>
                 <div className="rounded-lg border border-slate-200 overflow-hidden">
                   <table className="w-full text-xs">
                     <thead className="bg-slate-50 border-b">
                       <tr>
-                        <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase text-slate-500">Cuenta</th>
-                        <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase text-slate-500">Descripción</th>
-                        <th className="px-3 py-2 text-right text-[10px] font-semibold uppercase text-slate-500 w-28">Débito</th>
-                        <th className="px-3 py-2 text-right text-[10px] font-semibold uppercase text-slate-500 w-28">Crédito</th>
+                        <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase text-slate-500">{t('accounting.account', 'Cuenta')}</th>
+                        <th className="px-3 py-2 text-left text-[10px] font-semibold uppercase text-slate-500">{t('common.description', 'Descripción')}</th>
+                        <th className="px-3 py-2 text-right text-[10px] font-semibold uppercase text-slate-500 w-28">{t('accounting.debit', 'Débito')}</th>
+                        <th className="px-3 py-2 text-right text-[10px] font-semibold uppercase text-slate-500 w-28">{t('accounting.credit', 'Crédito')}</th>
                         <th className="px-3 py-2 w-8"></th>
                       </tr>
                     </thead>
@@ -851,7 +853,7 @@ export default function ContabilidadPage() {
                           <td className="p-1.5">
                             <select value={m.cuenta_id} onChange={e => updateMovimiento(idx, 'cuenta_id', e.target.value)}
                               className="w-full rounded border border-slate-200 px-2 py-1.5 text-xs outline-none focus:border-blue-500">
-                              <option value="">Seleccionar...</option>
+                              <option value="">{t('common.select', 'Seleccionar...')}</option>
                               {cuentasMovimiento.map(c => <option key={c.id} value={c.id}>{c.codigo} - {c.nombre}</option>)}
                             </select>
                           </td>
@@ -879,7 +881,7 @@ export default function ContabilidadPage() {
                     </tbody>
                     <tfoot className="border-t-2 border-slate-300 bg-slate-50">
                       <tr className="font-bold text-xs">
-                        <td colSpan={2} className="px-3 py-2 text-right">TOTALES</td>
+                        <td colSpan={2} className="px-3 py-2 text-right">{t('common.totals', 'TOTALES')}</td>
                         <td className="px-3 py-2 text-right font-mono">{formatCOP(totalDebitos)}</td>
                         <td className="px-3 py-2 text-right font-mono">{formatCOP(totalCreditos)}</td>
                         <td></td>
@@ -893,7 +895,7 @@ export default function ContabilidadPage() {
                       cuadra ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                     }`}>
                       {cuadra ? <Check size={12} /> : <AlertCircle size={12} />}
-                      {cuadra ? 'Cuadre OK' : `Diferencia: ${formatCOP(Math.abs(totalDebitos - totalCreditos))}`}
+                      {cuadra ? t('accounting.balanced', 'Cuadre OK') : `${t('accounting.difference', 'Diferencia')}: ${formatCOP(Math.abs(totalDebitos - totalCreditos))}`}
                     </div>
                   )}
                 </div>
@@ -901,9 +903,9 @@ export default function ContabilidadPage() {
 
               {asientoError && <p className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{asientoError}</p>}
               <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setShowAsientoModal(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button type="button" onClick={() => setShowAsientoModal(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">{t('common.cancel', 'Cancelar')}</button>
                 <button type="submit" disabled={asientoSaving || !cuadra} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors">
-                  {asientoSaving ? 'Guardando...' : 'Crear Asiento'}
+                  {asientoSaving ? t('common.saving', 'Guardando...') : t('accounting.create_entry', 'Crear Asiento')}
                 </button>
               </div>
             </form>

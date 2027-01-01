@@ -8,6 +8,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis
 import { exportOTPdf } from '@/lib/pdf-ot';
 import PermisoGate from '@/components/permiso-gate';
 import Pagination from '@/components/ui/pagination';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface OT {
   id: string;
@@ -57,6 +58,7 @@ function fdate(d: string | null) {
 }
 
 export default function OrdenesTrabajoPage() {
+  const { t } = useTranslation();
   const { fmt: formatCOP } = useCurrency();
   const [ots, setOts] = useState<OT[]>([]);
   const [activos, setActivos] = useState<Activo[]>([]);
@@ -143,7 +145,7 @@ export default function OrdenesTrabajoPage() {
       await api.post('/ordenes-trabajo', payload);
       setShowCreate(false);
       await load();
-    } catch (err: any) { setError(err?.response?.data?.message || 'Error al crear'); }
+    } catch (err: any) { setError(err?.response?.data?.message || t('work_orders.error_creating', 'Error al crear')); }
     setSaving(false);
   };
 
@@ -155,7 +157,7 @@ export default function OrdenesTrabajoPage() {
         const res = await api.get(`/ordenes-trabajo/${id}`);
         setShowDetalle(res.data);
       }
-    } catch (err: any) { alert(err?.response?.data?.message || 'Error'); }
+    } catch (err: any) { alert(err?.response?.data?.message || t('common.error', 'Error')); }
   };
 
   const verDetalle = async (ot: OT) => {
@@ -175,7 +177,7 @@ export default function OrdenesTrabajoPage() {
   const costoTotal = ots.reduce((s, o) => s + Number(o.costo_mano_obra) + Number(o.costo_repuestos) + Number(o.costo_externo), 0);
 
   const exportCsv = () => {
-    const header = 'Consecutivo,Equipo,Cliente,Tipo,Prioridad,Estado,Técnico,F.Programada,F.Inicio,F.Fin,Horas,Costo M.O.,Costo Repuestos,Costo Externo,Costo Total,Descripción\n';
+    const header = `${t('work_orders.wo_number', 'Consecutivo')},${t('work_orders.asset', 'Equipo')},${t('work_orders.client', 'Cliente')},${t('work_orders.wo_type', 'Tipo')},${t('common.priority', 'Prioridad')},${t('common.status', 'Estado')},${t('work_orders.technician', 'Técnico')},${t('work_orders.scheduled_date', 'F.Programada')},${t('work_orders.start_date', 'F.Inicio')},${t('work_orders.end_date', 'F.Fin')},${t('work_orders.labor_hours', 'Horas')},${t('work_orders.labor_cost', 'Costo M.O.')},${t('work_orders.spare_parts_cost', 'Costo Repuestos')},${t('work_orders.external_cost', 'Costo Externo')},${t('work_orders.total_cost', 'Costo Total')},${t('common.description', 'Descripción')}\n`;
     const rows = filtered.map(o => {
       const ct = Number(o.costo_mano_obra) + Number(o.costo_repuestos) + Number(o.costo_externo);
       return `"${o.consecutivo}","${o.activo?.nombre || ''}","${o.cliente?.nombre || ''}","${o.tipo}","${o.prioridad}","${o.estado}","${o.tecnico_responsable || ''}","${fdate(o.fecha_programada)}","${fdate(o.fecha_inicio)}","${fdate(o.fecha_fin)}",${Number(o.horas_trabajo)},${Number(o.costo_mano_obra)},${Number(o.costo_repuestos)},${Number(o.costo_externo)},${ct},"${(o.descripcion || '').replace(/"/g, '""')}"`;
@@ -198,8 +200,8 @@ export default function OrdenesTrabajoPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Órdenes de Trabajo</h1>
-          <p className="text-sm text-slate-500">Gestión de mantenimiento correctivo y preventivo</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t('work_orders.title', 'Órdenes de Trabajo')}</h1>
+          <p className="text-sm text-slate-500">{t('work_orders.subtitle', 'Gestión de mantenimiento correctivo y preventivo')}</p>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={exportCsv} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2.5 text-sm font-medium text-green-700 hover:bg-green-100">
@@ -207,7 +209,7 @@ export default function OrdenesTrabajoPage() {
           </button>
           <PermisoGate modulo="ot" accion="crear">
             <button onClick={openCreate} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-              <Plus size={16} /> Nueva OT
+              <Plus size={16} /> {t('work_orders.new_wo', 'Nueva OT')}
             </button>
           </PermisoGate>
         </div>
@@ -215,10 +217,10 @@ export default function OrdenesTrabajoPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         {[
-          { label: 'Abiertas', value: abiertas.toString(), color: 'text-blue-600', icon: <AlertTriangle size={18} className="text-blue-500" /> },
-          { label: 'En Proceso', value: enProceso.toString(), color: 'text-yellow-600', icon: <Clock size={18} className="text-yellow-500" /> },
-          { label: 'Cerradas', value: cerradas.toString(), color: 'text-green-600', icon: <CheckCircle size={18} className="text-green-500" /> },
-          { label: 'Costo Total', value: formatCOP(costoTotal), color: 'text-slate-700', icon: <Wrench size={18} className="text-slate-400" /> },
+          { label: t('work_orders.status_open', 'Abiertas'), value: abiertas.toString(), color: 'text-blue-600', icon: <AlertTriangle size={18} className="text-blue-500" /> },
+          { label: t('work_orders.status_in_progress', 'En Proceso'), value: enProceso.toString(), color: 'text-yellow-600', icon: <Clock size={18} className="text-yellow-500" /> },
+          { label: t('work_orders.status_completed', 'Cerradas'), value: cerradas.toString(), color: 'text-green-600', icon: <CheckCircle size={18} className="text-green-500" /> },
+          { label: t('work_orders.total_cost', 'Costo Total'), value: formatCOP(costoTotal), color: 'text-slate-700', icon: <Wrench size={18} className="text-slate-400" /> },
         ].map(s => (
           <div key={s.label} className="flex items-center gap-3 rounded-xl border bg-white p-4 shadow-sm">
             {s.icon}
@@ -233,36 +235,36 @@ export default function OrdenesTrabajoPage() {
       {stats?.costo_mensual && stats.costo_mensual.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <h3 className="text-sm font-semibold text-slate-700 mb-2">Desglose de Costos</h3>
+            <h3 className="text-sm font-semibold text-slate-700 mb-2">{t('work_orders.cost_breakdown', 'Desglose de Costos')}</h3>
             <div className="space-y-2 text-sm">
-              <div className="flex justify-between"><span className="text-slate-500">Mano de obra</span><span className="font-medium">{formatCOP(Number(stats.costos?.mano_obra || 0))}</span></div>
-              <div className="flex justify-between"><span className="text-slate-500">Repuestos</span><span className="font-medium">{formatCOP(Number(stats.costos?.repuestos || 0))}</span></div>
-              <div className="flex justify-between"><span className="text-slate-500">Externo</span><span className="font-medium">{formatCOP(Number(stats.costos?.externo || 0))}</span></div>
-              <div className="flex justify-between border-t pt-2"><span className="text-slate-700 font-semibold">Horas totales</span><span className="font-bold text-blue-600">{Number(stats.costos?.horas_total || 0).toLocaleString()} h</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">{t('work_orders.labor_cost', 'Mano de obra')}</span><span className="font-medium">{formatCOP(Number(stats.costos?.mano_obra || 0))}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">{t('work_orders.spare_parts_cost', 'Repuestos')}</span><span className="font-medium">{formatCOP(Number(stats.costos?.repuestos || 0))}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">{t('work_orders.external_cost', 'Externo')}</span><span className="font-medium">{formatCOP(Number(stats.costos?.externo || 0))}</span></div>
+              <div className="flex justify-between border-t pt-2"><span className="text-slate-700 font-semibold">{t('work_orders.total_hours', 'Horas totales')}</span><span className="font-bold text-blue-600">{Number(stats.costos?.horas_total || 0).toLocaleString()} h</span></div>
             </div>
           </div>
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <h3 className="text-sm font-semibold text-slate-700 mb-2">Costo Mensual (12m)</h3>
+            <h3 className="text-sm font-semibold text-slate-700 mb-2">{t('work_orders.monthly_cost', 'Costo Mensual (12m)')}</h3>
             <div className="h-44">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stats.costo_mensual.map(m => ({ mes: m.mes.slice(5), total: Number(m.total), cant: Number(m.cantidad) }))} margin={{ left: 0, right: 5, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis dataKey="mes" tick={{ fontSize: 10 }} />
                   <YAxis tick={{ fontSize: 10 }} tickFormatter={(v: number) => v >= 1e6 ? `${(v / 1e6).toFixed(0)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : String(v)} />
-                  <Tooltip formatter={(v) => [formatCOP(Number(v)), 'Costo']} />
+                  <Tooltip formatter={(v) => [formatCOP(Number(v)), t('work_orders.cost_label', 'Costo')]} />
                   <Bar dataKey="total" fill="#6366f1" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <h3 className="text-sm font-semibold text-slate-700 mb-2">Top Equipos con más OTs</h3>
+            <h3 className="text-sm font-semibold text-slate-700 mb-2">{t('work_orders.top_equipment', 'Top Equipos con más OTs')}</h3>
             <div className="space-y-1.5 text-sm max-h-48 overflow-y-auto">
               {(stats.top_equipos || []).map((e, i) => (
                 <div key={i} className="flex justify-between items-center py-1 border-b border-slate-50 last:border-0">
-                  <span className="text-slate-600 truncate max-w-[55%]">{e.equipo || 'Sin equipo'}</span>
+                  <span className="text-slate-600 truncate max-w-[55%]">{e.equipo || t('work_orders.no_equipment', 'Sin equipo')}</span>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs text-slate-400">{e.cantidad} OTs</span>
+                    <span className="text-xs text-slate-400">{e.cantidad} {t('work_orders.wo_abbr', 'OTs')}</span>
                     <span className="font-medium text-xs">{formatCOP(Number(e.costo_total))}</span>
                   </div>
                 </div>
@@ -274,17 +276,17 @@ export default function OrdenesTrabajoPage() {
 
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="flex items-center justify-between border-b px-6 py-4">
-          <h2 className="font-semibold text-slate-900">Listado de OTs ({filtered.length})</h2>
+          <h2 className="font-semibold text-slate-900">{t('work_orders.wo_list', 'Listado de OTs')} ({filtered.length})</h2>
           <div className="flex items-center gap-2">
             {activeFilterCount > 0 && (
               <button onClick={clearFilters} className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors">
-                Limpiar filtros ({activeFilterCount})
+                {t('work_orders.clear_filters', 'Limpiar filtros')} ({activeFilterCount})
               </button>
             )}
             <button onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${showFilters ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
               <Filter size={14} />
-              Filtros
+              {t('common.filter', 'Filtros')}
               {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
           </div>
@@ -294,40 +296,40 @@ export default function OrdenesTrabajoPage() {
           <div className="border-b bg-slate-50/50 px-6 py-4">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">No.</label>
-                <input value={filters.consecutivo} onChange={e => setFilters({...filters, consecutivo: e.target.value})} placeholder="Buscar..." className={inputCls} />
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('work_orders.consecutive', 'No.')}</label>
+                <input value={filters.consecutivo} onChange={e => setFilters({...filters, consecutivo: e.target.value})} placeholder={t('common.search', 'Buscar...')} className={inputCls} />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Activo</label>
-                <input value={filters.activo} onChange={e => setFilters({...filters, activo: e.target.value})} placeholder="Nombre..." className={inputCls} />
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('work_orders.asset', 'Activo')}</label>
+                <input value={filters.activo} onChange={e => setFilters({...filters, activo: e.target.value})} placeholder={t('common.name', 'Nombre...')} className={inputCls} />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Tipo</label>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('work_orders.wo_type', 'Tipo')}</label>
                 <select value={filters.tipo} onChange={e => setFilters({...filters, tipo: e.target.value})} className={selectCls}>
-                  <option value="todos">Todos</option>
-                  {tipos.map(t => <option key={t} value={t}>{t}</option>)}
+                  <option value="todos">{t('common.all', 'Todos')}</option>
+                  {tipos.map(tp => <option key={tp} value={tp}>{tp}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Prioridad</label>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('common.priority', 'Prioridad')}</label>
                 <select value={filters.prioridad} onChange={e => setFilters({...filters, prioridad: e.target.value})} className={selectCls}>
-                  <option value="todas">Todas</option>
+                  <option value="todas">{t('work_orders.all_priorities', 'Todas')}</option>
                   {prioridades.map(p => <option key={p} value={p}>{p}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Estado</label>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('common.status', 'Estado')}</label>
                 <select value={filters.estado} onChange={e => setFilters({...filters, estado: e.target.value})} className={selectCls}>
-                  <option value="todos">Todos</option>
-                  {estados.map(e => <option key={e} value={e}>{e.replace('_', ' ')}</option>)}
+                  <option value="todos">{t('common.all', 'Todos')}</option>
+                  {estados.map(es => <option key={es} value={es}>{es.replace('_', ' ')}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Técnico</label>
-                <input value={filters.tecnico} onChange={e => setFilters({...filters, tecnico: e.target.value})} placeholder="Nombre..." className={inputCls} />
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('work_orders.technician', 'Técnico')}</label>
+                <input value={filters.tecnico} onChange={e => setFilters({...filters, tecnico: e.target.value})} placeholder={t('common.name', 'Nombre...')} className={inputCls} />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Programada</label>
+                <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('work_orders.scheduled_date', 'Programada')}</label>
                 <input type="date" value={filters.programada} onChange={e => setFilters({...filters, programada: e.target.value})} className={inputCls} />
               </div>
             </div>
@@ -337,22 +339,22 @@ export default function OrdenesTrabajoPage() {
         {filtered.length === 0 ? (
           <div className="p-8 text-center">
             <Wrench size={48} className="mx-auto text-slate-300" />
-            <p className="mt-2 text-slate-500">No hay órdenes de trabajo</p>
+            <p className="mt-2 text-slate-500">{t('work_orders.no_work_orders', 'No hay órdenes de trabajo')}</p>
           </div>
         ) : (
           <div className="overflow-auto max-h-[70vh]">
             <table className="w-full text-sm min-w-[640px]">
               <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
-                  <th className="px-6 py-3">No.</th>
-                  <th className="px-6 py-3">Activo</th>
-                  <th className="px-6 py-3">Tipo</th>
-                  <th className="px-6 py-3">Prioridad</th>
-                  <th className="px-6 py-3">Estado</th>
-                  <th className="px-6 py-3">Técnico</th>
-                  <th className="px-6 py-3">Programada</th>
-                  <th className="px-6 py-3 text-right">Horas</th>
-                  <th className="px-6 py-3">Acciones</th>
+                  <th className="px-6 py-3">{t('work_orders.consecutive', 'No.')}</th>
+                  <th className="px-6 py-3">{t('work_orders.asset', 'Activo')}</th>
+                  <th className="px-6 py-3">{t('work_orders.wo_type', 'Tipo')}</th>
+                  <th className="px-6 py-3">{t('common.priority', 'Prioridad')}</th>
+                  <th className="px-6 py-3">{t('common.status', 'Estado')}</th>
+                  <th className="px-6 py-3">{t('work_orders.technician', 'Técnico')}</th>
+                  <th className="px-6 py-3">{t('work_orders.scheduled_date', 'Programada')}</th>
+                  <th className="px-6 py-3 text-right">{t('work_orders.labor_hours', 'Horas')}</th>
+                  <th className="px-6 py-3">{t('common.actions', 'Acciones')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -363,17 +365,17 @@ export default function OrdenesTrabajoPage() {
                     <td className="px-6 py-3"><span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs capitalize">{o.tipo}</span></td>
                     <td className="px-6 py-3"><span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${prioridadColor[o.prioridad] || ''}`}>{o.prioridad}</span></td>
                     <td className="px-6 py-3"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${estadoColor[o.estado] || 'bg-slate-100'}`}>{o.estado.replace('_', ' ')}</span></td>
-                    <td className="px-6 py-3 text-xs text-slate-600">{o.tecnico_responsable || 'Sin asignar'}</td>
+                    <td className="px-6 py-3 text-xs text-slate-600">{o.tecnico_responsable || t('work_orders.unassigned', 'Sin asignar')}</td>
                     <td className="px-6 py-3 text-xs">{fdate(o.fecha_programada)}</td>
                     <td className="px-6 py-3 text-right font-mono text-xs">{Number(o.horas_trabajo)} h</td>
                     <td className="px-6 py-3">
                       <div className="flex items-center gap-1">
-                        <button onClick={() => verDetalle(o)} className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-blue-600" title="Ver detalle"><Eye size={14} /></button>
+                        <button onClick={() => verDetalle(o)} className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-blue-600" title={t('common.details', 'Ver detalle')}><Eye size={14} /></button>
                         {o.estado === 'abierta' && (
-                          <button onClick={() => cambiarEstado(o.id, 'en_proceso')} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-yellow-700 bg-yellow-50 hover:bg-yellow-100">Iniciar</button>
+                          <button onClick={() => cambiarEstado(o.id, 'en_proceso')} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-yellow-700 bg-yellow-50 hover:bg-yellow-100">{t('work_orders.start_btn', 'Iniciar')}</button>
                         )}
                         {o.estado === 'en_proceso' && (
-                          <button onClick={() => cambiarEstado(o.id, 'cerrada')} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-green-700 bg-green-50 hover:bg-green-100">Cerrar</button>
+                          <button onClick={() => cambiarEstado(o.id, 'cerrada')} className="rounded px-1.5 py-0.5 text-[10px] font-medium text-green-700 bg-green-50 hover:bg-green-100">{t('work_orders.close_btn', 'Cerrar')}</button>
                         )}
                       </div>
                     </td>
@@ -386,94 +388,92 @@ export default function OrdenesTrabajoPage() {
         <Pagination currentPage={currentPage} totalItems={filtered.length} pageSize={PAGE_SIZE} onPageChange={setCurrentPage} />
       </div>
 
-      {/* Modal crear OT */}
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
           <div className="w-full max-w-2xl rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b px-6 py-4">
-              <h2 className="text-lg font-bold text-slate-900">Nueva Orden de Trabajo</h2>
+              <h2 className="text-lg font-bold text-slate-900">{t('work_orders.new_wo', 'Nueva Orden de Trabajo')}</h2>
               <button onClick={() => setShowCreate(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"><X size={20} /></button>
             </div>
             <div className="max-h-[70vh] overflow-y-auto p-6 space-y-4">
               {error && <p className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{error}</p>}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Activo / Equipo *</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('work_orders.asset_equipment', 'Activo / Equipo')} *</label>
                   <select value={form.activo_id} onChange={e => setForm({...form, activo_id: e.target.value})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500">
-                    <option value="">Seleccionar...</option>
+                    <option value="">{t('common.select', 'Seleccionar...')}</option>
                     {activos.map(a => <option key={a.id} value={a.id}>{a.codigo} — {a.nombre}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Cliente</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('work_orders.client', 'Cliente')}</label>
                   <select value={form.cliente_id} onChange={e => setForm({...form, cliente_id: e.target.value})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500">
-                    <option value="">Sin cliente</option>
+                    <option value="">{t('work_orders.no_client', 'Sin cliente')}</option>
                     {clientes.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
                   </select>
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Tipo</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('work_orders.wo_type', 'Tipo')}</label>
                   <select value={form.tipo} onChange={e => setForm({...form, tipo: e.target.value})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500">
-                    <option value="correctivo">Correctivo</option>
-                    <option value="preventivo">Preventivo</option>
+                    <option value="correctivo">{t('work_orders.corrective', 'Correctivo')}</option>
+                    <option value="preventivo">{t('work_orders.preventive', 'Preventivo')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Prioridad</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.priority', 'Prioridad')}</label>
                   <select value={form.prioridad} onChange={e => setForm({...form, prioridad: e.target.value})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500">
-                    <option value="baja">Baja</option>
-                    <option value="media">Media</option>
-                    <option value="alta">Alta</option>
-                    <option value="urgente">Urgente</option>
+                    <option value="baja">{t('common.low', 'Baja')}</option>
+                    <option value="media">{t('common.normal', 'Media')}</option>
+                    <option value="alta">{t('common.high', 'Alta')}</option>
+                    <option value="urgente">{t('common.urgent', 'Urgente')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Fecha Programada</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('work_orders.scheduled_date', 'Fecha Programada')}</label>
                   <input type="date" value={form.fecha_programada} onChange={e => setForm({...form, fecha_programada: e.target.value})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" />
                 </div>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Descripción del trabajo *</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('work_orders.work_description', 'Descripción del trabajo')} *</label>
                 <textarea value={form.descripcion} onChange={e => setForm({...form, descripcion: e.target.value})} rows={3}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500" placeholder="Describa el trabajo requerido..." />
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500" placeholder={t('work_orders.describe_placeholder', 'Describa el trabajo requerido...')} />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Solicitante</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('work_orders.requester', 'Solicitante')}</label>
                   <input value={form.solicitante} onChange={e => setForm({...form, solicitante: e.target.value})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Técnico Responsable</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('work_orders.responsible_tech', 'Técnico Responsable')}</label>
                   <input value={form.tecnico_responsable} onChange={e => setForm({...form, tecnico_responsable: e.target.value})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" />
                 </div>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Horómetro de apertura</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('work_orders.opening_hourmeter', 'Horómetro de apertura')}</label>
                 <input type="number" min={0} value={form.horometro_apertura || ''} onChange={e => setForm({...form, horometro_apertura: Number(e.target.value)})}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" placeholder="Horas del equipo" />
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" placeholder={t('work_orders.equipment_hours', 'Horas del equipo')} />
               </div>
             </div>
             <div className="flex justify-end gap-3 border-t px-6 py-4">
-              <button onClick={() => setShowCreate(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+              <button onClick={() => setShowCreate(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">{t('common.cancel', 'Cancelar')}</button>
               <button onClick={handleCreate} disabled={saving || !form.activo_id || !form.descripcion}
                 className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors">
-                {saving ? 'Creando...' : 'Crear OT'}
+                {saving ? t('work_orders.creating', 'Creando...') : t('work_orders.create_wo', 'Crear OT')}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Modal detalle OT */}
       {showDetalle && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
           <div className="w-full max-w-3xl rounded-xl bg-white shadow-xl">
@@ -489,39 +489,39 @@ export default function OrdenesTrabajoPage() {
             </div>
             <div className="max-h-[70vh] overflow-y-auto p-6 space-y-5">
               <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
-                <div><span className="text-xs text-slate-500">Prioridad</span><p className="font-medium capitalize">{showDetalle.prioridad}</p></div>
-                <div><span className="text-xs text-slate-500">Técnico</span><p className="font-medium">{showDetalle.tecnico_responsable || 'Sin asignar'}</p></div>
-                <div><span className="text-xs text-slate-500">Solicitante</span><p className="font-medium">{showDetalle.solicitante || '-'}</p></div>
-                <div><span className="text-xs text-slate-500">Programada</span><p className="font-medium">{fdate(showDetalle.fecha_programada)}</p></div>
-                <div><span className="text-xs text-slate-500">Inicio</span><p className="font-medium">{fdate(showDetalle.fecha_inicio)}</p></div>
-                <div><span className="text-xs text-slate-500">Fin</span><p className="font-medium">{fdate(showDetalle.fecha_fin)}</p></div>
+                <div><span className="text-xs text-slate-500">{t('common.priority', 'Prioridad')}</span><p className="font-medium capitalize">{showDetalle.prioridad}</p></div>
+                <div><span className="text-xs text-slate-500">{t('work_orders.technician', 'Técnico')}</span><p className="font-medium">{showDetalle.tecnico_responsable || t('work_orders.unassigned', 'Sin asignar')}</p></div>
+                <div><span className="text-xs text-slate-500">{t('work_orders.requester', 'Solicitante')}</span><p className="font-medium">{showDetalle.solicitante || '-'}</p></div>
+                <div><span className="text-xs text-slate-500">{t('work_orders.scheduled_date', 'Programada')}</span><p className="font-medium">{fdate(showDetalle.fecha_programada)}</p></div>
+                <div><span className="text-xs text-slate-500">{t('work_orders.start_date', 'Inicio')}</span><p className="font-medium">{fdate(showDetalle.fecha_inicio)}</p></div>
+                <div><span className="text-xs text-slate-500">{t('work_orders.end_date', 'Fin')}</span><p className="font-medium">{fdate(showDetalle.fecha_fin)}</p></div>
               </div>
 
               <div>
-                <h3 className="mb-1 text-xs font-semibold text-slate-500 uppercase">Descripción</h3>
+                <h3 className="mb-1 text-xs font-semibold text-slate-500 uppercase">{t('common.description', 'Descripción')}</h3>
                 <p className="text-sm text-slate-700 whitespace-pre-wrap">{showDetalle.descripcion}</p>
               </div>
 
               {showDetalle.diagnostico && (
                 <div>
-                  <h3 className="mb-1 text-xs font-semibold text-slate-500 uppercase">Diagnóstico</h3>
+                  <h3 className="mb-1 text-xs font-semibold text-slate-500 uppercase">{t('work_orders.diagnosis', 'Diagnóstico')}</h3>
                   <p className="text-sm text-slate-700 whitespace-pre-wrap">{showDetalle.diagnostico}</p>
                 </div>
               )}
 
               {showDetalle.trabajos_realizados && (
                 <div>
-                  <h3 className="mb-1 text-xs font-semibold text-slate-500 uppercase">Trabajos Realizados</h3>
+                  <h3 className="mb-1 text-xs font-semibold text-slate-500 uppercase">{t('work_orders.work_performed', 'Trabajos Realizados')}</h3>
                   <p className="text-sm text-slate-700 whitespace-pre-wrap">{showDetalle.trabajos_realizados}</p>
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
-                  { label: 'Horas', value: `${Number(showDetalle.horas_trabajo)} h` },
-                  { label: 'Mano de Obra', value: formatCOP(Number(showDetalle.costo_mano_obra)) },
-                  { label: 'Repuestos', value: formatCOP(Number(showDetalle.costo_repuestos)) },
-                  { label: 'Costo Total', value: formatCOP(Number(showDetalle.costo_mano_obra) + Number(showDetalle.costo_repuestos) + Number(showDetalle.costo_externo)) },
+                  { label: t('work_orders.labor_hours', 'Horas'), value: `${Number(showDetalle.horas_trabajo)} h` },
+                  { label: t('work_orders.labor_cost', 'Mano de Obra'), value: formatCOP(Number(showDetalle.costo_mano_obra)) },
+                  { label: t('work_orders.spare_parts_cost', 'Repuestos'), value: formatCOP(Number(showDetalle.costo_repuestos)) },
+                  { label: t('work_orders.total_cost', 'Costo Total'), value: formatCOP(Number(showDetalle.costo_mano_obra) + Number(showDetalle.costo_repuestos) + Number(showDetalle.costo_externo)) },
                 ].map(c => (
                   <div key={c.label} className="rounded-lg bg-slate-50 p-3 text-center">
                     <p className="text-[10px] text-slate-500">{c.label}</p>
@@ -532,14 +532,14 @@ export default function OrdenesTrabajoPage() {
 
               {repuestos.length > 0 && (
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold text-slate-500 uppercase">Repuestos utilizados</h3>
+                  <h3 className="mb-2 text-xs font-semibold text-slate-500 uppercase">{t('work_orders.spare_parts_used', 'Repuestos utilizados')}</h3>
                   <table className="w-full text-sm min-w-[640px]">
                     <thead className="border-b text-xs text-slate-500">
                       <tr>
-                        <th className="px-3 py-1.5 text-left">Descripción</th>
-                        <th className="px-3 py-1.5 text-center">Cant.</th>
-                        <th className="px-3 py-1.5 text-right">Costo Unit.</th>
-                        <th className="px-3 py-1.5 text-right">Subtotal</th>
+                        <th className="px-3 py-1.5 text-left">{t('common.description', 'Descripción')}</th>
+                        <th className="px-3 py-1.5 text-center">{t('common.quantity', 'Cant.')}</th>
+                        <th className="px-3 py-1.5 text-right">{t('common.unit_price', 'Costo Unit.')}</th>
+                        <th className="px-3 py-1.5 text-right">{t('common.subtotal', 'Subtotal')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y">
@@ -558,7 +558,7 @@ export default function OrdenesTrabajoPage() {
 
               {showDetalle.observaciones && (
                 <div>
-                  <h3 className="mb-1 text-xs font-semibold text-slate-500 uppercase">Observaciones</h3>
+                  <h3 className="mb-1 text-xs font-semibold text-slate-500 uppercase">{t('work_orders.observations', 'Observaciones')}</h3>
                   <p className="text-sm text-slate-600 whitespace-pre-wrap">{showDetalle.observaciones}</p>
                 </div>
               )}
@@ -566,18 +566,18 @@ export default function OrdenesTrabajoPage() {
             <div className="flex justify-between border-t px-6 py-4">
               <div className="flex gap-2">
                 {showDetalle.estado === 'abierta' && (
-                  <button onClick={() => cambiarEstado(showDetalle.id, 'en_proceso')} className="rounded-lg bg-yellow-500 px-4 py-2 text-sm font-medium text-white hover:bg-yellow-600">Iniciar Trabajo</button>
+                  <button onClick={() => cambiarEstado(showDetalle.id, 'en_proceso')} className="rounded-lg bg-yellow-500 px-4 py-2 text-sm font-medium text-white hover:bg-yellow-600">{t('work_orders.start_work', 'Iniciar Trabajo')}</button>
                 )}
                 {showDetalle.estado === 'en_proceso' && (
-                  <button onClick={() => cambiarEstado(showDetalle.id, 'cerrada')} className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">Cerrar OT</button>
+                  <button onClick={() => cambiarEstado(showDetalle.id, 'cerrada')} className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">{t('work_orders.close_wo', 'Cerrar OT')}</button>
                 )}
               </div>
               <div className="flex gap-2">
                 <button onClick={() => exportOTPdf(showDetalle, repuestos)} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100 transition-colors">
                   <FileDown size={16} />
-                  Exportar PDF
+                  {t('work_orders.export_pdf', 'Exportar PDF')}
                 </button>
-                <button onClick={() => setShowDetalle(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cerrar</button>
+                <button onClick={() => setShowDetalle(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">{t('common.close', 'Cerrar')}</button>
               </div>
             </div>
           </div>

@@ -8,6 +8,7 @@ import {
   Plus, X, ChevronDown, ChevronUp, Landmark, Save, Edit2, Trash2,
 } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface RefPais { codigo: string; nombre: string; moneda_default: string; idioma_default: string; }
 interface RefMoneda { codigo: string; nombre: string; simbolo: string; }
@@ -56,6 +57,7 @@ const ESTADOS_SUB = ['trial', 'activa', 'suspendida', 'cancelada', 'gracia'];
 export default function TenantDetail({ id }: { id: string }) {
   const router = useRouter();
   const tenantId = id;
+  const { t } = useTranslation();
 
   const [data, setData] = useState<TenantDetailData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,7 +80,7 @@ export default function TenantDetail({ id }: { id: string }) {
       const { data: d } = await api.get(`/empresas/tenants/${tenantId}`);
       setData(d);
     } catch {
-      setMsg({ type: 'err', text: 'No se pudo cargar el tenant' });
+      setMsg({ type: 'err', text: t('super_admin.could_not_load', 'No se pudo cargar el tenant') });
     } finally {
       setLoading(false);
     }
@@ -95,7 +97,7 @@ export default function TenantDetail({ id }: { id: string }) {
     if (!data) return;
     try {
       await api.put(`/empresas/tenants/${tenantId}/activar`, { activa: !data.empresa.activa });
-      flash('ok', data.empresa.activa ? 'Tenant desactivado' : 'Tenant activado');
+      flash('ok', data.empresa.activa ? t('super_admin.tenant_deactivated', 'Tenant desactivado') : t('super_admin.tenant_activated', 'Tenant activado'));
       load();
     } catch (e: any) {
       flash('err', e.response?.data?.message || 'Error');
@@ -105,7 +107,7 @@ export default function TenantDetail({ id }: { id: string }) {
   const cambiarPlan = async (plan_clave: string) => {
     try {
       await api.put(`/empresas/tenants/${tenantId}/plan`, { plan_clave });
-      flash('ok', `Plan cambiado a ${PLANES.find(p => p.clave === plan_clave)?.nombre}`);
+      flash('ok', `${t('super_admin.plan_changed_to', 'Plan cambiado a')} ${PLANES.find(p => p.clave === plan_clave)?.nombre}`);
       load();
     } catch (e: any) {
       flash('err', e.response?.data?.message || 'Error');
@@ -115,7 +117,7 @@ export default function TenantDetail({ id }: { id: string }) {
   const cambiarTamano = async (tamano_clave: string) => {
     try {
       await api.put(`/empresas/tenants/${tenantId}/tamano`, { tamano_clave });
-      flash('ok', `Tamaño cambiado`);
+      flash('ok', t('super_admin.size_changed', 'Tamaño cambiado'));
       load();
     } catch (e: any) {
       flash('err', e.response?.data?.message || 'Error');
@@ -125,7 +127,7 @@ export default function TenantDetail({ id }: { id: string }) {
   const cambiarEstado = async (estado: string) => {
     try {
       await api.put(`/empresas/tenants/${tenantId}/suscripcion-estado`, { estado });
-      flash('ok', `Estado cambiado a ${estado}`);
+      flash('ok', `${t('super_admin.state_changed_to', 'Estado cambiado a')} ${estado}`);
       load();
     } catch (e: any) {
       flash('err', e.response?.data?.message || 'Error');
@@ -135,7 +137,7 @@ export default function TenantDetail({ id }: { id: string }) {
   const extenderTrial = async (dias: number) => {
     try {
       await api.put(`/empresas/tenants/${tenantId}/extender-trial`, { dias });
-      flash('ok', `Trial extendido ${dias} dias`);
+      flash('ok', `${t('super_admin.trial_extended', 'Trial extendido')} ${dias} ${t('super_admin.days', 'días')}`);
       load();
     } catch (e: any) {
       flash('err', e.response?.data?.message || 'Error');
@@ -145,7 +147,7 @@ export default function TenantDetail({ id }: { id: string }) {
   const agregarModulo = async (modulo: string) => {
     try {
       await api.post(`/empresas/tenants/${tenantId}/modulos-extras`, { modulos: [modulo] });
-      flash('ok', `Modulo "${modulo}" agregado`);
+      flash('ok', `${t('super_admin.module_added', 'Módulo agregado')}: ${modulo}`);
       load();
     } catch (e: any) {
       flash('err', e.response?.data?.message || 'Error');
@@ -155,7 +157,7 @@ export default function TenantDetail({ id }: { id: string }) {
   const quitarModulo = async (modulo: string) => {
     try {
       await api.delete(`/empresas/tenants/${tenantId}/modulos-extras/${modulo}`);
-      flash('ok', `Modulo "${modulo}" removido`);
+      flash('ok', `${t('super_admin.module_removed', 'Módulo removido')}: ${modulo}`);
       load();
     } catch (e: any) {
       flash('err', e.response?.data?.message || 'Error');
@@ -166,11 +168,11 @@ export default function TenantDetail({ id }: { id: string }) {
     setSavingInfo(true);
     try {
       await api.put(`/empresas/tenants/${tenantId}`, infoForm);
-      flash('ok', 'Datos actualizados');
+      flash('ok', t('super_admin.data_updated', 'Datos actualizados'));
       setEditingInfo(false);
       load();
     } catch (e: any) {
-      flash('err', e.response?.data?.message || 'Error al guardar');
+      flash('err', e.response?.data?.message || t('super_admin.error_saving', 'Error al guardar'));
     } finally {
       setSavingInfo(false);
     }
@@ -206,28 +208,28 @@ export default function TenantDetail({ id }: { id: string }) {
     try {
       if (editingEntidad) {
         await api.put(`/empresas/tenants/${tenantId}/entidades-legales/${editingEntidad.id}`, entidadForm);
-        flash('ok', 'Entidad legal actualizada');
+        flash('ok', t('super_admin.entity_updated', 'Entidad legal actualizada'));
       } else {
         await api.post(`/empresas/tenants/${tenantId}/entidades-legales`, entidadForm);
-        flash('ok', 'Entidad legal creada');
+        flash('ok', t('super_admin.entity_created', 'Entidad legal creada'));
       }
       setShowEntidadForm(false);
       load();
     } catch (e: any) {
-      flash('err', e.response?.data?.message || 'Error al guardar entidad');
+      flash('err', e.response?.data?.message || t('super_admin.error_saving_entity', 'Error al guardar entidad'));
     } finally {
       setSavingEntidad(false);
     }
   };
 
   const eliminarEntidad = async (entidadId: string) => {
-    if (!confirm('¿Eliminar esta entidad legal?')) return;
+    if (!confirm(t('super_admin.confirm_delete_entity', '¿Eliminar esta entidad legal?'))) return;
     try {
       await api.delete(`/empresas/tenants/${tenantId}/entidades-legales/${entidadId}`);
-      flash('ok', 'Entidad legal eliminada');
+      flash('ok', t('super_admin.entity_deleted', 'Entidad legal eliminada'));
       load();
     } catch (e: any) {
-      flash('err', e.response?.data?.message || 'Error al eliminar');
+      flash('err', e.response?.data?.message || t('super_admin.error_deleting', 'Error al eliminar'));
     }
   };
 
@@ -258,8 +260,8 @@ export default function TenantDetail({ id }: { id: string }) {
     </div>
   );
 
-  if (loading) return <div className="flex items-center justify-center py-20 text-gray-400">Cargando...</div>;
-  if (!data) return <div className="text-center py-20 text-red-500">Tenant no encontrado</div>;
+  if (loading) return <div className="flex items-center justify-center py-20 text-gray-400">{t('common.loading', 'Cargando...')}</div>;
+  if (!data) return <div className="text-center py-20 text-red-500">{t('super_admin.tenant_not_found', 'Tenant no encontrado')}</div>;
 
   const { empresa, suscripcion, usuarios, roles, modulos, referencia, entidades_legales } = data;
   const planInfo = PLANES.find(p => p.clave === suscripcion?.plan_clave);
@@ -326,7 +328,7 @@ export default function TenantDetail({ id }: { id: string }) {
               : 'bg-green-50 text-green-700 hover:bg-green-100 border border-green-200'
           }`}
         >
-          {empresa.activa ? <><ToggleRight size={16} /> Desactivar</> : <><ToggleLeft size={16} /> Activar</>}
+          {empresa.activa ? <><ToggleRight size={16} /> {t('super_admin.deactivate', 'Desactivar')}</> : <><ToggleLeft size={16} /> {t('super_admin.activate', 'Activar')}</>}
         </button>
       </div>
 
@@ -343,46 +345,46 @@ export default function TenantDetail({ id }: { id: string }) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="bg-white rounded-xl border p-4 text-center">
           <div className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${planInfo?.color || 'bg-gray-100 text-gray-800'}`}>
-            {suscripcion?.plan_nombre || 'Sin plan'}
+            {suscripcion?.plan_nombre || t('super_admin.no_plan', 'Sin plan')}
           </div>
-          <div className="text-[10px] text-gray-400 mt-1 uppercase">Plan</div>
+          <div className="text-[10px] text-gray-400 mt-1 uppercase">{t('super_admin.plan', 'Plan')}</div>
         </div>
         <div className="bg-white rounded-xl border p-4 text-center">
           <div className="text-lg font-bold text-gray-900">
             {tamanoInfo?.nombre || '—'}
             {tamanoInfo && <span className="text-xs text-indigo-500 ml-1">{'\u00D7'}{Number(tamanoInfo.multiplicador).toFixed(2)}</span>}
           </div>
-          <div className="text-[10px] text-gray-400 uppercase">Tamano</div>
+          <div className="text-[10px] text-gray-400 uppercase">{t('super_admin.size', 'Tamaño')}</div>
         </div>
         <div className="bg-white rounded-xl border p-4 text-center">
           <div className="flex items-center justify-center gap-1 text-lg font-bold text-blue-600"><Users size={16} /> {usuarios.length}</div>
-          <div className="text-[10px] text-gray-400 uppercase">Usuarios</div>
+          <div className="text-[10px] text-gray-400 uppercase">{t('super_admin.users', 'Usuarios')}</div>
         </div>
         <div className="bg-white rounded-xl border p-4 text-center">
           <div className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${estadoBadge(empresa.estado_licencia)}`}>
             {empresa.estado_licencia}
           </div>
-          <div className="text-[10px] text-gray-400 mt-1 uppercase">Licencia</div>
+          <div className="text-[10px] text-gray-400 mt-1 uppercase">{t('super_admin.license', 'Licencia')}</div>
         </div>
       </div>
 
       {/* Sections */}
-      <Section sid="info" title="Informacion General" icon={Building2}>
+      <Section sid="info" title={t('super_admin.general_info', 'Información General')} icon={Building2}>
         {!editingInfo ? (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4 text-sm">
               {([
-                ['Razon Social', empresa.razon_social],
-                ['Nombre Comercial', empresa.nombre_comercial],
+                [t('super_admin.business_name', 'Razón Social'), empresa.razon_social],
+                [t('super_admin.trade_name', 'Nombre Comercial'), empresa.nombre_comercial],
                 ['NIT', empresa.nit],
-                ['Pais', paisInfo ? `${paisInfo.nombre} (${paisInfo.codigo})` : empresa.pais_principal],
-                ['Ciudad', empresa.ciudad || '\u2014'],
-                ['Moneda', monedaInfo ? `${monedaInfo.nombre} (${monedaInfo.simbolo})` : empresa.moneda_reporte],
-                ['Idioma', empresa.idioma_default],
-                ['Sector', sectorInfo?.nombre || empresa.plantilla_sector || '\u2014'],
-                ['Email', empresa.email || '\u2014'],
-                ['Telefono', empresa.telefono || '\u2014'],
-                ['Creado', new Date(empresa.created_at).toLocaleDateString('es')],
+                [t('super_admin.country', 'País'), paisInfo ? `${paisInfo.nombre} (${paisInfo.codigo})` : empresa.pais_principal],
+                [t('super_admin.city', 'Ciudad'), empresa.ciudad || '\u2014'],
+                [t('super_admin.currency', 'Moneda'), monedaInfo ? `${monedaInfo.nombre} (${monedaInfo.simbolo})` : empresa.moneda_reporte],
+                [t('super_admin.language', 'Idioma'), empresa.idioma_default],
+                [t('super_admin.sector', 'Sector'), sectorInfo?.nombre || empresa.plantilla_sector || '\u2014'],
+                [t('super_admin.email', 'Email'), empresa.email || '\u2014'],
+                [t('super_admin.phone', 'Teléfono'), empresa.telefono || '\u2014'],
+                [t('super_admin.created', 'Creado'), new Date(empresa.created_at).toLocaleDateString('es')],
                 ['Onboarding', empresa.estado_onboarding],
               ] as [string, string][]).map(([label, val]) => (
                 <div key={label}>
@@ -392,14 +394,14 @@ export default function TenantDetail({ id }: { id: string }) {
               ))}
             </div>
             <button onClick={startEditInfo} className="text-xs text-indigo-600 hover:text-indigo-800 font-medium">
-              Editar informacion
+              {t('super_admin.edit_info', 'Editar información')}
             </button>
           </div>
         ) : (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <label className="text-gray-500 text-xs block mb-1">Pais</label>
+                <label className="text-gray-500 text-xs block mb-1">{t('super_admin.country', 'País')}</label>
                 <select
                   value={infoForm.pais_principal}
                   onChange={e => setInfoForm({ ...infoForm, pais_principal: e.target.value })}
@@ -409,7 +411,7 @@ export default function TenantDetail({ id }: { id: string }) {
                 </select>
               </div>
               <div>
-                <label className="text-gray-500 text-xs block mb-1">Moneda</label>
+                <label className="text-gray-500 text-xs block mb-1">{t('super_admin.currency', 'Moneda')}</label>
                 <select
                   value={infoForm.moneda_reporte}
                   onChange={e => setInfoForm({ ...infoForm, moneda_reporte: e.target.value })}
@@ -419,7 +421,7 @@ export default function TenantDetail({ id }: { id: string }) {
                 </select>
               </div>
               <div>
-                <label className="text-gray-500 text-xs block mb-1">Idioma</label>
+                <label className="text-gray-500 text-xs block mb-1">{t('super_admin.language', 'Idioma')}</label>
                 <select
                   value={infoForm.idioma_default}
                   onChange={e => setInfoForm({ ...infoForm, idioma_default: e.target.value })}
@@ -432,18 +434,18 @@ export default function TenantDetail({ id }: { id: string }) {
                 </select>
               </div>
               <div>
-                <label className="text-gray-500 text-xs block mb-1">Sector</label>
+                <label className="text-gray-500 text-xs block mb-1">{t('super_admin.sector', 'Sector')}</label>
                 <select
                   value={infoForm.plantilla_sector}
                   onChange={e => setInfoForm({ ...infoForm, plantilla_sector: e.target.value })}
                   className="w-full border rounded-lg px-3 py-1.5 text-sm"
                 >
-                  <option value="">Sin sector</option>
+                  <option value="">{t('super_admin.no_sector', 'Sin sector')}</option>
                   {plantillas.map(p => <option key={p.clave} value={p.clave}>{p.nombre}</option>)}
                 </select>
               </div>
               <div>
-                <label className="text-gray-500 text-xs block mb-1">Ciudad</label>
+                <label className="text-gray-500 text-xs block mb-1">{t('super_admin.city', 'Ciudad')}</label>
                 <input
                   value={infoForm.ciudad}
                   onChange={e => setInfoForm({ ...infoForm, ciudad: e.target.value })}
@@ -451,7 +453,7 @@ export default function TenantDetail({ id }: { id: string }) {
                 />
               </div>
               <div>
-                <label className="text-gray-500 text-xs block mb-1">Direccion</label>
+                <label className="text-gray-500 text-xs block mb-1">{t('super_admin.address', 'Dirección')}</label>
                 <input
                   value={infoForm.direccion}
                   onChange={e => setInfoForm({ ...infoForm, direccion: e.target.value })}
@@ -459,7 +461,7 @@ export default function TenantDetail({ id }: { id: string }) {
                 />
               </div>
               <div>
-                <label className="text-gray-500 text-xs block mb-1">Email</label>
+                <label className="text-gray-500 text-xs block mb-1">{t('super_admin.email', 'Email')}</label>
                 <input
                   type="email"
                   value={infoForm.email}
@@ -468,7 +470,7 @@ export default function TenantDetail({ id }: { id: string }) {
                 />
               </div>
               <div>
-                <label className="text-gray-500 text-xs block mb-1">Telefono</label>
+                <label className="text-gray-500 text-xs block mb-1">{t('super_admin.phone', 'Teléfono')}</label>
                 <input
                   value={infoForm.telefono}
                   onChange={e => setInfoForm({ ...infoForm, telefono: e.target.value })}
@@ -482,53 +484,53 @@ export default function TenantDetail({ id }: { id: string }) {
                 disabled={savingInfo}
                 className="flex items-center gap-1.5 bg-indigo-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition"
               >
-                <Save size={14} /> {savingInfo ? 'Guardando...' : 'Guardar'}
+                <Save size={14} /> {savingInfo ? t('common.saving', 'Guardando...') : t('common.save', 'Guardar')}
               </button>
               <button onClick={() => setEditingInfo(false)} className="text-gray-500 hover:text-gray-700 text-sm px-3 py-1.5">
-                Cancelar
+                {t('common.cancel', 'Cancelar')}
               </button>
             </div>
           </div>
         )}
       </Section>
 
-      <Section sid="suscripcion" title="Suscripcion y Plan" icon={CreditCard}>
+      <Section sid="suscripcion" title={t('super_admin.subscription_plan', 'Suscripción y Plan')} icon={CreditCard}>
         {suscripcion ? (
           <div className="space-y-5">
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
               <div>
-                <span className="text-gray-500 text-xs block">Plan Actual</span>
+                <span className="text-gray-500 text-xs block">{t('super_admin.current_plan', 'Plan Actual')}</span>
                 <span className={`inline-block mt-1 rounded-full px-3 py-1 text-xs font-medium ${planInfo?.color || 'bg-gray-100'}`}>
                   {suscripcion.plan_nombre}
                 </span>
               </div>
               <div>
-                <span className="text-gray-500 text-xs block">Estado</span>
+                <span className="text-gray-500 text-xs block">{t('super_admin.status', 'Estado')}</span>
                 <span className={`inline-block mt-1 rounded-full px-3 py-1 text-xs font-medium ${estadoBadge(suscripcion.estado)}`}>
                   {suscripcion.estado}
                 </span>
               </div>
               <div>
-                <span className="text-gray-500 text-xs block">Vence</span>
+                <span className="text-gray-500 text-xs block">{t('super_admin.expires', 'Vence')}</span>
                 <span className="font-medium">{suscripcion.fecha_fin ? new Date(suscripcion.fecha_fin).toLocaleDateString('es') : '\u2014'}</span>
               </div>
               <div>
-                <span className="text-gray-500 text-xs block">Monto Mensual</span>
+                <span className="text-gray-500 text-xs block">{t('super_admin.monthly_amount', 'Monto Mensual')}</span>
                 <span className="font-medium">${Number(suscripcion.monto_mensual).toLocaleString('es')} {empresa.moneda_reporte}</span>
               </div>
               <div>
-                <span className="text-gray-500 text-xs block">Tamano</span>
+                <span className="text-gray-500 text-xs block">{t('super_admin.size', 'Tamaño')}</span>
                 <span className="font-medium capitalize">{tamanoInfo?.nombre || suscripcion.tamano_clave || '\u2014'}</span>
               </div>
               <div>
-                <span className="text-gray-500 text-xs block">Perpetua</span>
-                <span className="font-medium">{suscripcion.licencia_perpetua ? 'Si' : 'No'}</span>
+                <span className="text-gray-500 text-xs block">{t('super_admin.perpetual', 'Perpetua')}</span>
+                <span className="font-medium">{suscripcion.licencia_perpetua ? t('common.yes', 'Sí') : t('common.no', 'No')}</span>
               </div>
             </div>
 
             {/* Cambiar plan */}
             <div>
-              <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide block mb-2">Cambiar Plan</span>
+              <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide block mb-2">{t('super_admin.change_plan', 'Cambiar Plan')}</span>
               <div className="flex flex-wrap gap-2">
                 {PLANES.map(p => (
                   <button
@@ -550,7 +552,7 @@ export default function TenantDetail({ id }: { id: string }) {
             {/* Cambiar tamano */}
             {tamanos.length > 0 && (
               <div>
-                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide block mb-2">Tamano de Empresa</span>
+                <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide block mb-2">{t('super_admin.company_size', 'Tamaño de Empresa')}</span>
                 <div className="flex flex-wrap gap-2">
                   {tamanos.map(t => (
                     <button
@@ -572,7 +574,7 @@ export default function TenantDetail({ id }: { id: string }) {
 
             {/* Estado suscripcion */}
             <div>
-              <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide block mb-2">Estado de Suscripcion</span>
+              <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide block mb-2">{t('super_admin.subscription_state', 'Estado de Suscripción')}</span>
               <div className="flex flex-wrap gap-2">
                 {ESTADOS_SUB.map(e => (
                   <button
@@ -593,7 +595,7 @@ export default function TenantDetail({ id }: { id: string }) {
 
             {/* Extender trial */}
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-gray-700">Extender Trial:</span>
+              <span className="text-xs font-semibold text-gray-700">{t('super_admin.extend_trial', 'Extender Trial')}:</span>
               {[7, 15, 30, 60, 90].map(d => (
                 <button
                   key={d}
@@ -606,31 +608,31 @@ export default function TenantDetail({ id }: { id: string }) {
             </div>
           </div>
         ) : (
-          <p className="text-sm text-gray-400">Sin suscripcion activa</p>
+          <p className="text-sm text-gray-400">{t('super_admin.no_active_subscription', 'Sin suscripción activa')}</p>
         )}
       </Section>
 
-      <Section sid="datos-demo" title="Datos de Prueba" icon={Package}>
+      <Section sid="datos-demo" title={t('super_admin.test_data', 'Datos de Prueba')} icon={Package}>
         <div className="flex items-center gap-4">
-          <p className="text-sm text-gray-500">Genera clientes, activos, OTs, facturas y productos de ejemplo para este tenant.</p>
+          <p className="text-sm text-gray-500">{t('super_admin.demo_description', 'Genera clientes, activos, OTs, facturas y productos de ejemplo para este tenant.')}</p>
           <button
             onClick={async () => {
-              if (!confirm('¿Generar datos demo para este tenant?')) return;
+              if (!confirm(t('super_admin.confirm_generate_demo', '¿Generar datos demo para este tenant?'))) return;
               try {
                 const { data } = await api.post(`/empresas/tenants/${tenantId}/datos-demo`);
-                alert(`Datos generados: ${data.clientes} clientes, ${data.activos} activos, ${data.ordenes_trabajo} OTs, ${data.facturas} facturas, ${data.productos} productos`);
+                alert(`${t('super_admin.data_generated', 'Datos generados')}: ${data.clientes} ${t('super_admin.clients', 'clientes')}, ${data.activos} ${t('super_admin.assets_label', 'activos')}, ${data.ordenes_trabajo} OTs, ${data.facturas} ${t('super_admin.invoices_label', 'facturas')}, ${data.productos} ${t('super_admin.products_label', 'productos')}`);
               } catch (e: any) {
-                alert(e?.response?.data?.message || 'Error al generar datos');
+                alert(e?.response?.data?.message || t('super_admin.error_generating_data', 'Error al generar datos'));
               }
             }}
             className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition"
           >
-            Generar Datos Demo
+            {t('super_admin.generate_demo_data', 'Generar Datos Demo')}
           </button>
         </div>
       </Section>
 
-      <Section sid="modulos" title="Modulos Habilitados" icon={Package}>
+      <Section sid="modulos" title={t('super_admin.enabled_modules', 'Módulos Habilitados')} icon={Package}>
         <div className="space-y-4">
           {Object.entries(grupoModulos).map(([grupo, mods]) => (
             <div key={grupo}>
@@ -669,14 +671,14 @@ export default function TenantDetail({ id }: { id: string }) {
             </div>
           ))}
           <div className="text-[10px] text-gray-400 mt-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-green-400 mr-1" /> Del plan
-            <span className="inline-block w-2 h-2 rounded-full bg-purple-400 ml-3 mr-1" /> Extra
-            <span className="inline-block w-2 h-2 rounded-full bg-gray-300 ml-3 mr-1" /> No habilitado
+            <span className="inline-block w-2 h-2 rounded-full bg-green-400 mr-1" /> {t('super_admin.from_plan', 'Del plan')}
+            <span className="inline-block w-2 h-2 rounded-full bg-purple-400 ml-3 mr-1" /> {t('super_admin.extra', 'Extra')}
+            <span className="inline-block w-2 h-2 rounded-full bg-gray-300 ml-3 mr-1" /> {t('super_admin.not_enabled', 'No habilitado')}
           </div>
         </div>
       </Section>
 
-      <Section sid="entidades" title="Entidades Legales" icon={Landmark} badge={String(entidades_legales?.length || 0)}>
+      <Section sid="entidades" title={t('super_admin.legal_entities', 'Entidades Legales')} icon={Landmark} badge={String(entidades_legales?.length || 0)}>
         <div className="space-y-3">
           {entidades_legales && entidades_legales.length > 0 && entidades_legales.map(el => {
             const elPais = paises.find(p => p.codigo === el.pais_codigo);
@@ -687,17 +689,17 @@ export default function TenantDetail({ id }: { id: string }) {
                   <div>
                     <div className="font-medium text-sm flex items-center gap-2">
                       {el.razon_social}
-                      {el.es_principal && <span className="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">Principal</span>}
+                      {el.es_principal && <span className="text-[10px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">{t('super_admin.primary', 'Principal')}</span>}
                     </div>
                     <div className="text-xs text-gray-500">
-                      {el.documento_fiscal} ({el.tipo_documento_fiscal}) {'\u00B7'} {elPais?.nombre || el.pais_codigo} {'\u00B7'} {el.regimen_fiscal || 'Sin régimen'}
+                      {el.documento_fiscal} ({el.tipo_documento_fiscal}) {'\u00B7'} {elPais?.nombre || el.pais_codigo} {'\u00B7'} {el.regimen_fiscal || t('super_admin.no_regime', 'Sin régimen')}
                       {el.ciudad && <> {'\u00B7'} {el.ciudad}</>}
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`text-xs font-medium ${el.activa ? 'text-green-600' : 'text-red-500'}`}>
-                    {el.activa ? 'Activa' : 'Inactiva'}
+                    {el.activa ? t('common.active', 'Activa') : t('common.inactive', 'Inactiva')}
                   </span>
                   <button onClick={() => abrirFormEntidad(el)} className="p-1 text-gray-400 hover:text-indigo-600"><Edit2 size={14} /></button>
                   <button onClick={() => eliminarEntidad(el.id)} className="p-1 text-gray-400 hover:text-red-600"><Trash2 size={14} /></button>
@@ -708,40 +710,40 @@ export default function TenantDetail({ id }: { id: string }) {
           {(!entidades_legales || entidades_legales.length === 0) && !showEntidadForm && (
             <div className="text-center py-4 text-gray-400">
               <Landmark size={24} className="mx-auto mb-2 opacity-50" />
-              <p className="text-sm">Sin entidades legales registradas</p>
+              <p className="text-sm">{t('super_admin.no_legal_entities', 'Sin entidades legales registradas')}</p>
             </div>
           )}
           {!showEntidadForm && (
             <button onClick={() => abrirFormEntidad()} className="w-full flex items-center justify-center gap-1 py-2 border-2 border-dashed rounded-lg text-sm text-indigo-600 hover:bg-indigo-50">
-              <Plus size={16} /> Agregar entidad legal
+              <Plus size={16} /> {t('super_admin.add_legal_entity', 'Agregar entidad legal')}
             </button>
           )}
           {showEntidadForm && (
             <div className="border rounded-lg p-4 bg-gray-50 space-y-3">
               <div className="flex justify-between items-center mb-2">
-                <h4 className="font-semibold text-sm">{editingEntidad ? 'Editar' : 'Nueva'} Entidad Legal</h4>
+                <h4 className="font-semibold text-sm">{editingEntidad ? t('super_admin.edit', 'Editar') : t('super_admin.new', 'Nueva')} {t('super_admin.legal_entity', 'Entidad Legal')}</h4>
                 <button onClick={() => setShowEntidadForm(false)} className="p-1 text-gray-400 hover:text-gray-600"><X size={16} /></button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Razón Social *</label>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">{t('super_admin.business_name', 'Razón Social')} *</label>
                   <input value={entidadForm.razon_social} onChange={e => setEntidadForm({ ...entidadForm, razon_social: e.target.value })}
                     className="w-full border rounded px-3 py-1.5 text-sm" placeholder="Nombre legal de la entidad" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">País *</label>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">{t('super_admin.country', 'País')} *</label>
                   <select value={entidadForm.pais_codigo} onChange={e => setEntidadForm({ ...entidadForm, pais_codigo: e.target.value })}
                     className="w-full border rounded px-3 py-1.5 text-sm bg-white">
                     {paises.map(p => <option key={p.codigo} value={p.codigo}>{p.nombre}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Documento Fiscal *</label>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">{t('super_admin.fiscal_document', 'Documento Fiscal')} *</label>
                   <input value={entidadForm.documento_fiscal} onChange={e => setEntidadForm({ ...entidadForm, documento_fiscal: e.target.value })}
                     className="w-full border rounded px-3 py-1.5 text-sm" placeholder="Ej: 900.123.456-7" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Tipo Documento</label>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">{t('super_admin.document_type', 'Tipo Documento')}</label>
                   <select value={entidadForm.tipo_documento_fiscal} onChange={e => setEntidadForm({ ...entidadForm, tipo_documento_fiscal: e.target.value })}
                     className="w-full border rounded px-3 py-1.5 text-sm bg-white">
                     <option value="NIT">NIT (Colombia)</option>
@@ -754,12 +756,12 @@ export default function TenantDetail({ id }: { id: string }) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Ciudad</label>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">{t('super_admin.city', 'Ciudad')}</label>
                   <input value={entidadForm.ciudad} onChange={e => setEntidadForm({ ...entidadForm, ciudad: e.target.value })}
-                    className="w-full border rounded px-3 py-1.5 text-sm" placeholder="Ciudad" />
+                    className="w-full border rounded px-3 py-1.5 text-sm" placeholder={t('super_admin.city', 'Ciudad')} />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Tipo Contribuyente</label>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">{t('super_admin.taxpayer_type', 'Tipo Contribuyente')}</label>
                   <select value={entidadForm.tipo_contribuyente} onChange={e => setEntidadForm({ ...entidadForm, tipo_contribuyente: e.target.value })}
                     className="w-full border rounded px-3 py-1.5 text-sm bg-white">
                     <option value="Persona Jurídica">Persona Jurídica</option>
@@ -767,12 +769,12 @@ export default function TenantDetail({ id }: { id: string }) {
                   </select>
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Dirección</label>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">{t('super_admin.address', 'Dirección')}</label>
                   <input value={entidadForm.direccion} onChange={e => setEntidadForm({ ...entidadForm, direccion: e.target.value })}
-                    className="w-full border rounded px-3 py-1.5 text-sm" placeholder="Dirección fiscal" />
+                    className="w-full border rounded px-3 py-1.5 text-sm" placeholder={t('super_admin.fiscal_address', 'Dirección fiscal')} />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Régimen Fiscal</label>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">{t('super_admin.fiscal_regime', 'Régimen Fiscal')}</label>
                   <input value={entidadForm.regimen_fiscal} onChange={e => setEntidadForm({ ...entidadForm, regimen_fiscal: e.target.value })}
                     className="w-full border rounded px-3 py-1.5 text-sm" placeholder="Ej: Responsable de IVA" />
                 </div>
@@ -780,15 +782,15 @@ export default function TenantDetail({ id }: { id: string }) {
                   <input type="checkbox" id="es_principal" checked={entidadForm.es_principal}
                     onChange={e => setEntidadForm({ ...entidadForm, es_principal: e.target.checked })}
                     className="rounded border-gray-300" />
-                  <label htmlFor="es_principal" className="text-sm">Entidad principal</label>
+                  <label htmlFor="es_principal" className="text-sm">{t('super_admin.primary_entity', 'Entidad principal')}</label>
                 </div>
               </div>
               <div className="flex gap-2 pt-2">
                 <button onClick={guardarEntidad} disabled={savingEntidad || !entidadForm.razon_social || !entidadForm.documento_fiscal}
                   className="flex items-center gap-1 bg-indigo-600 text-white px-4 py-1.5 rounded text-sm hover:bg-indigo-700 disabled:opacity-50">
-                  <Save size={14} /> {savingEntidad ? 'Guardando...' : 'Guardar'}
+                  <Save size={14} /> {savingEntidad ? t('common.saving', 'Guardando...') : t('common.save', 'Guardar')}
                 </button>
-                <button onClick={() => setShowEntidadForm(false)} className="px-4 py-1.5 border rounded text-sm hover:bg-gray-100">Cancelar</button>
+                <button onClick={() => setShowEntidadForm(false)} className="px-4 py-1.5 border rounded text-sm hover:bg-gray-100">{t('common.cancel', 'Cancelar')}</button>
               </div>
             </div>
           )}

@@ -8,6 +8,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
 import Pagination from '@/components/ui/pagination';
 import { useI18n } from '@/lib/use-i18n';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Factura {
   id: string;
@@ -51,6 +52,7 @@ const estadoColor: Record<string, string> = {
 export default function FacturacionPage() {
   const { fmt: formatCOP } = useCurrency();
   const { fiscal } = useI18n();
+  const { t } = useTranslation();
   const taxName = fiscal.tax_name || 'IVA';
   const taxAuth = fiscal.tax_authority || 'DIAN';
   const wIncome = fiscal.withholding_income || 'Retefuente';
@@ -223,22 +225,22 @@ export default function FacturacionPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{eInvoice}</h1>
-          <p className="text-sm text-slate-500">Facturas de venta, notas crédito y resoluciones {taxAuth}</p>
+          <p className="text-sm text-slate-500">{t('invoicing.subtitle', 'Facturas de venta, notas crédito y resoluciones')} {taxAuth}</p>
         </div>
         <PermisoGate modulo="facturacion" accion="crear">
           <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
             <Plus size={16} />
-            Nueva Factura
+            {t('invoicing.new_invoice', 'Nueva Factura')}
           </button>
         </PermisoGate>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         {[
-          { label: 'Total Facturas', value: displayedFacturas.length.toString(), color: 'text-blue-600' },
-          { label: 'Facturado', value: formatCOP(totalFacturado), color: 'text-green-600' },
-          { label: 'Saldo Pendiente', value: formatCOP(totalPendiente), color: 'text-red-600' },
-          { label: `Enviadas ${taxAuth}`, value: displayedFacturas.filter(f => f.cufe).length.toString(), color: 'text-purple-600' },
+          { label: t('invoicing.total_invoices', 'Total Facturas'), value: displayedFacturas.length.toString(), color: 'text-blue-600' },
+          { label: t('invoicing.invoiced', 'Facturado'), value: formatCOP(totalFacturado), color: 'text-green-600' },
+          { label: t('invoicing.pending_balance', 'Saldo Pendiente'), value: formatCOP(totalPendiente), color: 'text-red-600' },
+          { label: `${t('invoicing.sent', 'Enviadas')} ${taxAuth}`, value: displayedFacturas.filter(f => f.cufe).length.toString(), color: 'text-purple-600' },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
             <p className="text-xs text-slate-500">{s.label}</p>
@@ -254,7 +256,7 @@ export default function FacturacionPage() {
             const COLORS: Record<string, string> = { borrador: '#94a3b8', emitida: '#3b82f6', pagada: '#10b981', parcial: '#f59e0b', anulada: '#ef4444', vencida: '#dc2626' };
             return (
               <div className="rounded-xl border bg-white p-4 shadow-sm">
-                <h3 className="mb-2 text-sm font-semibold text-slate-700">Por Estado</h3>
+                <h3 className="mb-2 text-sm font-semibold text-slate-700">{t('invoicing.by_status', 'Por Estado')}</h3>
                 <ResponsiveContainer width="100%" height={160}>
                   <PieChart>
                     <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={60} label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: '10px' }}>
@@ -267,12 +269,12 @@ export default function FacturacionPage() {
             );
           })()}
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <h3 className="mb-2 text-sm font-semibold text-slate-700">Tasa de Recaudo</h3>
+            <h3 className="mb-2 text-sm font-semibold text-slate-700">{t('invoicing.collection_rate', 'Tasa de Recaudo')}</h3>
             <div className="flex h-[140px] items-center justify-center">
               <div className="text-center">
                 <p className="text-4xl font-bold text-green-600">{totalFacturado > 0 ? (((totalFacturado - totalPendiente) / totalFacturado) * 100).toFixed(0) : 0}%</p>
-                <p className="text-xs text-slate-500 mt-1">Recaudado: {formatCOP(totalFacturado - totalPendiente)}</p>
-                <p className="text-xs text-slate-400 mt-0.5">Pendiente: {formatCOP(totalPendiente)}</p>
+                <p className="text-xs text-slate-500 mt-1">{t('invoicing.collected', 'Recaudado')}: {formatCOP(totalFacturado - totalPendiente)}</p>
+                <p className="text-xs text-slate-400 mt-0.5">{t('invoicing.pending', 'Pendiente')}: {formatCOP(totalPendiente)}</p>
               </div>
             </div>
           </div>
@@ -284,7 +286,7 @@ export default function FacturacionPage() {
             const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'];
             return (
               <div className="rounded-xl border bg-white p-4 shadow-sm">
-                <h3 className="mb-2 text-sm font-semibold text-slate-700">Valor por Tipo</h3>
+                <h3 className="mb-2 text-sm font-semibold text-slate-700">{t('invoicing.value_by_type', 'Valor por Tipo')}</h3>
                 <ResponsiveContainer width="100%" height={160}>
                   <PieChart>
                     <Pie data={byType} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={60} label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: '10px' }}>
@@ -302,61 +304,61 @@ export default function FacturacionPage() {
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
           <div className="flex items-center gap-3">
-            <h2 className="font-semibold text-slate-900">Facturas</h2>
+            <h2 className="font-semibold text-slate-900">{t('invoicing.invoices', 'Facturas')}</h2>
             {displayedFacturas.length > 0 && (
               <button onClick={exportCsv} className="flex items-center gap-1 rounded-lg border border-green-300 bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 hover:bg-green-100">
                 <FileDown size={12} /> CSV
               </button>
             )}
             <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs">
-              {[{ label: 'Todos', value: '' }, { label: 'Ventas', value: 'venta' }, { label: 'Compras', value: 'compra' }].map(t => (
-                <button key={t.value} onClick={() => setTabTipo(t.value)} className={`px-3 py-1.5 font-medium transition-colors ${tabTipo === t.value ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>
-                  {t.label}
+              {[{ label: t('invoicing.all', 'Todos'), value: '' }, { label: t('invoicing.sales', 'Ventas'), value: 'venta' }, { label: t('invoicing.purchases', 'Compras'), value: 'compra' }].map(tab => (
+                <button key={tab.value} onClick={() => setTabTipo(tab.value)} className={`px-3 py-1.5 font-medium transition-colors ${tabTipo === tab.value ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>
+                  {tab.label}
                 </button>
               ))}
             </div>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="rounded border px-2 py-1 text-xs" />
-            <span className="text-xs text-slate-400">a</span>
+            <span className="text-xs text-slate-400">{t('invoicing.to', 'a')}</span>
             <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="rounded border px-2 py-1 text-xs" />
             <select value={filterEstado} onChange={e => setFilterEstado(e.target.value)} className="rounded border px-2 py-1 text-xs">
-              <option value="">Todos los estados</option>
-              <option value="pendiente">Pendiente</option>
-              <option value="pagada">Pagada</option>
-              <option value="vencida">Vencida</option>
-              <option value="parcial">Parcial</option>
-              <option value="anulada">Anulada</option>
+              <option value="">{t('invoicing.all_statuses', 'Todos los estados')}</option>
+              <option value="pendiente">{t('invoicing.pending', 'Pendiente')}</option>
+              <option value="pagada">{t('invoicing.paid', 'Pagada')}</option>
+              <option value="vencida">{t('invoicing.overdue', 'Vencida')}</option>
+              <option value="parcial">{t('invoicing.partial', 'Parcial')}</option>
+              <option value="anulada">{t('invoicing.cancelled', 'Anulada')}</option>
             </select>
             {(dateFrom || dateTo || filterEstado) && (
-              <button onClick={() => { setDateFrom(''); setDateTo(''); setFilterEstado(''); }} className="text-xs text-blue-600 hover:underline">Limpiar filtros</button>
+              <button onClick={() => { setDateFrom(''); setDateTo(''); setFilterEstado(''); }} className="text-xs text-blue-600 hover:underline">{t('invoicing.clear_filters', 'Limpiar filtros')}</button>
             )}
-            <span className="ml-auto text-xs text-slate-400">{displayedFacturas.length} factura{displayedFacturas.length !== 1 ? 's' : ''}</span>
+            <span className="ml-auto text-xs text-slate-400">{displayedFacturas.length} {t('invoicing.invoices_count', 'facturas')}</span>
           </div>
         </div>
         {loading ? (
-          <div className="p-8 text-center text-slate-500">Cargando facturas...</div>
+          <div className="p-8 text-center text-slate-500">{t('invoicing.loading', 'Cargando facturas...')}</div>
         ) : facturas.length === 0 ? (
           <div className="p-8 text-center">
             <Receipt size={48} className="mx-auto text-slate-300" />
-            <p className="mt-2 text-slate-500">No hay facturas registradas</p>
-            <p className="text-xs text-slate-400">Configura una resolución {taxAuth} y crea tu primera factura electrónica</p>
+            <p className="mt-2 text-slate-500">{t('invoicing.no_invoices', 'No hay facturas registradas')}</p>
+            <p className="text-xs text-slate-400">{t('invoicing.setup_hint', 'Configura una resolución')} {taxAuth} {t('invoicing.setup_hint_2', 'y crea tu primera factura electrónica')}</p>
           </div>
         ) : (
           <div className="overflow-auto max-h-[calc(100vh-380px)]">
             <table className="w-full text-sm min-w-[640px]">
               <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
-                  <th className="px-6 py-3 bg-slate-50">No.</th>
-                  <th className="px-6 py-3 bg-slate-50">Dir.</th>
-                  <th className="px-6 py-3 bg-slate-50">Tipo</th>
-                  <th className="px-6 py-3 bg-slate-50">Fecha</th>
-                  <th className="px-6 py-3 bg-slate-50">Vencimiento</th>
-                  <th className="px-6 py-3 bg-slate-50 text-right">Subtotal</th>
+                  <th className="px-6 py-3 bg-slate-50">{t('invoicing.number', 'No.')}</th>
+                  <th className="px-6 py-3 bg-slate-50">{t('invoicing.direction', 'Dir.')}</th>
+                  <th className="px-6 py-3 bg-slate-50">{t('invoicing.type', 'Tipo')}</th>
+                  <th className="px-6 py-3 bg-slate-50">{t('invoicing.date', 'Fecha')}</th>
+                  <th className="px-6 py-3 bg-slate-50">{t('invoicing.due_date', 'Vencimiento')}</th>
+                  <th className="px-6 py-3 bg-slate-50 text-right">{t('invoicing.subtotal', 'Subtotal')}</th>
                   <th className="px-6 py-3 bg-slate-50 text-right">{taxName}</th>
-                  <th className="px-6 py-3 bg-slate-50 text-right">Total</th>
-                  <th className="px-6 py-3 bg-slate-50 text-right">Saldo</th>
-                  <th className="px-6 py-3 bg-slate-50">Estado</th>
+                  <th className="px-6 py-3 bg-slate-50 text-right">{t('invoicing.total', 'Total')}</th>
+                  <th className="px-6 py-3 bg-slate-50 text-right">{t('invoicing.balance', 'Saldo')}</th>
+                  <th className="px-6 py-3 bg-slate-50">{t('invoicing.status', 'Estado')}</th>
                   <th className="px-6 py-3 bg-slate-50">{taxAuth}</th>
                 </tr>
               </thead>
@@ -366,7 +368,7 @@ export default function FacturacionPage() {
                     <td className="px-6 py-3 font-mono text-xs font-medium">{f.consecutivo}</td>
                     <td className="px-6 py-3">
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${f.tipo_documento === 'compra' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
-                        {f.tipo_documento === 'compra' ? 'Compra' : 'Venta'}
+                        {f.tipo_documento === 'compra' ? t('invoicing.purchase', 'Compra') : t('invoicing.sale', 'Venta')}
                       </span>
                     </td>
                     <td className="px-6 py-3 capitalize">{f.tipo}</td>
@@ -420,56 +422,56 @@ export default function FacturacionPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b pb-4">
-              <h3 className="text-lg font-semibold text-slate-900">Nueva Factura de Venta</h3>
+              <h3 className="text-lg font-semibold text-slate-900">{t('invoicing.new_sales_invoice', 'Nueva Factura de Venta')}</h3>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
             </div>
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div className="mb-3">
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Dirección del Documento</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('invoicing.document_direction', 'Dirección del Documento')}</label>
                 <div className="flex rounded-lg border border-slate-200 overflow-hidden text-sm w-fit">
-                  <button type="button" onClick={() => setForm({...form, tipo_documento: 'venta', proveedor_id: ''})} className={`px-4 py-2 font-medium transition-colors ${form.tipo_documento === 'venta' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>Venta (Cliente)</button>
-                  <button type="button" onClick={() => setForm({...form, tipo_documento: 'compra', cliente_id: ''})} className={`px-4 py-2 font-medium transition-colors ${form.tipo_documento === 'compra' ? 'bg-purple-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>Compra (Proveedor)</button>
+                  <button type="button" onClick={() => setForm({...form, tipo_documento: 'venta', proveedor_id: ''})} className={`px-4 py-2 font-medium transition-colors ${form.tipo_documento === 'venta' ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>{t('invoicing.sale_client', 'Venta (Cliente)')}</button>
+                  <button type="button" onClick={() => setForm({...form, tipo_documento: 'compra', cliente_id: ''})} className={`px-4 py-2 font-medium transition-colors ${form.tipo_documento === 'compra' ? 'bg-purple-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}>{t('invoicing.purchase_supplier', 'Compra (Proveedor)')}</button>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   {form.tipo_documento === 'venta' ? (
                     <>
-                      <label className="mb-1 block text-xs font-medium text-slate-700">Cliente</label>
+                      <label className="mb-1 block text-xs font-medium text-slate-700">{t('invoicing.client', 'Cliente')}</label>
                       <select required value={form.cliente_id} onChange={e => setForm({...form, cliente_id: e.target.value})}
                         className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                        <option value="">Seleccionar cliente...</option>
+                        <option value="">{t('invoicing.select_client', 'Seleccionar cliente...')}</option>
                         {clientes.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
                       </select>
                     </>
                   ) : (
                     <>
-                      <label className="mb-1 block text-xs font-medium text-slate-700">Proveedor</label>
+                      <label className="mb-1 block text-xs font-medium text-slate-700">{t('invoicing.supplier', 'Proveedor')}</label>
                       <select required value={form.proveedor_id} onChange={e => setForm({...form, proveedor_id: e.target.value})}
                         className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                        <option value="">Seleccionar proveedor...</option>
+                        <option value="">{t('invoicing.select_supplier', 'Seleccionar proveedor...')}</option>
                         {proveedores.map(p => <option key={p.id} value={p.id}>{p.nombre} — {p.nit}</option>)}
                       </select>
                     </>
                   )}
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Tipo</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{t('invoicing.type', 'Tipo')}</label>
                   <select value={form.tipo} onChange={e => setForm({...form, tipo: e.target.value})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                    <option value="venta">Factura de venta</option>
-                    <option value="exportacion">Factura de exportacion</option>
+                    <option value="venta">{t('invoicing.sales_invoice', 'Factura de venta')}</option>
+                    <option value="exportacion">{t('invoicing.export_invoice', 'Factura de exportación')}</option>
                   </select>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Fecha</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{t('invoicing.date', 'Fecha')}</label>
                   <input type="date" required value={form.fecha} onChange={e => setForm({...form, fecha: e.target.value})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Dias credito</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{t('invoicing.credit_days', 'Días crédito')}</label>
                   <input type="number" min={0} value={form.dias_credito} onChange={e => setForm({...form, dias_credito: Number(e.target.value)})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
                 </div>

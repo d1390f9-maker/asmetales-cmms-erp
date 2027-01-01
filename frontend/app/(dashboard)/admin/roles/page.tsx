@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '@/lib/api';
 import PermisoGate from '@/components/permiso-gate';
+import { useTranslation } from '@/lib/i18n-context';
 import { Plus, Pencil, Trash2, X, Check, Lock, Users, Shield } from 'lucide-react';
 
 interface Rol {
@@ -118,6 +119,7 @@ export default function AdminRolesPage() {
   const [permisos, setPermisos] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const { t } = useTranslation();
 
   const load = useCallback(async () => {
     try {
@@ -221,8 +223,8 @@ export default function AdminRolesPage() {
         <div className="flex items-center gap-3">
           <Shield size={28} className="text-blue-600" />
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Roles y Permisos</h1>
-            <p className="text-sm text-slate-500">Gestión de acceso por módulo del sistema</p>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t('admin.roles_and_permissions', 'Roles y Permisos')}</h1>
+            <p className="text-sm text-slate-500">{t('admin.roles_subtitle', 'Gestión de acceso por módulo del sistema')}</p>
           </div>
         </div>
         <PermisoGate modulo="roles" accion="crear">
@@ -231,7 +233,7 @@ export default function AdminRolesPage() {
           className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors"
         >
           <Plus size={16} />
-          Nuevo Rol
+          {t('admin.roles_new', 'Nuevo Rol')}
         </button>
         </PermisoGate>
       </div>
@@ -241,7 +243,7 @@ export default function AdminRolesPage() {
         <div className="w-80 flex-shrink-0">
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-100 px-4 py-3">
-              <h2 className="text-sm font-semibold text-slate-700">Roles del Sistema</h2>
+              <h2 className="text-sm font-semibold text-slate-700">{t('admin.roles_system', 'Roles del Sistema')}</h2>
             </div>
             <div className="divide-y divide-slate-100">
               {roles.map((r) => (
@@ -268,10 +270,10 @@ export default function AdminRolesPage() {
                     <div className="flex items-center gap-2 text-xs text-slate-500">
                       <span className="flex items-center gap-1">
                         <Users size={10} />
-                        {r.usuarios_count} usuario{r.usuarios_count !== 1 ? 's' : ''}
+                        {r.usuarios_count} {r.usuarios_count !== 1 ? t('admin.roles_users', 'usuarios') : t('admin.roles_user', 'usuario')}
                       </span>
                       {r.es_predefinido && (
-                        <span className="text-[10px] text-slate-400">Predefinido</span>
+                        <span className="text-[10px] text-slate-400">{t('admin.roles_predefined', 'Predefinido')}</span>
                       )}
                     </div>
                   </div>
@@ -299,7 +301,7 @@ export default function AdminRolesPage() {
               ))}
             </div>
             <div className="border-t border-slate-100 px-4 py-2.5">
-              <p className="text-[11px] text-slate-400">{roles.length} roles en total</p>
+              <p className="text-[11px] text-slate-400">{roles.length} {t('admin.roles_total', 'roles en total')}</p>
             </div>
           </div>
         </div>
@@ -321,20 +323,20 @@ export default function AdminRolesPage() {
                     <h2 className="text-lg font-bold text-slate-900">{selectedRol.nombre}</h2>
                     {selectedRol.es_predefinido && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-                        <Lock size={10} /> Predefinido
+                        <Lock size={10} /> {t('admin.roles_predefined', 'Predefinido')}
                       </span>
                     )}
                     {isFullAccess(selectedRol.permisos) && (
                       <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700">
-                        Acceso total
+                        {t('admin.roles_full_access', 'Acceso total')}
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-slate-500">{selectedRol.descripcion || 'Sin descripción'}</p>
+                  <p className="text-sm text-slate-500">{selectedRol.descripcion || t('admin.roles_no_description', 'Sin descripción')}</p>
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-bold text-slate-900">{selectedRol.usuarios_count}</div>
-                  <div className="text-xs text-slate-500">usuario{selectedRol.usuarios_count !== 1 ? 's' : ''}</div>
+                  <div className="text-xs text-slate-500">{selectedRol.usuarios_count !== 1 ? t('admin.roles_users', 'usuarios') : t('admin.roles_user', 'usuario')}</div>
                 </div>
               </div>
 
@@ -344,10 +346,10 @@ export default function AdminRolesPage() {
                   <table className="w-full text-sm min-w-[640px]">
                     <thead className="sticky top-0 z-10">
                       <tr className="border-b border-slate-200">
-                        <th className="pb-3 pl-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Módulo</th>
+                        <th className="pb-3 pl-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">{t('admin.roles_module', 'Módulo')}</th>
                         {ACCIONES.map((a) => (
                           <th key={a} className="pb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-500 w-20">
-                            {ACCION_LABELS[a]}
+                            {t(`admin.roles_action_${a}`, ACCION_LABELS[a])}
                           </th>
                         ))}
                       </tr>
@@ -359,12 +361,12 @@ export default function AdminRolesPage() {
                           <Fragment key={cat.nombre}>
                             <tr>
                               <td colSpan={5} className={`${colors.bg} px-3 py-2 text-[11px] font-bold uppercase tracking-wider ${colors.text}`}>
-                                {cat.nombre}
+                                {t(`admin.roles_cat_${cat.nombre.toLowerCase()}`, cat.nombre)}
                               </td>
                             </tr>
                             {cat.modulos.map((m) => (
                               <tr key={m.modulo} className="border-b border-slate-50 hover:bg-slate-50/50">
-                                <td className="py-2.5 pl-6 text-sm text-slate-700">{m.label}</td>
+                                <td className="py-2.5 pl-6 text-sm text-slate-700">{t(`admin.roles_mod_${m.modulo}`, m.label)}</td>
                                 {ACCIONES.map((a) => {
                                   const key = `${m.modulo}:${a}`;
                                   const has = hasPermiso(selectedRol.permisos, key);
@@ -392,7 +394,7 @@ export default function AdminRolesPage() {
                   <div className="mt-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3">
                     <p className="text-xs text-amber-700">
                       <Lock size={12} className="mr-1.5 inline" />
-                      Los permisos de los roles predefinidos no se pueden modificar. Crea un rol personalizado para definir accesos específicos.
+                      {t('admin.roles_predefined_warning', 'Los permisos de los roles predefinidos no se pueden modificar. Crea un rol personalizado para definir accesos específicos.')}
                     </p>
                   </div>
                 )}
@@ -402,7 +404,7 @@ export default function AdminRolesPage() {
             <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50">
               <div className="text-center">
                 <Shield size={48} className="mx-auto mb-3 text-slate-300" />
-                <p className="text-sm text-slate-500">Selecciona un rol para ver sus permisos</p>
+                <p className="text-sm text-slate-500">{t('admin.roles_select_to_view', 'Selecciona un rol para ver sus permisos')}</p>
               </div>
             </div>
           )}
@@ -415,7 +417,7 @@ export default function AdminRolesPage() {
           <div className="w-full max-w-3xl rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <h2 className="text-lg font-bold text-slate-900">
-                {editingId ? 'Editar Rol' : 'Nuevo Rol Personalizado'}
+                {editingId ? t('admin.roles_edit', 'Editar Rol') : t('admin.roles_new_custom', 'Nuevo Rol Personalizado')}
               </h2>
               <button onClick={() => setShowModal(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
                 <X size={20} />
@@ -427,27 +429,27 @@ export default function AdminRolesPage() {
 
               <div className="mb-5 grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Nombre del rol *</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('admin.roles_name_label', 'Nombre del rol')} *</label>
                   <input
                     value={nombre}
                     onChange={(e) => setNombre(e.target.value)}
-                    placeholder="ej: Supervisor, Contable, Operario"
+                    placeholder={t('admin.roles_name_placeholder', 'ej: Supervisor, Contable, Operario')}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Descripción</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('admin.roles_description_label', 'Descripción')}</label>
                   <input
                     value={descripcion}
                     onChange={(e) => setDescripcion(e.target.value)}
-                    placeholder="Breve descripción del rol"
+                    placeholder={t('admin.roles_description_placeholder', 'Breve descripción del rol')}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                   />
                 </div>
               </div>
 
               <div className="mb-5">
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Color</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('admin.roles_color', 'Color')}</label>
                 <div className="flex gap-2">
                   {COLORS.map((c) => (
                     <button
@@ -461,7 +463,7 @@ export default function AdminRolesPage() {
               </div>
 
               <div className="mb-3 flex items-center justify-between">
-                <label className="text-sm font-semibold text-slate-700">Permisos por módulo</label>
+                <label className="text-sm font-semibold text-slate-700">{t('admin.roles_permissions_by_module', 'Permisos por módulo')}</label>
                 <button
                   onClick={() => setPermisos(new Set(['*']))}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
@@ -470,7 +472,7 @@ export default function AdminRolesPage() {
                       : 'border border-slate-300 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
-                  {permisos.has('*') ? 'Acceso total activado' : 'Dar acceso total'}
+                  {permisos.has('*') ? t('admin.roles_full_access_active', 'Acceso total activado') : t('admin.roles_grant_full_access', 'Dar acceso total')}
                 </button>
               </div>
 
@@ -479,11 +481,11 @@ export default function AdminRolesPage() {
                   <table className="w-full text-xs">
                     <thead className="sticky top-0 z-10 border-b bg-slate-50">
                       <tr>
-                        <th className="px-3 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-500">Módulo</th>
+                        <th className="px-3 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.roles_module', 'Módulo')}</th>
                         {ACCIONES.map((a) => (
-                          <th key={a} className="px-2 py-2.5 text-center text-[10px] font-semibold uppercase tracking-wider text-slate-500">{ACCION_LABELS[a]}</th>
+                          <th key={a} className="px-2 py-2.5 text-center text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t(`admin.roles_action_${a}`, ACCION_LABELS[a])}</th>
                         ))}
-                        <th className="px-2 py-2.5 text-center text-[10px] font-semibold uppercase tracking-wider text-slate-500">Todos</th>
+                        <th className="px-2 py-2.5 text-center text-[10px] font-semibold uppercase tracking-wider text-slate-500">{t('admin.roles_all', 'Todos')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -493,12 +495,12 @@ export default function AdminRolesPage() {
                           <Fragment key={cat.nombre}>
                             <tr>
                               <td colSpan={6} className={`${colors.bg} px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider ${colors.text}`}>
-                                {cat.nombre}
+                                {t(`admin.roles_cat_${cat.nombre.toLowerCase()}`, cat.nombre)}
                               </td>
                             </tr>
                             {cat.modulos.map((m) => (
                               <tr key={m.modulo} className="border-b border-slate-50 hover:bg-slate-50">
-                                <td className="px-3 py-2 pl-5 font-medium text-slate-700">{m.label}</td>
+                                <td className="px-3 py-2 pl-5 font-medium text-slate-700">{t(`admin.roles_mod_${m.modulo}`, m.label)}</td>
                                 {ACCIONES.map((a) => {
                                   const key = `${m.modulo}:${a}`;
                                   return (
@@ -519,7 +521,7 @@ export default function AdminRolesPage() {
                                     onClick={() => toggleAllForModule(m.modulo)}
                                     className="text-[10px] font-medium text-blue-600 hover:text-blue-800"
                                   >
-                                    {ACCIONES.every((a) => permisos.has(`${m.modulo}:${a}`)) ? 'Quitar' : 'Todos'}
+                                    {ACCIONES.every((a) => permisos.has(`${m.modulo}:${a}`)) ? t('admin.roles_remove', 'Quitar') : t('admin.roles_all', 'Todos')}
                                   </button>
                                 </td>
                               </tr>

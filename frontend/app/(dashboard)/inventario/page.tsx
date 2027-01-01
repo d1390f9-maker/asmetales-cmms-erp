@@ -7,6 +7,7 @@ import { Package, Plus, X, Search, ArrowUpCircle, AlertTriangle, Filter, Chevron
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import PermisoGate from '@/components/permiso-gate';
 import Pagination from '@/components/ui/pagination';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Producto { id: string; codigo: string; nombre: string; descripcion: string; categoria: string; unidad_medida: string; precio_unitario: number; precio_venta: number }
 interface Item {
@@ -55,6 +56,7 @@ const criticidadBadge: Record<string, { label: string; bg: string; text: string 
 
 export default function InventarioPage() {
   const { fmt: formatCOP } = useCurrency();
+  const { t } = useTranslation();
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [showMovimiento, setShowMovimiento] = useState(false);
@@ -203,8 +205,8 @@ export default function InventarioPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Inventario</h1>
-          <p className="text-sm text-slate-500">Control de existencias, movimientos y valorización</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t('inventory.title', 'Inventario')}</h1>
+          <p className="text-sm text-slate-500">{t('inventory.subtitle', 'Control de existencias, movimientos y valorización')}</p>
         </div>
         <div className="flex gap-2">
           <button onClick={exportCsv} className="flex items-center gap-1.5 rounded-lg border border-green-300 bg-green-50 px-3 py-2.5 text-sm font-medium text-green-700 hover:bg-green-100">
@@ -212,12 +214,12 @@ export default function InventarioPage() {
           </button>
           <button onClick={() => { setMovForm({ producto_id: '', tipo: 'entrada', cantidad: 0, costo_unitario: 0, referencia: '', observaciones: '' }); setError(''); setShowMovimiento(true); }}
             className="flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">
-            <ArrowUpCircle size={16} /> Movimiento
+            <ArrowUpCircle size={16} /> {t('inventory.movement', 'Movimiento')}
           </button>
           <PermisoGate modulo="inventario" accion="crear">
             <button onClick={() => { setCreateForm({ producto_id: '', bodega: 'Principal', stock_minimo: 0, stock_maximo: 0, ubicacion: '' }); setError(''); setShowCreate(true); }}
               className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors">
-              <Plus size={16} /> Nuevo Registro
+              <Plus size={16} /> {t('inventory.new_record', 'Nuevo Registro')}
             </button>
           </PermisoGate>
         </div>
@@ -225,12 +227,12 @@ export default function InventarioPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {[
-          { label: 'Productos en Catálogo', value: productos.length.toString(), color: 'text-blue-600' },
-          { label: 'Con Stock', value: totalItems.toString(), color: 'text-slate-700' },
-          { label: 'Valorización', value: formatCOP(valorTotal), color: 'text-emerald-600' },
-          { label: 'Stock Bajo', value: lowStock.length.toString(), color: lowStock.length > 0 ? 'text-amber-600' : 'text-green-600' },
-          { label: 'Agotados', value: criticalStock.length.toString(), color: criticalStock.length > 0 ? 'text-red-600' : 'text-green-600' },
-          { label: 'Bodegas', value: new Set(items.map(i => i.bodega)).size.toString(), color: 'text-purple-600' },
+          { label: t('inventory.catalog_products', 'Productos en Catálogo'), value: productos.length.toString(), color: 'text-blue-600' },
+          { label: t('inventory.in_stock', 'Con Stock'), value: totalItems.toString(), color: 'text-slate-700' },
+          { label: t('inventory.valuation', 'Valorización'), value: formatCOP(valorTotal), color: 'text-emerald-600' },
+          { label: t('inventory.low_stock', 'Stock Bajo'), value: lowStock.length.toString(), color: lowStock.length > 0 ? 'text-amber-600' : 'text-green-600' },
+          { label: t('inventory.out_of_stock', 'Agotados'), value: criticalStock.length.toString(), color: criticalStock.length > 0 ? 'text-red-600' : 'text-green-600' },
+          { label: t('inventory.warehouses', 'Bodegas'), value: new Set(items.map(i => i.bodega)).size.toString(), color: 'text-purple-600' },
         ].map(s => (
           <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
             <p className="text-xs text-slate-500">{s.label}</p>
@@ -251,7 +253,7 @@ export default function InventarioPage() {
             const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316', '#ec4899'];
             return (
               <div className="rounded-xl border bg-white p-4 shadow-sm">
-                <h3 className="mb-2 text-sm font-semibold text-slate-700">Distribución por Categoría</h3>
+                <h3 className="mb-2 text-sm font-semibold text-slate-700">{t('inventory.distribution_by_category', 'Distribución por Categoría')}</h3>
                 <ResponsiveContainer width="100%" height={180}>
                   <PieChart>
                     <Pie data={catData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: '10px' }}>
@@ -277,7 +279,7 @@ export default function InventarioPage() {
             ].filter(d => d.value > 0);
             return (
               <div className="rounded-xl border bg-white p-4 shadow-sm">
-                <h3 className="mb-2 text-sm font-semibold text-slate-700">Estado del Stock</h3>
+                <h3 className="mb-2 text-sm font-semibold text-slate-700">{t('inventory.stock_status', 'Estado del Stock')}</h3>
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={statusData} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -294,9 +296,9 @@ export default function InventarioPage() {
           })()}
           {/* Low stock alerts */}
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <h3 className="mb-2 text-sm font-semibold text-slate-700">Alertas de Stock</h3>
+            <h3 className="mb-2 text-sm font-semibold text-slate-700">{t('inventory.stock_alerts', 'Alertas de Stock')}</h3>
             {lowStock.length === 0 ? (
-              <div className="flex h-[160px] items-center justify-center text-sm text-green-600">Sin alertas de stock bajo</div>
+              <div className="flex h-[160px] items-center justify-center text-sm text-green-600">{t('inventory.no_stock_alerts', 'Sin alertas de stock bajo')}</div>
             ) : (
               <div className="max-h-[180px] space-y-1.5 overflow-y-auto">
                 {lowStock.slice(0, 10).map(i => (
@@ -317,10 +319,10 @@ export default function InventarioPage() {
       )}
 
       <div className="flex gap-1 rounded-lg bg-slate-100 p-1">
-        {([['catalogo', 'Catálogo de Productos'], ['stock', 'Existencias'], ['valorizacion', 'Valorización']] as const).map(([t, label]) => (
-          <button key={t} onClick={() => setTab(t as typeof tab)}
-            className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors ${tab === t ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
-            {label}
+        {([['catalogo', 'Catálogo de Productos'], ['stock', 'Existencias'], ['valorizacion', 'Valorización']] as const).map(([tb, label]) => (
+          <button key={tb} onClick={() => setTab(tb as typeof tab)}
+            className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors ${tab === tb ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+            {t(`inventory.tab_${tb}`, label)}
           </button>
         ))}
       </div>
@@ -329,7 +331,7 @@ export default function InventarioPage() {
         <div className="rounded-xl border bg-white shadow-sm">
           <div className="flex items-center justify-between border-b px-6 py-4">
             <h2 className="font-semibold text-slate-900">
-              Catálogo de Productos
+              {t('inventory.product_catalog', 'Catálogo de Productos')}
               <span className="ml-2 text-xs font-normal text-slate-500">({filteredCatalogo.length} de {productos.length})</span>
             </h2>
             <div className="flex items-center gap-3">
@@ -337,11 +339,11 @@ export default function InventarioPage() {
                 <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input value={catalogoSearch} onChange={e => setCatalogoSearch(e.target.value)}
                   className="w-56 rounded-lg border border-slate-200 py-1.5 pl-8 pr-3 text-xs outline-none focus:border-blue-500"
-                  placeholder="Buscar código, nombre..." />
+                  placeholder={t('inventory.search_code_name', 'Buscar código, nombre...')} />
               </div>
               <select value={catalogoCat} onChange={e => setCatalogoCat(e.target.value)}
                 className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
-                <option value="todas">Todas las categorías</option>
+                <option value="todas">{t('inventory.all_categories', 'Todas las categorías')}</option>
                 {catalogoCategorias.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
@@ -349,19 +351,19 @@ export default function InventarioPage() {
           {filteredCatalogo.length === 0 ? (
             <div className="p-8 text-center">
               <Package size={48} className="mx-auto text-slate-300" />
-              <p className="mt-2 text-slate-500">No hay productos que coincidan</p>
+              <p className="mt-2 text-slate-500">{t('inventory.no_matching_products', 'No hay productos que coincidan')}</p>
             </div>
           ) : (
             <div className="overflow-auto max-h-[calc(100vh-380px)]">
               <table className="w-full text-sm min-w-[640px]">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                   <tr>
-                    <th className="px-4 py-3 bg-slate-50">Código</th>
-                    <th className="px-4 py-3 bg-slate-50">Nombre</th>
-                    <th className="px-4 py-3 bg-slate-50">Descripción</th>
-                    <th className="px-4 py-3 bg-slate-50">Categoría</th>
-                    <th className="px-4 py-3 bg-slate-50">Unidad</th>
-                    <th className="px-4 py-3 bg-slate-50 text-right">Precio Unit.</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('common.code', 'Código')}</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('common.name', 'Nombre')}</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('common.description', 'Descripción')}</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('inventory.category', 'Categoría')}</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('inventory.unit', 'Unidad')}</th>
+                    <th className="px-4 py-3 bg-slate-50 text-right">{t('inventory.unit_price', 'Precio Unit.')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -386,7 +388,7 @@ export default function InventarioPage() {
         <div className="rounded-xl border bg-white shadow-sm">
           <div className="flex items-center justify-between border-b px-6 py-4">
             <h2 className="font-semibold text-slate-900">
-              Existencias por Producto
+              {t('inventory.stock_by_product', 'Existencias por Producto')}
               {activeFilterCount > 0 && <span className="ml-2 text-xs font-normal text-slate-500">({filtered.length} de {totalItems})</span>}
             </h2>
             <div className="flex items-center gap-2">
@@ -397,14 +399,14 @@ export default function InventarioPage() {
                 }`}
               >
                 <Filter size={14} />
-                Filtros
+                {t('common.filters', 'Filtros')}
                 {activeFilterCount > 0 && (
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">{activeFilterCount}</span>
                 )}
                 {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
               </button>
               {activeFilterCount > 0 && (
-                <button onClick={clearFilters} className="text-xs text-slate-500 hover:text-red-600 transition-colors">Limpiar</button>
+                <button onClick={clearFilters} className="text-xs text-slate-500 hover:text-red-600 transition-colors">{t('common.clear', 'Limpiar')}</button>
               )}
             </div>
           </div>
@@ -413,22 +415,22 @@ export default function InventarioPage() {
             <div className="border-b bg-slate-50/50 px-6 py-4">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Código</label>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('common.code', 'Código')}</label>
                   <input value={filters.codigo} onChange={e => setFilters({...filters, codigo: e.target.value})}
                     className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Producto</label>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('inventory.product', 'Producto')}</label>
                   <input value={filters.producto} onChange={e => setFilters({...filters, producto: e.target.value})}
                     className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Descripción</label>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('common.description', 'Descripción')}</label>
                   <input value={filters.descripcion} onChange={e => setFilters({...filters, descripcion: e.target.value})}
                     className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Categoría</label>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('inventory.category', 'Categoría')}</label>
                   <select value={filters.categoria} onChange={e => setFilters({...filters, categoria: e.target.value})}
                     className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
                     <option value="todas">Todas</option>
@@ -436,7 +438,7 @@ export default function InventarioPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Bodega</label>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('inventory.warehouse', 'Bodega')}</label>
                   <select value={filters.bodega} onChange={e => setFilters({...filters, bodega: e.target.value})}
                     className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
                     <option value="todas">Todas</option>
@@ -444,12 +446,12 @@ export default function InventarioPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Ubicación</label>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('inventory.location', 'Ubicación')}</label>
                   <input value={filters.ubicacion} onChange={e => setFilters({...filters, ubicacion: e.target.value})}
                     className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500" placeholder="Buscar..." />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Estado</label>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('common.status', 'Estado')}</label>
                   <select value={filters.estado} onChange={e => setFilters({...filters, estado: e.target.value as EstadoFilter})}
                     className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
                     <option value="todos">Todos</option>
@@ -460,7 +462,7 @@ export default function InventarioPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">Criticidad</label>
+                  <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('inventory.criticality', 'Criticidad')}</label>
                   <select value={filters.criticidad} onChange={e => setFilters({...filters, criticidad: e.target.value as CriticidadFilter})}
                     className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
                     <option value="todas">Todas</option>
@@ -477,10 +479,10 @@ export default function InventarioPage() {
             <div className="p-8 text-center">
               <Package size={48} className="mx-auto text-slate-300" />
               <p className="mt-2 text-slate-500">
-                {activeFilterCount > 0 ? 'No hay productos que coincidan con los filtros' : 'No hay registros de inventario'}
+                {activeFilterCount > 0 ? t('inventory.no_filter_match', 'No hay productos que coincidan con los filtros') : t('inventory.no_records', 'No hay registros de inventario')}
               </p>
               {activeFilterCount > 0 && (
-                <button onClick={clearFilters} className="mt-2 text-sm text-blue-600 hover:underline">Limpiar filtros</button>
+                <button onClick={clearFilters} className="mt-2 text-sm text-blue-600 hover:underline">{t('inventory.clear_filters', 'Limpiar filtros')}</button>
               )}
             </div>
           ) : (
@@ -488,19 +490,19 @@ export default function InventarioPage() {
               <table className="w-full text-sm min-w-[640px]">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
                   <tr>
-                    <th className="px-4 py-3 bg-slate-50">Código</th>
-                    <th className="px-4 py-3 bg-slate-50">Producto</th>
-                    <th className="px-4 py-3 bg-slate-50">Descripción</th>
-                    <th className="px-4 py-3 bg-slate-50">Categoría</th>
-                    <th className="px-4 py-3 bg-slate-50">Bodega</th>
-                    <th className="px-4 py-3 bg-slate-50 text-center">Stock</th>
-                    <th className="px-4 py-3 bg-slate-50 text-center">Mín</th>
-                    <th className="px-4 py-3 bg-slate-50 text-center">Máx</th>
-                    <th className="px-4 py-3 bg-slate-50">Ubicación</th>
-                    <th className="px-4 py-3 bg-slate-50 text-right">Costo Unit.</th>
-                    <th className="px-4 py-3 bg-slate-50 text-right">Valor Total</th>
-                    <th className="px-4 py-3 bg-slate-50">Estado</th>
-                    <th className="px-4 py-3 bg-slate-50">Criticidad</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('common.code', 'Código')}</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('inventory.product', 'Producto')}</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('common.description', 'Descripción')}</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('inventory.category', 'Categoría')}</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('inventory.warehouse', 'Bodega')}</th>
+                    <th className="px-4 py-3 bg-slate-50 text-center">{t('inventory.stock', 'Stock')}</th>
+                    <th className="px-4 py-3 bg-slate-50 text-center">{t('inventory.min', 'Mín')}</th>
+                    <th className="px-4 py-3 bg-slate-50 text-center">{t('inventory.max', 'Máx')}</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('inventory.location', 'Ubicación')}</th>
+                    <th className="px-4 py-3 bg-slate-50 text-right">{t('inventory.unit_cost', 'Costo Unit.')}</th>
+                    <th className="px-4 py-3 bg-slate-50 text-right">{t('inventory.total_value', 'Valor Total')}</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('common.status', 'Estado')}</th>
+                    <th className="px-4 py-3 bg-slate-50">{t('inventory.criticality', 'Criticidad')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -553,18 +555,18 @@ export default function InventarioPage() {
       {tab === 'valorizacion' && (
         <div className="rounded-xl border bg-white shadow-sm">
           <div className="border-b px-6 py-4">
-            <h2 className="font-semibold text-slate-900">Valorización del Inventario</h2>
+            <h2 className="font-semibold text-slate-900">{t('inventory.valuation_title', 'Valorización del Inventario')}</h2>
           </div>
           {valorizacion ? (
             <div className="overflow-x-auto">
               <table className="w-full text-sm min-w-[640px]">
                 <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                   <tr>
-                    <th className="px-6 py-3">Código</th>
-                    <th className="px-6 py-3">Producto</th>
-                    <th className="px-6 py-3 text-right">Cantidad</th>
-                    <th className="px-6 py-3 text-right">Costo Promedio</th>
-                    <th className="px-6 py-3 text-right">Valor Total</th>
+                    <th className="px-6 py-3">{t('common.code', 'Código')}</th>
+                    <th className="px-6 py-3">{t('inventory.product', 'Producto')}</th>
+                    <th className="px-6 py-3 text-right">{t('inventory.quantity', 'Cantidad')}</th>
+                    <th className="px-6 py-3 text-right">{t('inventory.avg_cost', 'Costo Promedio')}</th>
+                    <th className="px-6 py-3 text-right">{t('inventory.total_value', 'Valor Total')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -580,14 +582,14 @@ export default function InventarioPage() {
                 </tbody>
                 <tfoot className="border-t bg-slate-50 font-bold">
                   <tr>
-                    <td colSpan={4} className="px-6 py-3 text-right">Total Valorización</td>
+                    <td colSpan={4} className="px-6 py-3 text-right">{t('inventory.total_valuation', 'Total Valorización')}</td>
                     <td className="px-6 py-3 text-right font-mono">{formatCOP(valorizacion.total || 0)}</td>
                   </tr>
                 </tfoot>
               </table>
             </div>
           ) : (
-            <div className="p-8 text-center text-slate-500">Cargando valorización...</div>
+            <div className="p-8 text-center text-slate-500">{t('inventory.loading_valuation', 'Cargando valorización...')}</div>
           )}
         </div>
       )}
@@ -597,57 +599,57 @@ export default function InventarioPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b px-6 py-4">
-              <h2 className="text-lg font-bold text-slate-900">Registrar Movimiento</h2>
+              <h2 className="text-lg font-bold text-slate-900">{t('inventory.register_movement', 'Registrar Movimiento')}</h2>
               <button onClick={() => setShowMovimiento(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"><X size={20} /></button>
             </div>
             <div className="p-6 space-y-4">
               {error && <p className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{error}</p>}
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Producto *</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('inventory.product', 'Producto')} *</label>
                 <select value={movForm.producto_id} onChange={e => setMovForm({...movForm, producto_id: e.target.value})}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500">
-                  <option value="">Seleccionar...</option>
+                  <option value="">{t('common.select', 'Seleccionar...')}</option>
                   {productos.map(p => <option key={p.id} value={p.id}>{p.codigo} — {p.nombre}</option>)}
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Tipo</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.type', 'Tipo')}</label>
                   <select value={movForm.tipo} onChange={e => setMovForm({...movForm, tipo: e.target.value})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500">
-                    <option value="entrada">Entrada</option>
-                    <option value="salida">Salida</option>
-                    <option value="ajuste">Ajuste</option>
-                    <option value="devolucion">Devolución</option>
+                    <option value="entrada">{t('inventory.entry', 'Entrada')}</option>
+                    <option value="salida">{t('inventory.exit', 'Salida')}</option>
+                    <option value="ajuste">{t('inventory.adjustment', 'Ajuste')}</option>
+                    <option value="devolucion">{t('inventory.return', 'Devolución')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Cantidad *</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('inventory.quantity', 'Cantidad')} *</label>
                   <input type="number" min={1} value={movForm.cantidad || ''} onChange={e => setMovForm({...movForm, cantidad: Number(e.target.value)})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" />
                 </div>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Costo Unitario (para entradas)</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('inventory.unit_cost_entries', 'Costo Unitario (para entradas)')}</label>
                 <input type="number" min={0} value={movForm.costo_unitario || ''} onChange={e => setMovForm({...movForm, costo_unitario: Number(e.target.value)})}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" placeholder="0" />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Referencia</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.reference', 'Referencia')}</label>
                 <input value={movForm.referencia} onChange={e => setMovForm({...movForm, referencia: e.target.value})}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" placeholder="OC-001, OT-001, etc." />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Observaciones</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('inventory.observations', 'Observaciones')}</label>
                 <textarea value={movForm.observaciones} onChange={e => setMovForm({...movForm, observaciones: e.target.value})} rows={2}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500" />
               </div>
             </div>
             <div className="flex justify-end gap-3 border-t px-6 py-4">
-              <button onClick={() => setShowMovimiento(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+              <button onClick={() => setShowMovimiento(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">{t('common.cancel', 'Cancelar')}</button>
               <button onClick={handleMovimiento} disabled={saving || !movForm.producto_id || !movForm.cantidad}
                 className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
-                {saving ? 'Registrando...' : 'Registrar Movimiento'}
+                {saving ? t('inventory.registering', 'Registrando...') : t('inventory.register_movement', 'Registrar Movimiento')}
               </button>
             </div>
           </div>
@@ -659,49 +661,49 @@ export default function InventarioPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-lg rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b px-6 py-4">
-              <h2 className="text-lg font-bold text-slate-900">Nuevo Registro de Inventario</h2>
+              <h2 className="text-lg font-bold text-slate-900">{t('inventory.new_inventory_record', 'Nuevo Registro de Inventario')}</h2>
               <button onClick={() => setShowCreate(false)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"><X size={20} /></button>
             </div>
             <div className="p-6 space-y-4">
               {error && <p className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600">{error}</p>}
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Producto *</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('inventory.product', 'Producto')} *</label>
                 <select value={createForm.producto_id} onChange={e => setCreateForm({...createForm, producto_id: e.target.value})}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500">
-                  <option value="">Seleccionar...</option>
+                  <option value="">{t('common.select', 'Seleccionar...')}</option>
                   {productos.map(p => <option key={p.id} value={p.id}>{p.codigo} — {p.nombre}</option>)}
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Bodega</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('inventory.warehouse', 'Bodega')}</label>
                   <input value={createForm.bodega} onChange={e => setCreateForm({...createForm, bodega: e.target.value})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Ubicación</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('inventory.location', 'Ubicación')}</label>
                   <input value={createForm.ubicacion} onChange={e => setCreateForm({...createForm, ubicacion: e.target.value})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" placeholder="Estante A-3" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Stock Mínimo</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('inventory.stock_min', 'Stock Mínimo')}</label>
                   <input type="number" min={0} value={createForm.stock_minimo} onChange={e => setCreateForm({...createForm, stock_minimo: Number(e.target.value)})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Stock Máximo</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('inventory.stock_max', 'Stock Máximo')}</label>
                   <input type="number" min={0} value={createForm.stock_maximo} onChange={e => setCreateForm({...createForm, stock_maximo: Number(e.target.value)})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500" />
                 </div>
               </div>
             </div>
             <div className="flex justify-end gap-3 border-t px-6 py-4">
-              <button onClick={() => setShowCreate(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+              <button onClick={() => setShowCreate(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">{t('common.cancel', 'Cancelar')}</button>
               <button onClick={handleCreate} disabled={saving || !createForm.producto_id}
                 className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
-                {saving ? 'Guardando...' : 'Crear Registro'}
+                {saving ? t('common.saving', 'Guardando...') : t('inventory.create_record', 'Crear Registro')}
               </button>
             </div>
           </div>

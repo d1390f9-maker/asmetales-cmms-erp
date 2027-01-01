@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Building2, Plus, X, CheckCircle, AlertTriangle, Globe, Users } from 'lucide-react';
 import api from '@/lib/api';
+import { useTranslation } from '@/lib/i18n-context';
 
 interface Tenant {
   id: string;
@@ -88,6 +89,7 @@ export default function TenantsPage() {
   const [success, setSuccess] = useState('');
 
   const [loadError, setLoadError] = useState('');
+  const { t } = useTranslation();
 
   const loadTenants = async () => {
     try {
@@ -95,9 +97,9 @@ export default function TenantsPage() {
       const { data } = await api.get('/empresas/tenants');
       setTenants(data);
     } catch (e: any) {
-      const msg = e.response?.data?.message || e.message || 'Error al cargar tenants';
+      const msg = e.response?.data?.message || e.message || t('super_admin.error_loading', 'Error al cargar tenants');
       const status = e.response?.status;
-      setLoadError(status === 403 ? 'No tienes permisos de super administrador' : `Error ${status || ''}: ${msg}`);
+      setLoadError(status === 403 ? t('super_admin.no_super_admin_perms', 'No tienes permisos de super administrador') : `Error ${status || ''}: ${msg}`);
     } finally {
       setLoading(false);
     }
@@ -117,13 +119,13 @@ export default function TenantsPage() {
     setError('');
     try {
       await api.post('/empresas/onboarding', form);
-      setSuccess('Tenant creado exitosamente');
+      setSuccess(t('super_admin.tenant_created', 'Tenant creado exitosamente'));
       setShowWizard(false);
       setForm(initialForm);
       setStep(0);
       loadTenants();
     } catch (e: any) {
-      setError(e.response?.data?.message || 'Error al crear tenant');
+      setError(e.response?.data?.message || t('super_admin.error_creating', 'Error al crear tenant'));
     } finally {
       setSubmitting(false);
     }
@@ -140,24 +142,24 @@ export default function TenantsPage() {
     return map[estado] || 'bg-gray-100 text-gray-800';
   };
 
-  const steps = ['Empresa', 'Plan y Tamaño', 'Administrador', 'Confirmar'];
+  const steps = [t('super_admin.step_company', 'Empresa'), t('super_admin.step_plan_size', 'Plan y Tamaño'), t('super_admin.step_admin', 'Administrador'), t('super_admin.step_confirm', 'Confirmar')];
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Building2 className="text-indigo-600" /> Gestión de Tenants
+            <Building2 className="text-indigo-600" /> {t('super_admin.tenant_management', 'Gestión de Tenants')}
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Crear y administrar empresas en la plataforma Apeiron Suite
+            {t('super_admin.tenant_management_desc', 'Crear y administrar empresas en la plataforma Apeiron Suite')}
           </p>
         </div>
         <button
           onClick={() => { setShowWizard(true); setStep(0); setError(''); setSuccess(''); }}
           className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition"
         >
-          <Plus size={16} /> Nuevo Tenant
+          <Plus size={16} /> {t('super_admin.new_tenant', 'Nuevo Tenant')}
         </button>
       </div>
 
@@ -166,19 +168,19 @@ export default function TenantsPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white rounded-xl border p-4 text-center">
             <div className="text-2xl font-bold text-indigo-600">{tenants.length}</div>
-            <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">Tenants</div>
+            <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">{t('super_admin.tenants', 'Tenants')}</div>
           </div>
           <div className="bg-white rounded-xl border p-4 text-center">
-            <div className="text-2xl font-bold text-green-600">{tenants.filter(t => t.activa).length}</div>
-            <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">Activos</div>
+            <div className="text-2xl font-bold text-green-600">{tenants.filter(tn => tn.activa).length}</div>
+            <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">{t('super_admin.active_plural', 'Activos')}</div>
           </div>
           <div className="bg-white rounded-xl border p-4 text-center">
-            <div className="text-2xl font-bold text-blue-600">{tenants.reduce((s, t) => s + t.usuarios_count, 0)}</div>
-            <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">Usuarios Total</div>
+            <div className="text-2xl font-bold text-blue-600">{tenants.reduce((s, tn) => s + tn.usuarios_count, 0)}</div>
+            <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">{t('super_admin.total_users', 'Usuarios Total')}</div>
           </div>
           <div className="bg-white rounded-xl border p-4 text-center">
-            <div className="text-2xl font-bold text-amber-600">{new Set(tenants.map(t => t.pais_principal)).size}</div>
-            <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">Países</div>
+            <div className="text-2xl font-bold text-amber-600">{new Set(tenants.map(tn => tn.pais_principal)).size}</div>
+            <div className="text-xs text-gray-500 uppercase tracking-wide mt-1">{t('super_admin.countries', 'Países')}</div>
           </div>
         </div>
       )}
@@ -201,52 +203,52 @@ export default function TenantsPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-gray-50/80">
-                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-700">Empresa</th>
-                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">País</th>
-                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">Plan</th>
-                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">Tamaño</th>
-                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">Usuarios</th>
-                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">Licencia</th>
-                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">Estado</th>
+                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-700">{t('super_admin.company', 'Empresa')}</th>
+                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">{t('super_admin.country', 'País')}</th>
+                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">{t('super_admin.plan', 'Plan')}</th>
+                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">{t('super_admin.size', 'Tamaño')}</th>
+                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">{t('super_admin.users', 'Usuarios')}</th>
+                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">{t('super_admin.license', 'Licencia')}</th>
+                <th className="sticky top-0 bg-gray-50 px-4 py-3 text-center font-semibold text-gray-700">{t('super_admin.status', 'Estado')}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {loading ? (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">Cargando...</td></tr>
+                <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">{t('super_admin.loading', 'Cargando...')}</td></tr>
               ) : tenants.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">No hay tenants registrados</td></tr>
-              ) : tenants.map(t => (
-                <tr key={t.id} className="hover:bg-gray-50 cursor-pointer" onClick={() => router.push(`/admin/tenants/${t.id}`)}>
+                <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">{t('super_admin.no_tenants', 'No hay tenants registrados')}</td></tr>
+              ) : tenants.map(tn => (
+                <tr key={tn.id} className="hover:bg-gray-50 cursor-pointer" onClick={() => router.push(`/admin/tenants/${tn.id}`)}>
                   <td className="px-4 py-3">
-                    <div className="font-medium">{t.razon_social}</div>
-                    <div className="text-xs text-gray-400 font-mono">{t.slug}</div>
+                    <div className="font-medium">{tn.razon_social}</div>
+                    <div className="text-xs text-gray-400 font-mono">{tn.slug}</div>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <span className="inline-flex items-center gap-1 text-xs"><Globe size={12} /> {t.pais_principal}</span>
-                    <div className="text-[10px] text-gray-400">{t.moneda_reporte}</div>
+                    <span className="inline-flex items-center gap-1 text-xs"><Globe size={12} /> {tn.pais_principal}</span>
+                    <div className="text-[10px] text-gray-400">{tn.moneda_reporte}</div>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    {t.plan_nombre ? (
+                    {tn.plan_nombre ? (
                       <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
-                        PLANES.find(p => p.clave === t.plan_clave)?.color || 'bg-gray-100 text-gray-800'
+                        PLANES.find(p => p.clave === tn.plan_clave)?.color || 'bg-gray-100 text-gray-800'
                       }`}>
-                        {t.plan_nombre}
+                        {tn.plan_nombre}
                       </span>
                     ) : <span className="text-xs text-gray-400">—</span>}
                   </td>
-                  <td className="px-4 py-3 text-center text-xs capitalize">{t.tamano_clave || '—'}</td>
+                  <td className="px-4 py-3 text-center text-xs capitalize">{tn.tamano_clave || '—'}</td>
                   <td className="px-4 py-3 text-center">
-                    <span className="inline-flex items-center gap-1 text-xs"><Users size={12} /> {t.usuarios_count}</span>
+                    <span className="inline-flex items-center gap-1 text-xs"><Users size={12} /> {tn.usuarios_count}</span>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${estadoBadge(t.estado_licencia)}`}>
-                      {t.estado_licencia}
+                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${estadoBadge(tn.estado_licencia)}`}>
+                      {tn.estado_licencia}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-center">
-                    {t.activa
-                      ? <span className="text-green-600 text-xs font-medium">Activa</span>
-                      : <span className="text-red-600 text-xs font-medium">Inactiva</span>}
+                    {tn.activa
+                      ? <span className="text-green-600 text-xs font-medium">{t('super_admin.active_f', 'Activa')}</span>
+                      : <span className="text-red-600 text-xs font-medium">{t('super_admin.inactive_f', 'Inactiva')}</span>}
                   </td>
                 </tr>
               ))}
@@ -261,7 +263,7 @@ export default function TenantsPage() {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b p-4">
               <h2 className="text-lg font-bold flex items-center gap-2">
-                <Building2 size={20} className="text-indigo-600" /> Nuevo Tenant
+                <Building2 size={20} className="text-indigo-600" /> {t('super_admin.new_tenant', 'Nuevo Tenant')}
               </h2>
               <button onClick={() => setShowWizard(false)} className="text-gray-400 hover:text-gray-600">
                 <X size={20} />
@@ -296,7 +298,7 @@ export default function TenantsPage() {
               {step === 0 && (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Razón Social *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('super_admin.business_name', 'Razón Social')} *</label>
                     <input
                       value={form.razon_social}
                       onChange={e => setForm(f => ({ ...f, razon_social: e.target.value }))}
@@ -306,7 +308,7 @@ export default function TenantsPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Nombre Comercial</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{t('super_admin.trade_name', 'Nombre Comercial')}</label>
                       <input
                         value={form.nombre_comercial}
                         onChange={e => setForm(f => ({ ...f, nombre_comercial: e.target.value }))}
@@ -314,7 +316,7 @@ export default function TenantsPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">NIT / ID Fiscal</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{t('super_admin.tax_id', 'NIT / ID Fiscal')}</label>
                       <input
                         value={form.nit}
                         onChange={e => setForm(f => ({ ...f, nit: e.target.value }))}
@@ -325,7 +327,7 @@ export default function TenantsPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">País</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{t('super_admin.country', 'País')}</label>
                       <select
                         value={form.pais_principal}
                         onChange={e => handlePaisChange(e.target.value)}
@@ -335,7 +337,7 @@ export default function TenantsPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Ciudad</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{t('super_admin.city', 'Ciudad')}</label>
                       <input
                         value={form.ciudad}
                         onChange={e => setForm(f => ({ ...f, ciudad: e.target.value }))}
@@ -344,7 +346,7 @@ export default function TenantsPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('super_admin.phone', 'Teléfono')}</label>
                     <input
                       value={form.telefono}
                       onChange={e => setForm(f => ({ ...f, telefono: e.target.value }))}
@@ -358,7 +360,7 @@ export default function TenantsPage() {
               {step === 1 && (
                 <div className="space-y-6">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-3">Plan Comercial *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-3">{t('super_admin.commercial_plan', 'Plan Comercial')} *</label>
                     <div className="grid grid-cols-2 gap-3">
                       {PLANES.map(p => (
                         <button
@@ -372,27 +374,27 @@ export default function TenantsPage() {
                           }`}
                         >
                           <div className="font-semibold text-sm">{p.nombre}</div>
-                          <div className="text-xs text-gray-500 mt-1">{p.modulos} módulos</div>
+                          <div className="text-xs text-gray-500 mt-1">{p.modulos} {t('super_admin.modules', 'módulos')}</div>
                         </button>
                       ))}
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-3">Tamaño de Empresa *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-3">{t('super_admin.company_size', 'Tamaño de Empresa')} *</label>
                     <div className="grid grid-cols-2 gap-3">
-                      {TAMANOS.map(t => (
+                      {TAMANOS.map(tm => (
                         <button
-                          key={t.clave}
+                          key={tm.clave}
                           type="button"
-                          onClick={() => setForm(f => ({ ...f, tamano_clave: t.clave }))}
+                          onClick={() => setForm(f => ({ ...f, tamano_clave: tm.clave }))}
                           className={`text-left rounded-xl border-2 p-4 transition ${
-                            form.tamano_clave === t.clave
+                            form.tamano_clave === tm.clave
                               ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-200'
                               : 'border-gray-200 hover:border-gray-300'
                           }`}
                         >
-                          <div className="font-semibold text-sm">{t.nombre} <span className="text-xs text-indigo-600">{t.factor}</span></div>
-                          <div className="text-xs text-gray-500 mt-1">{t.desc}</div>
+                          <div className="font-semibold text-sm">{tm.nombre} <span className="text-xs text-indigo-600">{tm.factor}</span></div>
+                          <div className="text-xs text-gray-500 mt-1">{tm.desc}</div>
                         </button>
                       ))}
                     </div>
@@ -404,10 +406,10 @@ export default function TenantsPage() {
               {step === 2 && (
                 <div className="space-y-4">
                   <div className="rounded-lg bg-blue-50 border border-blue-200 p-3 text-sm text-blue-800 flex items-center gap-2">
-                    <Users size={16} /> Se creará el usuario administrador para esta empresa
+                    <Users size={16} /> {t('super_admin.admin_info', 'Se creará el usuario administrador para esta empresa')}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Nombre Completo *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('super_admin.full_name', 'Nombre Completo')} *</label>
                     <input
                       value={form.admin_nombre}
                       onChange={e => setForm(f => ({ ...f, admin_nombre: e.target.value }))}
@@ -416,7 +418,7 @@ export default function TenantsPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('super_admin.email', 'Email')} *</label>
                     <input
                       type="email"
                       value={form.admin_email}
@@ -426,13 +428,13 @@ export default function TenantsPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Contraseña Temporal *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('super_admin.temp_password', 'Contraseña Temporal')} *</label>
                     <input
                       type="password"
                       value={form.admin_password}
                       onChange={e => setForm(f => ({ ...f, admin_password: e.target.value }))}
                       className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                      placeholder="Mínimo 8 caracteres"
+                      placeholder={t('super_admin.min_8_chars', 'Mínimo 8 caracteres')}
                     />
                   </div>
                 </div>
@@ -441,35 +443,35 @@ export default function TenantsPage() {
               {/* Step 3: Confirm */}
               {step === 3 && (
                 <div className="space-y-3">
-                  <h3 className="font-semibold text-gray-900">Resumen del Tenant</h3>
+                  <h3 className="font-semibold text-gray-900">{t('super_admin.tenant_summary', 'Resumen del Tenant')}</h3>
                   <div className="rounded-lg border border-gray-200 divide-y text-sm">
                     <div className="flex justify-between px-4 py-2">
-                      <span className="text-gray-500">Empresa</span>
+                      <span className="text-gray-500">{t('super_admin.company', 'Empresa')}</span>
                       <span className="font-medium">{form.razon_social}</span>
                     </div>
                     <div className="flex justify-between px-4 py-2">
-                      <span className="text-gray-500">NIT</span>
-                      <span className="font-medium">{form.nit || '(pendiente)'}</span>
+                      <span className="text-gray-500">{t('super_admin.nit', 'NIT')}</span>
+                      <span className="font-medium">{form.nit || t('super_admin.pending', '(pendiente)')}</span>
                     </div>
                     <div className="flex justify-between px-4 py-2">
-                      <span className="text-gray-500">País</span>
+                      <span className="text-gray-500">{t('super_admin.country', 'País')}</span>
                       <span className="font-medium">{PAISES.find(p => p.code === form.pais_principal)?.name} ({form.moneda_reporte})</span>
                     </div>
                     <div className="flex justify-between px-4 py-2">
-                      <span className="text-gray-500">Plan</span>
+                      <span className="text-gray-500">{t('super_admin.plan', 'Plan')}</span>
                       <span className="font-medium">{PLANES.find(p => p.clave === form.plan_clave)?.nombre}</span>
                     </div>
                     <div className="flex justify-between px-4 py-2">
-                      <span className="text-gray-500">Tamaño</span>
-                      <span className="font-medium">{TAMANOS.find(t => t.clave === form.tamano_clave)?.nombre} ({TAMANOS.find(t => t.clave === form.tamano_clave)?.factor})</span>
+                      <span className="text-gray-500">{t('super_admin.size', 'Tamaño')}</span>
+                      <span className="font-medium">{TAMANOS.find(tm => tm.clave === form.tamano_clave)?.nombre} ({TAMANOS.find(tm => tm.clave === form.tamano_clave)?.factor})</span>
                     </div>
                     <div className="flex justify-between px-4 py-2">
-                      <span className="text-gray-500">Admin</span>
+                      <span className="text-gray-500">{t('super_admin.admin', 'Admin')}</span>
                       <span className="font-medium">{form.admin_nombre} ({form.admin_email})</span>
                     </div>
                   </div>
                   <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800 flex items-center gap-2">
-                    <AlertTriangle size={16} /> Se creará: empresa, 2 roles predefinidos, usuario admin y suscripción trial (30 días).
+                    <AlertTriangle size={16} /> {t('super_admin.trial_warning', 'Se creará: empresa, 2 roles predefinidos, usuario admin y suscripción trial (30 días).')}
                   </div>
                 </div>
               )}
@@ -481,7 +483,7 @@ export default function TenantsPage() {
                 onClick={() => step > 0 ? setStep(step - 1) : setShowWizard(false)}
                 className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
               >
-                {step > 0 ? 'Anterior' : 'Cancelar'}
+                {step > 0 ? t('super_admin.previous', 'Anterior') : t('super_admin.cancel', 'Cancelar')}
               </button>
               {step < 3 ? (
                 <button
@@ -492,7 +494,7 @@ export default function TenantsPage() {
                   }
                   className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition disabled:opacity-50"
                 >
-                  Siguiente
+                  {t('super_admin.next', 'Siguiente')}
                 </button>
               ) : (
                 <button
@@ -500,7 +502,7 @@ export default function TenantsPage() {
                   disabled={submitting}
                   className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 transition disabled:opacity-50 flex items-center gap-2"
                 >
-                  {submitting ? 'Creando...' : <><CheckCircle size={16} /> Crear Tenant</>}
+                  {submitting ? t('super_admin.creating', 'Creando...') : <><CheckCircle size={16} /> {t('super_admin.create_tenant', 'Crear Tenant')}</>}
                 </button>
               )}
             </div>
