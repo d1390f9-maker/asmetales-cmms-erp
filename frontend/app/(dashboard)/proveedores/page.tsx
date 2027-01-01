@@ -96,7 +96,7 @@ export default function ProveedoresPage() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Proveedores</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t('proveedores.title', 'Proveedores')}</h1>
         <div className="flex gap-2">
           {filtered.length > 0 && (
             <button onClick={() => {
@@ -109,12 +109,12 @@ export default function ProveedoresPage() {
             </button>
           )}
           <button onClick={() => { setShowFilters(!showFilters); }} className="relative rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-            Filtros
+            {t('common.filter', 'Filtros')}
             {activeFilterCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">{activeFilterCount}</span>}
           </button>
           <PermisoGate modulo="productos" accion="crear">
             <button onClick={() => { setShowForm(!showForm); setEditId(null); setForm(emptyForm); }} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-              {showForm ? 'Cancelar' : '+ Nuevo Proveedor'}
+              {showForm ? t('common.cancel', 'Cancelar') : t('proveedores.new_supplier', '+ Nuevo Proveedor')}
             </button>
           </PermisoGate>
         </div>
@@ -123,19 +123,19 @@ export default function ProveedoresPage() {
       {proveedores.length > 0 && (
         <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <p className="text-xs text-slate-500">Total Proveedores</p>
+            <p className="text-xs text-slate-500">{t('proveedores.total_suppliers', 'Total Proveedores')}</p>
             <p className="text-2xl font-bold text-blue-600">{proveedores.length}</p>
           </div>
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <p className="text-xs text-slate-500">Activos</p>
+            <p className="text-xs text-slate-500">{t('proveedores.active_suppliers', 'Activos')}</p>
             <p className="text-2xl font-bold text-green-600">{proveedores.filter(p => p.activo).length}</p>
           </div>
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <p className="text-xs text-slate-500">Países</p>
+            <p className="text-xs text-slate-500">{t('proveedores.countries', 'Países')}</p>
             <p className="text-2xl font-bold text-purple-600">{new Set(proveedores.map(p => p.pais).filter(Boolean)).size}</p>
           </div>
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <p className="text-xs text-slate-500">Ciudades</p>
+            <p className="text-xs text-slate-500">{t('proveedores.cities', 'Ciudades')}</p>
             <p className="text-2xl font-bold text-amber-600">{new Set(proveedores.map(p => p.ciudad).filter(Boolean)).size}</p>
           </div>
         </div>
@@ -144,23 +144,23 @@ export default function ProveedoresPage() {
       {showFilters && (
         <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-sm font-semibold text-slate-700">Filtros avanzados</span>
-            {activeFilterCount > 0 && <button onClick={resetFilters} className="text-xs text-blue-600 hover:underline">Limpiar filtros</button>}
+            <span className="text-sm font-semibold text-slate-700">{t('proveedores.advanced_filters', 'Filtros avanzados')}</span>
+            {activeFilterCount > 0 && <button onClick={resetFilters} className="text-xs text-blue-600 hover:underline">{t('proveedores.clear_filters', 'Limpiar filtros')}</button>}
           </div>
           <div className="grid gap-3 sm:grid-cols-4">
-            <input placeholder="NIT..." value={filters.nit} onChange={e => setFilters({ ...filters, nit: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            <input placeholder="Nombre..." value={filters.nombre} onChange={e => setFilters({ ...filters, nombre: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            <input placeholder="Contacto..." value={filters.contacto} onChange={e => setFilters({ ...filters, contacto: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            <input placeholder="Email..." value={filters.email} onChange={e => setFilters({ ...filters, email: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            <input placeholder="Teléfono..." value={filters.telefono} onChange={e => setFilters({ ...filters, telefono: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input placeholder={t('proveedores.filter_nit', 'NIT...')} value={filters.nit} onChange={e => setFilters({ ...filters, nit: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input placeholder={t('proveedores.filter_name', 'Nombre...')} value={filters.nombre} onChange={e => setFilters({ ...filters, nombre: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input placeholder={t('proveedores.filter_contact', 'Contacto...')} value={filters.contacto} onChange={e => setFilters({ ...filters, contacto: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input placeholder={t('proveedores.filter_email', 'Email...')} value={filters.email} onChange={e => setFilters({ ...filters, email: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input placeholder={t('proveedores.filter_phone', 'Teléfono...')} value={filters.telefono} onChange={e => setFilters({ ...filters, telefono: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
             <select value={filters.ciudad} onChange={e => setFilters({ ...filters, ciudad: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
-              <option value="">Todas las ciudades</option>
+              <option value="">{t('proveedores.all_cities', 'Todas las ciudades')}</option>
               {ciudades.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
             <select value={filters.estado} onChange={e => setFilters({ ...filters, estado: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
-              <option value="todos">Todos los estados</option>
-              <option value="activo">Activo</option>
-              <option value="inactivo">Inactivo</option>
+              <option value="todos">{t('proveedores.all_statuses', 'Todos los estados')}</option>
+              <option value="activo">{t('common.active', 'Activo')}</option>
+              <option value="inactivo">{t('common.inactive', 'Inactivo')}</option>
             </select>
           </div>
         </div>
@@ -168,21 +168,21 @@ export default function ProveedoresPage() {
 
       {showForm && (
         <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h3 className="mb-4 text-lg font-semibold">{editId ? 'Editar' : 'Nuevo'} Proveedor</h3>
+          <h3 className="mb-4 text-lg font-semibold">{editId ? t('proveedores.edit_supplier', 'Editar Proveedor') : t('proveedores.new_supplier_title', 'Nuevo Proveedor')}</h3>
           <div className="grid gap-4 sm:grid-cols-3">
             <div><label className="mb-1 block text-xs font-medium text-slate-600">NIT</label><input value={form.nit} onChange={e => setForm({ ...form, nit: e.target.value })} placeholder="900.123.456-1" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div><label className="mb-1 block text-xs font-medium text-slate-600">Nombre / Razón Social</label><input value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div><label className="mb-1 block text-xs font-medium text-slate-600">Contacto</label><input value={form.contacto} onChange={e => setForm({ ...form, contacto: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">{t('proveedores.business_name', 'Nombre / Razón Social')}</label><input value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">{t('proveedores.contact', 'Contacto')}</label><input value={form.contacto} onChange={e => setForm({ ...form, contacto: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
             <div><label className="mb-1 block text-xs font-medium text-slate-600">Email</label><input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div><label className="mb-1 block text-xs font-medium text-slate-600">Teléfono</label><input value={form.telefono} onChange={e => setForm({ ...form, telefono: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div><label className="mb-1 block text-xs font-medium text-slate-600">Ciudad</label><input value={form.ciudad} onChange={e => setForm({ ...form, ciudad: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div><label className="mb-1 block text-xs font-medium text-slate-600">País</label><input value={form.pais} onChange={e => setForm({ ...form, pais: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div className="sm:col-span-2"><label className="mb-1 block text-xs font-medium text-slate-600">Dirección</label><input value={form.direccion} onChange={e => setForm({ ...form, direccion: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div className="sm:col-span-3"><label className="mb-1 block text-xs font-medium text-slate-600">Categorías (separadas por coma)</label><input value={form.categorias} onChange={e => setForm({ ...form, categorias: e.target.value })} placeholder="Repuestos, Filtros, Lubricantes, Servicios" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">{t('proveedores.phone', 'Teléfono')}</label><input value={form.telefono} onChange={e => setForm({ ...form, telefono: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">{t('proveedores.city', 'Ciudad')}</label><input value={form.ciudad} onChange={e => setForm({ ...form, ciudad: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">{t('proveedores.country', 'País')}</label><input value={form.pais} onChange={e => setForm({ ...form, pais: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div className="sm:col-span-2"><label className="mb-1 block text-xs font-medium text-slate-600">{t('proveedores.address', 'Dirección')}</label><input value={form.direccion} onChange={e => setForm({ ...form, direccion: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div className="sm:col-span-3"><label className="mb-1 block text-xs font-medium text-slate-600">{t('proveedores.categories_label', 'Categorías (separadas por coma)')}</label><input value={form.categorias} onChange={e => setForm({ ...form, categorias: e.target.value })} placeholder={t('proveedores.categories_placeholder', 'Repuestos, Filtros, Lubricantes, Servicios')} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
           </div>
           <div className="mt-4 flex justify-end">
             <button onClick={guardar} disabled={saving || !form.nombre} className="rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50">
-              {editId ? 'Guardar Cambios' : 'Crear Proveedor'}
+              {editId ? t('proveedores.save_changes', 'Guardar Cambios') : t('proveedores.create_supplier', 'Crear Proveedor')}
             </button>
           </div>
         </div>
@@ -194,14 +194,14 @@ export default function ProveedoresPage() {
             <thead className="border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500 sticky top-0 z-10">
               <tr>
                 <th className="bg-slate-50 px-4 py-3">NIT</th>
-                <th className="bg-slate-50 px-4 py-3">Nombre</th>
-                <th className="bg-slate-50 px-4 py-3">Contacto</th>
+                <th className="bg-slate-50 px-4 py-3">{t('common.name', 'Nombre')}</th>
+                <th className="bg-slate-50 px-4 py-3">{t('proveedores.contact', 'Contacto')}</th>
                 <th className="bg-slate-50 px-4 py-3">Email</th>
-                <th className="bg-slate-50 px-4 py-3">Teléfono</th>
-                <th className="bg-slate-50 px-4 py-3">Ciudad</th>
-                <th className="bg-slate-50 px-4 py-3">Categorías</th>
-                <th className="bg-slate-50 px-4 py-3 text-center">Estado</th>
-                <th className="bg-slate-50 px-4 py-3 text-right">Acciones</th>
+                <th className="bg-slate-50 px-4 py-3">{t('proveedores.phone', 'Teléfono')}</th>
+                <th className="bg-slate-50 px-4 py-3">{t('proveedores.city', 'Ciudad')}</th>
+                <th className="bg-slate-50 px-4 py-3">{t('proveedores.categories', 'Categorías')}</th>
+                <th className="bg-slate-50 px-4 py-3 text-center">{t('common.status', 'Estado')}</th>
+                <th className="bg-slate-50 px-4 py-3 text-right">{t('common.actions', 'Acciones')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -220,24 +220,24 @@ export default function ProveedoresPage() {
                   </td>
                   <td className="px-4 py-3 text-center">
                     <button onClick={() => toggleActivo(p)} className={`rounded-full px-2 py-0.5 text-xs font-medium ${p.activo ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                      {p.activo ? 'Activo' : 'Inactivo'}
+                      {p.activo ? t('common.active', 'Activo') : t('common.inactive', 'Inactivo')}
                     </button>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button onClick={() => editar(p)} className="mr-2 text-xs text-blue-600 hover:underline">Editar</button>
+                    <button onClick={() => editar(p)} className="mr-2 text-xs text-blue-600 hover:underline">{t('common.edit', 'Editar')}</button>
                   </td>
                 </tr>
               ))}
               {filtered.length === 0 && (
                 <tr><td colSpan={9} className="px-4 py-8 text-center text-slate-400">
-                  {proveedores.length === 0 ? 'No hay proveedores registrados' : 'No se encontraron proveedores con los filtros aplicados'}
+                  {proveedores.length === 0 ? t('proveedores.no_suppliers', 'No hay proveedores registrados') : t('proveedores.no_results_filtered', 'No se encontraron proveedores con los filtros aplicados')}
                 </td></tr>
               )}
             </tbody>
           </table>
         </div>
         <div className="border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500">
-          {filtered.length} de {proveedores.length} proveedores
+          {filtered.length} {t('common.of', 'de')} {proveedores.length} {t('proveedores.suppliers', 'proveedores')}
         </div>
       </div>
     </div>

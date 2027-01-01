@@ -113,8 +113,8 @@ export default function ComprasPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Compras</h1>
-          <p className="text-sm text-slate-500">Ordenes de compra y recepcion de mercancia</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t('compras.title', 'Compras')}</h1>
+          <p className="text-sm text-slate-500">{t('compras.subtitle', 'Ordenes de compra y recepcion de mercancia')}</p>
         </div>
         <div className="flex items-center gap-2">
           {ordenes.length > 0 && (
@@ -125,7 +125,7 @@ export default function ComprasPage() {
           <PermisoGate permiso="compras:crear">
             <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
               <Plus size={16} />
-              Nueva OC
+              {t('compras.new_po', 'Nueva OC')}
             </button>
           </PermisoGate>
         </div>
@@ -133,10 +133,10 @@ export default function ComprasPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         {[
-          { label: 'Ordenes de Compra', value: ordenes.length.toString(), color: 'text-blue-600' },
-          { label: 'Total Compras', value: formatCOP(totalCompras), color: 'text-green-600' },
-          { label: 'Pendientes Recepción', value: ordenes.filter(o => o.estado === 'enviada' || o.estado === 'aprobada').length.toString(), color: 'text-orange-600' },
-          { label: 'Recibidas', value: recibidas.toString(), color: 'text-emerald-600' },
+          { label: t('compras.purchase_orders', 'Ordenes de Compra'), value: ordenes.length.toString(), color: 'text-blue-600' },
+          { label: t('compras.total_purchases', 'Total Compras'), value: formatCOP(totalCompras), color: 'text-green-600' },
+          { label: t('compras.pending_reception', 'Pendientes Recepción'), value: ordenes.filter(o => o.estado === 'enviada' || o.estado === 'aprobada').length.toString(), color: 'text-orange-600' },
+          { label: t('compras.received', 'Recibidas'), value: recibidas.toString(), color: 'text-emerald-600' },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm">
             <p className="text-xs text-slate-500">{s.label}</p>
@@ -151,7 +151,7 @@ export default function ComprasPage() {
         return (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="rounded-xl border bg-white p-4 shadow-sm">
-              <h3 className="mb-2 text-sm font-semibold text-slate-700">Estado de Órdenes</h3>
+              <h3 className="mb-2 text-sm font-semibold text-slate-700">{t('compras.order_status', 'Estado de Órdenes')}</h3>
               <ResponsiveContainer width="100%" height={140}>
                 <PieChart>
                   <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={55} label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: '10px' }}>
@@ -162,12 +162,12 @@ export default function ComprasPage() {
               </ResponsiveContainer>
             </div>
             <div className="rounded-xl border bg-white p-4 shadow-sm">
-              <h3 className="mb-2 text-sm font-semibold text-slate-700">Tasa de Recepción</h3>
+              <h3 className="mb-2 text-sm font-semibold text-slate-700">{t('compras.reception_rate', 'Tasa de Recepción')}</h3>
               <div className="flex h-[120px] items-center justify-center">
                 <div className="text-center">
                   <p className="text-4xl font-bold text-green-600">{ordenes.length > 0 ? ((ordenes.filter(o => o.estado === 'recibida').length / ordenes.length) * 100).toFixed(0) : 0}%</p>
-                  <p className="text-xs text-slate-500 mt-1">{ordenes.filter(o => o.estado === 'recibida').length} recibidas de {ordenes.length} total</p>
-                  <p className="text-xs text-slate-400 mt-0.5">Valor total: {formatCOP(totalCompras)}</p>
+                  <p className="text-xs text-slate-500 mt-1">{ordenes.filter(o => o.estado === 'recibida').length} {t('compras.received_of', 'recibidas de')} {ordenes.length} {t('common.total', 'total')}</p>
+                  <p className="text-xs text-slate-400 mt-0.5">{t('compras.total_value', 'Valor total')}: {formatCOP(totalCompras)}</p>
                 </div>
               </div>
             </div>
@@ -178,35 +178,35 @@ export default function ComprasPage() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input type="text" placeholder="Buscar por consecutivo, estado, forma de pago..." value={search} onChange={e => setSearch(e.target.value)}
+          <input type="text" placeholder={t('compras.search_placeholder', 'Buscar por consecutivo, estado, forma de pago...')} value={search} onChange={e => setSearch(e.target.value)}
             className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
         </div>
       </div>
 
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="border-b px-6 py-4">
-          <h2 className="font-semibold text-slate-900">Ordenes de Compra</h2>
+          <h2 className="font-semibold text-slate-900">{t('compras.purchase_orders', 'Ordenes de Compra')}</h2>
         </div>
         {loading ? (
-          <div className="p-8 text-center text-slate-500">Cargando ordenes...</div>
+          <div className="p-8 text-center text-slate-500">{t('compras.loading_orders', 'Cargando ordenes...')}</div>
         ) : ordenes.length === 0 ? (
           <div className="p-8 text-center">
             <ShoppingCart size={48} className="mx-auto text-slate-300" />
-            <p className="mt-2 text-slate-500">No hay ordenes de compra</p>
-            <p className="text-xs text-slate-400">Crea una orden de compra para gestionar las adquisiciones</p>
+            <p className="mt-2 text-slate-500">{t('compras.no_orders', 'No hay ordenes de compra')}</p>
+            <p className="text-xs text-slate-400">{t('compras.no_orders_hint', 'Crea una orden de compra para gestionar las adquisiciones')}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
               <thead className="sticky top-0 z-10 border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                 <tr>
-                  <th className="px-6 py-3">OC No.</th>
-                  <th className="px-6 py-3">Fecha</th>
-                  <th className="px-6 py-3 text-right">Subtotal</th>
+                  <th className="px-6 py-3">{t('compras.po_number', 'OC No.')}</th>
+                  <th className="px-6 py-3">{t('common.date', 'Fecha')}</th>
+                  <th className="px-6 py-3 text-right">{t('common.subtotal', 'Subtotal')}</th>
                   <th className="px-6 py-3 text-right">IVA</th>
-                  <th className="px-6 py-3 text-right">Total</th>
-                  <th className="px-6 py-3">Entrega Esperada</th>
-                  <th className="px-6 py-3">Estado</th>
+                  <th className="px-6 py-3 text-right">{t('common.total', 'Total')}</th>
+                  <th className="px-6 py-3">{t('compras.expected_delivery', 'Entrega Esperada')}</th>
+                  <th className="px-6 py-3">{t('common.status', 'Estado')}</th>
                   <th className="px-6 py-3"></th>
                 </tr>
               </thead>
@@ -238,41 +238,41 @@ export default function ComprasPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b pb-4">
-              <h3 className="text-lg font-semibold text-slate-900">Nueva Orden de Compra</h3>
+              <h3 className="text-lg font-semibold text-slate-900">{t('compras.new_purchase_order', 'Nueva Orden de Compra')}</h3>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
             </div>
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Fecha</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{t('common.date', 'Fecha')}</label>
                   <input type="date" required value={form.fecha} onChange={e => setForm({...form, fecha: e.target.value})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Fecha entrega esperada</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{t('compras.expected_delivery_date', 'Fecha entrega esperada')}</label>
                   <input type="date" value={form.fecha_entrega_esperada} onChange={e => setForm({...form, fecha_entrega_esperada: e.target.value})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Forma de pago</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{t('compras.payment_method', 'Forma de pago')}</label>
                   <select value={form.forma_pago} onChange={e => setForm({...form, forma_pago: e.target.value})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                    <option value="crédito">Credito</option>
-                    <option value="contado">Contado</option>
-                    <option value="anticipado">Anticipado</option>
+                    <option value="crédito">{t('compras.credit', 'Credito')}</option>
+                    <option value="contado">{t('compras.cash', 'Contado')}</option>
+                    <option value="anticipado">{t('compras.advance', 'Anticipado')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Dias credito</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{t('compras.credit_days', 'Dias credito')}</label>
                   <input type="number" min={0} value={form.dias_credito} onChange={e => setForm({...form, dias_credito: Number(e.target.value)})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Subtotal (COP)</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{t('common.subtotal', 'Subtotal')} (COP)</label>
                   <input type="number" min={0} step={1000} required value={form.subtotal || ''} onChange={e => setForm({...form, subtotal: Number(e.target.value)})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="0" />
                 </div>
@@ -284,16 +284,16 @@ export default function ComprasPage() {
               </div>
               {form.subtotal > 0 && (
                 <div className="rounded-lg bg-slate-50 p-3 text-sm">
-                  <div className="flex justify-between"><span>Subtotal</span><span className="font-mono">{formatCOP(form.subtotal)}</span></div>
+                  <div className="flex justify-between"><span>{t('common.subtotal', 'Subtotal')}</span><span className="font-mono">{formatCOP(form.subtotal)}</span></div>
                   <div className="flex justify-between text-slate-600"><span>IVA ({form.iva_pct}%)</span><span className="font-mono">+ {formatCOP(iva)}</span></div>
-                  <div className="mt-1 flex justify-between border-t pt-1 font-bold"><span>Total</span><span className="font-mono">{formatCOP(total)}</span></div>
+                  <div className="mt-1 flex justify-between border-t pt-1 font-bold"><span>{t('common.total', 'Total')}</span><span className="font-mono">{formatCOP(total)}</span></div>
                 </div>
               )}
               {error && <p className="text-sm text-red-600">{error}</p>}
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">{t('common.cancel', 'Cancelar')}</button>
                 <button type="submit" disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
-                  {saving ? 'Guardando...' : 'Crear OC'}
+                  {saving ? t('common.saving', 'Guardando...') : t('compras.create_po', 'Crear OC')}
                 </button>
               </div>
             </form>

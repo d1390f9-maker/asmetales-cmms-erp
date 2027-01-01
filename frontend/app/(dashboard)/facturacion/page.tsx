@@ -539,12 +539,12 @@ export default function FacturacionPage() {
                   <div className="flex justify-between text-slate-500"><span>{wIncome} ({form.retefuente_pct}%)</span><span className="font-mono">- {formatCOP(retefuente)}</span></div>
                   <div className="flex justify-between text-slate-500"><span>{wVat} ({form.reteiva_pct}%)</span><span className="font-mono">- {formatCOP(reteiva)}</span></div>
                   {reteica > 0 && <div className="flex justify-between text-slate-500"><span>{wIca || 'ReteICA'} ({form.reteica_pct}%)</span><span className="font-mono">- {formatCOP(reteica)}</span></div>}
-                  <div className="mt-2 flex justify-between border-t pt-2 font-bold"><span>Total</span><span className="font-mono">{formatCOP(total)}</span></div>
+                  <div className="mt-2 flex justify-between border-t pt-2 font-bold"><span>{t('common.total', 'Total')}</span><span className="font-mono">{formatCOP(total)}</span></div>
                 </div>
               )}
               {error && <p className="text-sm text-red-600">{error}</p>}
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">{t('common.cancel', 'Cancelar')}</button>
                 <button type="submit" disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
                   {saving ? 'Guardando...' : 'Crear Factura'}
                 </button>

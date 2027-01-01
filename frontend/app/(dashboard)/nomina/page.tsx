@@ -190,7 +190,7 @@ export default function NominaPage() {
                 <div>
                   <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('common.status', t('common.status', 'Estado'))}</label>
                   <select value={empEstado} onChange={e => setEmpEstado(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
-                    <option value="todos">Todos</option>
+                    <option value="todos">{t('common.all', 'Todos')}</option>
                     <option value="activo">{t('common.active', 'Activo')}</option>
                     <option value="retirado">Retirado</option>
                   </select>
@@ -247,10 +247,10 @@ export default function NominaPage() {
               <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Cédula</th>
-                  <th className="px-4 py-3">Nombre</th>
+                  <th className="px-4 py-3">{t('common.name', 'Nombre')}</th>
                   <th className="px-4 py-3">Cargo</th>
                   <th className="px-4 py-3 text-right">Salario Base</th>
-                  <th className="px-4 py-3">Estado</th>
+                  <th className="px-4 py-3">{t('common.status', 'Estado')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -323,7 +323,7 @@ export default function NominaPage() {
                   <th className="px-4 py-3 text-right">Devengado</th>
                   <th className="px-4 py-3 text-right">Deducciones</th>
                   <th className="px-4 py-3 text-right">Neto</th>
-                  <th className="px-4 py-3">Estado</th>
+                  <th className="px-4 py-3">{t('common.status', 'Estado')}</th>
                   <th className="px-4 py-3">{t('common.actions', t('common.actions', 'Acciones'))}</th>
                 </tr>
               </thead>

@@ -134,7 +134,7 @@ function EmailTemplatesContent() {
                         <textarea value={tpl.cuerpo_html} onChange={e => setTemplates(prev => prev.map(t => t.id === tpl.id ? { ...t, cuerpo_html: e.target.value } : t))} rows={6} className="w-full rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-mono" />
                         <div className="flex gap-2">
                           <Button onClick={() => guardar(tpl)} className="text-xs flex items-center gap-1"><Save size={12} /> Guardar</Button>
-                          <button onClick={() => { setEditing(null); cargar(); }} className="text-xs text-gray-400 hover:text-gray-600">Cancelar</button>
+                          <button onClick={() => { setEditing(null); cargar(); }} className="text-xs text-gray-400 hover:text-gray-600">{t('common.cancel', 'Cancelar')}</button>
                         </div>
                       </div>
                     ) : (

@@ -388,7 +388,7 @@ export default function MatrizPMPage() {
                   <th className="px-4 py-3 sm:px-6">Equipo</th>
                   <th className="px-4 py-3">Cliente</th>
                   <th className="px-4 py-3">Próximo Mtto</th>
-                  <th className="px-4 py-3">Estado</th>
+                  <th className="px-4 py-3">{t('common.status', 'Estado')}</th>
                   <th className="px-4 py-3 text-right">Prom/Día</th>
                   <th className="px-4 py-3">Próxima Rutina</th>
                   <th className="px-4 py-3 text-right">Tiempo Est.</th>

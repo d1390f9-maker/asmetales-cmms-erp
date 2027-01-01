@@ -345,16 +345,16 @@ export default function CotizacionesPage() {
               <thead className="sticky top-0 z-10 border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                 <tr>
                   <th className="px-6 py-3">No.</th>
-                  <th className="px-6 py-3">Tipo</th>
+                  <th className="px-6 py-3">{t('common.type', 'Tipo')}</th>
                   <th className="px-6 py-3">Cliente / Proveedor</th>
-                  <th className="px-6 py-3">Fecha</th>
+                  <th className="px-6 py-3">{t('common.date', 'Fecha')}</th>
                   <th className="px-6 py-3">Vigencia</th>
                   <th className="px-6 py-3 text-right">Subtotal</th>
                   <th className="px-6 py-3 text-right">IVA</th>
-                  <th className="px-6 py-3 text-right">Total</th>
-                  <th className="px-6 py-3">Estado</th>
+                  <th className="px-6 py-3 text-right">{t('common.total', 'Total')}</th>
+                  <th className="px-6 py-3">{t('common.status', 'Estado')}</th>
                   <th className="px-6 py-3">Vendedor</th>
-                  <th className="px-6 py-3">Acciones</th>
+                  <th className="px-6 py-3">{t('common.actions', 'Acciones')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -477,7 +477,7 @@ export default function CotizacionesPage() {
               </div>
               <div className="mb-5 grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-slate-700">Fecha</label>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.date', 'Fecha')}</label>
                   <input type="date" value={form.fecha} onChange={e => setForm({...form, fecha: e.target.value})}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
                 </div>
@@ -500,7 +500,7 @@ export default function CotizacionesPage() {
                     <thead className="bg-slate-50 text-[10px] uppercase text-slate-500">
                       <tr>
                         <th className="px-3 py-2 text-left w-16">Producto</th>
-                        <th className="px-3 py-2 text-left">Descripción</th>
+                        <th className="px-3 py-2 text-left">{t('common.description', 'Descripción')}</th>
                         <th className="px-3 py-2 text-center w-20">Cant.</th>
                         <th className="px-3 py-2 text-right w-28">Precio Unit.</th>
                         <th className="px-3 py-2 text-center w-16">IVA %</th>
@@ -551,7 +551,7 @@ export default function CotizacionesPage() {
                   <div className="w-64 rounded-lg bg-slate-50 p-3 text-sm">
                     <div className="flex justify-between"><span className="text-slate-500">Subtotal</span><span className="font-mono">{formatCOP(subtotalLineas)}</span></div>
                     <div className="flex justify-between"><span className="text-slate-500">IVA</span><span className="font-mono">+ {formatCOP(ivaLineas)}</span></div>
-                    <div className="mt-1 flex justify-between border-t pt-1 font-bold"><span>Total</span><span className="font-mono">{formatCOP(totalLineas)}</span></div>
+                    <div className="mt-1 flex justify-between border-t pt-1 font-bold"><span>{t('common.total', 'Total')}</span><span className="font-mono">{formatCOP(totalLineas)}</span></div>
                   </div>
                 </div>
               </div>
@@ -562,13 +562,13 @@ export default function CotizacionesPage() {
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Observaciones</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.notes', 'Observaciones')}</label>
                 <textarea value={form.observaciones} onChange={e => setForm({...form, observaciones: e.target.value})} rows={2}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" />
               </div>
             </div>
             <div className="flex justify-end gap-3 border-t px-6 py-4">
-              <button onClick={() => setShowModal(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+              <button onClick={() => setShowModal(false)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">{t('common.cancel', 'Cancelar')}</button>
               <button onClick={handleSubmit} disabled={saving || (form.tipo_documento === 'compra' ? !form.proveedor_id : !form.cliente_id)}
                 className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors">
                 {saving ? 'Guardando...' : 'Crear Cotización'}
@@ -593,7 +593,7 @@ export default function CotizacionesPage() {
                 <table className="w-full text-sm min-w-[640px]">
                   <thead className="border-b bg-slate-50 text-xs uppercase text-slate-500">
                     <tr>
-                      <th className="px-4 py-2 text-left">Descripción</th>
+                      <th className="px-4 py-2 text-left">{t('common.description', 'Descripción')}</th>
                       <th className="px-4 py-2 text-center">Cant.</th>
                       <th className="px-4 py-2 text-right">Precio Unit.</th>
                       <th className="px-4 py-2 text-center">IVA %</th>
@@ -615,7 +615,7 @@ export default function CotizacionesPage() {
               )}
             </div>
             <div className="flex justify-end border-t px-6 py-4">
-              <button onClick={() => setShowDetalle(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cerrar</button>
+              <button onClick={() => setShowDetalle(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">{t('common.close', 'Cerrar')}</button>
             </div>
           </div>
         </div>

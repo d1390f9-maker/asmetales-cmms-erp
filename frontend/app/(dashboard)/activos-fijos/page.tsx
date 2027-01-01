@@ -93,7 +93,7 @@ export default function ActivosFijosPage() {
     setLoading(true);
     try {
       const r = await api.post('/activos-fijos/depreciar', depForm);
-      alert(`Depreciados: ${r.data.activos_depreciados} activos`);
+      alert(`${t('activos_fijos.depreciated', 'Depreciados')}: ${r.data.activos_depreciados} ${t('activos_fijos.assets', 'activos')}`);
       loadData();
     } catch { /* */ }
     setLoading(false);
@@ -116,7 +116,7 @@ export default function ActivosFijosPage() {
     const totalAdq = activos.reduce((s, a) => s + Number(a.valor_adquisicion), 0);
     const totalDep = activos.reduce((s, a) => s + Number(a.depreciacion_acumulada), 0);
     const totalLib = activos.reduce((s, a) => s + Number(a.valor_en_libros), 0);
-    w.document.write(`<!DOCTYPE html><html><head><title>Activos Fijos — Apeiron</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px;text-transform:uppercase}.r{text-align:right}.b{font-weight:bold}.mono{font-family:monospace}.red{color:#dc2626}tfoot td{font-weight:bold;background:#f5f5f5}</style></head><body><h1>Apeiron — Activos Fijos (NIIF)</h1><p>Generado: ${new Date().toLocaleDateString('es-CO')} · ${activos.length} activos</p><table><thead><tr><th>Código</th><th>Nombre</th><th>Categoría</th><th class="r">V. Adquisición</th><th class="r">Dep. Acum.</th><th class="r">V. en Libros</th><th>Estado</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">TOTALES</td><td class="r">${COP(totalAdq)}</td><td class="r red">${COP(totalDep)}</td><td class="r b">${COP(totalLib)}</td><td></td></tr></tfoot></table></body></html>`);
+    w.document.write(`<!DOCTYPE html><html><head><title>Activos Fijos — Apeiron</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px;text-transform:uppercase}.r{text-align:right}.b{font-weight:bold}.mono{font-family:monospace}.red{color:#dc2626}tfoot td{font-weight:bold;background:#f5f5f5}</style></head><body><h1>Apeiron — Activos Fijos (NIIF)</h1><p>Generado: ${new Date().toLocaleDateString('es-CO')} · ${activos.length} activos</p><table><thead><tr><th>{t('common.code', 'Código')}</th><th>{t('common.name', 'Nombre')}</th><th>{t('common.category', 'Categoría')}</th><th class="r">V. Adquisición</th><th class="r">Dep. Acum.</th><th class="r">V. en Libros</th><th>{t('common.status', 'Estado')}</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">TOTALES</td><td class="r">${COP(totalAdq)}</td><td class="r red">${COP(totalDep)}</td><td class="r b">${COP(totalLib)}</td><td></td></tr></tfoot></table></body></html>`);
     w.document.close();
     w.print();
   }
@@ -124,7 +124,7 @@ export default function ActivosFijosPage() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Activos Fijos</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t('activos_fijos.title', 'Activos Fijos')}</h1>
         <div className="flex items-center gap-2">
           {activos.length > 0 && (
             <>
@@ -137,7 +137,7 @@ export default function ActivosFijosPage() {
                 <FileDown size={14} /> CSV
               </button>
               <button onClick={exportActivosFijosPDF} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100">
-                <Download size={16} />Exportar PDF
+                <Download size={16} />{t('common.export_pdf', 'Exportar PDF')}
               </button>
             </>
           )}
@@ -147,19 +147,19 @@ export default function ActivosFijosPage() {
       {activos.length > 0 && (
         <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <p className="text-xs text-slate-500">Valor Adquisición</p>
+            <p className="text-xs text-slate-500">{t('activos_fijos.acquisition_value', 'Valor Adquisición')}</p>
             <p className="text-xl font-bold text-blue-600">{COP(activos.reduce((s, a) => s + Number(a.valor_adquisicion), 0))}</p>
           </div>
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <p className="text-xs text-slate-500">Dep. Acumulada</p>
+            <p className="text-xs text-slate-500">{t('activos_fijos.accum_depreciation', 'Dep. Acumulada')}</p>
             <p className="text-xl font-bold text-red-600">{COP(activos.reduce((s, a) => s + Number(a.depreciacion_acumulada), 0))}</p>
           </div>
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <p className="text-xs text-slate-500">Valor en Libros</p>
+            <p className="text-xs text-slate-500">{t('activos_fijos.book_value', 'Valor en Libros')}</p>
             <p className="text-xl font-bold text-green-600">{COP(activos.reduce((s, a) => s + Number(a.valor_en_libros), 0))}</p>
           </div>
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <h3 className="mb-1 text-xs text-slate-500">Por Categoría</h3>
+            <h3 className="mb-1 text-xs text-slate-500">{t('activos_fijos.by_category', 'Por Categoría')}</h3>
             {(() => {
               const catData = Object.entries(activos.reduce((acc, a) => { acc[a.categoria] = (acc[a.categoria] || 0) + 1; return acc; }, {} as Record<string, number>)).map(([name, value]) => ({ name, value }));
               const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
@@ -169,7 +169,7 @@ export default function ActivosFijosPage() {
                     <Pie data={catData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={30} innerRadius={15}>
                       {catData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                     </Pie>
-                    <Tooltip formatter={(v) => [Number(v), 'Activos']} />
+                    <Tooltip formatter={(v) => [Number(v), t('activos_fijos.assets', 'Activos')]} />
                   </PieChart>
                 </ResponsiveContainer>
               );
@@ -180,10 +180,10 @@ export default function ActivosFijosPage() {
 
       <div className="mb-6 flex gap-2">
         <button onClick={() => { setTab('lista'); setDepHistorial(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'lista' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-          Listado
+          {t('activos_fijos.tab_list', 'Listado')}
         </button>
         <button onClick={() => { setTab('resumen'); setDepHistorial(null); }} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${tab === 'resumen' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-          Resumen / Depreciación
+          {t('activos_fijos.tab_summary', 'Resumen / Depreciación')}
         </button>
       </div>
 
@@ -191,15 +191,15 @@ export default function ActivosFijosPage() {
         <>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              {filterCount > 0 && <button onClick={() => { setSearch(''); setCatFilter('todas'); setEstadoFilter('todos'); }} className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Limpiar ({filterCount})</button>}
+              {filterCount > 0 && <button onClick={() => { setSearch(''); setCatFilter('todas'); setEstadoFilter('todos'); }} className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">{t('common.clear', 'Limpiar')} ({filterCount})</button>}
               <button onClick={() => setShowFilters(!showFilters)} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${showFilters ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-                <Filter size={14} />Filtros {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                <Filter size={14} />{t('common.filters', 'Filtros')} {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
               </button>
-              <span className="text-sm text-slate-500">{filtered.length} activos</span>
+              <span className="text-sm text-slate-500">{filtered.length} {t('activos_fijos.assets', 'activos')}</span>
             </div>
             <PermisoGate modulo="activos-fijos" accion="crear">
               <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-                {showForm ? 'Cancelar' : '+ Nuevo Activo Fijo'}
+                {showForm ? t('common.cancel', 'Cancelar') : t('activos_fijos.new_asset', '+ Nuevo Activo Fijo')}
               </button>
             </PermisoGate>
           </div>
@@ -208,25 +208,25 @@ export default function ActivosFijosPage() {
             <div className="mb-4 rounded-xl border bg-slate-50/50 p-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Buscar</label>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('common.search', 'Buscar')}</label>
                   <div className="relative">
                     <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
-                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Código, nombre, marca..." className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-sm outline-none focus:border-blue-500" />
+                    <input value={search} onChange={e => setSearch(e.target.value)} placeholder={t('activos_fijos.search_placeholder', 'Código, nombre, marca...')} className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-sm outline-none focus:border-blue-500" />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Categoría</label>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('common.category', 'Categoría')}</label>
                   <select value={catFilter} onChange={e => setCatFilter(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
-                    <option value="todas">Todas</option>
+                    <option value="todas">{t('common.all_f', 'Todas')}</option>
                     {CATEGORIAS.map(c => <option key={c} value={c}>{c.replace('_', ' ')}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Estado</label>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('common.status', 'Estado')}</label>
                   <select value={estadoFilter} onChange={e => setEstadoFilter(e.target.value)} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
-                    <option value="todos">Todos</option>
-                    <option value="activo">Activo</option>
-                    <option value="baja">Baja</option>
+                    <option value="todos">{t('common.all', 'Todos')}</option>
+                    <option value="activo">{t('common.active', 'Activo')}</option>
+                    <option value="baja">{t('activos_fijos.decommissioned', 'Baja')}</option>
                   </select>
                 </div>
               </div>
@@ -235,48 +235,48 @@ export default function ActivosFijosPage() {
 
           {showForm && (
             <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="mb-4 text-lg font-semibold text-slate-900">Registrar Activo Fijo</h2>
+              <h2 className="mb-4 text-lg font-semibold text-slate-900">{t('activos_fijos.register_asset', 'Registrar Activo Fijo')}</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Código</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('common.code', 'Código')}</label>
                   <input value={form.codigo} onChange={e => setForm({ ...form, codigo: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Nombre</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('common.name', 'Nombre')}</label>
                   <input value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Categoría</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('common.category', 'Categoría')}</label>
                   <select value={form.categoria} onChange={e => setForm({ ...form, categoria: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                     {CATEGORIAS.map(c => <option key={c} value={c}>{c.replace('_', ' ')}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Marca</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('activos_fijos.brand', 'Marca')}</label>
                   <input value={form.marca} onChange={e => setForm({ ...form, marca: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Modelo</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('activos_fijos.model', 'Modelo')}</label>
                   <input value={form.modelo} onChange={e => setForm({ ...form, modelo: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Ubicación</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('common.location', 'Ubicación')}</label>
                   <input value={form.ubicacion} onChange={e => setForm({ ...form, ubicacion: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Valor Adquisición</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('activos_fijos.acquisition_value', 'Valor Adquisición')}</label>
                   <input type="number" value={form.valor_adquisicion} onChange={e => setForm({ ...form, valor_adquisicion: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Valor Residual</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('activos_fijos.residual_value', 'Valor Residual')}</label>
                   <input type="number" value={form.valor_residual} onChange={e => setForm({ ...form, valor_residual: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Vida Útil (meses)</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('activos_fijos.useful_life_months', 'Vida Útil (meses)')}</label>
                   <input type="number" value={form.vida_util_meses} onChange={e => setForm({ ...form, vida_util_meses: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Fecha Adquisición</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('activos_fijos.acquisition_date', 'Fecha Adquisición')}</label>
                   <input type="date" value={form.fecha_adquisicion} onChange={e => setForm({ ...form, fecha_adquisicion: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
               </div>
@@ -290,14 +290,14 @@ export default function ActivosFijosPage() {
             <table className="w-full text-sm min-w-[640px]">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
-                  <th className="px-4 py-3">Código</th>
-                  <th className="px-4 py-3">Nombre</th>
-                  <th className="px-4 py-3">Categoría</th>
-                  <th className="px-4 py-3 text-right">V. Adquisición</th>
-                  <th className="px-4 py-3 text-right">Dep. Acum.</th>
-                  <th className="px-4 py-3 text-right">V. en Libros</th>
-                  <th className="px-4 py-3">Estado</th>
-                  <th className="px-4 py-3">Acciones</th>
+                  <th className="px-4 py-3">{t('common.code', 'Código')}</th>
+                  <th className="px-4 py-3">{t('common.name', 'Nombre')}</th>
+                  <th className="px-4 py-3">{t('common.category', 'Categoría')}</th>
+                  <th className="px-4 py-3 text-right">{t('activos_fijos.acquisition_value_short', 'V. Adquisición')}</th>
+                  <th className="px-4 py-3 text-right">{t('activos_fijos.accum_depreciation_short', 'Dep. Acum.')}</th>
+                  <th className="px-4 py-3 text-right">{t('activos_fijos.book_value_short', 'V. en Libros')}</th>
+                  <th className="px-4 py-3">{t('common.status', 'Estado')}</th>
+                  <th className="px-4 py-3">{t('common.actions', 'Acciones')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -315,11 +315,11 @@ export default function ActivosFijosPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <button onClick={() => verHistorial(a)} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-200">Historial</button>
+                      <button onClick={() => verHistorial(a)} className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-700 hover:bg-blue-200">{t('activos_fijos.history', 'Historial')}</button>
                     </td>
                   </tr>
                 ))}
-                {filtered.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">No hay activos fijos registrados</td></tr>}
+                {filtered.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">{t('activos_fijos.no_assets', 'No hay activos fijos registrados')}</td></tr>}
               </tbody>
             </table>
           </div>
@@ -329,21 +329,21 @@ export default function ActivosFijosPage() {
       {depHistorial && (
         <>
           <div className="mb-4 flex items-center gap-3">
-            <button onClick={() => setDepHistorial(null)} className="rounded-lg bg-slate-100 px-4 py-2 text-sm text-slate-600 hover:bg-slate-200">&larr; Volver</button>
-            <button onClick={() => exportDepHistorialPDF(depHistorial.activo, depHistorial.items)} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"><Download size={16} />Exportar PDF</button>
+            <button onClick={() => setDepHistorial(null)} className="rounded-lg bg-slate-100 px-4 py-2 text-sm text-slate-600 hover:bg-slate-200">&larr; {t('common.back', 'Volver')}</button>
+            <button onClick={() => exportDepHistorialPDF(depHistorial.activo, depHistorial.items)} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"><Download size={16} />{t('common.export_pdf', 'Exportar PDF')}</button>
           </div>
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">Depreciación — {depHistorial.activo.nombre}</h2>
+          <h2 className="mb-4 text-lg font-semibold text-slate-900">{t('activos_fijos.depreciation', 'Depreciación')} — {depHistorial.activo.nombre}</h2>
           <div className="mb-4 grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-              <p className="text-xs text-blue-600">V. Adquisición</p>
+              <p className="text-xs text-blue-600">{t('activos_fijos.acquisition_value_short', 'V. Adquisición')}</p>
               <p className="text-xl font-bold text-blue-700">{COP(Number(depHistorial.activo.valor_adquisicion))}</p>
             </div>
             <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-              <p className="text-xs text-red-600">Dep. Acumulada</p>
+              <p className="text-xs text-red-600">{t('activos_fijos.accum_depreciation', 'Dep. Acumulada')}</p>
               <p className="text-xl font-bold text-red-700">{COP(Number(depHistorial.activo.depreciacion_acumulada))}</p>
             </div>
             <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-              <p className="text-xs text-green-600">V. en Libros</p>
+              <p className="text-xs text-green-600">{t('activos_fijos.book_value_short', 'V. en Libros')}</p>
               <p className="text-xl font-bold text-green-700">{COP(Number(depHistorial.activo.valor_en_libros))}</p>
             </div>
           </div>
@@ -351,10 +351,10 @@ export default function ActivosFijosPage() {
             <table className="w-full text-sm min-w-[640px]">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
-                  <th className="px-4 py-3">Período</th>
-                  <th className="px-4 py-3 text-right">Depreciación</th>
-                  <th className="px-4 py-3 text-right">Dep. Acumulada</th>
-                  <th className="px-4 py-3 text-right">V. en Libros</th>
+                  <th className="px-4 py-3">{t('activos_fijos.period', 'Período')}</th>
+                  <th className="px-4 py-3 text-right">{t('activos_fijos.depreciation', 'Depreciación')}</th>
+                  <th className="px-4 py-3 text-right">{t('activos_fijos.accum_depreciation_short', 'Dep. Acumulada')}</th>
+                  <th className="px-4 py-3 text-right">{t('activos_fijos.book_value_short', 'V. en Libros')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -366,7 +366,7 @@ export default function ActivosFijosPage() {
                     <td className="px-4 py-3 text-right font-bold">{COP(Number(d.valor_en_libros))}</td>
                   </tr>
                 ))}
-                {depHistorial.items.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-slate-400">Sin depreciaciones registradas</td></tr>}
+                {depHistorial.items.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-slate-400">{t('activos_fijos.no_depreciations', 'Sin depreciaciones registradas')}</td></tr>}
               </tbody>
             </table>
           </div>
@@ -378,39 +378,39 @@ export default function ActivosFijosPage() {
           {resumen && (
             <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-                <p className="text-xs text-blue-600">Total Activos</p>
+                <p className="text-xs text-blue-600">{t('activos_fijos.total_assets', 'Total Activos')}</p>
                 <p className="text-2xl font-bold text-blue-700">{resumen.activos_activos}</p>
-                <p className="text-xs text-blue-500">{resumen.activos_baja} dados de baja</p>
+                <p className="text-xs text-blue-500">{resumen.activos_baja} {t('activos_fijos.decommissioned_count', 'dados de baja')}</p>
               </div>
               <div className="rounded-xl border border-purple-200 bg-purple-50 p-4">
-                <p className="text-xs text-purple-600">V. Adquisición</p>
+                <p className="text-xs text-purple-600">{t('activos_fijos.acquisition_value_short', 'V. Adquisición')}</p>
                 <p className="text-xl font-bold text-purple-700">{COP(resumen.totalAdquisicion)}</p>
               </div>
               <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-                <p className="text-xs text-red-600">Dep. Acumulada</p>
+                <p className="text-xs text-red-600">{t('activos_fijos.accum_depreciation', 'Dep. Acumulada')}</p>
                 <p className="text-xl font-bold text-red-700">{COP(resumen.totalDepAcumulada)}</p>
               </div>
               <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-                <p className="text-xs text-green-600">V. en Libros</p>
+                <p className="text-xs text-green-600">{t('activos_fijos.book_value_short', 'V. en Libros')}</p>
                 <p className="text-xl font-bold text-green-700">{COP(resumen.totalValorLibros)}</p>
               </div>
             </div>
           )}
 
           <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold text-slate-900">Ejecutar Depreciación Mensual</h2>
+            <h2 className="mb-4 text-lg font-semibold text-slate-900">{t('activos_fijos.run_monthly_depreciation', 'Ejecutar Depreciación Mensual')}</h2>
             <div className="flex items-end gap-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">Año</label>
+                <label className="mb-1 block text-xs font-medium text-slate-600">{t('activos_fijos.year', 'Año')}</label>
                 <input type="number" value={depForm.anio} onChange={e => setDepForm({ ...depForm, anio: Number(e.target.value) })} className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">Mes</label>
+                <label className="mb-1 block text-xs font-medium text-slate-600">{t('activos_fijos.month', 'Mes')}</label>
                 <input type="number" min={1} max={12} value={depForm.mes} onChange={e => setDepForm({ ...depForm, mes: Number(e.target.value) })} className="w-20 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
               </div>
               <PermisoGate modulo="activos-fijos" accion="editar">
                 <button onClick={depreciar} disabled={loading} className="rounded-lg bg-amber-600 px-6 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50">
-                  Depreciar
+                  {t('activos_fijos.depreciate', 'Depreciar')}
                 </button>
               </PermisoGate>
             </div>
@@ -421,10 +421,10 @@ export default function ActivosFijosPage() {
               <table className="w-full text-sm min-w-[640px]">
                 <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
                   <tr>
-                    <th className="px-4 py-3">Categoría</th>
-                    <th className="px-4 py-3 text-center">Cantidad</th>
-                    <th className="px-4 py-3 text-right">V. Adquisición</th>
-                    <th className="px-4 py-3 text-right">V. en Libros</th>
+                    <th className="px-4 py-3">{t('common.category', 'Categoría')}</th>
+                    <th className="px-4 py-3 text-center">{t('common.quantity', 'Cantidad')}</th>
+                    <th className="px-4 py-3 text-right">{t('activos_fijos.acquisition_value_short', 'V. Adquisición')}</th>
+                    <th className="px-4 py-3 text-right">{t('activos_fijos.book_value_short', 'V. en Libros')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

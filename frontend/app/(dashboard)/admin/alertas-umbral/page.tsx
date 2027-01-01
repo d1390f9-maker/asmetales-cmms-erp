@@ -62,11 +62,11 @@ export default function AlertasUmbralPage() {
     <div className="mx-auto max-w-5xl space-y-6 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Alertas por Umbral</h1>
-          <p className="text-sm text-slate-500">Monitorea métricas y recibe alertas al cruzar límites</p>
+          <h1 className="text-2xl font-bold text-slate-800">{t('alertas_umbral.title', 'Alertas por Umbral')}</h1>
+          <p className="text-sm text-slate-500">{t('alertas_umbral.subtitle', 'Monitorea métricas y recibe alertas al cruzar límites')}</p>
         </div>
         <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-          <Plus size={16} /> Nueva Alerta
+          <Plus size={16} /> {t('alertas_umbral.new_alert', 'Nueva Alerta')}
         </button>
       </div>
 
@@ -74,15 +74,15 @@ export default function AlertasUmbralPage() {
         <div className="grid grid-cols-3 gap-4">
           <div className="rounded-xl border border-slate-200 bg-white p-4 text-center">
             <p className="text-2xl font-bold text-slate-800">{dashboard.total_activas}</p>
-            <p className="text-xs text-slate-500">Alertas activas</p>
+            <p className="text-xs text-slate-500">{t('alertas_umbral.active_alerts', 'Alertas activas')}</p>
           </div>
           <div className="rounded-xl border border-red-100 bg-red-50 p-4 text-center">
             <p className="text-2xl font-bold text-red-600">{dashboard.criticas}</p>
-            <p className="text-xs text-red-500">Críticas</p>
+            <p className="text-xs text-red-500">{t('alertas_umbral.critical', 'Críticas')}</p>
           </div>
           <div className="rounded-xl border border-amber-100 bg-amber-50 p-4 text-center">
             <p className="text-2xl font-bold text-amber-600">{dashboard.disparadas_hoy}</p>
-            <p className="text-xs text-amber-500">Disparadas hoy</p>
+            <p className="text-xs text-amber-500">{t('alertas_umbral.triggered_today', 'Disparadas hoy')}</p>
           </div>
         </div>
       )}
@@ -91,7 +91,7 @@ export default function AlertasUmbralPage() {
         {alerts.length === 0 ? (
           <div className="py-12 text-center">
             <Bell size={40} className="mx-auto mb-3 text-slate-300" />
-            <p className="text-sm text-slate-500">Sin alertas configuradas</p>
+            <p className="text-sm text-slate-500">{t('alertas_umbral.no_alerts', 'Sin alertas configuradas')}</p>
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
@@ -121,11 +121,11 @@ export default function AlertasUmbralPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-slate-800">Nueva Alerta</h2>
+              <h2 className="text-lg font-semibold text-slate-800">{t('alertas_umbral.new_alert', 'Nueva Alerta')}</h2>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
             </div>
             <div className="space-y-3">
-              <input value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} placeholder="Nombre de la alerta" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+              <input value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} placeholder={t('alertas_umbral.alert_name_placeholder', 'Nombre de la alerta')} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
               <select value={form.metrica} onChange={e => setForm({ ...form, metrica: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
                 {METRICAS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
               </select>
@@ -140,8 +140,8 @@ export default function AlertasUmbralPage() {
               </select>
             </div>
             <div className="mt-5 flex gap-3">
-              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Cancelar</button>
-              <button onClick={create} disabled={!form.nombre} className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">Crear</button>
+              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{t('common.cancel', 'Cancelar')}</button>
+              <button onClick={create} disabled={!form.nombre} className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">{t('common.create', 'Crear')}</button>
             </div>
           </div>
         </div>

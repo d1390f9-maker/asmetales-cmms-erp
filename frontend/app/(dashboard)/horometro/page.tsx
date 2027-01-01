@@ -240,7 +240,7 @@ export default function HorometroPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
-                <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">Cargando...</td></tr>
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">{t('common.loading', 'Cargando...')}</td></tr>
               ) : filteredResumen.length === 0 ? (
                 <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">Sin registros</td></tr>
               ) : filteredResumen.map(r => (
@@ -271,7 +271,7 @@ export default function HorometroPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-slate-400">Cargando...</td></tr>
+                <tr><td colSpan={7} className="px-4 py-8 text-center text-slate-400">{t('common.loading', 'Cargando...')}</td></tr>
               ) : filteredLecturas.length === 0 ? (
                 <tr><td colSpan={7} className="px-4 py-8 text-center text-slate-400">Sin registros</td></tr>
               ) : filteredLecturas.map(r => (
@@ -331,7 +331,7 @@ export default function HorometroPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Observaciones</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">{t('common.notes', 'Observaciones')}</label>
                 <textarea value={obs} onChange={e => setObs(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" rows={2} />
               </div>
 

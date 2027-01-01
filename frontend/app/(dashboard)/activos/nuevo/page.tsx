@@ -76,7 +76,7 @@ export default function NuevoActivoPage() {
         </div>
 
         <div className="mt-4">
-          <label htmlFor="observaciones" className="block text-sm font-medium text-slate-700">Observaciones</label>
+          <label htmlFor="observaciones" className="block text-sm font-medium text-slate-700">{t('common.notes', 'Observaciones')}</label>
           <textarea
             id="observaciones"
             {...register('observaciones')}

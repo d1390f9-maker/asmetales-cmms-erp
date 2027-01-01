@@ -61,16 +61,16 @@ export default function POSPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">Punto de Venta</h1>
+      <h1 className="mb-4 text-xl sm:text-2xl font-bold text-slate-900">{t('pos.title', 'Punto de Venta')}</h1>
 
       {resumen && (
         <div className="mb-6 grid gap-4 sm:grid-cols-4">
           <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-            <p className="text-xs text-blue-600">Ventas Hoy</p>
+            <p className="text-xs text-blue-600">{t('pos.sales_today', 'Ventas Hoy')}</p>
             <p className="text-2xl font-bold text-blue-700">{resumen.totalVentas}</p>
           </div>
           <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-            <p className="text-xs text-green-600">Total Hoy</p>
+            <p className="text-xs text-green-600">{t('pos.total_today', 'Total Hoy')}</p>
             <p className="text-xl font-bold text-green-700">{COP(resumen.totalMonto)}</p>
           </div>
           {Object.entries(resumen.porFormaPago || {}).map(([fp, v]) => (
@@ -85,7 +85,7 @@ export default function POSPage() {
       <PermisoGate modulo="pos" accion="crear">
         <div className="mb-4 flex justify-end">
           <button onClick={() => setShowVenta(!showVenta)} className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
-            {showVenta ? 'Cancelar' : '+ Nueva Venta'}
+            {showVenta ? t('common.cancel', 'Cancelar') : `+ ${t('pos.new_sale', 'Nueva Venta')}`}
           </button>
         </div>
       </PermisoGate>
@@ -94,33 +94,33 @@ export default function POSPage() {
         <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="mb-4 grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">Cliente</label>
-              <input value={clienteNombre} onChange={e => setClienteNombre(e.target.value)} placeholder="Consumidor Final" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+              <label className="mb-1 block text-xs font-medium text-slate-600">{t('pos.customer', 'Cliente')}</label>
+              <input value={clienteNombre} onChange={e => setClienteNombre(e.target.value)} placeholder={t('pos.final_consumer', 'Consumidor Final')} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">Forma de Pago</label>
+              <label className="mb-1 block text-xs font-medium text-slate-600">{t('pos.payment_method', 'Forma de Pago')}</label>
               <select value={formaPago} onChange={e => setFormaPago(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                <option value="contado">Contado</option>
-                <option value="tarjeta">Tarjeta</option>
-                <option value="transferencia">Transferencia</option>
+                <option value="contado">{t('pos.cash', 'Contado')}</option>
+                <option value="tarjeta">{t('pos.card', 'Tarjeta')}</option>
+                <option value="transferencia">{t('pos.transfer', 'Transferencia')}</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">Recibido</label>
+              <label className="mb-1 block text-xs font-medium text-slate-600">{t('pos.received', 'Recibido')}</label>
               <input type="number" value={recibido} onChange={e => setRecibido(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
             </div>
           </div>
 
           <div className="mb-3 flex gap-2">
-            <input placeholder="Descripción" value={newItem.descripcion} onChange={e => setNewItem({ ...newItem, descripcion: e.target.value })} className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            <input type="number" placeholder="Cant." value={newItem.cantidad} onChange={e => setNewItem({ ...newItem, cantidad: Number(e.target.value) })} className="w-20 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            <input type="number" placeholder="Precio" value={newItem.precio_unitario} onChange={e => setNewItem({ ...newItem, precio_unitario: Number(e.target.value) })} className="w-32 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input placeholder={t('common.description', 'Descripción')} value={newItem.descripcion} onChange={e => setNewItem({ ...newItem, descripcion: e.target.value })} className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input type="number" placeholder={t('pos.qty_short', 'Cant.')} value={newItem.cantidad} onChange={e => setNewItem({ ...newItem, cantidad: Number(e.target.value) })} className="w-20 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input type="number" placeholder={t('common.price', 'Precio')} value={newItem.precio_unitario} onChange={e => setNewItem({ ...newItem, precio_unitario: Number(e.target.value) })} className="w-32 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
             <button onClick={addItem} className="rounded-lg bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700">+</button>
           </div>
 
           {items.length > 0 && (
             <table className="mb-4 w-full text-sm">
-              <thead className="text-left text-xs text-slate-500"><tr><th className="py-1">Descripción</th><th className="py-1 text-right">Cant.</th><th className="py-1 text-right">Precio</th><th className="py-1 text-right">Subtotal</th><th></th></tr></thead>
+              <thead className="text-left text-xs text-slate-500"><tr><th className="py-1">{t('common.description', 'Descripción')}</th><th className="py-1 text-right">{t('pos.qty_short', 'Cant.')}</th><th className="py-1 text-right">{t('common.price', 'Precio')}</th><th className="py-1 text-right">{t('common.subtotal', 'Subtotal')}</th><th></th></tr></thead>
               <tbody>
                 {items.map((it, i) => (
                   <tr key={i}>
@@ -137,11 +137,11 @@ export default function POSPage() {
 
           <div className="flex items-center justify-between border-t pt-4">
             <div className="text-sm text-slate-600">
-              Subtotal: {COP(subtotal)} | IVA 19%: {COP(iva)} | <span className="text-lg font-bold text-green-700">Total: {COP(total)}</span>
-              {recibido > total && <span className="ml-2 text-amber-600">Cambio: {COP(recibido - total)}</span>}
+              {t('common.subtotal', 'Subtotal')}: {COP(subtotal)} | IVA 19%: {COP(iva)} | <span className="text-lg font-bold text-green-700">{t('common.total', 'Total')}: {COP(total)}</span>
+              {recibido > total && <span className="ml-2 text-amber-600">{t('pos.change', 'Cambio')}: {COP(recibido - total)}</span>}
             </div>
             <button onClick={registrarVenta} disabled={loading || !items.length} className="rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50">
-              Registrar Venta
+              {t('pos.register_sale', 'Registrar Venta')}
             </button>
           </div>
         </div>
@@ -150,7 +150,7 @@ export default function POSPage() {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input type="text" placeholder="Buscar por consecutivo, cliente, forma de pago..." value={search} onChange={e => setSearch(e.target.value)}
+          <input type="text" placeholder={t('pos.search_placeholder', 'Buscar por consecutivo, cliente, forma de pago...')} value={search} onChange={e => setSearch(e.target.value)}
             className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
         </div>
         {ventas.length > 0 && (
@@ -169,12 +169,12 @@ export default function POSPage() {
         <table className="w-full text-sm min-w-[640px]">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
             <tr>
-              <th className="px-4 py-3">Consec.</th>
-              <th className="px-4 py-3">Fecha</th>
-              <th className="px-4 py-3">Cliente</th>
-              <th className="px-4 py-3">Pago</th>
-              <th className="px-4 py-3 text-right">Total</th>
-              <th className="px-4 py-3">Estado</th>
+              <th className="px-4 py-3">{t('pos.consecutive', 'Consec.')}</th>
+              <th className="px-4 py-3">{t('common.date', 'Fecha')}</th>
+              <th className="px-4 py-3">{t('pos.customer', 'Cliente')}</th>
+              <th className="px-4 py-3">{t('pos.payment', 'Pago')}</th>
+              <th className="px-4 py-3 text-right">{t('common.total', 'Total')}</th>
+              <th className="px-4 py-3">{t('common.status', 'Estado')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -194,7 +194,7 @@ export default function POSPage() {
                 </td>
               </tr>
             ))}
-            {ventas.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">No hay ventas registradas</td></tr>}
+            {ventas.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">{t('pos.no_sales', 'No hay ventas registradas')}</td></tr>}
           </tbody>
         </table>
       </div>

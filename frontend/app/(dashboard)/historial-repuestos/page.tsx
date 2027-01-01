@@ -134,7 +134,7 @@ export default function HistorialRepuestosPage() {
               <thead>
                 <tr className="border-b bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <th className="p-3">Repuesto</th>
-                  <th className="p-3 text-right">Cantidad</th>
+                  <th className="p-3 text-right">{t('common.quantity', 'Cantidad')}</th>
                   <th className="p-3 text-right">Costo Prom.</th>
                   <th className="p-3 text-right">Costo Total</th>
                   <th className="p-3 text-right">OS Usadas</th>

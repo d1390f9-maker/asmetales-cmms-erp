@@ -218,8 +218,8 @@ export default function ProduccionPage() {
             <table className="w-full text-sm min-w-[640px]">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
-                  <th className="px-4 py-3">Código</th>
-                  <th className="px-4 py-3">Nombre</th>
+                  <th className="px-4 py-3">{t('common.code', 'Código')}</th>
+                  <th className="px-4 py-3">{t('common.name', 'Nombre')}</th>
                   <th className="px-4 py-3 text-center">Materiales</th>
                   <th className="px-4 py-3 text-right">Costo Est.</th>
                   <th className="px-4 py-3">{t('common.actions', t('common.actions', 'Acciones'))}</th>
@@ -300,7 +300,7 @@ export default function ProduccionPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">Cantidad</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-600">{t('common.quantity', 'Cantidad')}</label>
                   <input type="number" value={ordenForm.cantidad} onChange={e => setOrdenForm({ ...ordenForm, cantidad: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
                 </div>
                 <div>
@@ -323,12 +323,12 @@ export default function ProduccionPage() {
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
                   <th className="px-4 py-3">Consecutivo</th>
-                  <th className="px-4 py-3">Fecha</th>
-                  <th className="px-4 py-3 text-right">Cantidad</th>
+                  <th className="px-4 py-3">{t('common.date', 'Fecha')}</th>
+                  <th className="px-4 py-3 text-right">{t('common.quantity', 'Cantidad')}</th>
                   <th className="px-4 py-3 text-right">Costo Est.</th>
-                  <th className="px-4 py-3">Responsable</th>
+                  <th className="px-4 py-3">{t('common.responsible', 'Responsable')}</th>
                   <th className="px-4 py-3">{t('common.status', t('common.status', 'Estado'))}</th>
-                  <th className="px-4 py-3">Acciones</th>
+                  <th className="px-4 py-3">{t('common.actions', 'Acciones')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

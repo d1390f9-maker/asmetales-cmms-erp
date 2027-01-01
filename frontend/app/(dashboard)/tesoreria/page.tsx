@@ -57,7 +57,7 @@ export default function TesoreriaPage() {
       setForm({ banco: '', tipo_cuenta: 'Corriente', numero_cuenta: '', titular: '', saldo: 0 });
       loadData();
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Error al crear');
+      setError(err?.response?.data?.message || t('common.create_error', 'Error al crear'));
     } finally {
       setSaving(false);
     }
@@ -67,8 +67,8 @@ export default function TesoreriaPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Tesoreria</h1>
-          <p className="text-sm text-slate-500">Cuentas bancarias, movimientos y conciliacion</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t('tesoreria.title', 'Tesorería')}</h1>
+          <p className="text-sm text-slate-500">{t('tesoreria.subtitle', 'Cuentas bancarias, movimientos y conciliación')}</p>
         </div>
         <div className="flex items-center gap-2">
           {resumen && resumen.cuentas.length > 0 && (
@@ -84,7 +84,7 @@ export default function TesoreriaPage() {
           <PermisoGate permiso="tesoreria:crear">
             <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
               <Plus size={16} />
-              Nueva Cuenta Bancaria
+              {t('tesoreria.new_bank_account', 'Nueva Cuenta Bancaria')}
             </button>
           </PermisoGate>
         </div>
@@ -92,13 +92,13 @@ export default function TesoreriaPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="rounded-xl border bg-white p-6 shadow-sm">
-          <p className="text-xs text-slate-500">Total Disponible</p>
+          <p className="text-xs text-slate-500">{t('tesoreria.total_available', 'Total Disponible')}</p>
           <p className="text-3xl font-bold text-green-600">
             {resumen ? formatCOP(resumen.total_disponible) : '-'}
           </p>
         </div>
         <div className="rounded-xl border bg-white p-6 shadow-sm">
-          <p className="text-xs text-slate-500">Cuentas Bancarias Activas</p>
+          <p className="text-xs text-slate-500">{t('tesoreria.active_accounts', 'Cuentas Bancarias Activas')}</p>
           <p className="text-3xl font-bold text-blue-600">{resumen?.cuentas_activas ?? 0}</p>
         </div>
       </div>
@@ -109,19 +109,19 @@ export default function TesoreriaPage() {
         return (
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border bg-white p-4 shadow-sm">
-              <h3 className="mb-2 text-sm font-semibold text-slate-700">Distribución de Saldos por Banco</h3>
+              <h3 className="mb-2 text-sm font-semibold text-slate-700">{t('tesoreria.balance_distribution', 'Distribución de Saldos por Banco')}</h3>
               <ResponsiveContainer width="100%" height={180}>
                 <PieChart>
                   <Pie data={data} cx="50%" cy="50%" innerRadius={40} outerRadius={70} dataKey="value"
                     label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`}>
                     {data.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                   </Pie>
-                  <Tooltip formatter={(v) => [formatCOP(Number(v)), 'Saldo']} />
+                  <Tooltip formatter={(v) => [formatCOP(Number(v)), t('tesoreria.balance', 'Saldo')]} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
             <div className="rounded-xl border bg-white p-4 shadow-sm">
-              <h3 className="mb-2 text-sm font-semibold text-slate-700">Detalle por Tipo de Cuenta</h3>
+              <h3 className="mb-2 text-sm font-semibold text-slate-700">{t('tesoreria.detail_by_type', 'Detalle por Tipo de Cuenta')}</h3>
               <div className="space-y-3 mt-2">
                 {['Corriente', 'Ahorros'].map(tipo => {
                   const ctas = resumen.cuentas.filter(c => c.tipo_cuenta === tipo);
@@ -145,22 +145,22 @@ export default function TesoreriaPage() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input type="text" placeholder="Buscar por banco, número de cuenta, tipo..." value={search} onChange={e => setSearch(e.target.value)}
+          <input type="text" placeholder={t('tesoreria.search_placeholder', 'Buscar por banco, número de cuenta, tipo...')} value={search} onChange={e => setSearch(e.target.value)}
             className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
         </div>
       </div>
 
       <div className="rounded-xl border bg-white shadow-sm">
         <div className="border-b px-6 py-4">
-          <h2 className="font-semibold text-slate-900">Cuentas Bancarias</h2>
+          <h2 className="font-semibold text-slate-900">{t('tesoreria.bank_accounts', 'Cuentas Bancarias')}</h2>
         </div>
         {loading ? (
-          <div className="p-8 text-center text-slate-500">Cargando tesoreria...</div>
+          <div className="p-8 text-center text-slate-500">{t('tesoreria.loading', 'Cargando tesorería...')}</div>
         ) : !resumen || resumen.cuentas.length === 0 ? (
           <div className="p-8 text-center">
             <Landmark size={48} className="mx-auto text-slate-300" />
-            <p className="mt-2 text-slate-500">No hay cuentas bancarias registradas</p>
-            <p className="text-xs text-slate-400">Registra las cuentas bancarias de la empresa</p>
+            <p className="mt-2 text-slate-500">{t('tesoreria.no_accounts', 'No hay cuentas bancarias registradas')}</p>
+            <p className="text-xs text-slate-400">{t('tesoreria.register_accounts', 'Registra las cuentas bancarias de la empresa')}</p>
           </div>
         ) : (
           <div className="grid gap-4 p-6 sm:grid-cols-2">
@@ -188,15 +188,15 @@ export default function TesoreriaPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b pb-4">
-              <h3 className="text-lg font-semibold text-slate-900">Nueva Cuenta Bancaria</h3>
+              <h3 className="text-lg font-semibold text-slate-900">{t('tesoreria.new_bank_account', 'Nueva Cuenta Bancaria')}</h3>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
             </div>
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Banco</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">{t('tesoreria.bank', 'Banco')}</label>
                 <select required value={form.banco} onChange={e => setForm({...form, banco: e.target.value})}
                   className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                  <option value="">Seleccionar banco...</option>
+                  <option value="">{t('tesoreria.select_bank', 'Seleccionar banco...')}</option>
                   <option value="Bancolombia">Bancolombia</option>
                   <option value="Davivienda">Davivienda</option>
                   <option value="Banco de Bogotá">Banco de Bogota</option>
@@ -210,7 +210,7 @@ export default function TesoreriaPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Tipo de cuenta</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{t('tesoreria.account_type', 'Tipo de cuenta')}</label>
                   <select value={form.tipo_cuenta} onChange={e => setForm({...form, tipo_cuenta: e.target.value})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
                     <option value="Corriente">Corriente</option>
@@ -218,26 +218,26 @@ export default function TesoreriaPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">Numero de cuenta</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">{t('tesoreria.account_number', 'Número de cuenta')}</label>
                   <input required value={form.numero_cuenta} onChange={e => setForm({...form, numero_cuenta: e.target.value})}
                     className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="069-287654-32" />
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Titular</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">{t('tesoreria.account_holder', 'Titular')}</label>
                 <input value={form.titular} onChange={e => setForm({...form, titular: e.target.value})}
-                  className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="Nombre del titular" />
+                  className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder={t('tesoreria.holder_name', 'Nombre del titular')} />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Saldo inicial (COP)</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">{t('tesoreria.initial_balance', 'Saldo inicial (COP)')}</label>
                 <input type="number" min={0} step={1000} value={form.saldo || ''} onChange={e => setForm({...form, saldo: Number(e.target.value)})}
                   className="w-full rounded-lg border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" placeholder="0" />
               </div>
               {error && <p className="text-sm text-red-600">{error}</p>}
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button type="button" onClick={() => setShowModal(false)} className="rounded-lg border px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">{t('common.cancel', 'Cancelar')}</button>
                 <button type="submit" disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
-                  {saving ? 'Guardando...' : 'Crear Cuenta'}
+                  {saving ? t('common.saving', 'Guardando...') : t('tesoreria.create_account', 'Crear Cuenta')}
                 </button>
               </div>
             </form>

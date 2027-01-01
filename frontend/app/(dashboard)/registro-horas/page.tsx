@@ -125,7 +125,7 @@ export default function RegistroHorasPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
-                  <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">Cargando...</td></tr>
+                  <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">{t('common.loading', 'Cargando...')}</td></tr>
                 ) : filtered.length === 0 ? (
                   <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">Sin registros</td></tr>
                 ) : filtered.map(r => (
@@ -158,7 +158,7 @@ export default function RegistroHorasPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {compData.length === 0 ? (
-                <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">Cargando...</td></tr>
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">{t('common.loading', 'Cargando...')}</td></tr>
               ) : compData.map((c: any) => (
                 <tr key={c.id} className="hover:bg-slate-50">
                   <td className="px-4 py-2 font-medium">{c.empleado_ref || '-'}</td>
@@ -185,7 +185,7 @@ export default function RegistroHorasPage() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {recData.length === 0 ? (
-                <tr><td colSpan={3} className="px-4 py-8 text-center text-slate-400">Cargando...</td></tr>
+                <tr><td colSpan={3} className="px-4 py-8 text-center text-slate-400">{t('common.loading', 'Cargando...')}</td></tr>
               ) : recData.map((r: any) => (
                 <tr key={r.id} className="hover:bg-slate-50">
                   <td className="px-4 py-2 font-medium">{r.concepto}</td>

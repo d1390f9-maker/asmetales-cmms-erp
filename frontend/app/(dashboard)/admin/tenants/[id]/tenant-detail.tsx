@@ -802,10 +802,10 @@ export default function TenantDetail({ id }: { id: string }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-gray-50/80">
-                <th className="px-3 py-2 text-left font-semibold text-gray-600">Nombre</th>
+                <th className="px-3 py-2 text-left font-semibold text-gray-600">{t('common.name', 'Nombre')}</th>
                 <th className="px-3 py-2 text-left font-semibold text-gray-600">Email</th>
                 <th className="px-3 py-2 text-center font-semibold text-gray-600">Rol</th>
-                <th className="px-3 py-2 text-center font-semibold text-gray-600">Estado</th>
+                <th className="px-3 py-2 text-center font-semibold text-gray-600">{t('common.status', 'Estado')}</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -823,8 +823,8 @@ export default function TenantDetail({ id }: { id: string }) {
                   </td>
                   <td className="px-3 py-2 text-center">
                     {u.activo
-                      ? <span className="text-green-600 text-xs font-medium">Activo</span>
-                      : <span className="text-red-600 text-xs font-medium">Inactivo</span>}
+                      ? <span className="text-green-600 text-xs font-medium">{t('common.active', 'Activo')}</span>
+                      : <span className="text-red-600 text-xs font-medium">{t('common.inactive', 'Inactivo')}</span>}
                   </td>
                 </tr>
               ))}

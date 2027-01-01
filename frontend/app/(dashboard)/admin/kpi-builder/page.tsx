@@ -36,17 +36,17 @@ export default function KpiBuilderPage() {
     <div className="mx-auto max-w-6xl space-y-6 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Constructor de KPIs</h1>
-          <p className="text-sm text-slate-500">Define y monitorea indicadores clave de rendimiento</p>
+          <h1 className="text-2xl font-bold text-slate-800">{t('kpi_builder.title', 'Constructor de KPIs')}</h1>
+          <p className="text-sm text-slate-500">{t('kpi_builder.subtitle', 'Define y monitorea indicadores clave de rendimiento')}</p>
         </div>
         <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-          <Plus size={16} /> Nuevo KPI
+          <Plus size={16} /> {t('kpi_builder.new_kpi', 'Nuevo KPI')}
         </button>
       </div>
 
       <div className="flex gap-2">
-        <button onClick={() => setTab('dashboard')} className={`rounded-lg px-4 py-2 text-sm font-medium ${tab === 'dashboard' ? 'bg-blue-50 text-blue-600' : 'text-slate-500 hover:bg-slate-50'}`}>Dashboard</button>
-        <button onClick={() => setTab('definitions')} className={`rounded-lg px-4 py-2 text-sm font-medium ${tab === 'definitions' ? 'bg-blue-50 text-blue-600' : 'text-slate-500 hover:bg-slate-50'}`}>Definiciones</button>
+        <button onClick={() => setTab('dashboard')} className={`rounded-lg px-4 py-2 text-sm font-medium ${tab === 'dashboard' ? 'bg-blue-50 text-blue-600' : 'text-slate-500 hover:bg-slate-50'}`}>{t('kpi_builder.dashboard_tab', 'Dashboard')}</button>
+        <button onClick={() => setTab('definitions')} className={`rounded-lg px-4 py-2 text-sm font-medium ${tab === 'definitions' ? 'bg-blue-50 text-blue-600' : 'text-slate-500 hover:bg-slate-50'}`}>{t('kpi_builder.definitions_tab', 'Definiciones')}</button>
       </div>
 
       {tab === 'dashboard' ? (
@@ -54,7 +54,7 @@ export default function KpiBuilderPage() {
           {dashboard.length === 0 ? (
             <div className="col-span-3 rounded-xl border border-slate-200 bg-white py-12 text-center">
               <Gauge size={40} className="mx-auto mb-3 text-slate-300" />
-              <p className="text-sm text-slate-500">Sin KPIs activos</p>
+              <p className="text-sm text-slate-500">{t('kpi_builder.no_active_kpis', 'Sin KPIs activos')}</p>
             </div>
           ) : dashboard.map(k => (
             <div key={k.id} className="rounded-xl border border-slate-200 bg-white p-5">
@@ -89,13 +89,13 @@ export default function KpiBuilderPage() {
           <table className="w-full text-sm">
             <thead className="sticky top-0 border-b border-slate-200 bg-slate-50 text-xs font-medium uppercase text-slate-500">
               <tr>
-                <th className="px-4 py-3 text-left">Nombre</th>
-                <th className="px-4 py-3 text-left">Módulo</th>
-                <th className="px-4 py-3 text-left">Métrica</th>
-                <th className="px-4 py-3 text-left">Agregación</th>
-                <th className="px-4 py-3 text-right">Meta</th>
-                <th className="px-4 py-3 text-center">Estado</th>
-                <th className="px-4 py-3 text-center">Acción</th>
+                <th className="px-4 py-3 text-left">{t('common.name', 'Nombre')}</th>
+                <th className="px-4 py-3 text-left">{t('kpi_builder.module', 'Módulo')}</th>
+                <th className="px-4 py-3 text-left">{t('kpi_builder.metric', 'Métrica')}</th>
+                <th className="px-4 py-3 text-left">{t('kpi_builder.aggregation', 'Agregación')}</th>
+                <th className="px-4 py-3 text-right">{t('kpi_builder.goal', 'Meta')}</th>
+                <th className="px-4 py-3 text-center">{t('common.status', 'Estado')}</th>
+                <th className="px-4 py-3 text-center">{t('common.actions', 'Acción')}</th>
               </tr>
             </thead>
             <tbody>
@@ -106,7 +106,7 @@ export default function KpiBuilderPage() {
                   <td className="px-4 py-3 text-slate-500">{k.metrica}</td>
                   <td className="px-4 py-3 text-slate-500">{k.agregacion}</td>
                   <td className="px-4 py-3 text-right">{k.meta ? Number(k.meta).toLocaleString() : '–'}</td>
-                  <td className="px-4 py-3 text-center"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${k.activo ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'}`}>{k.activo ? 'Activo' : 'Inactivo'}</span></td>
+                  <td className="px-4 py-3 text-center"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${k.activo ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'}`}>{k.activo ? t('common.active', 'Activo') : t('common.inactive', 'Inactivo')}</span></td>
                   <td className="px-4 py-3 text-center"><button onClick={() => remove(k.id)} className="text-slate-400 hover:text-red-500"><Trash2 size={14} /></button></td>
                 </tr>
               ))}
@@ -119,7 +119,7 @@ export default function KpiBuilderPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-slate-800">Nuevo KPI</h2>
+              <h2 className="text-lg font-semibold text-slate-800">{t('kpi_builder.new_kpi', 'Nuevo KPI')}</h2>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
             </div>
             <div className="space-y-3">
@@ -146,8 +146,8 @@ export default function KpiBuilderPage() {
               </div>
             </div>
             <div className="mt-5 flex gap-3">
-              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Cancelar</button>
-              <button onClick={create} disabled={!form.nombre || !form.modulo || !form.metrica} className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">Crear KPI</button>
+              <button onClick={() => setShowModal(false)} className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{t('common.cancel', 'Cancelar')}</button>
+              <button onClick={create} disabled={!form.nombre || !form.modulo || !form.metrica} className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">{t('kpi_builder.create_kpi', 'Crear KPI')}</button>
             </div>
           </div>
         </div>

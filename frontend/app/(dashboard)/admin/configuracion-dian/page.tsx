@@ -124,7 +124,7 @@ export default function ConfiguracionDianPage() {
         <div className="flex items-center gap-3">
           <Settings size={28} className="text-blue-600" />
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Configuración DIAN</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t('dian.title', 'Configuración DIAN')}</h1>
             <p className="text-sm text-slate-500">
               {empresa?.razon_social || 'Empresa'} — NIT {empresa?.nit || ''}
             </p>
@@ -139,7 +139,7 @@ export default function ConfiguracionDianPage() {
           } disabled:opacity-50`}
         >
           {saved ? <Check size={16} /> : <Save size={16} />}
-          {saving ? 'Guardando...' : saved ? 'Guardado' : 'Guardar Cambios'}
+          {saving ? t('common.saving', 'Guardando...') : saved ? t('common.saved', 'Guardado') : t('common.save_changes', 'Guardar Cambios')}
         </button>
         </PermisoGate>
       </div>
@@ -153,12 +153,12 @@ export default function ConfiguracionDianPage() {
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
             <Building2 size={20} className="text-blue-600" />
-            <h2 className="text-base font-semibold text-slate-900">Información Tributaria</h2>
+            <h2 className="text-base font-semibold text-slate-900">{t('dian.tax_info', 'Información Tributaria')}</h2>
           </div>
           <div className="p-6">
             <div className="grid grid-cols-2 gap-5">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Régimen Tributario</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('dian.tax_regime', 'Régimen Tributario')}</label>
                 <select
                   value={form.regimen_tributario}
                   onChange={(e) => setForm({ ...form, regimen_tributario: e.target.value })}
@@ -168,7 +168,7 @@ export default function ConfiguracionDianPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Tipo de Contribuyente</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('dian.taxpayer_type', 'Tipo de Contribuyente')}</label>
                 <select
                   value={form.tipo_contribuyente}
                   onChange={(e) => setForm({ ...form, tipo_contribuyente: e.target.value })}
@@ -178,7 +178,7 @@ export default function ConfiguracionDianPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Dígito de Verificación</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('dian.check_digit', 'Dígito de Verificación')}</label>
                 <input
                   value={form.digito_verificacion}
                   onChange={(e) => setForm({ ...form, digito_verificacion: e.target.value.slice(0, 1) })}
@@ -188,7 +188,7 @@ export default function ConfiguracionDianPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Código Municipio DIAN</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('dian.municipality_code', 'Código Municipio DIAN')}</label>
                 <input
                   value={form.codigo_municipio_dian}
                   onChange={(e) => setForm({ ...form, codigo_municipio_dian: e.target.value })}
@@ -197,7 +197,7 @@ export default function ConfiguracionDianPage() {
                 />
               </div>
               <div className="col-span-2">
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Actividades Económicas (CIIU)</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('dian.economic_activities', 'Actividades Económicas (CIIU)')}</label>
                 <input
                   value={form.actividades_economicas}
                   onChange={(e) => setForm({ ...form, actividades_economicas: e.target.value })}
@@ -208,7 +208,7 @@ export default function ConfiguracionDianPage() {
             </div>
 
             <div className="mt-5">
-              <label className="mb-2 block text-xs font-medium text-slate-700">Responsabilidades Fiscales DIAN</label>
+              <label className="mb-2 block text-xs font-medium text-slate-700">{t('dian.fiscal_responsibilities', 'Responsabilidades Fiscales DIAN')}</label>
               <div className="flex flex-wrap gap-2">
                 {RESPONSABILIDADES.map((r) => (
                   <button
@@ -233,12 +233,12 @@ export default function ConfiguracionDianPage() {
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
             <Shield size={20} className="text-emerald-600" />
-            <h2 className="text-base font-semibold text-slate-900">Representante Legal</h2>
+            <h2 className="text-base font-semibold text-slate-900">{t('dian.legal_representative', 'Representante Legal')}</h2>
           </div>
           <div className="p-6">
             <div className="grid grid-cols-2 gap-5">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Nombre Completo</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('common.name', 'Nombre Completo')}</label>
                 <input
                   value={form.representante_legal}
                   onChange={(e) => setForm({ ...form, representante_legal: e.target.value })}
@@ -247,7 +247,7 @@ export default function ConfiguracionDianPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Cédula de Ciudadanía</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('dian.national_id', 'Cédula de Ciudadanía')}</label>
                 <input
                   value={form.representante_legal_cc}
                   onChange={(e) => setForm({ ...form, representante_legal_cc: e.target.value })}
@@ -263,12 +263,12 @@ export default function ConfiguracionDianPage() {
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center gap-2 border-b border-slate-100 px-6 py-4">
             <FileCheck size={20} className="text-purple-600" />
-            <h2 className="text-base font-semibold text-slate-900">Facturación Electrónica</h2>
+            <h2 className="text-base font-semibold text-slate-900">{t('dian.electronic_invoicing', 'Facturación Electrónica')}</h2>
           </div>
           <div className="p-6">
             <div className="grid grid-cols-2 gap-5">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Ambiente DIAN</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('dian.environment', 'Ambiente DIAN')}</label>
                 <select
                   value={form.ambiente_dian}
                   onChange={(e) => setForm({ ...form, ambiente_dian: e.target.value })}
@@ -279,7 +279,7 @@ export default function ConfiguracionDianPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Prefijo de Facturación</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('dian.invoice_prefix', 'Prefijo de Facturación')}</label>
                 <input
                   value={form.prefijo_facturacion}
                   onChange={(e) => setForm({ ...form, prefijo_facturacion: e.target.value })}
@@ -306,7 +306,7 @@ export default function ConfiguracionDianPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Número Resolución Vigente</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('dian.current_resolution', 'Número Resolución Vigente')}</label>
                 <input
                   value={form.numero_resolucion_vigente}
                   onChange={(e) => setForm({ ...form, numero_resolucion_vigente: e.target.value })}
@@ -315,7 +315,7 @@ export default function ConfiguracionDianPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-700">Certificado Digital</label>
+                <label className="mb-1.5 block text-xs font-medium text-slate-700">{t('dian.digital_certificate', 'Certificado Digital')}</label>
                 <input
                   value={form.certificado_digital_nombre}
                   onChange={(e) => setForm({ ...form, certificado_digital_nombre: e.target.value })}
@@ -345,7 +345,7 @@ export default function ConfiguracionDianPage() {
           } disabled:opacity-50`}
         >
           {saved ? <Check size={16} /> : <Save size={16} />}
-          {saving ? 'Guardando...' : saved ? 'Configuración Guardada' : 'Guardar Configuración DIAN'}
+          {saving ? t('common.saving', 'Guardando...') : saved ? t('dian.config_saved', 'Configuración Guardada') : t('dian.save_config', 'Guardar Configuración DIAN')}
         </button>
         </PermisoGate>
       </div>

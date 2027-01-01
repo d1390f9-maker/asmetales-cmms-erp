@@ -205,7 +205,7 @@ export default function NotificacionesPage() {
                   <p className="text-sm text-slate-500 mt-0.5">{noti.mensaje}</p>
                   <div className="flex items-center gap-3 mt-2">
                     <span className="text-xs text-slate-400 flex items-center gap-1"><Clock className="w-3 h-3" /> {tiempoRelativo(noti.created_at)}</span>
-                    {noti.enlace && <a href={noti.enlace} className="text-xs text-blue-600 hover:underline">Ver detalle</a>}
+                    {noti.enlace && <a href={noti.enlace} className="text-xs text-blue-600 hover:underline">{t('common.view_detail', 'Ver detalle')}</a>}
                     {!noti.leida && <button onClick={() => marcarLeida(noti.id)} className="text-xs text-blue-600 hover:underline flex items-center gap-1"><Check className="w-3 h-3" /> Marcar leída</button>}
                   </div>
                 </div>

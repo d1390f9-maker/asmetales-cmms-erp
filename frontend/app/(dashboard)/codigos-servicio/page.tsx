@@ -99,7 +99,7 @@ export default function CodigosServicioPage() {
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
         <table className="w-full text-sm min-w-[640px]">
           <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
-            <tr><th className="px-4 py-3">Codigo</th><th className="px-4 py-3">Nombre</th><th className="px-4 py-3">Categoria</th><th className="px-4 py-3 text-center">CMMS</th><th className="px-4 py-3 text-center">ERP</th><th className="px-4 py-3 text-center">{t('common.status', t('common.status', 'Estado'))}</th><th className="px-4 py-3 text-right">{t('common.actions', t('common.actions', 'Acciones'))}</th></tr>
+            <tr><th className="px-4 py-3">Codigo</th><th className="px-4 py-3">{t('common.name', 'Nombre')}</th><th className="px-4 py-3">Categoria</th><th className="px-4 py-3 text-center">CMMS</th><th className="px-4 py-3 text-center">ERP</th><th className="px-4 py-3 text-center">{t('common.status', t('common.status', 'Estado'))}</th><th className="px-4 py-3 text-right">{t('common.actions', t('common.actions', 'Acciones'))}</th></tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {filtered.map(c => (

@@ -338,7 +338,7 @@ export default function InspeccionesPage() {
               <table className="min-w-[600px] w-full text-sm">
                 <thead className="bg-slate-50 border-b border-slate-200">
                   <tr className="text-left text-slate-500 text-xs uppercase">
-                    <th className="px-3 py-2">Punto</th><th className="px-3 py-2 text-center w-[180px]">Estado</th>
+                    <th className="px-3 py-2">Punto</th><th className="px-3 py-2 text-center w-[180px]">{t('common.status', 'Estado')}</th>
                     <th className="px-3 py-2">Observación</th><th className="px-3 py-2 text-center w-[60px]">Acción</th>
                   </tr>
                 </thead>
@@ -420,13 +420,13 @@ export default function InspeccionesPage() {
             <tr className="text-left text-slate-500 text-xs uppercase">
               <th className="px-4 py-3">Consecutivo</th><th className="px-4 py-3">Equipo</th>
               <th className="px-4 py-3">Cliente</th><th className="px-4 py-3">{t('common.date', t('common.date', 'Fecha'))}</th>
-              <th className="px-4 py-3 text-right">Horas</th><th className="px-4 py-3 text-center">Estado</th>
+              <th className="px-4 py-3 text-right">Horas</th><th className="px-4 py-3 text-center">{t('common.status', 'Estado')}</th>
               <th className="px-4 py-3 text-center">Condición</th><th className="px-4 py-3 text-center">Calif.</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {loading ? (
-              <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">Cargando...</td></tr>
+              <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">{t('common.loading', 'Cargando...')}</td></tr>
             ) : filtered.length === 0 ? (
               <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-400">Sin inspecciones</td></tr>
             ) : filtered.map(r => (

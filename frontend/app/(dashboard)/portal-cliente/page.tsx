@@ -171,7 +171,7 @@ export default function PortalClientePage() {
           {tab === 'ot' && (
             <table className="w-full text-sm min-w-[640px]">
               <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
-                <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">{t('common.type', t('common.type', 'Tipo'))}</th><th className="px-4 py-3">Descripcion</th><th className="px-4 py-3">{t('common.date', t('common.date', 'Fecha'))}</th><th className="px-4 py-3 text-right">Costo Rep.</th><th className="px-4 py-3">Estado</th></tr>
+                <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">{t('common.type', t('common.type', 'Tipo'))}</th><th className="px-4 py-3">Descripcion</th><th className="px-4 py-3">{t('common.date', t('common.date', 'Fecha'))}</th><th className="px-4 py-3 text-right">Costo Rep.</th><th className="px-4 py-3">{t('common.status', 'Estado')}</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {ots.map(o => (
@@ -192,7 +192,7 @@ export default function PortalClientePage() {
           {tab === 'os' && (
             <table className="w-full text-sm min-w-[640px]">
               <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
-                <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Descripcion</th><th className="px-4 py-3">Fecha</th><th className="px-4 py-3 text-right">Costo Total</th><th className="px-4 py-3">Estado</th></tr>
+                <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">{t('common.type', 'Tipo')}</th><th className="px-4 py-3">Descripcion</th><th className="px-4 py-3">{t('common.date', 'Fecha')}</th><th className="px-4 py-3 text-right">Costo Total</th><th className="px-4 py-3">{t('common.status', 'Estado')}</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {oss.map(o => (
@@ -213,7 +213,7 @@ export default function PortalClientePage() {
           {tab === 'cotizaciones' && (
             <table className="w-full text-sm min-w-[640px]">
               <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
-                <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">Fecha</th><th className="px-4 py-3">Vigencia</th><th className="px-4 py-3 text-right">Subtotal</th><th className="px-4 py-3 text-right">IVA</th><th className="px-4 py-3 text-right">{t('common.total', t('common.total', 'Total'))}</th><th className="px-4 py-3">Estado</th></tr>
+                <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">{t('common.date', 'Fecha')}</th><th className="px-4 py-3">Vigencia</th><th className="px-4 py-3 text-right">Subtotal</th><th className="px-4 py-3 text-right">IVA</th><th className="px-4 py-3 text-right">{t('common.total', t('common.total', 'Total'))}</th><th className="px-4 py-3">{t('common.status', 'Estado')}</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {cotizaciones.map(c => (
@@ -235,7 +235,7 @@ export default function PortalClientePage() {
           {tab === 'facturas' && (
             <table className="w-full text-sm min-w-[640px]">
               <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
-                <tr><th className="px-4 py-3">No. Factura</th><th className="px-4 py-3">Fecha</th><th className="px-4 py-3">Vencimiento</th><th className="px-4 py-3 text-right">Subtotal</th><th className="px-4 py-3 text-right">Total</th><th className="px-4 py-3 text-right">Saldo</th><th className="px-4 py-3">Estado</th></tr>
+                <tr><th className="px-4 py-3">No. Factura</th><th className="px-4 py-3">{t('common.date', 'Fecha')}</th><th className="px-4 py-3">Vencimiento</th><th className="px-4 py-3 text-right">Subtotal</th><th className="px-4 py-3 text-right">{t('common.total', 'Total')}</th><th className="px-4 py-3 text-right">Saldo</th><th className="px-4 py-3">{t('common.status', 'Estado')}</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {facturas.map(f => (
@@ -257,7 +257,7 @@ export default function PortalClientePage() {
           {tab === 'remisiones' && (
             <table className="w-full text-sm min-w-[640px]">
               <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
-                <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">Fecha</th><th className="px-4 py-3">Entrega</th><th className="px-4 py-3">Guia Transporte</th><th className="px-4 py-3">{t('common.notes', t('common.notes', 'Observaciones'))}</th></tr>
+                <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">{t('common.date', 'Fecha')}</th><th className="px-4 py-3">Entrega</th><th className="px-4 py-3">Guia Transporte</th><th className="px-4 py-3">{t('common.notes', t('common.notes', 'Observaciones'))}</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {remisiones.map(r => (
@@ -277,7 +277,7 @@ export default function PortalClientePage() {
           {tab === 'inspecciones' && (
             <table className="w-full text-sm min-w-[640px]">
               <thead className="sticky top-0 z-10 bg-slate-50 text-left text-xs uppercase text-slate-500">
-                <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">Fecha</th><th className="px-4 py-3">Tipo</th><th className="px-4 py-3">Calificacion</th><th className="px-4 py-3">Estado</th></tr>
+                <tr><th className="px-4 py-3">Consec.</th><th className="px-4 py-3">{t('common.date', 'Fecha')}</th><th className="px-4 py-3">{t('common.type', 'Tipo')}</th><th className="px-4 py-3">Calificacion</th><th className="px-4 py-3">{t('common.status', 'Estado')}</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {inspecciones.map(i => (

@@ -143,9 +143,9 @@ export default function BalancePruebaPage() {
                 <table className="w-full text-sm min-w-[640px]">
                   <thead className="sticky top-0 z-10 border-b bg-slate-50 text-left text-xs font-medium uppercase text-slate-500">
                     <tr>
-                      <th className="px-6 py-3">Código</th>
+                      <th className="px-6 py-3">{t('common.code', 'Código')}</th>
                       <th className="px-6 py-3">Cuenta</th>
-                      <th className="px-6 py-3">Tipo</th>
+                      <th className="px-6 py-3">{t('common.type', 'Tipo')}</th>
                       <th className="px-6 py-3 text-right">Débito</th>
                       <th className="px-6 py-3 text-right">Crédito</th>
                       <th className="px-6 py-3 text-right">Saldo</th>

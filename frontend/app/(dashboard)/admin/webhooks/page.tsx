@@ -19,6 +19,7 @@ function WebhooksContent() {
   const [showCreate, setShowCreate] = useState(false);
   const [url, setUrl] = useState('');
   const [selectedEventos, setSelectedEventos] = useState<string[]>([]);
+  const { t } = useTranslation();
 
   const cargar = () => {
     setLoading(true);
@@ -84,7 +85,7 @@ function WebhooksContent() {
           </div>
           <div className="flex gap-2">
             <Button onClick={crear} disabled={!url.trim() || selectedEventos.length === 0}>Crear Webhook</Button>
-            <button onClick={() => setShowCreate(false)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-500 hover:bg-gray-50">Cancelar</button>
+            <button onClick={() => setShowCreate(false)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-500 hover:bg-gray-50">{t('common.cancel', 'Cancelar')}</button>
           </div>
         </div>
       )}
@@ -130,6 +131,5 @@ function WebhooksContent() {
 }
 
 export default function WebhooksPage() {
-  const { t } = useTranslation();
   return <Suspense fallback={<div className="flex h-64 items-center justify-center text-gray-400">Cargando...</div>}><WebhooksContent /></Suspense>;
 }

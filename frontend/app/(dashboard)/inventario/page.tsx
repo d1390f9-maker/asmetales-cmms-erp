@@ -433,7 +433,7 @@ export default function InventarioPage() {
                   <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('inventory.category', 'Categoría')}</label>
                   <select value={filters.categoria} onChange={e => setFilters({...filters, categoria: e.target.value})}
                     className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
-                    <option value="todas">Todas</option>
+                    <option value="todas">{t('common.all_f', 'Todas')}</option>
                     {categorias.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
@@ -441,7 +441,7 @@ export default function InventarioPage() {
                   <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('inventory.warehouse', 'Bodega')}</label>
                   <select value={filters.bodega} onChange={e => setFilters({...filters, bodega: e.target.value})}
                     className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
-                    <option value="todas">Todas</option>
+                    <option value="todas">{t('common.all_f', 'Todas')}</option>
                     {bodegas.map(b => <option key={b} value={b}>{b}</option>)}
                   </select>
                 </div>
@@ -454,7 +454,7 @@ export default function InventarioPage() {
                   <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('common.status', 'Estado')}</label>
                   <select value={filters.estado} onChange={e => setFilters({...filters, estado: e.target.value as EstadoFilter})}
                     className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
-                    <option value="todos">Todos</option>
+                    <option value="todos">{t('common.all', 'Todos')}</option>
                     <option value="ok">OK</option>
                     <option value="bajo">Stock Bajo</option>
                     <option value="critico">Agotado</option>
@@ -465,7 +465,7 @@ export default function InventarioPage() {
                   <label className="mb-1 block text-[10px] font-semibold uppercase text-slate-500">{t('inventory.criticality', 'Criticidad')}</label>
                   <select value={filters.criticidad} onChange={e => setFilters({...filters, criticidad: e.target.value as CriticidadFilter})}
                     className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500">
-                    <option value="todas">Todas</option>
+                    <option value="todas">{t('common.all_f', 'Todas')}</option>
                     <option value="alta">Alta</option>
                     <option value="media">Media</option>
                     <option value="baja">Baja</option>

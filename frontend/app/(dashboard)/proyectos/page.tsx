@@ -45,7 +45,7 @@ export default function ProyectosPage() {
     const w = window.open('', '_blank');
     if (!w) return;
     const tareaRows = (p.tareas || []).map(t => `<tr><td>${t.nombre}</td><td>${t.responsable || '-'}</td><td class="c">${t.avance}%</td><td>${t.estado}</td><td>${t.fecha_inicio || '-'}</td><td>${t.fecha_fin || '-'}</td></tr>`).join('');
-    w.document.write(`<!DOCTYPE html><html><head><title>${p.codigo} — ${p.nombre}</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px}h2{font-size:14px;margin-top:16px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px}.r{text-align:right}.c{text-align:center}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}.grid div{padding:6px;border:1px solid #eee;border-radius:4px}.grid span{font-size:11px;color:#666}.bar{height:12px;background:#e5e7eb;border-radius:6px;overflow:hidden;margin:4px 0}.bar div{height:100%;background:#2563eb;border-radius:6px}</style></head><body><h1>Apeiron — Proyecto ${p.codigo}</h1><h2>${p.nombre}</h2><div class="grid"><div><span>Cliente:</span> ${p.cliente_nombre || '-'}</div><div><span>Responsable:</span> ${p.responsable || '-'}</div><div><span>Estado:</span> ${p.estado}</div><div><span>Inicio:</span> ${p.fecha_inicio}</div><div><span>Fin Estimada:</span> ${p.fecha_fin_estimada || '-'}</div><div><span>Avance:</span> <strong>${p.avance}%</strong></div><div><span>Presupuesto:</span> ${COP(Number(p.presupuesto))}</div><div><span>Costo Real:</span> ${COP(Number(p.costo_real))}</div><div><span>Variación:</span> ${COP(Number(p.presupuesto) - Number(p.costo_real))}</div></div>${p.descripcion ? `<p>${p.descripcion}</p>` : ''}${tareaRows ? `<h2>Tareas</h2><table><thead><tr><th>Nombre</th><th>Responsable</th><th class="c">Avance</th><th>Estado</th><th>Inicio</th><th>Fin</th></tr></thead><tbody>${tareaRows}</tbody></table>` : ''}</body></html>`);
+    w.document.write(`<!DOCTYPE html><html><head><title>${p.codigo} — ${p.nombre}</title><style>body{font-family:Arial,sans-serif;padding:20px;font-size:12px}h1{font-size:18px}h2{font-size:14px;margin-top:16px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left}th{background:#f5f5f5;font-size:11px}.r{text-align:right}.c{text-align:center}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}.grid div{padding:6px;border:1px solid #eee;border-radius:4px}.grid span{font-size:11px;color:#666}.bar{height:12px;background:#e5e7eb;border-radius:6px;overflow:hidden;margin:4px 0}.bar div{height:100%;background:#2563eb;border-radius:6px}</style></head><body><h1>Apeiron — Proyecto ${p.codigo}</h1><h2>${p.nombre}</h2><div class="grid"><div><span>Cliente:</span> ${p.cliente_nombre || '-'}</div><div><span>Responsable:</span> ${p.responsable || '-'}</div><div><span>Estado:</span> ${p.estado}</div><div><span>Inicio:</span> ${p.fecha_inicio}</div><div><span>Fin Estimada:</span> ${p.fecha_fin_estimada || '-'}</div><div><span>Avance:</span> <strong>${p.avance}%</strong></div><div><span>Presupuesto:</span> ${COP(Number(p.presupuesto))}</div><div><span>Costo Real:</span> ${COP(Number(p.costo_real))}</div><div><span>Variación:</span> ${COP(Number(p.presupuesto) - Number(p.costo_real))}</div></div>${p.descripcion ? `<p>${p.descripcion}</p>` : ''}${tareaRows ? `<h2>Tareas</h2><table><thead><tr><th>{t('common.name', 'Nombre')}</th><th>{t('common.responsible', 'Responsable')}</th><th class="c">Avance</th><th>{t('common.status', 'Estado')}</th><th>Inicio</th><th>Fin</th></tr></thead><tbody>${tareaRows}</tbody></table>` : ''}</body></html>`);
     w.document.close();
     w.print();
   }
@@ -91,8 +91,8 @@ export default function ProyectosPage() {
   if (detalle) return (
     <div>
       <div className="mb-4 flex items-center gap-3">
-        <button onClick={() => { setDetalle(null); load(); }} className="text-sm text-blue-600 hover:underline">&larr; Volver</button>
-        <button onClick={() => exportProyectoPDF(detalle)} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"><Download size={16} />Exportar PDF</button>
+        <button onClick={() => { setDetalle(null); load(); }} className="text-sm text-blue-600 hover:underline">&larr; {t('common.back', 'Volver')}</button>
+        <button onClick={() => exportProyectoPDF(detalle)} className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"><Download size={16} />{t('proyectos.export_pdf', 'Exportar PDF')}</button>
       </div>
       <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -104,19 +104,19 @@ export default function ProyectosPage() {
         </div>
 
         <div className="mb-4">
-          <div className="mb-1 flex justify-between text-sm"><span className="text-slate-600">Avance</span><span className="font-bold">{detalle.avance}%</span></div>
+          <div className="mb-1 flex justify-between text-sm"><span className="text-slate-600">{t('proyectos.progress', 'Avance')}</span><span className="font-bold">{detalle.avance}%</span></div>
           <div className="h-3 w-full overflow-hidden rounded-full bg-slate-200">
             <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${Math.min(detalle.avance, 100)}%` }} />
           </div>
         </div>
 
         <div className="mb-4 grid gap-3 text-sm sm:grid-cols-3">
-          <div><span className="text-slate-500">Inicio:</span> {detalle.fecha_inicio}</div>
-          <div><span className="text-slate-500">Fin Est.:</span> {detalle.fecha_fin_estimada || '-'}</div>
-          <div><span className="text-slate-500">Responsable:</span> {detalle.responsable || '-'}</div>
-          <div><span className="text-slate-500">Presupuesto:</span> {COP(Number(detalle.presupuesto))}</div>
-          <div><span className="text-slate-500">Costo Real:</span> {COP(Number(detalle.costo_real))}</div>
-          <div><span className="text-slate-500">Variación:</span> <span className={Number(detalle.costo_real) > Number(detalle.presupuesto) ? 'text-red-600 font-bold' : 'text-green-600'}>{COP(Number(detalle.presupuesto) - Number(detalle.costo_real))}</span></div>
+          <div><span className="text-slate-500">{t('proyectos.start', 'Inicio')}:</span> {detalle.fecha_inicio}</div>
+          <div><span className="text-slate-500">{t('proyectos.estimated_end', 'Fin Est.')}:</span> {detalle.fecha_fin_estimada || '-'}</div>
+          <div><span className="text-slate-500">{t('common.responsible', 'Responsable')}:</span> {detalle.responsable || '-'}</div>
+          <div><span className="text-slate-500">{t('proyectos.budget', 'Presupuesto')}:</span> {COP(Number(detalle.presupuesto))}</div>
+          <div><span className="text-slate-500">{t('proyectos.actual_cost', 'Costo Real')}:</span> {COP(Number(detalle.costo_real))}</div>
+          <div><span className="text-slate-500">{t('proyectos.variance', 'Variación')}:</span> <span className={Number(detalle.costo_real) > Number(detalle.presupuesto) ? 'text-red-600 font-bold' : 'text-green-600'}>{COP(Number(detalle.presupuesto) - Number(detalle.costo_real))}</span></div>
         </div>
         {detalle.descripcion && <p className="mb-4 text-sm text-slate-600">{detalle.descripcion}</p>}
 
@@ -132,38 +132,38 @@ export default function ProyectosPage() {
 
       {/* Tareas */}
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="mb-3 text-lg font-semibold text-slate-800">Tareas</h3>
+        <h3 className="mb-3 text-lg font-semibold text-slate-800">{t('proyectos.tasks', 'Tareas')}</h3>
         <div className="mb-3 grid gap-2 sm:grid-cols-5">
-          <input placeholder="Nombre tarea" value={tareaForm.nombre} onChange={e => setTareaForm({ ...tareaForm, nombre: e.target.value })} className="rounded border px-2 py-1 text-sm" />
-          <input placeholder="Responsable" value={tareaForm.responsable} onChange={e => setTareaForm({ ...tareaForm, responsable: e.target.value })} className="rounded border px-2 py-1 text-sm" />
+          <input placeholder={t('proyectos.task_name', 'Nombre tarea')} value={tareaForm.nombre} onChange={e => setTareaForm({ ...tareaForm, nombre: e.target.value })} className="rounded border px-2 py-1 text-sm" />
+          <input placeholder={t('common.responsible', 'Responsable')} value={tareaForm.responsable} onChange={e => setTareaForm({ ...tareaForm, responsable: e.target.value })} className="rounded border px-2 py-1 text-sm" />
           <input type="date" value={tareaForm.fecha_inicio} onChange={e => setTareaForm({ ...tareaForm, fecha_inicio: e.target.value })} className="rounded border px-2 py-1 text-sm" />
           <input type="date" value={tareaForm.fecha_fin} onChange={e => setTareaForm({ ...tareaForm, fecha_fin: e.target.value })} className="rounded border px-2 py-1 text-sm" />
-          <PermisoGate modulo="proyectos" accion="crear"><button onClick={agregarTarea} className="rounded bg-blue-600 px-3 py-1 text-sm text-white">+ Tarea</button></PermisoGate>
+          <PermisoGate modulo="proyectos" accion="crear"><button onClick={agregarTarea} className="rounded bg-blue-600 px-3 py-1 text-sm text-white">+ {t('proyectos.task', 'Tarea')}</button></PermisoGate>
         </div>
         {detalle.tareas && detalle.tareas.length > 0 ? (
           <div className="space-y-2">
-            {detalle.tareas.map((t: Tarea) => (
-              <div key={t.id} className="flex items-center gap-3 rounded-lg border p-3">
+            {detalle.tareas.map((tarea: Tarea) => (
+              <div key={tarea.id} className="flex items-center gap-3 rounded-lg border p-3">
                 <div className="flex-1">
-                  <div className="font-medium text-sm text-slate-800">{t.nombre}</div>
-                  <div className="text-xs text-slate-500">{t.responsable || '-'} · {t.fecha_inicio || '-'} → {t.fecha_fin || '-'}</div>
+                  <div className="font-medium text-sm text-slate-800">{tarea.nombre}</div>
+                  <div className="text-xs text-slate-500">{tarea.responsable || '-'} · {tarea.fecha_inicio || '-'} → {tarea.fecha_fin || '-'}</div>
                 </div>
                 <div className="w-32">
                   <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                    <div className="h-full rounded-full bg-green-500 transition-all" style={{ width: `${t.avance}%` }} />
+                    <div className="h-full rounded-full bg-green-500 transition-all" style={{ width: `${tarea.avance}%` }} />
                   </div>
                 </div>
-                <span className="w-12 text-right text-xs font-bold">{t.avance}%</span>
+                <span className="w-12 text-right text-xs font-bold">{tarea.avance}%</span>
                 <PermisoGate modulo="proyectos" accion="editar">
                   <div className="flex gap-1">
-                    <button onClick={() => actualizarTarea(t.id, 50)} className="rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-600">50%</button>
-                    <button onClick={() => actualizarTarea(t.id, 100)} className="rounded bg-green-50 px-2 py-0.5 text-xs text-green-600">100%</button>
+                    <button onClick={() => actualizarTarea(tarea.id, 50)} className="rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-600">50%</button>
+                    <button onClick={() => actualizarTarea(tarea.id, 100)} className="rounded bg-green-50 px-2 py-0.5 text-xs text-green-600">100%</button>
                   </div>
                 </PermisoGate>
               </div>
             ))}
           </div>
-        ) : <p className="text-sm text-slate-400">No hay tareas creadas</p>}
+        ) : <p className="text-sm text-slate-400">{t('proyectos.no_tasks', 'No hay tareas creadas')}</p>}
       </div>
     </div>
   );
@@ -172,8 +172,8 @@ export default function ProyectosPage() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Proyectos</h1>
-          <p className="text-sm text-slate-500">{filtered.length} de {proyectos.length} proyectos</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{t('proyectos.title', 'Proyectos')}</h1>
+          <p className="text-sm text-slate-500">{filtered.length} {t('common.of', 'de')} {proyectos.length} {t('proyectos.projects', 'proyectos')}</p>
         </div>
         <div className="flex items-center gap-2">
           {filterCount > 0 && <button onClick={() => setFilters({ search: '', estado: 'todos', responsable: '' })} className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Limpiar ({filterCount})</button>}
@@ -197,22 +197,22 @@ export default function ProyectosPage() {
         <div className="mb-4 rounded-xl border bg-slate-50/50 p-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Buscar</label>
+              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('common.search', 'Buscar')}</label>
               <div className="relative">
                 <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
-                <input value={filters.search} onChange={e => setFilters({ ...filters, search: e.target.value })} placeholder="Código, nombre, cliente..." className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-sm outline-none focus:border-blue-500" />
+                <input value={filters.search} onChange={e => setFilters({ ...filters, search: e.target.value })} placeholder={t('proyectos.search_placeholder', 'Código, nombre, cliente...')} className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-sm outline-none focus:border-blue-500" />
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Estado</label>
+              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('common.status', 'Estado')}</label>
               <select value={filters.estado} onChange={e => setFilters({ ...filters, estado: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 bg-white">
-                <option value="todos">Todos</option>
+                <option value="todos">{t('common.all', 'Todos')}</option>
                 {estadosList.map(e => <option key={e} value={e}>{e}</option>)}
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">Responsable</label>
-              <input value={filters.responsable} onChange={e => setFilters({ ...filters, responsable: e.target.value })} placeholder="Nombre..." className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500" />
+              <label className="mb-1 block text-[11px] font-medium text-slate-500 uppercase">{t('common.responsible', 'Responsable')}</label>
+              <input value={filters.responsable} onChange={e => setFilters({ ...filters, responsable: e.target.value })} placeholder={t('proyectos.name_placeholder', 'Nombre...')} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500" />
             </div>
           </div>
         </div>
@@ -221,16 +221,16 @@ export default function ProyectosPage() {
       {resumen && (
         <div className="mb-6 grid gap-4 sm:grid-cols-4">
           <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-            <p className="text-xs text-blue-600">Total Proyectos</p><p className="text-2xl font-bold text-blue-700">{resumen.total}</p>
+            <p className="text-xs text-blue-600">{t('proyectos.total_projects', 'Total Proyectos')}</p><p className="text-2xl font-bold text-blue-700">{resumen.total}</p>
           </div>
           <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-            <p className="text-xs text-green-600">Presupuesto Total</p><p className="text-xl font-bold text-green-700">{COP(resumen.totalPresupuesto)}</p>
+            <p className="text-xs text-green-600">{t('proyectos.total_budget', 'Presupuesto Total')}</p><p className="text-xl font-bold text-green-700">{COP(resumen.totalPresupuesto)}</p>
           </div>
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-            <p className="text-xs text-amber-600">Costo Real</p><p className="text-xl font-bold text-amber-700">{COP(resumen.totalCostoReal)}</p>
+            <p className="text-xs text-amber-600">{t('proyectos.actual_cost', 'Costo Real')}</p><p className="text-xl font-bold text-amber-700">{COP(resumen.totalCostoReal)}</p>
           </div>
           <div className="rounded-xl border border-purple-200 bg-purple-50 p-4">
-            <p className="text-xs text-purple-600">En Curso</p><p className="text-2xl font-bold text-purple-700">{resumen.porEstado?.en_curso || 0}</p>
+            <p className="text-xs text-purple-600">{t('proyectos.in_progress', 'En Curso')}</p><p className="text-2xl font-bold text-purple-700">{resumen.porEstado?.en_curso || 0}</p>
           </div>
         </div>
       )}
@@ -242,7 +242,7 @@ export default function ProyectosPage() {
             const COLORS: Record<string, string> = { planificacion: '#94a3b8', en_curso: '#3b82f6', completado: '#10b981', pausado: '#f59e0b', cancelado: '#ef4444' };
             return (
               <div className="rounded-xl border bg-white p-4 shadow-sm">
-                <h3 className="mb-2 text-sm font-semibold text-slate-700">Distribución por Estado</h3>
+                <h3 className="mb-2 text-sm font-semibold text-slate-700">{t('proyectos.status_distribution', 'Distribución por Estado')}</h3>
                 <ResponsiveContainer width="100%" height={160}>
                   <PieChart>
                     <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={60} label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: '10px' }}>
@@ -255,7 +255,7 @@ export default function ProyectosPage() {
             );
           })()}
           <div className="rounded-xl border bg-white p-4 shadow-sm">
-            <h3 className="mb-2 text-sm font-semibold text-slate-700">Presupuesto vs Costo Real</h3>
+            <h3 className="mb-2 text-sm font-semibold text-slate-700">{t('proyectos.budget_vs_cost', 'Presupuesto vs Costo Real')}</h3>
             <div className="max-h-[160px] space-y-2 overflow-y-auto">
               {proyectos.filter(p => p.estado === 'en_curso' || p.estado === 'completado').slice(0, 5).map(p => {
                 const pct = Number(p.presupuesto) > 0 ? (Number(p.costo_real) / Number(p.presupuesto)) * 100 : 0;
@@ -279,30 +279,30 @@ export default function ProyectosPage() {
 
       <PermisoGate modulo="proyectos" accion="crear">
         <div className="mb-4 flex justify-end">
-          <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">{showForm ? 'Cancelar' : '+ Nuevo Proyecto'}</button>
+          <button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">{showForm ? t('common.cancel', 'Cancelar') : `+ ${t('proyectos.new_project', 'Nuevo Proyecto')}`}</button>
         </div>
       </PermisoGate>
 
       {showForm && (
         <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="grid gap-4 sm:grid-cols-3">
-            <div><label className="mb-1 block text-xs font-medium text-slate-600">Código</label><input value={form.codigo} onChange={e => setForm({ ...form, codigo: e.target.value })} placeholder="PROY-001" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div className="sm:col-span-2"><label className="mb-1 block text-xs font-medium text-slate-600">Nombre</label><input value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div><label className="mb-1 block text-xs font-medium text-slate-600">Cliente</label><input value={form.cliente_nombre} onChange={e => setForm({ ...form, cliente_nombre: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div><label className="mb-1 block text-xs font-medium text-slate-600">Fecha Inicio</label><input type="date" value={form.fecha_inicio} onChange={e => setForm({ ...form, fecha_inicio: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div><label className="mb-1 block text-xs font-medium text-slate-600">Fecha Fin Estimada</label><input type="date" value={form.fecha_fin_estimada} onChange={e => setForm({ ...form, fecha_fin_estimada: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div><label className="mb-1 block text-xs font-medium text-slate-600">Presupuesto</label><input type="number" value={form.presupuesto} onChange={e => setForm({ ...form, presupuesto: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div><label className="mb-1 block text-xs font-medium text-slate-600">Responsable</label><input value={form.responsable} onChange={e => setForm({ ...form, responsable: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
-            <div className="sm:col-span-3"><label className="mb-1 block text-xs font-medium text-slate-600">Descripción</label><textarea value={form.descripcion} onChange={e => setForm({ ...form, descripcion: e.target.value })} rows={2} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">{t('common.code', 'Código')}</label><input value={form.codigo} onChange={e => setForm({ ...form, codigo: e.target.value })} placeholder="PROY-001" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div className="sm:col-span-2"><label className="mb-1 block text-xs font-medium text-slate-600">{t('common.name', 'Nombre')}</label><input value={form.nombre} onChange={e => setForm({ ...form, nombre: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">{t('proyectos.client', 'Cliente')}</label><input value={form.cliente_nombre} onChange={e => setForm({ ...form, cliente_nombre: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">{t('proyectos.start_date', 'Fecha Inicio')}</label><input type="date" value={form.fecha_inicio} onChange={e => setForm({ ...form, fecha_inicio: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">{t('proyectos.estimated_end_date', 'Fecha Fin Estimada')}</label><input type="date" value={form.fecha_fin_estimada} onChange={e => setForm({ ...form, fecha_fin_estimada: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">{t('proyectos.budget', 'Presupuesto')}</label><input type="number" value={form.presupuesto} onChange={e => setForm({ ...form, presupuesto: Number(e.target.value) })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label className="mb-1 block text-xs font-medium text-slate-600">{t('common.responsible', 'Responsable')}</label><input value={form.responsable} onChange={e => setForm({ ...form, responsable: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div className="sm:col-span-3"><label className="mb-1 block text-xs font-medium text-slate-600">{t('common.description', 'Descripción')}</label><textarea value={form.descripcion} onChange={e => setForm({ ...form, descripcion: e.target.value })} rows={2} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
           </div>
-          <div className="mt-4 flex justify-end"><button onClick={crear} disabled={loading || !form.codigo || !form.nombre || !form.fecha_inicio} className="rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50">Crear Proyecto</button></div>
+          <div className="mt-4 flex justify-end"><button onClick={crear} disabled={loading || !form.codigo || !form.nombre || !form.fecha_inicio} className="rounded-lg bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50">{t('proyectos.create_project', 'Crear Proyecto')}</button></div>
         </div>
       )}
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
         <table className="w-full text-sm min-w-[640px]">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500 sticky top-0 z-10">
-            <tr><th className="px-4 py-3">Código</th><th className="px-4 py-3">Nombre</th><th className="px-4 py-3">Cliente</th><th className="px-4 py-3">Avance</th><th className="px-4 py-3 text-right">Presupuesto</th><th className="px-4 py-3">Estado</th></tr>
+            <tr><th className="px-4 py-3">{t('common.code', 'Código')}</th><th className="px-4 py-3">{t('common.name', 'Nombre')}</th><th className="px-4 py-3">{t('proyectos.client', 'Cliente')}</th><th className="px-4 py-3">{t('proyectos.progress', 'Avance')}</th><th className="px-4 py-3 text-right">{t('proyectos.budget', 'Presupuesto')}</th><th className="px-4 py-3">{t('common.status', 'Estado')}</th></tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {filtered.map(p => (
@@ -320,7 +320,7 @@ export default function ProyectosPage() {
                 <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-xs font-medium ${estadosColor[p.estado] || ''}`}>{p.estado}</span></td>
               </tr>
             ))}
-            {proyectos.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">No hay proyectos</td></tr>}
+            {proyectos.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">{t('proyectos.no_projects', 'No hay proyectos')}</td></tr>}
           </tbody>
         </table>
       </div>
