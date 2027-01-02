@@ -199,7 +199,7 @@ export class NotificacionesService {
 
       for (const alerta of alertas) {
         const ots = await this.notiRepo.manager.query(
-          `SELECT ot.id, ot.numero_ot, ot.descripcion, ot.fecha_programada, a.nombre as activo_nombre
+          `SELECT ot.id, ot.consecutivo, ot.descripcion, ot.fecha_programada, a.nombre as activo_nombre
            FROM ordenes_trabajo ot
            LEFT JOIN activos_cmms a ON a.id = ot.activo_id
            WHERE ot.empresa_id = $1
@@ -217,7 +217,7 @@ export class NotificacionesService {
               empresa_id: alerta.empresa_id,
               tipo: 'ot_pendiente',
               prioridad: 'alta',
-              titulo: `OT sin atender: ${ot.numero_ot}`,
+              titulo: `OT sin atender: ${ot.consecutivo}`,
               mensaje: `La OT "${ot.descripcion}" para ${ot.activo_nombre || 'equipo'} programada para ${new Date(ot.fecha_programada).toLocaleDateString('es-CO')} no ha sido iniciada.`,
               enlace: '/ordenes-trabajo',
               canal: alerta.notificar_email ? 'email' : 'sistema',

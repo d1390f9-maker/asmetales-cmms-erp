@@ -399,7 +399,7 @@ export class DashboardService {
         FROM facturas WHERE empresa_id = $1 ORDER BY created_at DESC LIMIT 5
       `, [empresaId]),
       this.ds.query(`
-        SELECT id, numero_ot as titulo, 'orden_trabajo' as tipo, estado, NULL as valor, created_at
+        SELECT id, consecutivo as titulo, 'orden_trabajo' as tipo, estado, NULL as valor, created_at
         FROM ordenes_trabajo WHERE empresa_id = $1 ORDER BY created_at DESC LIMIT 5
       `, [empresaId]),
       this.ds.query(`
@@ -407,7 +407,7 @@ export class DashboardService {
         FROM ordenes_servicio WHERE empresa_id = $1 ORDER BY created_at DESC LIMIT 5
       `, [empresaId]),
       this.ds.query(`
-        SELECT id, numero_orden as titulo, 'compra' as tipo, estado, total as valor, created_at
+        SELECT id, consecutivo as titulo, 'compra' as tipo, estado, total as valor, created_at
         FROM ordenes_compra WHERE empresa_id = $1 ORDER BY created_at DESC LIMIT 5
       `, [empresaId]),
       this.ds.query(`
@@ -433,7 +433,7 @@ export class DashboardService {
       this.ds.query(`SELECT id, nombre, documento, 'cliente' as _tipo, '/clientes' as _enlace FROM clientes WHERE empresa_id = $1 AND (nombre ILIKE $2 OR documento ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
       this.ds.query(`SELECT id, nombre, codigo, 'activo' as _tipo, '/activos' as _enlace FROM activos_cmms WHERE empresa_id = $1 AND (nombre ILIKE $2 OR codigo ILIKE $2 OR serie ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
       this.ds.query(`SELECT id, consecutivo as nombre, descripcion as codigo, 'factura' as _tipo, '/facturacion' as _enlace FROM facturas WHERE empresa_id = $1 AND (consecutivo ILIKE $2 OR descripcion ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
-      this.ds.query(`SELECT id, numero_ot as nombre, descripcion as codigo, 'orden_trabajo' as _tipo, '/ordenes-trabajo' as _enlace FROM ordenes_trabajo WHERE empresa_id = $1 AND (numero_ot ILIKE $2 OR descripcion ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
+      this.ds.query(`SELECT id, consecutivo as nombre, descripcion as codigo, 'orden_trabajo' as _tipo, '/ordenes-trabajo' as _enlace FROM ordenes_trabajo WHERE empresa_id = $1 AND (consecutivo ILIKE $2 OR descripcion ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
       this.ds.query(`SELECT id, nombre, codigo, 'producto' as _tipo, '/inventario' as _enlace FROM productos WHERE empresa_id = $1 AND (nombre ILIKE $2 OR codigo ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
       this.ds.query(`SELECT id, consecutivo as nombre, descripcion as codigo, 'orden_servicio' as _tipo, '/ordenes-servicio' as _enlace FROM ordenes_servicio WHERE empresa_id = $1 AND (consecutivo ILIKE $2 OR descripcion ILIKE $2 OR cliente_nombre ILIKE $2) LIMIT $3`, [empresaId, term, limit]),
     ]);
@@ -521,7 +521,7 @@ export class DashboardService {
       this.ds.query(`
         SELECT ot.activo_id,
           COUNT(*) as cantidad_ot,
-          COALESCE(SUM(ot.costo_total), 0) as costo_ot
+          COALESCE(SUM(ot.costo_mano_obra + ot.costo_repuestos + ot.costo_externo), 0) as costo_ot
         FROM ordenes_trabajo ot
         WHERE ot.empresa_id = $1 AND ot.activo_id IS NOT NULL
         GROUP BY ot.activo_id
@@ -751,7 +751,7 @@ export class DashboardService {
       this.ds.query(`
         SELECT a.id as activo_id, a.nombre as activo_nombre,
           'correctivo' as tipo,
-          AVG(ot.costo_total) as costo_promedio,
+          AVG(ot.costo_mano_obra + ot.costo_repuestos + ot.costo_externo) as costo_promedio,
           COUNT(*) as cantidad_12m
         FROM ordenes_trabajo ot
         INNER JOIN activos_cmms a ON a.id = ot.activo_id
@@ -974,8 +974,8 @@ export class DashboardService {
           COUNT(*) FILTER (WHERE estado='abierta' OR estado='en_progreso') as abiertas,
           COUNT(*) FILTER (WHERE tipo='preventivo') as preventivas,
           COUNT(*) FILTER (WHERE tipo='correctivo') as correctivas,
-          AVG(CASE WHEN estado='completada' AND fecha_cierre IS NOT NULL
-            THEN EXTRACT(EPOCH FROM (fecha_cierre::timestamp - fecha_creacion::timestamp))/3600 END) as mttr_horas
+          AVG(CASE WHEN estado='completada' AND fecha_fin IS NOT NULL
+            THEN EXTRACT(EPOCH FROM (fecha_fin::timestamp - created_at::timestamp))/3600 END) as mttr_horas
         FROM ordenes_trabajo WHERE empresa_id = $1
       `, [empresaId]),
 
