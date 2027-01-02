@@ -1,6 +1,7 @@
 import { Controller, Post, Get, Body, Param, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { Public } from '../../common/decorators/public.decorator';
 import { JwtService } from '@nestjs/jwt';
 import { OnboardingService } from './onboarding.service';
 import { RegistroPublicoDto } from './dto/registro-publico.dto';
@@ -18,6 +19,7 @@ const PAIS_DEFAULTS: Record<string, { moneda: string; idioma: string }> = {
 };
 
 @ApiTags('Registro Publico')
+@Public()
 @Controller('registro')
 export class RegistroPublicoController {
   constructor(

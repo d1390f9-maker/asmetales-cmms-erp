@@ -1,8 +1,10 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { DataSource } from 'typeorm';
+import { Public } from '../../common/decorators/public.decorator';
 
 @ApiTags('Tenant Resolver')
+@Public()
 @Controller('tenant')
 export class TenantResolverController {
   constructor(private readonly ds: DataSource) {}

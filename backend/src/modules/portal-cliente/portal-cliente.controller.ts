@@ -1,8 +1,10 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { Public } from '../../common/decorators/public.decorator';
 import { PortalClienteService } from './portal-cliente.service';
 
 @ApiTags('Portal Cliente')
+@Public()
 @Controller('portal-cliente')
 export class PortalClienteController {
   constructor(private readonly service: PortalClienteService) {}

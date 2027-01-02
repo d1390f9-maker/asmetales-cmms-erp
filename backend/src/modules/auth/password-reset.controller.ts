@@ -5,6 +5,7 @@ import { IsEmail, IsString, MinLength } from 'class-validator';
 import * as crypto from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { Throttle } from '@nestjs/throttler';
+import { Public } from '../../common/decorators/public.decorator';
 import { EmailService } from '../email/email.service';
 
 class RequestResetDto {
@@ -22,6 +23,7 @@ class ResetPasswordDto {
 }
 
 @ApiTags('Auth')
+@Public()
 @Controller('auth')
 export class PasswordResetController {
   constructor(

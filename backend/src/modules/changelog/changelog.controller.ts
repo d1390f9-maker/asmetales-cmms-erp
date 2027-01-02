@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Param, Body, UseGuards, Query } fro
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { SuperAdminGuard } from '../../common/guards/super-admin.guard';
+import { Public } from '../../common/decorators/public.decorator';
 import { DataSource } from 'typeorm';
 import { ChangelogEntry } from './changelog.entity';
 import { IsString, IsOptional, IsBoolean } from 'class-validator';
@@ -21,6 +22,7 @@ export class ChangelogController {
   constructor(private readonly ds: DataSource) {}
 
   @Get()
+  @Public()
   @ApiOperation({ summary: 'Listar cambios publicados (público)' })
   async list(@Query('limit') limit?: number) {
     const repo = this.ds.getRepository(ChangelogEntry);
