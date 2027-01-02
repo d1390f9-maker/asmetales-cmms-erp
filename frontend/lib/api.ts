@@ -16,10 +16,16 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401 && typeof window !== 'undefined') {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      window.location.href = '/login';
+    if (typeof window !== 'undefined') {
+      const status = err.response?.status;
+      const url = err.config?.url;
+      const msg = err.response?.data?.message || err.message;
+      console.error(`[API ${status || 'ERR'}] ${err.config?.method?.toUpperCase()} ${url}: ${msg}`);
+      if (status === 401) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(err);
   },

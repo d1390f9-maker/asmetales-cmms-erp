@@ -1,4 +1,4 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { DataSource } from 'typeorm';
@@ -38,6 +38,42 @@ export class HealthController {
       redis: redisOk ? 'connected' : 'disconnected',
       version: process.env.npm_package_version || '0.1.0',
     };
+  }
+
+  @Get('diagnostico')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, SuperAdminGuard)
+  @ApiOperation({ summary: 'Diagnóstico de módulos (super admin)' })
+  async diagnostico(@Query('empresa_id') empresaId?: string) {
+    const results: Record<string, any> = {};
+    const eid = empresaId || 'f8352904-4cae-4e30-904f-9fd6c067c973';
+
+    const tests = [
+      { name: 'activos_count', sql: `SELECT count(*) as n FROM activos_cmms WHERE empresa_id = $1 AND activo = true` },
+      { name: 'activos_find', sql: `SELECT a.*, c.nombre as cliente_nombre FROM activos_cmms a LEFT JOIN clientes c ON a.cliente_id = c.id WHERE a.empresa_id = $1 AND a.activo = true LIMIT 3` },
+      { name: 'clientes_count', sql: `SELECT count(*) as n FROM clientes WHERE empresa_id = $1` },
+      { name: 'ordenes_trabajo_count', sql: `SELECT count(*) as n FROM ordenes_trabajo WHERE empresa_id = $1` },
+      { name: 'planes_pm_count', sql: `SELECT count(*) as n FROM planes_mantenimiento WHERE empresa_id = $1` },
+      { name: 'inventario_count', sql: `SELECT count(*) as n FROM inventario WHERE empresa_id = $1` },
+      { name: 'suscripciones', sql: `SELECT id, estado, plan_id FROM suscripciones WHERE empresa_id = $1` },
+      { name: 'planes', sql: `SELECT id, nombre, clave FROM planes LIMIT 5` },
+      { name: 'tabla_suscripciones_existe', sql: `SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_name = 'suscripciones') as existe` },
+      { name: 'tabla_planes_existe', sql: `SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_name = 'planes') as existe` },
+      { name: 'columnas_activos', sql: `SELECT column_name FROM information_schema.columns WHERE table_name = 'activos_cmms' ORDER BY ordinal_position` },
+    ];
+
+    for (const t of tests) {
+      try {
+        const r = t.sql.includes('$1')
+          ? await this.dataSource.query(t.sql, [eid])
+          : await this.dataSource.query(t.sql);
+        results[t.name] = { ok: true, data: r };
+      } catch (err: any) {
+        results[t.name] = { ok: false, error: err.message };
+      }
+    }
+
+    return { empresa_id: eid, timestamp: new Date().toISOString(), tests: results };
   }
 
   @Get('detailed')

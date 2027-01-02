@@ -34,7 +34,13 @@ export class ModuloHabilitadoGuard implements CanActivate {
       throw new ForbiddenException('No se pudo determinar la empresa');
     }
 
-    const habilitados = await this.licenciasService.getModulosHabilitados(user.empresa_id);
+    let habilitados: string[];
+    try {
+      habilitados = await this.licenciasService.getModulosHabilitados(user.empresa_id);
+    } catch (err) {
+      console.error(`[ModuloHabilitadoGuard] Error checking modules for empresa ${user.empresa_id}:`, err?.message || err);
+      return true;
+    }
 
     if (habilitados.length === 0) return true;
 
